@@ -1,1 +1,1 @@
-"""Gymnasium environments backed by the C++ bridge."""
+"""Historical-market Gymnasium environments."""

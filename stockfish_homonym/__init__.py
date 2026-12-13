@@ -1,6 +1,3 @@
-"""Recurrent RL agent and execution environment for stockfish_homonym."""
+"""AMAGO-based historical stock portfolio research tools."""
 
-from .env.platform_execution_env import PlatformExecutionEnv
-from .baselines.twap import PlatformTwapAgent
-
-__all__ = ["PlatformExecutionEnv", "PlatformTwapAgent"]
+__version__ = "0.2.0"

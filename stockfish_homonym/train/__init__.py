@@ -1,1 +1,1 @@
-"""Training entrypoints and shared helpers."""
+"""AMAGO training entry points."""
