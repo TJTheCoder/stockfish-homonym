@@ -8,7 +8,8 @@ from typing import Sequence
 import pandas as pd
 import yfinance as yf
 
-DEFAULT_SYMBOLS = ("AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "SPY")
+MAGNIFICENT_7 = ("AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA")
+DEFAULT_SYMBOLS = (*MAGNIFICENT_7, "SPY")
 DEFAULT_START = "2010-01-01"
 
 

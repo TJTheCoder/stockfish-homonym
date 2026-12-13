@@ -25,14 +25,14 @@ from stockfish_homonym.backtest import (
     run_target_exposures,
     spy_trend_filter,
 )
-from stockfish_homonym.data import DEFAULT_SYMBOLS, load_prices
+from stockfish_homonym.data import DEFAULT_SYMBOLS, MAGNIFICENT_7, load_prices
 from stockfish_homonym.env.market_env import DailyStockEnv
 
 
 def parse_args():
     p = argparse.ArgumentParser(description="Train AMAGO on daily stock history and run an out-of-sample backtest.")
     p.add_argument("--data", default="data/daily_adjusted_close.csv")
-    p.add_argument("--output", default="artifacts/market_amago_costed")
+    p.add_argument("--output", default="artifacts/magnificent7_amago")
     p.add_argument("--start", default="2010-01-01")
     p.add_argument("--end", default=None)
     p.add_argument("--refresh-data", action="store_true")
@@ -54,7 +54,7 @@ class PolicyRunner:
         self.policy = policy
         self.device = device
         self.hidden = policy.init_hidden_state(1, device)
-        self.last_action = np.zeros((1, 5), dtype=np.uint8)
+        self.last_action = np.zeros((1, len(MAGNIFICENT_7)), dtype=np.float32)
         self.last_reward = 0.0
         self.time_idx = 0
 
@@ -65,18 +65,17 @@ class PolicyRunner:
         self.time_idx = 0
 
     @torch.no_grad()
-    def __call__(self, observation: np.ndarray) -> int:
+    def __call__(self, observation: np.ndarray) -> np.ndarray:
         obs = {"observation": torch.as_tensor(observation, dtype=torch.float32, device=self.device).reshape(1, 1, -1)}
         rl2 = np.concatenate([[self.last_reward], self.last_action[0].astype(np.float32)])[None, None, :]
         rl2_t = torch.as_tensor(rl2, dtype=torch.float32, device=self.device)
         times = torch.tensor([[[self.time_idx]]], dtype=torch.long, device=self.device)
         action, self.hidden = self.policy.get_actions(obs, rl2_t, times, self.hidden, sample=False)
         self.time_idx += 1
-        return int(action.squeeze().item())
+        return action.squeeze().cpu().numpy().astype(np.float32)
 
-    def record(self, action: int, reward: float):
-        self.last_action.fill(0)
-        self.last_action[0, action] = 1
+    def record(self, action: np.ndarray, reward: float):
+        self.last_action[0] = action
         self.last_reward = float(reward)
 
 
@@ -96,7 +95,7 @@ def policy_test_backtest(experiment, prices, symbols, start, stop, fee_bps):
     while not done:
         obs = timestep.obs["observation"][0]
         action = runner(obs)
-        timestep, reward, terminated, truncated, info = env.step(np.asarray([action], dtype=np.int64))
+        timestep, reward, terminated, truncated, info = env.step(np.asarray(action, dtype=np.float32))
         runner.record(action, float(np.asarray(reward).reshape(-1)[0]))
         rows.append(info)
         done = bool(np.asarray(terminated).reshape(-1)[0] or np.asarray(truncated).reshape(-1)[0])
@@ -174,7 +173,7 @@ def main():
     torch.set_float32_matmul_precision("high")
     prices = load_prices(args.data, DEFAULT_SYMBOLS, args.start, args.end, args.refresh_data)
     split = chronological_split(len(prices))
-    symbols = tuple(s for s in DEFAULT_SYMBOLS if s != "SPY")
+    symbols = MAGNIFICENT_7
     print(f"Data: {len(prices):,} daily bars, {prices.index[0].date()} to {prices.index[-1].date()}, {', '.join(symbols)} + SPY")
     print(f"Chronological split: train through {prices.index[split.train_end - 1].date()}, validation through {prices.index[split.validation_end - 1].date()}, final test {prices.index[split.validation_end].date()} to {prices.index[-1].date()}")
     output = Path(args.output)

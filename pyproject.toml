@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stockfish-homonym"
-version = "0.2.0"
+version = "0.3.0"
 description = "AMAGO sequence reinforcement learning and chronological backtesting for daily stock portfolios"
 requires-python = ">=3.10"
 dependencies = [

@@ -1,12 +1,12 @@
 # Stockfish Homonym
 
-Stockfish Homonym is now a **daily stock portfolio research and backtesting project**. AMAGO 3.4.0 trains a sequence-model policy on free, split- and dividend-adjusted daily price history. The learned policy is evaluated on a later, untouched date range and compared with fixed-share equal-weight buy-and-hold, a daily-rebalanced equal-weight basket, SPY buy-and-hold, and cash.
+Stockfish Homonym is a **daily stock portfolio research and backtesting project**. AMAGO 3.4.0 trains a sequence-model policy on free, split- and dividend-adjusted daily price history. The learned policy is evaluated on a later, untouched date range and compared with fixed-share equal-weight buy-and-hold, a daily-rebalanced equal-weight basket, SPY buy-and-hold, and cash.
 
 ## What changed
 
 The original project trained a recurrent agent in a hand-built C++ market simulator. Its task was to buy a fixed number of shares over a short episode and compete with TWAP on execution shortfall. It did not read historical prices or choose a long-term stock portfolio. The vendored learning code was based on an older AMAGO snapshot and the `~/amago` checkout was not installed in the project environment.
 
-The new task uses five liquid US stocks (AAPL, MSFT, NVDA, AMZN, GOOGL), with SPY as a market feature and benchmark. Every close, the policy chooses a target long-only basket exposure of 0%, 25%, 50%, 75%, or 100%; the stock sleeve is reset to equal weights at each decision. The next daily adjusted-close return is earned after the decision. All stock trades, including those needed to reset equal weights, incur a configurable transaction cost (default 5 basis points per dollar traded). Observations are backward-looking momentum, volatility, trend, market, exposure, and drawdown features.
+The universe is the Magnificent Seven: AAPL, MSFT, NVDA, AMZN, GOOGL, META, and TSLA. SPY supplies market features and a broad-market reference. AMAGO returns one continuous allocation per stock in `Box(low=0, high=1, shape=(7,))`. The environment applies `weights = action / max(1, action.sum())`: allocations totaling at most 100% stay unchanged, while larger totals are scaled proportionally to 100%. The remainder is cash. After each close-time decision, the policy earns the next day's adjusted-close returns. All stock trades incur the configurable transaction cost (default 5 basis points per dollar traded). Observations include backward-looking momentum, volatility, trend, market conditions, cash, exposure, drawdown, and current per-stock weights.
 
 The data is split chronologically: first 60% for AMAGO training, next 20% for validation, and final 20% for the reported test. Feature windows only look backward. The final test interval is replayed once as a contiguous period, so metrics include all available unseen test dates. Episodes sample contiguous windows from the training split. No leverage, short selling, margin, or live order routing is implemented.
 
@@ -33,10 +33,10 @@ stockfish-run
 The command downloads/caches daily adjusted prices from 2010 onward, trains AMAGO, backtests the final 20% of dates, and writes:
 
 - `data/daily_adjusted_close.csv` — downloaded price cache
-- `artifacts/market_amago_costed/report.md` — benchmark comparison
-- `artifacts/market_amago_costed/metrics.csv` and `metrics.json` — performance metrics
-- `artifacts/market_amago_costed/amago_test_equity.csv` — daily AMAGO test equity, returns, exposure, and turnover
-- `artifacts/market_amago_costed/amago_daily_stocks/` — AMAGO checkpoints and replay buffer
+- `artifacts/magnificent7_amago/report.md` — benchmark comparison
+- `artifacts/magnificent7_amago/metrics.csv` and `metrics.json` — performance metrics
+- `artifacts/magnificent7_amago/amago_test_equity.csv` — daily AMAGO test equity, returns, per-stock weights, and turnover
+- `artifacts/magnificent7_amago/amago_daily_stocks/` — AMAGO checkpoints and replay buffer
 
 Useful overrides:
 
@@ -50,9 +50,9 @@ The first run may take several minutes on CPU. The dataset must have at least 1,
 
 ## Reported metrics
 
-Total return, CAGR, annualized daily-return volatility, annualized Sharpe ratio, maximum drawdown, annualized turnover, and observation count are written for AMAGO, fixed-share equal-weight buy-and-hold, daily-rebalanced equal-weight, SPY buy-and-hold, an SPY 200-day trend filter, and cash. Buy-and-hold buys equal dollar amounts once and then holds fixed shares. AMAGO and the trend filter reset the stock sleeve to equal weights each day, with costs applied to every stock trade and exposure change. Cash earns zero. Metrics are descriptive backtest results, not evidence of expected future returns.
+Total return, CAGR, annualized daily-return volatility, annualized Sharpe ratio, maximum drawdown, annualized turnover, and observation count are written for AMAGO, fixed-share equal-weight buy-and-hold, daily-rebalanced equal-weight, SPY buy-and-hold, an SPY 200-day trend filter, and cash. Buy-and-hold buys equal dollar amounts once and holds fixed shares. The rebalanced baseline and trend filter reset the stock sleeve to equal weights each day; AMAGO chooses the seven weights independently subject to the total budget. Costs apply to all stock trades. Cash earns zero. Metrics are descriptive backtest results, not evidence of expected future returns.
 
-The checked-in [December 2026 run report](results/backtest_2026-12-13.md) records a successful AMAGO run on 4,262 daily bars. It includes the transaction-costed rebalanced basket and fixed-share buy-and-hold as distinct strategies.
+The [December 2026 Magnificent Seven report](results/magnificent7_backtest_2026-12-13.md) records a completed 20-epoch AMAGO run with the bounded Box allocation action and a 732-return held-out backtest. The earlier [five-stock report](results/backtest_2026-12-13.md) documents the first version of the project.
 
 ## Scope and limitations
 

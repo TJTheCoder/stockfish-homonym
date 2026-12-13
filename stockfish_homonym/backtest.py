@@ -33,7 +33,7 @@ def run_policy_backtest(prices: pd.DataFrame, symbols: tuple[str, ...], start: i
     rows = []
     done = False
     while not done:
-        action = int(action_fn(obs))
+        action = np.asarray(action_fn(obs), dtype=np.float32)
         obs, reward, terminated, truncated, info = env.step(action)
         rows.append(info)
         done = terminated or truncated
