@@ -52,6 +52,8 @@ The first run may take several minutes on CPU. The dataset must have at least 1,
 
 Total return, CAGR, annualized daily-return volatility, annualized Sharpe ratio, maximum drawdown, annualized turnover, and observation count are written for AMAGO, equal-weight buy-and-hold, SPY buy-and-hold, an SPY 200-day trend filter, and cash. Transaction costs are applied to the RL policy and strategy rebalances, including the initial buy for buy-and-hold references. Cash earns zero. Metrics are descriptive backtest results, not evidence of expected future returns.
 
+The checked-in [December 2026 run report](results/backtest_2026-12-13.md) records a successful 20-epoch AMAGO run on 4,262 daily bars. On its 852-return held-out test, AMAGO stayed at 100% stock exposure and matched equal-weight buy-and-hold; it did not discover a timing edge.
+
 ## Scope and limitations
 
 This is research code, not an investment recommendation or a live trading bot. Historical US equities contain survivorship and data-vendor biases; the fixed ticker list was selected in advance, does not model delisted stocks, and does not include taxes, dividends as cash flows, market impact, bid/ask spread variation, or order execution. Adjusted closes account for splits and dividends in the price series, but the simple return and cost model is not a full brokerage simulator. Results depend on the selected interval, tickers, random seed, training budget, and assumptions. Compare the learned policy with passive references and inspect the full equity curve before drawing conclusions.
