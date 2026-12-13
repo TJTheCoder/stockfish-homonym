@@ -18,7 +18,7 @@ The existing `~/amago` clone was at `2d85600` (`v3.1-32-g2d85600`) and the `stoc
 
 ## New research task
 
-The rework trains a long-only exposure policy on daily adjusted closes for five stocks (AAPL, MSFT, NVDA, AMZN, GOOGL). The action is one of five equal-weight basket exposures: 0%, 25%, 50%, 75%, or 100%. SPY supplies market features and a broad-market benchmark. The agent observes trailing momentum, volatility, trend, current exposure, and drawdown; it acts after close `t` and earns the subsequent `t` to `t+1` return, with 5 basis points per dollar turned over by default.
+The rework trains a long-only exposure policy on daily adjusted closes for five stocks (AAPL, MSFT, NVDA, AMZN, GOOGL). The action is one of five equal-weight basket exposures: 0%, 25%, 50%, 75%, or 100%. The basket is reset to equal weights at each daily decision. SPY supplies market features and a broad-market benchmark. The agent observes trailing momentum, volatility, trend, current exposure, and drawdown; it acts after close `t` and earns the subsequent `t` to `t+1` return, with 5 basis points charged on all traded stock notional by default. The buy-and-hold benchmark instead purchases equal dollar amounts once and then holds fixed shares.
 
 Yahoo Finance supplies free daily data. A synchronized dataset from January 2010 to the latest available session is split in time order: 60% training, 20% validation, 20% final test. The final period is run as a continuous, one-pass backtest. The comparison includes equal-weight buy-and-hold, SPY buy-and-hold, an SPY 200-day trend-filtered basket, and cash. This makes the result interpretable even if reinforcement learning fails to beat a simple passive strategy.
 

@@ -42,32 +42,66 @@ def run_policy_backtest(prices: pd.DataFrame, symbols: tuple[str, ...], start: i
 
 
 def buy_and_hold(prices: pd.DataFrame, symbols: tuple[str, ...], start: int, stop: int, fee_bps: float = 5.0) -> pd.DataFrame:
-    """Buy-and-hold equal-weight basket, paying one initial rebalance cost."""
+    """Buy equal dollar amounts of each stock once, then hold fixed shares."""
     values = prices.loc[:, list(symbols)].iloc[start:stop + 1]
-    daily = values.pct_change().iloc[1:].mean(axis=1).to_numpy()
+    gross_equity = (values / values.iloc[0]).mean(axis=1).to_numpy()
+    daily = np.diff(gross_equity) / gross_equity[:-1]
+    daily[0] = (1.0 - fee_bps / 10_000.0) * gross_equity[1] - 1.0
     equity = np.cumprod(np.maximum(1e-8, 1.0 + daily))
-    equity *= 1.0 - fee_bps / 10_000.0
     return _equity_frame(values.index[1:], equity, daily, np.r_[1.0, np.zeros(max(0, len(daily) - 1))])
 
 
 def benchmark_spy(prices: pd.DataFrame, start: int, stop: int, fee_bps: float = 5.0) -> pd.DataFrame:
     values = prices["SPY"].iloc[start:stop + 1]
-    daily = values.pct_change().iloc[1:].to_numpy()
-    equity = np.cumprod(np.maximum(1e-8, 1.0 + daily)) * (1.0 - fee_bps / 10_000.0)
+    gross_equity = values.to_numpy() / values.iloc[0]
+    daily = np.diff(gross_equity) / gross_equity[:-1]
+    daily[0] = (1.0 - fee_bps / 10_000.0) * gross_equity[1] - 1.0
+    equity = np.cumprod(np.maximum(1e-8, 1.0 + daily))
     return _equity_frame(values.index[1:], equity, daily, np.r_[1.0, np.zeros(max(0, len(daily) - 1))])
 
 
 def spy_trend_filter(prices: pd.DataFrame, symbols: tuple[str, ...], start: int, stop: int, fee_bps: float = 5.0) -> pd.DataFrame:
-    """Equal-weight basket exposure gated by SPY's backward-looking 200-day trend."""
+    """Daily equal-weight target allocations gated by SPY's backward-looking 200-day trend."""
     spy = prices["SPY"]
     above_trend = spy > spy.rolling(200, min_periods=200).mean()
     exposure = above_trend.iloc[start:stop].to_numpy(dtype=float)
-    values = prices.loc[:, list(symbols)].iloc[start:stop + 1]
-    gross = values.pct_change().iloc[1:].mean(axis=1).to_numpy()
-    turnover = np.abs(np.diff(np.r_[0.0, exposure]))
-    daily = exposure * gross - turnover * fee_bps / 10_000.0
-    equity = np.cumprod(np.maximum(1e-8, 1.0 + daily))
-    return _equity_frame(values.index[1:], equity, daily, turnover)
+    return run_target_exposures(prices, symbols, start, stop, exposure, fee_bps)
+
+
+def run_target_exposures(prices: pd.DataFrame, symbols: tuple[str, ...], start: int, stop: int, exposures: np.ndarray, fee_bps: float = 5.0) -> pd.DataFrame:
+    """Apply daily equal-weight target allocations and charge costs on all stock trades."""
+    values = prices.loc[:, list(symbols)]
+    asset_values = np.zeros(len(symbols), dtype=float)
+    cash = 1.0
+    equity = 1.0
+    peak = 1.0
+    fee_rate = fee_bps / 10_000.0
+    rows = []
+    for offset, target_exposure in enumerate(exposures):
+        index = start + offset
+        target = np.full(len(symbols), target_exposure * equity / len(symbols))
+        for _ in range(3):
+            turnover = np.abs(target - asset_values).sum() / equity
+            target_equity = equity - turnover * fee_rate * equity
+            target = np.full(len(symbols), target_exposure * target_equity / len(symbols))
+        turnover = np.abs(target - asset_values).sum() / equity
+        cost = turnover * fee_rate * equity
+        cash = equity - cost - target.sum()
+        returns = values.iloc[index + 1].to_numpy() / values.iloc[index].to_numpy() - 1.0
+        asset_values = target * (1.0 + returns)
+        previous_equity = equity
+        equity = cash + asset_values.sum()
+        net_return = equity / previous_equity - 1.0
+        peak = max(peak, equity)
+        rows.append({
+            "equity": equity,
+            "daily_return": net_return,
+            "turnover": turnover,
+            "drawdown": equity / peak - 1.0,
+        })
+    frame = pd.DataFrame(rows, index=prices.index[start + 1:stop + 1])
+    frame.index.name = "date"
+    return frame
 
 
 def _equity_frame(dates, equity, returns, turnover) -> pd.DataFrame:

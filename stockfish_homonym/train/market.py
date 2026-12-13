@@ -22,6 +22,7 @@ from stockfish_homonym.backtest import (
     buy_and_hold,
     chronological_split,
     performance_metrics,
+    run_target_exposures,
     spy_trend_filter,
 )
 from stockfish_homonym.data import DEFAULT_SYMBOLS, load_prices
@@ -31,7 +32,7 @@ from stockfish_homonym.env.market_env import DailyStockEnv
 def parse_args():
     p = argparse.ArgumentParser(description="Train AMAGO on daily stock history and run an out-of-sample backtest.")
     p.add_argument("--data", default="data/daily_adjusted_close.csv")
-    p.add_argument("--output", default="artifacts/market_amago")
+    p.add_argument("--output", default="artifacts/market_amago_costed")
     p.add_argument("--start", default="2010-01-01")
     p.add_argument("--end", default=None)
     p.add_argument("--refresh-data", action="store_true")
@@ -200,6 +201,9 @@ def main():
     benchmarks = {
         "AMAGO": learned,
         "EqualWeightBuyHold": buy_and_hold(prices, symbols, start, stop, args.fee_bps),
+        "DailyRebalancedEqualWeight": run_target_exposures(
+            prices, symbols, start, stop, np.ones(stop - start), args.fee_bps
+        ),
         "SPYBuyHold": benchmark_spy(prices, start, stop, args.fee_bps),
         "SPY200DayTrend": spy_trend_filter(prices, symbols, start, stop, args.fee_bps),
         "Cash": pd.DataFrame({"equity": 1.0, "daily_return": 0.0, "turnover": 0.0, "drawdown": 0.0}, index=learned.index),

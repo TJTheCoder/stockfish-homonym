@@ -53,6 +53,8 @@ class DailyStockEnv(gym.Env):
         self._equity = 1.0
         self._peak = 1.0
         self._turnover = 0.0
+        self._asset_values = np.zeros(len(symbols), dtype=np.float64)
+        self._cash = 1.0
 
     def _make_features(self) -> None:
         asset_prices = self.prices.loc[:, list(self.symbols)].to_numpy()
@@ -108,30 +110,44 @@ class DailyStockEnv(gym.Env):
         self._exposure = 0.0
         self._equity = self._peak = 1.0
         self._turnover = 0.0
+        self._asset_values = np.zeros(len(self.symbols), dtype=np.float64)
+        self._cash = 1.0
         return self._obs(), {"date": str(self.prices.index[self._index].date())}
 
     def step(self, action):
         new_exposure = float(self.EXPOSURES[int(action)])
-        turnover = abs(new_exposure - self._exposure)
         prev = self.prices.iloc[self._index][list(self.symbols)].to_numpy()
         curr = self.prices.iloc[self._index + 1][list(self.symbols)].to_numpy()
-        daily_return = float(np.mean(curr / prev - 1.0))
-        net_return = new_exposure * daily_return - turnover * self.fee_rate
-        self._equity *= max(1e-8, 1.0 + net_return)
+        asset_returns = curr / prev - 1.0
+        pretrade_equity = self._cash + self._asset_values.sum()
+        target_values = np.full(len(self.symbols), new_exposure * pretrade_equity / len(self.symbols))
+        for _ in range(3):
+            turnover = float(np.abs(target_values - self._asset_values).sum() / pretrade_equity)
+            cost = turnover * self.fee_rate * pretrade_equity
+            posttrade_equity = pretrade_equity - cost
+            target_values = np.full(len(self.symbols), new_exposure * posttrade_equity / len(self.symbols))
+        turnover = float(np.abs(target_values - self._asset_values).sum() / pretrade_equity)
+        cost = turnover * self.fee_rate * pretrade_equity
+        posttrade_equity = pretrade_equity - cost
+        self._cash = posttrade_equity - target_values.sum()
+        self._asset_values = target_values * (1.0 + asset_returns)
+        self._equity = max(1e-8, self._cash + self._asset_values.sum())
+        daily_return = self._equity / max(pretrade_equity, 1e-8) - 1.0
+        gross_return = float(np.dot(target_values, asset_returns) / max(pretrade_equity, 1e-8))
+        self._exposure = float(self._asset_values.sum() / self._equity)
         self._peak = max(self._peak, self._equity)
         self._turnover += turnover
-        self._exposure = new_exposure
         self._index += 1
         terminated = self._index >= self._episode_end
         info = {
             "date": str(self.prices.index[self._index].date()),
             "equity": self._equity,
-            "daily_return": net_return,
-            "gross_return": daily_return,
+            "daily_return": daily_return,
+            "gross_return": gross_return,
             "exposure": self._exposure,
             "turnover": turnover,
             "drawdown": self._equity / self._peak - 1.0,
         }
         if terminated:
             info["AMAGO_LOG_METRIC episode_return"] = self._equity - 1.0
-        return self._obs(), float(np.log1p(net_return) * 100.0), terminated, False, info
+        return self._obs(), float(np.log1p(daily_return) * 100.0), terminated, False, info
