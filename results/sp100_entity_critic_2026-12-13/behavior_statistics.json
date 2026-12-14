@@ -1,0 +1,16 @@
+{
+  "mean_exposure_pct": 61.21625079571572,
+  "std_exposure_percentage_points": 3.899755609632042,
+  "min_exposure_pct": 51.70164458851405,
+  "max_exposure_pct": 70.37087763988382,
+  "days_exposure_below_threshold_pct": {
+    "0.25": 0.0,
+    "0.5": 0.0,
+    "0.75": 100.0,
+    "0.99": 100.0
+  },
+  "mean_cash_pct": 38.78374920428428,
+  "mean_effective_holdings": 99.93378022564474,
+  "missing_price_writeoff_total_initial_equity_fraction": 0.0,
+  "mean_stock_hhi": 0.0100066350588941
+}

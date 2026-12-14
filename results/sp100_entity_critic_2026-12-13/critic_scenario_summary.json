@@ -1,0 +1,24 @@
+{
+  "evaluated_states": 25,
+  "scenarios_per_state": 7,
+  "mean_within_state_spearman_q_vs_next_session_reward": 0.2800000000000001,
+  "median_within_state_spearman_q_vs_next_session_reward": 0.3571428571428572,
+  "q_mean_by_scenario": {
+    "actor": 0.0027453705633524806,
+    "all_cash": -0.0012781647127121686,
+    "concentrated_top_momentum": 0.0011454611324006692,
+    "fully_invested_equal_weight": 0.003062110645696521,
+    "half_cash_equal_weight": 0.001999321248731576,
+    "momentum_weighted": 0.0007041540532372892,
+    "random_diversified": 0.002397608356550336
+  },
+  "next_reward_mean_by_scenario": {
+    "actor": 0.06195276700013818,
+    "all_cash": -0.031801465894738694,
+    "concentrated_top_momentum": 0.8549288793729872,
+    "fully_invested_equal_weight": 0.08754350379650877,
+    "half_cash_equal_weight": 0.047136756973251884,
+    "momentum_weighted": -0.09130134809734233,
+    "random_diversified": 0.10368261871032153
+  }
+}

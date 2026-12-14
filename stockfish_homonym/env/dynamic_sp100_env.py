@@ -284,11 +284,13 @@ class DynamicSP100Env(gym.Env):
         # Mark target holdings to next close. A missing next close forces a
         # conservative total writeoff rather than a stale-price artificial gain.
         next_values, missing_liquidations = {}, []
+        missing_writeoff_value = 0.0
         for sid, value in target_values.items():
             col = self._active_columns[sid]
             p0, p1 = current_price[col], next_price[col]
             if not np.isfinite(p0) or p0 <= 0 or not np.isfinite(p1) or p1 <= 0:
                 missing_liquidations.append(sid)
+                missing_writeoff_value += value
                 continue
             next_values[sid] = float(value * (p1 / p0))
         self._asset_values = next_values
@@ -326,6 +328,8 @@ class DynamicSP100Env(gym.Env):
             "membership_additions_json": json.dumps(additions),
             "membership_removals_json": json.dumps(removals),
             "missing_price_liquidations_json": json.dumps(missing_liquidations),
+            "missing_price_writeoff_value": missing_writeoff_value,
+            "missing_price_writeoff_pct_of_pretrade_equity": missing_writeoff_value / pretrade_equity,
         }
         if terminated:
             info["AMAGO_LOG_METRIC episode_return"] = self._equity - 1.0

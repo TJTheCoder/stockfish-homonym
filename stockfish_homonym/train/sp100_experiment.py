@@ -28,6 +28,7 @@ from stockfish_homonym.backtest import chronological_split, performance_metrics
 from stockfish_homonym.data_sp100 import load_membership_proxy, load_or_download_prices
 from stockfish_homonym.env.dynamic_sp100_env import DynamicSP100Env
 from stockfish_homonym.env.entity_encoder import EquivariantSecurityActor, SecuritySetTstepEncoder
+from stockfish_homonym.env.entity_critic import EntityAwareCritic
 
 
 OBS_KEYS = ["stock_features", "security_ids", "active_mask", "price_valid_mask", "trade_eligible_mask", "global_features"]
@@ -67,6 +68,23 @@ class TrainingTraceEnv(DynamicSP100Env):
         return obs, reward, done, truncated, info
 
 
+class CriticDiagnosticExperiment(amago.Experiment):
+    """Keep compact per-update AMAGO losses, Q/TD values, and gradient norms."""
+
+    diagnostic_rows: list[dict] = []
+
+    def train_step(self, batch, log_step: bool):
+        metrics = super().train_step(batch, log_step)
+        row = {"gradient_step": int(self.grad_update_counter), "epoch": int(self.epoch)}
+        for key, value in metrics.items():
+            if isinstance(value, torch.Tensor) and value.numel() == 1:
+                row[key] = float(value.detach().cpu())
+            elif isinstance(value, (int, float)):
+                row[key] = float(value)
+        type(self).diagnostic_rows.append(row)
+        return metrics
+
+
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--membership-cache", default="data/sp100_proxy/membership_quarterly.csv")
@@ -94,7 +112,7 @@ def make_security_token_ids(membership: pd.DataFrame, dates: pd.DatetimeIndex, t
     return {sid: i + 2 for i, sid in enumerate(sorted(known_ids))}
 
 
-def _make_experiment(args, prices, membership, split, token_ids, output):
+def _make_experiment(args, prices, membership, split, token_ids, output, *, critic_kind="original"):
     def factory(start, stop, i, cls=DynamicSP100Env):
         return lambda: AMAGOEnv(cls(
             prices, membership, train_end=split.train_end, capacity=SECURITY_CAPACITY,
@@ -119,10 +137,24 @@ def _make_experiment(args, prices, membership, split, token_ids, output):
     gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.d_model"] = 64
     gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.n_heads"] = 4
     gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.n_layers"] = 2
-    agent = cli_utils.switch_agent(
-        gin_config, "agent", reward_multiplier=1.0, gamma=0.99, tau=0.005,
-        actor_type=EquivariantSecurityActor, pass_obs_keys_to_actor=OBS_KEYS,
-    )
+    if critic_kind == "entity":
+        gin_config.update({
+            f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_security_ids": len(token_ids),
+            f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_numeric": 11,
+            f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_global": 9,
+            f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.d_model": 64,
+            f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.d_hidden": 128,
+        })
+        agent = cli_utils.switch_agent(
+            gin_config, "entity_critic", reward_multiplier=1.0, gamma=0.99, tau=0.005,
+            actor_type=EquivariantSecurityActor, critic_type=EntityAwareCritic,
+            pass_obs_keys_to_actor=OBS_KEYS,
+        )
+    else:
+        agent = cli_utils.switch_agent(
+            gin_config, "agent", reward_multiplier=1.0, gamma=0.99, tau=0.005,
+            actor_type=EquivariantSecurityActor, pass_obs_keys_to_actor=OBS_KEYS,
+        )
     exploration = cli_utils.switch_exploration(
         gin_config, "egreedy", eps_start=0.5, eps_end=0.05,
         steps_anneal=max(1000, args.epochs * args.steps_per_epoch),
@@ -130,7 +162,8 @@ def _make_experiment(args, prices, membership, split, token_ids, output):
     cli_utils.use_config(gin_config)
     output = Path(output)
     dataset = DiskTrajDataset(str(output), "amago_sp100_entity", dset_max_size=1000, dset_min_size=0)
-    return amago.Experiment(
+    experiment_cls = CriticDiagnosticExperiment if critic_kind == "entity" else amago.Experiment
+    return experiment_cls(
         run_name="amago_sp100_entity", ckpt_base_dir=str(output),
         max_seq_len=min(128, args.episode_steps), traj_save_len=args.episode_steps,
         dataset=dataset, tstep_encoder_type=tstep, traj_encoder_type=traj, agent_type=agent,
