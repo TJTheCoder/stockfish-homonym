@@ -1,0 +1,11 @@
+{
+  "episodes": 80,
+  "episode_return_pct_mean": 4.145824119430821,
+  "episode_return_pct_std": 5.261994692731716,
+  "episode_return_pct_min": -7.000880454603897,
+  "episode_return_pct_max": 13.931916635594455,
+  "training_seconds": 83.77814855499673,
+  "validation_plus_test_seconds": 14.972335914000723,
+  "peak_process_rss_gb": 3.5201492309570312,
+  "parameters": 2232140
+}

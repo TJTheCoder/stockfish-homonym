@@ -1,0 +1,11 @@
+{
+  "checkpoint_path": "artifacts/sp100_entity_amago_2026-12-13/amago_sp100_entity/ckpts/latest/policy.pt",
+  "checkpoint_loaded_for_post_training_inference_smoke_test": true,
+  "temporal_permutation_equivariance": {
+    "action_max_abs_error": 0.0014331042766571045,
+    "hidden_state_max_abs_error": 0.0,
+    "tolerance": 0.002,
+    "passed": true
+  },
+  "published_weights_file": "results/sp100_entity_amago_2026-12-13/amago_policy.pt"
+}

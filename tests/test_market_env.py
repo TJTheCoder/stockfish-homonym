@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from stockfish_homonym.data import MAGNIFICENT_7
-from stockfish_homonym.env.market_env import DailyStockEnv, project_portfolio_weights
+from stockfish_homonym.env.baseline_7d import BaselineSevenActionEnv as DailyStockEnv, project_portfolio_weights
 
 
 class PortfolioWeightsTest(unittest.TestCase):

@@ -11,13 +11,15 @@ dependencies = [
   "amago @ git+https://github.com/UT-Austin-RPL/amago.git@54c25ab",
   "numpy>=1.21,<3",
   "pandas>=2.0",
+  "requests>=2.31",
   "yfinance>=0.2.50",
   "matplotlib>=3.8",
 ]
 
 [project.scripts]
-stockfish-train = "stockfish_homonym.train.market:main"
-stockfish-run = "stockfish_homonym.train.market:main"
+stockfish-train = "stockfish_homonym.train.exposure_comparison:main"
+stockfish-run = "stockfish_homonym.train.exposure_comparison:main"
+stockfish-sp100 = "stockfish_homonym.train.sp100_experiment:main"
 
 [tool.setuptools.package-data]
 stockfish_homonym = ["configs/*.yaml"]

@@ -1,0 +1,42 @@
+{
+  "market_exposure": {
+    "mean": 0.6956243522808149,
+    "std": 0.007062509056908579,
+    "min": 0.6717682610747981,
+    "max": 0.7215169730817476,
+    "days_below_25pct": 0.0,
+    "days_below_50pct": 0.0,
+    "days_below_75pct": 100.0,
+    "days_below_99pct": 100.0
+  },
+  "stock_weights": {
+    "AAPL": {
+      "mean_weight_pct": 9.358090338220562,
+      "std_weight_pct": 0.1609612672359092
+    },
+    "MSFT": {
+      "mean_weight_pct": 9.921986899243048,
+      "std_weight_pct": 0.19673752410712145
+    },
+    "NVDA": {
+      "mean_weight_pct": 11.7422665376261,
+      "std_weight_pct": 0.3541455188614684
+    },
+    "AMZN": {
+      "mean_weight_pct": 12.363396503299303,
+      "std_weight_pct": 0.25146481696470274
+    },
+    "GOOGL": {
+      "mean_weight_pct": 9.769798274543264,
+      "std_weight_pct": 0.24196534001820202
+    },
+    "META": {
+      "mean_weight_pct": 7.40306397473785,
+      "std_weight_pct": 0.21266279406847421
+    },
+    "TSLA": {
+      "mean_weight_pct": 9.003832700411332,
+      "std_weight_pct": 0.3102887334477274
+    }
+  }
+}

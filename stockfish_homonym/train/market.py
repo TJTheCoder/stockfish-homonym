@@ -9,6 +9,7 @@ import warnings
 from pathlib import Path
 
 import amago
+import gin
 import numpy as np
 import pandas as pd
 import torch
@@ -16,6 +17,7 @@ from amago import cli_utils
 from amago.nets.transformer import VanillaAttention
 from amago.envs import AMAGOEnv
 from amago.loading import DiskTrajDataset
+from amago.envs.exploration import EpsilonGreedy, register_exploration
 
 from stockfish_homonym.backtest import (
     benchmark_spy,
@@ -27,6 +29,74 @@ from stockfish_homonym.backtest import (
 )
 from stockfish_homonym.data import DEFAULT_SYMBOLS, MAGNIFICENT_7, load_prices
 from stockfish_homonym.env.market_env import DailyStockEnv
+from stockfish_homonym.env.baseline_7d import BaselineSevenActionEnv
+
+
+@register_exploration("audit_egreedy")
+@gin.configurable
+class AuditEpsilonGreedy(EpsilonGreedy):
+    """Same epsilon-greedy exploration as AMAGO, with action trace collection."""
+
+    trace_rows: list[dict] = []
+    next_actor_id = 0
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.audit_actor_id = type(self).next_actor_id
+        type(self).next_actor_id += 1
+
+    def action(self, action: np.ndarray) -> np.ndarray:
+        raw = np.asarray(action, dtype=np.float32)
+        explored = super().action(action)
+        explored_batch = np.asarray(explored, dtype=np.float32)
+        raw_batch = raw[np.newaxis, :] if raw.ndim == 1 else raw
+        out_batch = explored_batch[np.newaxis, :] if explored_batch.ndim == 1 else explored_batch
+        for actor, (policy_action, noisy_action) in enumerate(zip(raw_batch, out_batch)):
+            self.trace_rows.append({
+                "global_step": int(self.global_step),
+                "actor": int(self.audit_actor_id + actor),
+                "policy_exposure_normalized": float(policy_action[0]),
+                "policy_exposure_box": float(np.clip((policy_action[0] + 1.0) / 2.0, 0.0, 1.0)),
+                "explored_exposure_normalized": float(noisy_action[0]),
+                "explored_exposure_box": float(np.clip((noisy_action[0] + 1.0) / 2.0, 0.0, 1.0)),
+                **{f"policy_action_{i}_normalized": float(v) for i, v in enumerate(policy_action)},
+                **{f"explored_action_{i}_normalized": float(v) for i, v in enumerate(noisy_action)},
+                **{f"explored_action_{i}_box": float(np.clip((v + 1.0) / 2.0, 0.0, 1.0)) for i, v in enumerate(noisy_action)},
+            })
+        return explored
+
+
+class TrainingAuditStockEnv(DailyStockEnv):
+    """8D training environment that records realized training episode results."""
+
+    episode_rows: list[dict] = []
+    step_rows: list[dict] = []
+
+    def reset(self, *args, **kwargs):
+        obs, info = super().reset(*args, **kwargs)
+        self._audit_start = info["date"]
+        self._audit_reward = 0.0
+        self._audit_steps = 0
+        return obs, info
+
+    def step(self, action):
+        obs, reward, terminated, truncated, info = super().step(action)
+        self._audit_reward += float(reward)
+        self._audit_steps += 1
+        row = dict(info)
+        row["reward"] = float(reward)
+        row["step"] = self._audit_steps
+        type(self).step_rows.append(row)
+        if terminated or truncated:
+            type(self).episode_rows.append({
+                "start_date": self._audit_start,
+                "end_date": info["date"],
+                "steps": self._audit_steps,
+                "summed_log_reward": self._audit_reward,
+                "total_return_pct": (float(info["equity"]) - 1.0) * 100.0,
+                "final_equity": float(info["equity"]),
+            })
+        return obs, reward, terminated, truncated, info
 
 
 def parse_args():
@@ -50,11 +120,11 @@ def parse_args():
 class PolicyRunner:
     """Run a loaded AMAGO policy through AMAGO's official environment adapter."""
 
-    def __init__(self, policy, device):
+    def __init__(self, policy, device, action_dim: int = 8):
         self.policy = policy
         self.device = device
         self.hidden = policy.init_hidden_state(1, device)
-        self.last_action = np.zeros((1, len(MAGNIFICENT_7)), dtype=np.float32)
+        self.last_action = np.zeros((1, action_dim), dtype=np.float32)
         self.last_reward = 0.0
         self.time_idx = 0
 
@@ -79,13 +149,14 @@ class PolicyRunner:
         self.last_reward = float(reward)
 
 
-def policy_test_backtest(experiment, prices, symbols, start, stop, fee_bps):
+def policy_test_backtest(experiment, prices, symbols, start, stop, fee_bps, action_env_cls=DailyStockEnv):
     model = experiment.accelerator.unwrap_model(experiment.policy)
     model.eval()
-    runner = PolicyRunner(model, experiment.DEVICE)
+    action_dim = 8 if issubclass(action_env_cls, DailyStockEnv) else 7
+    runner = PolicyRunner(model, experiment.DEVICE, action_dim=action_dim)
     env = AMAGOEnv(
-        DailyStockEnv(prices, symbols=symbols, start_index=start, stop_index=stop,
-                      episode_steps=stop - start, fee_bps=fee_bps),
+        action_env_cls(prices, symbols=symbols, start_index=start, stop_index=stop,
+                       episode_steps=stop - start, fee_bps=fee_bps),
         env_name="DailyStocksTest",
     )
     timestep, _ = env.reset(seed=7, options={"start_index": start})
@@ -97,16 +168,21 @@ def policy_test_backtest(experiment, prices, symbols, start, stop, fee_bps):
         action = runner(obs)
         timestep, reward, terminated, truncated, info = env.step(np.asarray(action, dtype=np.float32))
         runner.record(action, float(np.asarray(reward).reshape(-1)[0]))
-        rows.append(info)
+        row = dict(info)
+        for i, raw_value in enumerate(np.asarray(action).reshape(-1)):
+            row[f"agent_action_{i}_raw_normalized"] = float(raw_value)
+            row[f"agent_action_{i}_box"] = float(np.clip((raw_value + 1.0) / 2.0, 0.0, 1.0))
+        rows.append(row)
         done = bool(np.asarray(terminated).reshape(-1)[0] or np.asarray(truncated).reshape(-1)[0])
     env.close()
     return pd.DataFrame(rows).set_index("date")
 
 
-def _make_experiment(args, prices, split, symbols):
+def _make_experiment(args, prices, split, symbols, *, output=None, action_env_cls=DailyStockEnv, run_name="amago_daily_stocks"):
+    output = Path(output or args.output)
     train_env = [
         lambda i=i: AMAGOEnv(
-            DailyStockEnv(prices, symbols=symbols, start_index=0,
+            action_env_cls(prices, symbols=symbols, start_index=0,
                           stop_index=split.train_end, episode_steps=args.episode_steps,
                           fee_bps=args.fee_bps, seed=args.seed + i),
             env_name="DailyStocksTrain",
@@ -115,7 +191,7 @@ def _make_experiment(args, prices, split, symbols):
     ]
     val_env = [
         lambda i=i: AMAGOEnv(
-            DailyStockEnv(prices, symbols=symbols, start_index=split.train_end,
+            action_env_cls(prices, symbols=symbols, start_index=split.train_end,
                           stop_index=split.validation_end,
                           episode_steps=min(args.episode_steps, split.validation_end - split.train_end),
                           fee_bps=args.fee_bps, seed=args.seed + 10_000 + i),
@@ -130,12 +206,12 @@ def _make_experiment(args, prices, split, symbols):
     # this workflow installable and runnable on a free CPU-only setup.
     gin_config["amago.nets.traj_encoders.TformerTrajEncoder.attention_type"] = VanillaAttention
     agent = cli_utils.switch_agent(gin_config, "agent", reward_multiplier=1.0, gamma=0.99, tau=0.005)
-    exploration = cli_utils.switch_exploration(gin_config, "egreedy", eps_start=0.5, eps_end=0.05, steps_anneal=max(1000, args.epochs * args.steps_per_epoch))
+    exploration_name = "audit_egreedy" if issubclass(action_env_cls, DailyStockEnv) else "egreedy"
+    exploration = cli_utils.switch_exploration(gin_config, exploration_name, eps_start=0.5, eps_end=0.05, steps_anneal=max(1000, args.epochs * args.steps_per_epoch))
     cli_utils.use_config(gin_config)
-    output = Path(args.output)
     dataset = DiskTrajDataset(str(output), "amago_daily_stocks", dset_max_size=1000, dset_min_size=0)
     return amago.Experiment(
-        run_name="amago_daily_stocks",
+        run_name=run_name,
         ckpt_base_dir=str(output),
         max_seq_len=min(128, args.episode_steps),
         traj_save_len=args.episode_steps,
@@ -165,58 +241,8 @@ def _make_experiment(args, prices, split, symbols):
 
 
 def main():
-    args = parse_args()
-    warnings.filterwarnings("ignore", category=UserWarning, module="gymnasium.core", message=r".*env\.env_name.*deprecated.*")
-    random.seed(args.seed)
-    np.random.seed(args.seed)
-    torch.manual_seed(args.seed)
-    torch.set_float32_matmul_precision("high")
-    prices = load_prices(args.data, DEFAULT_SYMBOLS, args.start, args.end, args.refresh_data)
-    split = chronological_split(len(prices))
-    symbols = MAGNIFICENT_7
-    print(f"Data: {len(prices):,} daily bars, {prices.index[0].date()} to {prices.index[-1].date()}, {', '.join(symbols)} + SPY")
-    print(f"Chronological split: train through {prices.index[split.train_end - 1].date()}, validation through {prices.index[split.validation_end - 1].date()}, final test {prices.index[split.validation_end].date()} to {prices.index[-1].date()}")
-    output = Path(args.output)
-    output.mkdir(parents=True, exist_ok=True)
-    experiment = _make_experiment(args, prices, split, symbols)
-    started = False
-    try:
-        experiment.start()
-        started = True
-        if args.evaluate_only:
-            checkpoint = output / "amago_daily_stocks" / "ckpts" / "latest" / "policy.pt"
-            if not checkpoint.exists():
-                raise FileNotFoundError(f"No latest AMAGO policy at {checkpoint}; run training first.")
-            experiment.load_checkpoint_from_path(str(checkpoint), is_accelerate_state=False)
-        else:
-            experiment.learn()
-        learned = policy_test_backtest(experiment, prices, symbols, split.validation_end, split.test_end - 1, args.fee_bps)
-    finally:
-        if started:
-            if hasattr(experiment.accelerator, "end_training"):
-                experiment.accelerator.end_training()
-    start = split.validation_end
-    stop = split.test_end - 1
-    benchmarks = {
-        "AMAGO": learned,
-        "EqualWeightBuyHold": buy_and_hold(prices, symbols, start, stop, args.fee_bps),
-        "DailyRebalancedEqualWeight": run_target_exposures(
-            prices, symbols, start, stop, np.ones(stop - start), args.fee_bps
-        ),
-        "SPYBuyHold": benchmark_spy(prices, start, stop, args.fee_bps),
-        "SPY200DayTrend": spy_trend_filter(prices, symbols, start, stop, args.fee_bps),
-        "Cash": pd.DataFrame({"equity": 1.0, "daily_return": 0.0, "turnover": 0.0, "drawdown": 0.0}, index=learned.index),
-    }
-    learned.to_csv(output / "amago_test_equity.csv")
-    metrics = {name: performance_metrics(frame) for name, frame in benchmarks.items()}
-    pd.DataFrame(metrics).T.to_csv(output / "metrics.csv")
-    (output / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
-    report = ["# Daily stock backtest", "", f"Test period: {learned.index[0]} through {learned.index[-1]} ({len(learned):,} daily returns).", "", "| Strategy | Total return | CAGR | Volatility | Sharpe | Max drawdown | Annual turnover |", "|---|---:|---:|---:|---:|---:|---:|"]
-    for name, values in metrics.items():
-        report.append(f"| {name} | {values['total_return_pct']:.2f}% | {values['cagr_pct']:.2f}% | {values['annual_volatility_pct']:.2f}% | {values['sharpe']:.2f} | {values['max_drawdown_pct']:.2f}% | {values['annual_turnover']:.2f}x |")
-    (output / "report.md").write_text("\n".join(report) + "\n", encoding="utf-8")
-    print("\n".join(report))
-    print(f"Artifacts: {output.resolve()}")
+    from stockfish_homonym.train.exposure_comparison import main as controlled_experiment_main
+    controlled_experiment_main()
 
 
 if __name__ == "__main__":

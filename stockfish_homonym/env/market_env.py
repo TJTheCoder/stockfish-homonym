@@ -8,25 +8,45 @@ import pandas as pd
 from gymnasium import spaces
 
 
-def project_portfolio_weights(action: np.ndarray, n_stocks: int = 7) -> np.ndarray:
-    """Clip raw stock fractions and proportionally scale them to a unit budget."""
-    allocations = np.asarray(action, dtype=np.float64)
-    if allocations.shape != (n_stocks,):
-        raise ValueError(f"Expected {n_stocks} stock allocations, got shape {allocations.shape}")
-    if not np.isfinite(allocations).all():
-        raise ValueError("Stock allocations must be finite")
-    allocations = np.clip(allocations, 0.0, 1.0)
-    weights = allocations / max(1.0, float(allocations.sum()))
-    if float(weights.sum()) > 1.0:
-        weights *= 1.0 - 1e-12
-    return weights
+def decode_exposure_preferences(
+    action: np.ndarray, n_stocks: int = 7
+) -> tuple[float, np.ndarray, float]:
+    """Convert exposure plus relative preferences into stock and cash weights."""
+    values = np.asarray(action, dtype=np.float64)
+    expected = n_stocks + 1
+    if values.shape != (expected,):
+        raise ValueError(f"Expected {expected} action values, got shape {values.shape}")
+    if not np.isfinite(values).all():
+        raise ValueError("Actions must be finite")
+    values = np.clip(values, 0.0, 1.0)
+    exposure = float(values[0])
+    preferences = values[1:]
+    total = float(preferences.sum(dtype=np.float64))
+    if total < 1e-8 or exposure == 0.0:
+        weights = np.zeros(n_stocks, dtype=np.float64)
+    else:
+        weights = exposure * preferences / total
+        # Protect the simplex invariant against summation roundoff.
+        weight_sum = float(weights.sum(dtype=np.float64))
+        if weight_sum > exposure:
+            weights *= exposure / weight_sum
+    weights = np.maximum(weights, 0.0)
+    weight_sum = float(weights.sum(dtype=np.float64))
+    if weight_sum > 1.0:
+        weights *= 1.0 / weight_sum
+        weight_sum = float(weights.sum(dtype=np.float64))
+    cash = max(0.0, 1.0 - weight_sum)
+    # Make the represented stock and cash portfolio sum to one exactly within float64.
+    cash += 1.0 - (weight_sum + cash)
+    return exposure, weights, cash
 
 
 class DailyStockEnv(gym.Env):
     """Long-only, multi-stock portfolio with residual wealth held as cash.
 
-    Actions are per-stock target fractions. A decision after close[t] determines
-    holdings for t→t+1, after proportional budget projection and trading costs.
+    Actions contain total exposure followed by relative stock preferences. A
+    decision after close[t] determines holdings for t→t+1, after mapping to the
+    long-only portfolio simplex and applying transaction costs.
     """
 
     metadata = {"render_modes": []}
@@ -60,9 +80,7 @@ class DailyStockEnv(gym.Env):
         if self.episode_steps < 2:
             raise ValueError("Market split is too short for an episode")
 
-        self.action_space = spaces.Box(
-            low=0.0, high=1.0, shape=(self.n_stocks,), dtype=np.float32
-        )
+        self.action_space = spaces.Box(low=0.0, high=1.0, shape=(self.n_stocks + 1,), dtype=np.float32)
         # Per-stock market features, four SPY features, four portfolio features,
         # and current per-stock weights (needed to observe trading costs/turnover).
         obs_dim = self.n_stocks * 8 + 4 + 4 + self.n_stocks
@@ -140,7 +158,9 @@ class DailyStockEnv(gym.Env):
         return self._obs(), {"date": str(self.prices.index[self._index].date())}
 
     def step(self, action):
-        weights = project_portfolio_weights(action, n_stocks=self.n_stocks)
+        requested_exposure, weights, target_cash_weight = decode_exposure_preferences(
+            action, n_stocks=self.n_stocks
+        )
         prev = self.prices.iloc[self._index][list(self.symbols)].to_numpy()
         curr = self.prices.iloc[self._index + 1][list(self.symbols)].to_numpy()
         asset_returns = curr / prev - 1.0
@@ -181,11 +201,17 @@ class DailyStockEnv(gym.Env):
             "daily_return": daily_return,
             "gross_return": gross_return,
             "exposure": self._exposure,
+            "requested_exposure": requested_exposure,
+            "target_exposure": float(weights.sum()),
+            "target_cash_weight": target_cash_weight,
             "cash_weight": max(0.0, self._cash / self._equity),
             "turnover": turnover,
             "drawdown": self._equity / self._peak - 1.0,
         }
-        for ticker, target_weight, actual_weight in zip(self.symbols, weights, actual_weights):
+        for ticker, preference, target_weight, actual_weight in zip(
+            self.symbols, np.clip(np.asarray(action, dtype=np.float64)[1:], 0.0, 1.0), weights, actual_weights
+        ):
+            info[f"preference_{ticker}"] = float(preference)
             info[f"target_weight_{ticker}"] = float(target_weight)
             info[f"weight_{ticker}"] = float(actual_weight)
         if terminated:

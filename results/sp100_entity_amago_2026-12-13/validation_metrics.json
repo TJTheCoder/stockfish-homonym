@@ -1,0 +1,22 @@
+{
+  "total_return_pct": 21.75389565442898,
+  "cagr_pct": 6.818347233352928,
+  "annual_volatility_pct": 9.237221465975988,
+  "sharpe": 0.7602872159580096,
+  "max_drawdown_pct": -12.25786275530954,
+  "annual_turnover": 3.255781692306122,
+  "observations": 752.0,
+  "mean_cash_pct": 42.321581302489165,
+  "mean_active_stocks": 101.0,
+  "mean_stock_hhi": 0.01003863459331699,
+  "mean_effective_stocks": 99.61736104479206,
+  "total_transaction_cost": 0.005412068327339467,
+  "mean_exposure": 0.5767841869751084,
+  "exposure_std": 0.01722574168477477,
+  "min_exposure": 0.511940414641386,
+  "max_exposure": 0.6121437181253623,
+  "days_below_25pct": 0.0,
+  "days_below_50pct": 0.0,
+  "days_below_75pct": 100.0,
+  "days_below_99pct": 100.0
+}

@@ -1,0 +1,37 @@
+{
+  "training_environment_box_exposure_coordinate_including_exploration": {
+    "count": 20160,
+    "mean": 0.4875879385286853,
+    "std": 0.18351748198253215,
+    "min": 0.0,
+    "max": 1.0
+  },
+  "validation_raw_amago_tanh_coordinate": {
+    "count": 752,
+    "mean": -0.05638763465527092,
+    "std": 0.0675973430412439,
+    "min": -0.18878178298473358,
+    "max": 0.19451424479484558
+  },
+  "validation_box_exposure_preference": {
+    "count": 752,
+    "mean": 0.4718061829818056,
+    "std": 0.03379867200978253,
+    "min": 0.4056091010570526,
+    "max": 0.597257137298584
+  },
+  "test_raw_amago_tanh_coordinate": {
+    "count": 752,
+    "mean": -0.07250621954854262,
+    "std": 0.06923779174383983,
+    "min": -0.1810629516839981,
+    "max": 0.20882290601730347
+  },
+  "test_box_exposure_preference": {
+    "count": 752,
+    "mean": 0.46374689058420504,
+    "std": 0.03461889612395564,
+    "min": 0.40946853160858154,
+    "max": 0.6044114828109741
+  }
+}

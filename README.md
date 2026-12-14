@@ -1,12 +1,12 @@
 # Stockfish Homonym
 
-Stockfish Homonym is a **daily stock portfolio research and backtesting project**. AMAGO 3.4.0 trains a sequence-model policy on free, split- and dividend-adjusted daily price history. The learned policy is evaluated on a later, untouched date range and compared with fixed-share equal-weight buy-and-hold, a daily-rebalanced equal-weight basket, SPY buy-and-hold, and cash.
+Stockfish Homonym is a **daily stock portfolio research and backtesting project**. AMAGO 3.4.0 trains sequence-model policies on free, split- and dividend-adjusted daily prices. It now includes both the preserved Magnificent Seven exposure experiment and a dynamic-universe S&P 100 proxy experiment.
 
 ## What changed
 
 The original project trained a recurrent agent in a hand-built C++ market simulator. Its task was to buy a fixed number of shares over a short episode and compete with TWAP on execution shortfall. It did not read historical prices or choose a long-term stock portfolio. The vendored learning code was based on an older AMAGO snapshot and the `~/amago` checkout was not installed in the project environment.
 
-The universe is the Magnificent Seven: AAPL, MSFT, NVDA, AMZN, GOOGL, META, and TSLA. SPY supplies market features and a broad-market reference. AMAGO returns one continuous allocation per stock in `Box(low=0, high=1, shape=(7,))`. The environment applies `weights = action / max(1, action.sum())`: allocations totaling at most 100% stay unchanged, while larger totals are scaled proportionally to 100%. The remainder is cash. After each close-time decision, the policy earns the next day's adjusted-close returns. All stock trades incur the configurable transaction cost (default 5 basis points per dollar traded). Observations include backward-looking momentum, volatility, trend, market conditions, cash, exposure, drawdown, and current per-stock weights.
+The preserved Magnificent Seven experiment uses AAPL, MSFT, NVDA, AMZN, GOOGL, META, and TSLA, with an eight-dimensional action: total exposure plus seven relative stock preferences. See the original M7 reports and the controlled exposure comparison below.
 
 The data is split chronologically: first 60% for AMAGO training, next 20% for validation, and final 20% for the reported test. Feature windows only look backward. The final test interval is replayed once as a contiguous period, so metrics include all available unseen test dates. Episodes sample contiguous windows from the training split. No leverage, short selling, margin, or live order routing is implemented.
 
@@ -24,35 +24,53 @@ pip install -e .
 
 The AMAGO dependency is pinned to the upstream source revision used for this rework (`UT-Austin-RPL/amago` commit `54c25ab`, AMAGO 3.4.0). There is no paid data, tracking service, or GPU requirement. Training defaults to CPU-compatible settings and does not log to Weights & Biases.
 
-## Run the full experiment
+## Run the controlled exposure experiment
 
 ```bash
 stockfish-run
 ```
 
-The command downloads/caches daily adjusted prices from 2010 onward, trains AMAGO, backtests the final 20% of dates, and writes:
+The command downloads/caches daily adjusted prices from 2010 onward, trains a fresh 8D policy with the original training budget and seed, replays the existing 7D checkpoint, and compares both on the same test range. It writes to new isolated run folders so prior results are retained:
 
 - `data/daily_adjusted_close.csv` — downloaded price cache
-- `artifacts/magnificent7_amago/report.md` — benchmark comparison
-- `artifacts/magnificent7_amago/metrics.csv` and `metrics.json` — performance metrics
-- `artifacts/magnificent7_amago/amago_test_equity.csv` — daily AMAGO test equity, returns, per-stock weights, and turnover
-- `artifacts/magnificent7_amago/amago_daily_stocks/` — AMAGO checkpoints and replay buffer
+- `artifacts/magnificent7_exposure8_2026-12-13/` — new AMAGO checkpoint and replay buffer
+- `results/magnificent7_exposure8_2026-12-13/report.md` — controlled comparison and behavior statistics
+- `results/magnificent7_exposure8_2026-12-13/` — metrics, daily action traces, training/validation performance, and plots
 
 Useful overrides:
 
 ```bash
 stockfish-run --epochs 8 --actors 2 --refresh-data
 stockfish-run --start 2012-01-01 --end 2026-01-01 --episode-steps 252
-stockfish-run --evaluate-only  # rerun the test using the most recent saved checkpoint
+python -m unittest discover -s tests -v
 ```
 
 The first run may take several minutes on CPU. The dataset must have at least 1,000 synchronized daily observations. A cached download can be reused with the default command.
 
+## Run the dynamic-universe S&P 100 proxy experiment
+
+```bash
+python -m stockfish_homonym.train.sp100_experiment
+```
+
+This experiment uses a 128-slot observation and a 129-dimensional cash-plus-stock action. Shared per-stock encoders and action heads preserve permutation equivariance; identity IDs track issuers and share classes across ticker changes, and masks distinguish padding, active names, valid prices, and trade eligibility. The market representation feeds AMAGO's temporal Transformer. The cash-first hierarchical decoder produces long-only weights summing to one. Point-in-time security values and membership-driven liquidations are tracked by stable security IDs, with 5 basis-point costs on actual trades.
+
+The free historical membership source reconstructs quarterly S&P 100 rosters from SEC-filed OEF ETF holdings. It is **not official point-in-time S&P 100 constituent history** and has missing snapshots and approximate effective dates. The report labels this as a proxy, delays each roster until its recorded public date, and records incomplete Yahoo price coverage. OEF is used as an ETF proxy for the capitalization-weighted S&P 100, not as an index series.
+
+The default run uses the 20-epoch, 4-actor, 252-steps-per-actor, 16-batch budget and seed 7. It writes new files without replacing the previous M7 experiments:
+
+- `data/sp100_proxy/` — membership cache, ticker prices, and stable-ID price panel
+- `artifacts/sp100_entity_amago_2026-12-13/` — AMAGO checkpoint and replay buffer
+- `results/sp100_entity_amago_2026-12-13/report.md` — protocol, metrics, behavior, and limitations
+- `results/sp100_entity_amago_2026-12-13/` — daily actions, benchmark curves, metrics, training traces, and plots
+
+The historical test interval has already been used by earlier work and is a development comparison, not a fresh independent holdout. The trained policy was lower-return than the simple portfolio and ETF benchmarks in this run; it should not be treated as having found an investment edge.
+
 ## Reported metrics
 
-Total return, CAGR, annualized daily-return volatility, annualized Sharpe ratio, maximum drawdown, annualized turnover, and observation count are written for AMAGO, fixed-share equal-weight buy-and-hold, daily-rebalanced equal-weight, SPY buy-and-hold, an SPY 200-day trend filter, and cash. Buy-and-hold buys equal dollar amounts once and holds fixed shares. The rebalanced baseline and trend filter reset the stock sleeve to equal weights each day; AMAGO chooses the seven weights independently subject to the total budget. Costs apply to all stock trades. Cash earns zero. Metrics are descriptive backtest results, not evidence of expected future returns.
+Total return, CAGR, annualized daily-return volatility, annualized Sharpe ratio, maximum drawdown, annualized turnover, and observation count are reported for both AMAGO policies, fixed-share equal-weight buy-and-hold, daily-rebalanced equal-weight, SPY buy-and-hold, an SPY 200-day trend filter, and cash. Exposure and per-stock allocation distributions are included for the 8D policy. The original 7D environment and checkpoint are preserved as a development baseline. The shared test dates were already examined in the 7D experiment, so this controlled comparison is not a fresh independent test. Cash earns zero. Metrics are descriptive backtest results, not evidence of expected future returns.
 
-The [December 2026 Magnificent Seven report](results/magnificent7_backtest_2026-12-13.md) records a completed 20-epoch AMAGO run with the bounded Box allocation action and a 732-return held-out backtest. The earlier [five-stock report](results/backtest_2026-12-13.md) documents the first version of the project.
+The [December 2026 seven-action Magnificent Seven report](results/magnificent7_backtest_2026-12-13.md) records the preserved baseline experiment. The controlled exposure experiment writes its report and outputs to the separate `results/magnificent7_exposure8_2026-12-13/` folder.
 
 ## Scope and limitations
 

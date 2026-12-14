@@ -1,0 +1,30 @@
+{
+  "training_episodes": {
+    "completed_episodes": 80,
+    "total_return_pct_mean": 21.65606066400627,
+    "total_return_pct_std": 16.766382736634725,
+    "total_return_pct_min": -9.195827487427156,
+    "total_return_pct_max": 64.7615034403193,
+    "summed_log_reward_mean": 18.685269133218235
+  },
+  "validation": {
+    "AMAGO8": {
+      "total_return_pct": 43.69119424764505,
+      "cagr_pct": 13.291484156463973,
+      "annual_volatility_pct": 22.4472976676243,
+      "sharpe": 0.6681395662806585,
+      "max_drawdown_pct": -36.31533935207537,
+      "annual_turnover": 2.6276089523053754,
+      "observations": 732.0
+    },
+    "AMAGO7Baseline": {
+      "total_return_pct": 67.0221282575283,
+      "cagr_pct": 19.31435370142345,
+      "annual_volatility_pct": 31.859522676191048,
+      "sharpe": 0.7135094446431076,
+      "max_drawdown_pct": -47.31840562115685,
+      "annual_turnover": 3.7825006242638697,
+      "observations": 732.0
+    }
+  }
+}
