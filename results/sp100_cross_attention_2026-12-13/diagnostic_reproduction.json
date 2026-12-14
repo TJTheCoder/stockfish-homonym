@@ -1,0 +1,10 @@
+{
+  "purpose": "logging-only reproduction to capture AMAGO update diagnostics omitted by the original attention run",
+  "configuration": "same seed 7, architecture, data, splits, and 20-epoch training budget",
+  "primary_run_total_return_pct": 25.73691981371433,
+  "diagnostic_reproduction_total_return_pct": 25.72820427855751,
+  "absolute_return_difference_percentage_points": -0.008715535156820664,
+  "diagnostic_update_rows": 320,
+  "policy_checkpoint_used_for_primary_evaluation": "results/sp100_cross_attention_2026-12-13/amago_policy.pt",
+  "diagnostic_reproduction_checkpoint": "temporary rerun; not substituted for the primary policy checkpoint"
+}

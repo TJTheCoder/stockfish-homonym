@@ -1,0 +1,40 @@
+{
+  "experiment": "cross-sectional multi-head self-attention",
+  "amago_version": "3.4.0",
+  "seed": 7,
+  "training": {
+    "epochs": 20,
+    "actors": 4,
+    "steps_per_actor_per_epoch": 252,
+    "training_batches_per_epoch": 16,
+    "base_transaction_cost_bps": 5
+  },
+  "entity_encoder": {
+    "d_model": 64,
+    "attention_heads": 4,
+    "attention_layers": 2,
+    "feedforward_dimension": 128,
+    "dropout": 0.0,
+    "cross_attention": true,
+    "stock_slot_embeddings": false,
+    "attention_eligibility": "active securities; active untradeable securities remain available as context; padded slots are masked",
+    "market_summary": "learned-query masked pooling over contextualized stock tokens"
+  },
+  "universe": {
+    "slots": 128,
+    "security_count": 100,
+    "membership": "dynamic SEC OEF holdings-derived S&P 100 proxy"
+  },
+  "control": {
+    "baseline": "previous entity-aware critic experiment, cross_attention=false",
+    "primary_variable": "cross-sectional self-attention in timestep, actor and entity critic encoders",
+    "preserved": [
+      "cached data and chronological splits",
+      "numerical observations",
+      "reward and hierarchical portfolio decoder",
+      "transaction costs",
+      "AMAGO temporal Transformer",
+      "exploration, optimizer and training budget"
+    ]
+  }
+}

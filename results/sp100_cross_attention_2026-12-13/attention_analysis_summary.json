@@ -1,0 +1,28 @@
+{
+  "parameter_count": 2265356,
+  "loaded_temporal_policy_permutation_allocation_check": {
+    "cash_weight_abs_error": 1.039871555530425e-08,
+    "max_security_allocation_abs_error": 4.5807716734375115e-10,
+    "passed": true
+  },
+  "attention": {
+    "sampled_states": 21,
+    "attention_layers": 2,
+    "heads_per_layer": 4,
+    "mean_normalized_entropy": 0.9849753727414017,
+    "mean_top5_attention_mass": 0.09642833839392378,
+    "mean_self_attention_mass": 0.009997102290591491,
+    "mean_pairwise_head_js_nats": 0.034783789725412455,
+    "mean_same_sector_nonself_mass": 0.020775539308613717,
+    "mean_cross_sector_nonself_mass": 0.979224464723042,
+    "uniform_attention_expected_same_sector_mass": 0.020678925035360677
+  },
+  "inference_latency": {
+    "mean_ms": 13.29886155000016,
+    "median_ms": 12.205291499981286,
+    "p95_ms": 24.746737950056286,
+    "calls": 60
+  },
+  "scaling_rows": 12,
+  "sector_metadata": "quarterly OEF holdings membership sector field; post-hoc only"
+}

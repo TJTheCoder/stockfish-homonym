@@ -128,6 +128,7 @@ def _make_experiment(args, prices, membership, split, token_ids, output, *, crit
     tstep = cli_utils.switch_tstep_encoder(
         gin_config, "security_set", n_security_ids=len(token_ids), n_numeric=11,
         n_global=9, d_model=64, n_heads=4, n_layers=2, extra_emb_dim=16, dropout=0.0,
+        d_ff=128, cross_attention=(critic_kind == "entity_attention"),
     )
     traj = cli_utils.switch_traj_encoder(gin_config, "transformer", memory_size=128, layers=2, pos_emb="rope")
     gin_config["amago.nets.traj_encoders.TformerTrajEncoder.attention_type"] = VanillaAttention
@@ -137,12 +138,19 @@ def _make_experiment(args, prices, membership, split, token_ids, output, *, crit
     gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.d_model"] = 64
     gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.n_heads"] = 4
     gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.n_layers"] = 2
-    if critic_kind == "entity":
+    gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.d_ff"] = 128
+    gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.cross_attention"] = critic_kind == "entity_attention"
+    if critic_kind in {"entity", "entity_attention"}:
+        cross_attention = critic_kind == "entity_attention"
         gin_config.update({
             f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_security_ids": len(token_ids),
             f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_numeric": 11,
             f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_global": 9,
             f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.d_model": 64,
+            f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_heads": 4,
+            f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_layers": 2,
+            f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.d_ff": 128,
+            f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.cross_attention": cross_attention,
             f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.d_hidden": 128,
         })
         agent = cli_utils.switch_agent(
@@ -162,7 +170,10 @@ def _make_experiment(args, prices, membership, split, token_ids, output, *, crit
     cli_utils.use_config(gin_config)
     output = Path(output)
     dataset = DiskTrajDataset(str(output), "amago_sp100_entity", dset_max_size=1000, dset_min_size=0)
-    experiment_cls = CriticDiagnosticExperiment if critic_kind == "entity" else amago.Experiment
+    # Keep the thin update-metric hook enabled for both the pooled baseline and
+    # attention variants. It only records the metrics returned by AMAGO's own
+    # train_step and does not alter the optimization path.
+    experiment_cls = CriticDiagnosticExperiment
     return experiment_cls(
         run_name="amago_sp100_entity", ckpt_base_dir=str(output),
         max_seq_len=min(128, args.episode_steps), traj_save_len=args.episode_steps,

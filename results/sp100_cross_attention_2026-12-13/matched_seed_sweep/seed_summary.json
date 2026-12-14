@@ -1,0 +1,24 @@
+{
+  "Cross-sectional attention actor + critic": {
+    "seed_count": 5,
+    "mean_total_return_pct": 26.605137964053675,
+    "std_total_return_pct": 4.743423264109274,
+    "mean_sharpe": 1.1421011895899262,
+    "std_sharpe": 0.01995782971225062,
+    "mean_exact_exposure_selection_delta_pp": 0.03492043749023495,
+    "std_exact_exposure_selection_delta_pp": 0.06994224815662715,
+    "mean_exposure_pct": 54.999510248435634,
+    "mean_annual_turnover": 4.9357326636988095
+  },
+  "Entity-aware critic AMAGO": {
+    "seed_count": 5,
+    "mean_total_return_pct": 25.599128765065824,
+    "std_total_return_pct": 4.641850252363721,
+    "mean_sharpe": 1.1180467633564375,
+    "std_sharpe": 0.016677565852326708,
+    "mean_exact_exposure_selection_delta_pp": 0.014498919892228202,
+    "std_exact_exposure_selection_delta_pp": 0.03896526484415147,
+    "mean_exposure_pct": 52.21745746576556,
+    "mean_annual_turnover": 6.022232095334978
+  }
+}

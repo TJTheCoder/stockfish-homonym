@@ -1,0 +1,13 @@
+security_count,encoder,median_forward_latency_ms,peak_cuda_allocated_bytes
+32,masked_query_pool_baseline,0.6308607737223307,19482112
+32,cross_sectional_attention,1.3168469746907552,19809280
+64,masked_query_pool_baseline,0.610696538289388,19525120
+64,cross_sectional_attention,1.5391551971435546,19975168
+100,masked_query_pool_baseline,0.6269077301025391,19574272
+100,cross_sectional_attention,1.4478015899658203,20241408
+128,masked_query_pool_baseline,0.6325077056884766,19611136
+128,cross_sectional_attention,1.5598336537679036,20503552
+256,masked_query_pool_baseline,0.6284800211588542,19785728
+256,cross_sectional_attention,1.3118976593017577,22348288
+512,masked_query_pool_baseline,0.5579786936442057,20134912
+512,cross_sectional_attention,1.3501482645670573,29183488

@@ -15,12 +15,54 @@ from amago.nets import actor_critic, tstep_encoders
 from amago.nets.policy_dists import PolicyOutput, TanhGaussian
 
 
-class EntitySetEncoder(nn.Module):
-    """Shared stock token encoder plus unpositioned masked attention pooling.
+class CrossSectionalSelfAttention(nn.Module):
+    """Pre-norm masked self-attention/FFN block over one timestep's securities."""
 
-    The learned market token provides a fixed-dimensional symmetric summary.
-    There are no slot embeddings: permuting input security slots permutes stock
-    representations and leaves the market representation unchanged.
+    def __init__(self, d_model: int, n_heads: int, d_ff: int, dropout: float):
+        super().__init__()
+        if d_model % n_heads:
+            raise ValueError(f"d_model={d_model} must be divisible by n_heads={n_heads}")
+        self.norm_attn = nn.LayerNorm(d_model)
+        # PyTorch uses scaled_dot_product_attention's optimized kernels when
+        # attention maps are not requested.
+        self.attn = nn.MultiheadAttention(
+            d_model, n_heads, dropout=dropout, batch_first=True,
+        )
+        self.drop_attn = nn.Dropout(dropout)
+        self.norm_ff = nn.LayerNorm(d_model)
+        self.ff = nn.Sequential(
+            nn.Linear(d_model, d_ff), nn.GELU(),
+            nn.Dropout(dropout), nn.Linear(d_ff, d_model), nn.Dropout(dropout),
+        )
+
+    def forward(self, x: torch.Tensor, active: torch.Tensor, *, return_attention: bool = False):
+        # x: [B*L,N,D]. Active, temporarily untradeable securities remain
+        # attention tokens. Padded slots are excluded as keys and zeroed as queries.
+        valid = active.bool()
+        x = x * valid.unsqueeze(-1).to(x.dtype)
+        key_padding = ~valid
+        empty = ~valid.any(dim=-1)
+        # MHA softmax over an all-masked row would produce NaNs. Give empty
+        # rows a harmless zero key and mask every output token afterward.
+        key_padding = key_padding.clone()
+        key_padding[:, 0] = key_padding[:, 0] & ~empty
+        h = self.norm_attn(x)
+        attended, weights = self.attn(
+            h, h, h, key_padding_mask=key_padding,
+            need_weights=return_attention, average_attn_weights=False,
+        )
+        x = (x + self.drop_attn(attended)) * valid.unsqueeze(-1).to(x.dtype)
+        x = (x + self.ff(self.norm_ff(x))) * valid.unsqueeze(-1).to(x.dtype)
+        return x, weights if return_attention else None
+
+
+class EntitySetEncoder(nn.Module):
+    """Shared entity encoder with optional permutation-equivariant self-attention.
+
+    There are no slot embeddings. `active_mask` is the attention eligibility
+    mask: active names can provide context even when price/trade masks are false.
+    A learned global query still pools contextualized tokens into a symmetric
+    market summary for AMAGO's temporal Transformer.
     """
 
     def __init__(
@@ -32,9 +74,19 @@ class EntitySetEncoder(nn.Module):
         n_heads: int = 4,
         n_layers: int = 2,
         dropout: float = 0.0,
+        d_ff: int = 128,
+        cross_attention: bool = False,
     ):
         super().__init__()
         self.d_model = int(d_model)
+        self.n_heads = int(n_heads)
+        self.n_layers = int(n_layers)
+        self.d_ff = int(d_ff)
+        self.cross_attention_enabled = bool(cross_attention)
+        if self.cross_attention_enabled and self.n_layers < 1:
+            raise ValueError("Cross-sectional attention requires at least one layer")
+        if self.cross_attention_enabled and self.d_model % self.n_heads:
+            raise ValueError("d_model must be divisible by n_heads for cross-sectional attention")
         self.identity = nn.Embedding(n_security_ids + 2, d_model, padding_idx=0)
         self.stock_mlp = nn.Sequential(
             nn.Linear(n_numeric + d_model + 3, d_model),
@@ -47,12 +99,33 @@ class EntitySetEncoder(nn.Module):
         self.query = nn.Linear(d_model, d_model, bias=False)
         self.key = nn.Linear(d_model, d_model, bias=False)
         self.value = nn.Linear(d_model, d_model, bias=False)
+        self.cross_layers = nn.ModuleList([
+            CrossSectionalSelfAttention(d_model, n_heads, d_ff, dropout)
+            for _ in range(n_layers)
+        ] if cross_attention else [])
         self.context = nn.Sequential(
             nn.Linear(2 * d_model, d_model), nn.GELU(),
             nn.Linear(d_model, d_model), nn.Dropout(dropout),
         )
         self.stock_context = nn.Linear(d_model, d_model, bias=False)
         self.out_norm = nn.LayerNorm(d_model)
+
+    def contextualize_tokens(self, stock_tokens: torch.Tensor, active_mask: torch.Tensor, *, return_attention: bool = False):
+        """Apply only cross-sectional layers, useful for diagnostics and tests."""
+        B, L, N, D = stock_tokens.shape
+        active = active_mask.bool()
+        values = stock_tokens
+        maps = []
+        if self.cross_attention_enabled:
+            values = values.reshape(B * L, N, D)
+            flat_active = active.reshape(B * L, N)
+            for layer in self.cross_layers:
+                values, weights = layer(values, flat_active, return_attention=return_attention)
+                if return_attention:
+                    maps.append(weights.reshape(B, L, self.n_heads, N, N))
+            values = values.reshape(B, L, N, D)
+        values = values * active.unsqueeze(-1).to(values.dtype)
+        return values, maps
 
     def forward(
         self,
@@ -62,7 +135,8 @@ class EntitySetEncoder(nn.Module):
         price_valid_mask: torch.Tensor,
         trade_eligible_mask: torch.Tensor,
         global_features: torch.Tensor,
-    ) -> tuple[torch.Tensor, torch.Tensor]:
+        *, return_attention: bool = False,
+    ):
         B, L, N, _ = stock_features.shape
         active = active_mask.bool()
         price_valid = price_valid_mask.bool()
@@ -72,6 +146,9 @@ class EntitySetEncoder(nn.Module):
         flags = torch.stack((active, price_valid, eligible), dim=-1).to(stock_features.dtype)
         stock_tokens = self.stock_mlp(torch.cat((stock_features, identity, flags), dim=-1))
         stock_tokens = stock_tokens * active.unsqueeze(-1).to(stock_tokens.dtype)
+        stock_tokens, attention_maps = self.contextualize_tokens(
+            stock_tokens, active, return_attention=return_attention,
+        )
         market_base = self.market_token(global_features)
         query = self.query(market_base).unsqueeze(-2)
         keys = self.key(stock_tokens)
@@ -82,6 +159,8 @@ class EntitySetEncoder(nn.Module):
         pooled = (self.value(stock_tokens) * attention.unsqueeze(-1)).sum(dim=-2)
         market_repr = self.out_norm(market_base + self.context(torch.cat((market_base, pooled), dim=-1)))
         stock_repr = (stock_tokens + self.stock_context(market_repr).unsqueeze(-2)) * active.unsqueeze(-1).to(stock_tokens.dtype)
+        if return_attention:
+            return market_repr, stock_repr, attention_maps
         return market_repr, stock_repr
 
 
@@ -99,9 +178,13 @@ class SecuritySetTstepEncoder(tstep_encoders.TstepEncoder):
         n_security_ids: int, n_numeric: int = 11, n_global: int = 9,
         d_model: int = 64, n_heads: int = 4, n_layers: int = 2,
         extra_emb_dim: int = 16, dropout: float = 0.0,
+        d_ff: int = 128, cross_attention: bool = False,
     ):
         super().__init__(obs_space=obs_space, rl2_space=rl2_space)
-        self.entities = EntitySetEncoder(n_numeric, n_security_ids, n_global, d_model, n_heads, n_layers, dropout)
+        self.entities = EntitySetEncoder(
+            n_numeric, n_security_ids, n_global, d_model, n_heads, n_layers,
+            dropout, d_ff=d_ff, cross_attention=cross_attention,
+        )
         self.reward_embedding = nn.Sequential(nn.Linear(1, extra_emb_dim), nn.Tanh())
         self.fuse = nn.Sequential(nn.Linear(d_model + extra_emb_dim, d_model), nn.LayerNorm(d_model), nn.GELU())
         self._emb_dim = d_model
@@ -128,6 +211,7 @@ class EquivariantSecurityActor(actor_critic.Actor):
         n_security_ids: int, n_numeric: int = 11, n_global: int = 9,
         d_model: int = 64, n_heads: int = 4, n_layers: int = 2,
         d_hidden: int = 128, n_layers_actor: int = 2, dropout_p: float = 0.0,
+        d_ff: int = 128, cross_attention: bool = False,
         continuous_dist_type: Type[PolicyOutput] = TanhGaussian,
     ):
         if discrete:
@@ -140,7 +224,10 @@ class EquivariantSecurityActor(actor_critic.Actor):
             dropout_p=dropout_p, continuous_dist_type=continuous_dist_type,
         )
         del self.base
-        self.entities = EntitySetEncoder(n_numeric, n_security_ids, n_global, d_model, n_heads, n_layers, dropout_p)
+        self.entities = EntitySetEncoder(
+            n_numeric, n_security_ids, n_global, d_model, n_heads, n_layers,
+            dropout_p, d_ff=d_ff, cross_attention=cross_attention,
+        )
         self.temporal = nn.Linear(state_dim, d_model)
         self.cash_head = nn.Sequential(nn.Linear(2 * d_model, d_hidden), nn.GELU(), nn.Linear(d_hidden, 2))
         self.stock_head = nn.Sequential(nn.Linear(2 * d_model, d_hidden), nn.GELU(), nn.Linear(d_hidden, 2))

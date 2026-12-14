@@ -1,0 +1,13 @@
+{
+  "total_parameters": 2265356,
+  "trainable_parameters": 1160192,
+  "training_seconds": 141.197344978,
+  "total_elapsed_including_evaluation_seconds": 177.315514408,
+  "environment_interactions": 20160,
+  "environment_interactions_per_training_second": 142.77888867627885,
+  "training_updates": 320,
+  "training_updates_per_second": 2.26633156629014,
+  "peak_cuda_allocated_bytes_during_training": 5196713472,
+  "peak_process_rss_bytes": 3731193856,
+  "device": "NVIDIA GeForce RTX 5070"
+}

@@ -87,6 +87,10 @@ class EntityAwareCritic(actor_critic.BaseCriticHead):
         n_numeric: int = 11,
         n_global: int = 9,
         d_model: int = 64,
+        n_heads: int = 4,
+        n_layers: int = 2,
+        d_ff: int = 128,
+        cross_attention: bool = False,
         d_hidden: int = 128,
         dropout_p: float = 0.0,
     ):
@@ -98,7 +102,8 @@ class EntityAwareCritic(actor_critic.BaseCriticHead):
         self.d_model = int(d_model)
         self.entity_encoder = EntitySetEncoder(
             n_numeric=n_numeric, n_security_ids=n_security_ids, n_global=n_global,
-            d_model=d_model, dropout=dropout_p,
+            d_model=d_model, n_heads=n_heads, n_layers=n_layers, dropout=dropout_p,
+            d_ff=d_ff, cross_attention=cross_attention,
         )
         # Each entity is represented jointly with its decoded action and the
         # current temporal/market context before symmetric whole-portfolio pooling.

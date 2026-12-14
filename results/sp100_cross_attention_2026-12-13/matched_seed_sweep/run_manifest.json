@@ -1,0 +1,68 @@
+{
+  "seed7": "primary seed-7 experiment directories",
+  "additional_matched_seeds": [
+    8,
+    9,
+    10,
+    11
+  ],
+  "protocol": "20 epochs,4 actors,252 steps,16 batches, same chronological data and seed matching",
+  "runs": [
+    {
+      "seed": 8,
+      "critic_kind": "entity",
+      "return_code": 0,
+      "results_dir": "/tmp/stockfish_homonym_matched_attention_seeds/seed_8_entity/results",
+      "training_log": "/tmp/stockfish_homonym_matched_attention_seeds/seed_8_entity.log"
+    },
+    {
+      "seed": 8,
+      "critic_kind": "entity_attention",
+      "return_code": 0,
+      "results_dir": "/tmp/stockfish_homonym_matched_attention_seeds/seed_8_entity_attention/results",
+      "training_log": "/tmp/stockfish_homonym_matched_attention_seeds/seed_8_entity_attention.log"
+    },
+    {
+      "seed": 9,
+      "critic_kind": "entity",
+      "return_code": 0,
+      "results_dir": "/tmp/stockfish_homonym_matched_attention_seeds/seed_9_entity/results",
+      "training_log": "/tmp/stockfish_homonym_matched_attention_seeds/seed_9_entity.log"
+    },
+    {
+      "seed": 9,
+      "critic_kind": "entity_attention",
+      "return_code": 0,
+      "results_dir": "/tmp/stockfish_homonym_matched_attention_seeds/seed_9_entity_attention/results",
+      "training_log": "/tmp/stockfish_homonym_matched_attention_seeds/seed_9_entity_attention.log"
+    },
+    {
+      "seed": 10,
+      "critic_kind": "entity",
+      "return_code": 0,
+      "results_dir": "/tmp/stockfish_homonym_matched_attention_seeds/seed_10_entity/results",
+      "training_log": "/tmp/stockfish_homonym_matched_attention_seeds/seed_10_entity.log"
+    },
+    {
+      "seed": 10,
+      "critic_kind": "entity_attention",
+      "return_code": 0,
+      "results_dir": "/tmp/stockfish_homonym_matched_attention_seeds/seed_10_entity_attention/results",
+      "training_log": "/tmp/stockfish_homonym_matched_attention_seeds/seed_10_entity_attention.log"
+    },
+    {
+      "seed": 11,
+      "critic_kind": "entity",
+      "return_code": 0,
+      "results_dir": "/tmp/stockfish_homonym_matched_attention_seeds/seed_11_entity/results",
+      "training_log": "/tmp/stockfish_homonym_matched_attention_seeds/seed_11_entity.log"
+    },
+    {
+      "seed": 11,
+      "critic_kind": "entity_attention",
+      "return_code": 0,
+      "results_dir": "/tmp/stockfish_homonym_matched_attention_seeds/seed_11_entity_attention/results",
+      "training_log": "/tmp/stockfish_homonym_matched_attention_seeds/seed_11_entity_attention.log"
+    }
+  ]
+}

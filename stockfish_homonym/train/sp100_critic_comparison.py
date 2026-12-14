@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import random
+import resource
 import time
 from pathlib import Path
 
@@ -25,8 +26,8 @@ from stockfish_homonym.train.sp100_experiment import (
 
 
 ROOT = Path(__file__).resolve().parents[2]
-RESULTS = ROOT / "results/sp100_entity_critic_2026-12-13"
-ARTIFACTS = ROOT / "artifacts/sp100_entity_critic_2026-12-13"
+RESULTS = ROOT / "results/sp100_cross_attention_2026-12-13"
+ARTIFACTS = ROOT / "artifacts/sp100_cross_attention_2026-12-13"
 
 
 def _get_args():
@@ -43,6 +44,7 @@ def _get_args():
     p.add_argument("--episode-steps", type=int, default=252)
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--fee-bps", type=float, default=5.0)
+    p.add_argument("--critic-kind", choices=("entity", "entity_attention"), default="entity_attention")
     return p.parse_args()
 
 
@@ -83,6 +85,37 @@ def _extended_metrics(frame):
     return m
 
 
+def _paired_daily_inference(policy, benchmark, *, label, seed=611, block_len=20, draws=3000):
+    """Paired daily arithmetic HAC and moving-block-bootstrap relative return."""
+    pair = pd.concat((policy.daily_return.rename("policy"), benchmark.daily_return.rename("benchmark")), axis=1).dropna()
+    diff = pair.policy.to_numpy(dtype=float) - pair.benchmark.to_numpy(dtype=float)
+    log_diff = np.log1p(pair.policy.to_numpy(dtype=float)) - np.log1p(pair.benchmark.to_numpy(dtype=float))
+    n = len(diff)
+    centered = diff - diff.mean()
+    lag_max = min(block_len, n - 1)
+    long_run = float(np.dot(centered, centered) / n)
+    for lag in range(1, lag_max + 1):
+        gamma = float(np.dot(centered[lag:], centered[:-lag]) / n)
+        long_run += 2.0 * (1.0 - lag / (lag_max + 1)) * gamma
+    se = np.sqrt(max(0.0, long_run) / n)
+    rng = np.random.default_rng(seed)
+    nblocks = int(np.ceil(n / block_len))
+    boot = np.empty(draws, dtype=float)
+    for i in range(draws):
+        starts = rng.integers(0, n - block_len + 1, size=nblocks)
+        sampled = np.concatenate([log_diff[s:s+block_len] for s in starts])[:n]
+        boot[i] = np.expm1(sampled.sum()) * 100.0
+    return {
+        "benchmark": label, "paired_days": n, "block_length_sessions": block_len,
+        "mean_daily_arithmetic_return_difference_bp": float(diff.mean() * 10_000),
+        "hac_95pct_ci_mean_daily_difference_bp": [float((diff.mean()-1.96*se)*10_000), float((diff.mean()+1.96*se)*10_000)],
+        "hac_t_statistic_mean_daily_difference": float(diff.mean()/se) if se > 0 else None,
+        "cumulative_relative_return_pct": float(np.expm1(log_diff.sum())*100),
+        "moving_block_bootstrap_95pct_ci_cumulative_relative_pct": [float(np.percentile(boot,2.5)),float(np.percentile(boot,97.5))],
+        "bootstrap_probability_relative_return_positive": float((boot>0).mean()),
+    }, pair.assign(arithmetic_return_difference=diff, log_relative_return=log_diff).rename_axis("date")
+
+
 def _plots(frames, agent, out):
     fig, ax = plt.subplots(figsize=(12, 6))
     for name, frame in frames.items(): ax.plot(frame.index, frame.equity, label=name)
@@ -91,12 +124,31 @@ def _plots(frames, agent, out):
     fig, ax = plt.subplots(figsize=(12, 4)); ax.plot(agent.index, agent.exposure)
     ax.set(title="Daily market exposure", ylim=(0,1), ylabel="Equity fraction"); ax.grid(alpha=.25)
     fig.tight_layout(); fig.savefig(out / "daily_exposure.png", dpi=150); plt.close(fig)
+    holdings=[json.loads(x) for x in agent.realized_weights_json]
+    mean_weights={}
+    for h in holdings:
+        for sid,w in h.items(): mean_weights[sid]=mean_weights.get(sid,0.0)+float(w)/len(holdings)
+    selected=[sid for sid,_ in sorted(mean_weights.items(),key=lambda z:z[1],reverse=True)[:10]]
+    allocation=np.zeros((len(agent),len(selected)+2),dtype=float)
+    for i,h in enumerate(holdings):
+        for j,sid in enumerate(selected): allocation[i,j]=float(h.get(sid,0.0))
+        allocation[i,-2]=max(0.0,sum(map(float,h.values()))-allocation[i,:-2].sum())
+        allocation[i,-1]=float(agent.cash_weight.iloc[i])
     fig, ax = plt.subplots(figsize=(12, 5))
-    cash = agent.cash_weight.to_numpy()
-    exp = agent.exposure.to_numpy()
-    ax.stackplot(agent.index, exp, cash, labels=["Equities", "Cash"], alpha=.85)
-    ax.set(title="Stock and cash allocations (aggregate)", ylim=(0,1), ylabel="Portfolio fraction"); ax.legend()
+    labels=[f"Security {sid[:8]}" for sid in selected]+["Other equities","Cash"]
+    ax.stackplot(agent.index, allocation.T, labels=labels, alpha=.85)
+    ax.set(title="Cross-sectional attention model portfolio allocations", ylim=(0,1), ylabel="Portfolio fraction"); ax.legend(loc="upper left",bbox_to_anchor=(1.01,1),fontsize=7)
     fig.tight_layout(); fig.savefig(out / "stock_cash_allocations.png", dpi=150); plt.close(fig)
+    hhi=[]; effective=[]
+    for h in holdings:
+        x=np.asarray(list(h.values()),dtype=float); total=x.sum()
+        x=x/total if total>0 else x
+        concentration=float(np.square(x).sum()) if total>0 else 0.0
+        hhi.append(concentration); effective.append(1.0/concentration if concentration>0 else 0.0)
+    fig, ax = plt.subplots(figsize=(12, 4)); ax.plot(agent.index,hhi,label="Stock HHI",color="tab:purple")
+    ax2=ax.twinx(); ax2.plot(agent.index,effective,label="Effective stocks",color="tab:green",alpha=.8)
+    ax.set(title="Portfolio stock concentration",ylabel="HHI"); ax2.set_ylabel("Effective number of holdings")
+    ax.grid(alpha=.25); fig.tight_layout(); fig.savefig(out/"concentration.png",dpi=150); plt.close(fig)
     fig, ax = plt.subplots(figsize=(12, 4))
     for name, frame in frames.items(): ax.plot(frame.index, frame.drawdown, label=name)
     ax.set(title="Drawdown", ylabel="Drawdown"); ax.grid(alpha=.25); ax.legend(ncol=2)
@@ -118,20 +170,26 @@ def main():
     args.refresh_membership = args.refresh_prices = False
     manifest["price_source"] = "Previously cached Yahoo adjusted daily close panel, reused without refresh"
     manifest.update({"price_rows": len(prices), "first_date": str(prices.index[0].date()), "last_date": str(prices.index[-1].date()),
-                     "comparison_seed": args.seed, "critic": "permutation-invariant entity-aware"})
+                     "comparison_seed": args.seed, "critic": args.critic_kind})
     (out / "data_manifest.json").write_text(json.dumps(manifest, indent=2)+"\n")
     test_start, test_stop = split.validation_end - 1, split.test_end - 1
     print(f"Cached panel {prices.index[0].date()}–{prices.index[-1].date()} ({len(prices):,} bars); test {prices.index[split.validation_end].date()}–{prices.index[-1].date()}")
 
     TrainingTraceEnv.episode_rows.clear(); TrainingTraceEnv.action_rows.clear()
     CriticDiagnosticExperiment.diagnostic_rows.clear()
-    exp = _make_experiment(args, prices, membership, split, token_ids, artifacts, critic_kind="entity")
+    exp = _make_experiment(args, prices, membership, split, token_ids, artifacts, critic_kind=args.critic_kind)
     start_t = time.perf_counter(); started = False
+    train_seconds = 0.0
+    gpu_peak_bytes = None
     try:
         exp.start(); started = True
         initial_val = run_policy(exp, prices, membership, token_ids, split.train_end-1, split.validation_end-1, args)
         initial_test = run_policy(exp, prices, membership, token_ids, test_start, test_stop, args)
+        if torch.cuda.is_available(): torch.cuda.reset_peak_memory_stats(exp.DEVICE)
+        train_started = time.perf_counter()
         exp.learn()
+        train_seconds = time.perf_counter() - train_started
+        if torch.cuda.is_available(): gpu_peak_bytes = int(torch.cuda.max_memory_allocated(exp.DEVICE))
         ckpt = artifacts / "amago_sp100_entity" / "ckpts/latest/policy.pt"
         exp.load_checkpoint_from_path(str(ckpt), is_accelerate_state=False)
         import shutil
@@ -144,11 +202,16 @@ def main():
     elapsed = time.perf_counter()-start_t
 
     # Reuse original-run daily frames as direct same-split reference.
-    previous_dir = ROOT / "results/sp100_entity_amago_2026-12-13"
+    previous_dir = ROOT / "results/sp100_entity_critic_2026-12-13"
     original = pd.read_csv(previous_dir / "test_daily_actions.csv", index_col=0, parse_dates=True)
     original = original.loc[agent.index]
-    orig_metrics_df = pd.read_csv(previous_dir / "test_metrics.csv", index_col=0)
-    frames = {"Entity critic AMAGO": agent, "Previous AMAGO critic": original}
+    orig_metrics_df = pd.read_csv(previous_dir / "metrics.csv", index_col=0)
+    original_actor_dir = ROOT / "results/sp100_entity_amago_2026-12-13"
+    original_actor = pd.read_csv(original_actor_dir / "test_daily_actions.csv",
+                                 index_col=0, parse_dates=True).loc[agent.index]
+    policy_label = "Cross-sectional attention actor + critic" if args.critic_kind == "entity_attention" else "Entity-aware critic AMAGO"
+    frames = {policy_label: agent, "Previous AMAGO critic": original,
+              "Original entity actor and AMAGO critic": original_actor}
     benchmarks = {}
     for name, policy in (("S100EqualWeightDaily", "S100EqualWeightDaily"),
                          ("S100EqualWeightBuyHold", "S100EqualWeightBuyHold"),
@@ -176,7 +239,15 @@ def main():
 
     metrics = {name: _extended_metrics(frame) for name, frame in frames.items()}
     metrics["Previous AMAGO critic"] = orig_metrics_df.iloc[0].to_dict() | metrics["Previous AMAGO critic"]
+    original_actor_metrics = pd.read_csv(original_actor_dir / "test_metrics.csv", index_col=0)
+    metrics["Original entity actor and AMAGO critic"] = original_actor_metrics.iloc[0].to_dict() | metrics["Original entity actor and AMAGO critic"]
     pd.DataFrame(metrics).T.to_csv(out / "metrics.csv")
+    paired_results = {}
+    paired_daily = {}
+    for label in ("EqualWeight_ExactDailyExposure", "EqualWeight_ConstantExposureMatched_ExPost", "Previous AMAGO critic"):
+        paired_results[label], paired_daily[label] = _paired_daily_inference(agent, frames[label], label=label)
+        paired_daily[label].to_csv(out / f"paired_daily_difference_{label.lower()}.csv")
+    (out / "paired_return_uncertainty.json").write_text(json.dumps(paired_results,indent=2)+"\n")
     # Fee sensitivity evaluates the same deterministic actor and actions under alternative costs.
     cost_rows = []
     for bps in (5.0, 10.0, 25.0):
@@ -187,9 +258,27 @@ def main():
     args.fee_bps = 5.0
     pd.DataFrame(cost_rows).to_csv(out / "fee_sensitivity.csv", index=False)
     val_summary = {"initial_test": _extended_metrics(initial_test), "validation": _extended_metrics(validation),
-                   "final_test": metrics["Entity critic AMAGO"], "train_episode_count": len(TrainingTraceEnv.episode_rows),
+                   "final_test": metrics[policy_label], "train_episode_count": len(TrainingTraceEnv.episode_rows),
                    "elapsed_seconds_including_evaluation": elapsed}
     (out / "behavior_summary.json").write_text(json.dumps(val_summary, indent=2, default=float)+"\n")
+    model = exp.accelerator.unwrap_model(exp.policy)
+    parameter_count = int(sum(p.numel() for p in model.parameters()))
+    trainable_parameter_count = int(sum(p.numel() for p in model.parameters() if p.requires_grad))
+    peak_cpu_bytes = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024)
+    compute = {
+        "total_parameters": parameter_count,
+        "trainable_parameters": trainable_parameter_count,
+        "training_seconds": train_seconds,
+        "total_elapsed_including_evaluation_seconds": elapsed,
+        "environment_interactions": int(args.epochs * args.actors * args.steps_per_epoch),
+        "environment_interactions_per_training_second": (args.epochs * args.actors * args.steps_per_epoch) / train_seconds if train_seconds else None,
+        "training_updates": int(args.epochs * args.batches_per_epoch),
+        "training_updates_per_second": (args.epochs * args.batches_per_epoch) / train_seconds if train_seconds else None,
+        "peak_cuda_allocated_bytes_during_training": gpu_peak_bytes,
+        "peak_process_rss_bytes": peak_cpu_bytes,
+        "device": torch.cuda.get_device_name(exp.DEVICE) if torch.cuda.is_available() else "CPU",
+    }
+    (out / "compute_performance.json").write_text(json.dumps(compute, indent=2)+"\n")
     action_summary = {
         "train_exploration_box_exposure": np.asarray([r["raw_exposure_action_box"] for r in TrainingTraceEnv.action_rows]).tolist(),
         "validation_box_exposure": ((np.asarray([json.loads(x)[0] for x in validation.raw_amago_action_json])+1)/2).tolist(),
@@ -200,7 +289,7 @@ def main():
 
     results = pd.DataFrame(metrics).T
     def pct(n): return f"{n:.2f}%"
-    report = ["# Entity-aware AMAGO critic comparison", "",
+    report = [("# Cross-sectional attention AMAGO experiment" if args.critic_kind == "entity_attention" else "# Entity-aware AMAGO critic comparison"), "",
         "## Protocol and implementation", "",
         f"AMAGO 3.4.0, {args.epochs} epochs, {args.actors} actors, {args.steps_per_epoch} interaction steps/epoch, {args.batches_per_epoch} batches/epoch, seed {args.seed}; same cached SEC OEF holdings-derived S&P 100 proxy, price panel, chronological train/validation/test boundaries, entity actor, transformer, reward, hierarchical decoder, and 5 bps base fee as the prior run. The test interval was previously examined and is development data, not an independent holdout.", "",
         "AMAGO's default continuous `NCritics` consumes temporal state, gamma encoding, and a fixed-coordinate action vector. It does not receive per-security features or IDs; coordinate-specific MLP weights assign action meaning by slot. Simultaneous security/action permutations therefore have no architectural invariance guarantee, and critic action gradients can favor slot coordinates. AMAGO's update uses replay actions for TD loss, sampled actor actions for the actor objective, target actor/critics for bootstrapping, REDQ-style ensemble reduction, PopArt, multiple gammas and the same replay masks.", "",
@@ -210,7 +299,7 @@ def main():
     for name, m in metrics.items():
         report.append(f"| {name} | {pct(m.get('total_return_pct', np.nan))} | {pct(m.get('cagr_pct', np.nan))} | {pct(m.get('annual_volatility_pct', np.nan))} | {m.get('sharpe', np.nan):.2f} | {m.get('sortino', np.nan):.2f} | {pct(m.get('max_drawdown_pct', np.nan))} | {m.get('calmar', np.nan):.2f} | {m.get('annual_turnover', np.nan):.2f}x | {m.get('total_transaction_cost', np.nan):.4f} | {pct(m.get('mean_exposure', np.nan)*100)} |")
     report += ["", "## Learning diagnostics", "",
-        f"The untrained policy's test-period simulation returned {val_summary['initial_test']['total_return_pct']:.2f}% (diagnostic only); final returned {metrics['Entity critic AMAGO']['total_return_pct']:.2f}%. Validation return was {val_summary['validation']['total_return_pct']:.2f}%. Training produced {len(TrainingTraceEnv.episode_rows)} episodes and {len(CriticDiagnosticExperiment.diagnostic_rows)} logged update rows. See `critic_training_diagnostics.csv` for actor/critic losses, Q distributions, TD errors, critic disagreement and gradient norms where AMAGO reports them.", "",
+        f"The untrained policy's test-period simulation returned {val_summary['initial_test']['total_return_pct']:.2f}% (diagnostic only); final returned {metrics[policy_label]['total_return_pct']:.2f}%. Validation return was {val_summary['validation']['total_return_pct']:.2f}%. Training produced {len(TrainingTraceEnv.episode_rows)} episodes and {len(CriticDiagnosticExperiment.diagnostic_rows)} logged update rows. See `critic_training_diagnostics.csv` for actor/critic losses, Q distributions, TD errors, critic disagreement and gradient norms where AMAGO reports them.", "",
         f"The exposure-matched equal-weight benchmark uses constant {matched:.2%} equity exposure estimated from this same test interval, so it is explicitly ex-post. Exact daily exposure equal weight reproduces the agent's daily target exposure under the same environment and fee model. These isolate security selection from exposure timing.", "",
         "## Risk, cost, and interpretation", "",
         "`fee_sensitivity.csv` reruns the deterministic actor at 5, 10, and 25 bps. Missing next prices liquidate/write off the affected position; aggregate writeoff amounts are present in daily records. The historical roster is an SEC OEF holdings reconstruction, not verified official S&P 100 membership. Daily Yahoo adjusted prices, stale/missing observations, holdings publication timing, survivorship, corporate action adjustments, and simple close-to-close execution are material limitations. This backtest is simulated and does not establish live trading readiness.", "",

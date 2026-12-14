@@ -54,6 +54,7 @@ def main():
     p.add_argument("--out", default="results/sp100_entity_critic_2026-12-13/critic_scenarios.csv")
     p.add_argument("--sample-every", type=int, default=25)
     p.add_argument("--seed", type=int, default=7)
+    p.add_argument("--critic-kind", choices=("entity", "entity_attention"), default="entity")
     args = p.parse_args()
     prices = pd.read_csv(args.panel, index_col=0, parse_dates=True)
     membership, _ = load_membership_proxy(args.membership)
@@ -61,7 +62,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix="stockfish_critic_probe_")
     exp_args = SimpleNamespace(episode_steps=252, actors=1, fee_bps=5.0, seed=args.seed,
                                epochs=1, steps_per_epoch=8, batches_per_epoch=1)
-    exp = _make_experiment(exp_args, prices, membership, split, token_ids, tmp, critic_kind="entity")
+    exp = _make_experiment(exp_args, prices, membership, split, token_ids, tmp, critic_kind=args.critic_kind)
     started = False
     try:
         exp.start(); started = True

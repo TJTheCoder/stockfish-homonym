@@ -1,0 +1,53 @@
+{
+  "EqualWeight_ExactDailyExposure": {
+    "benchmark": "EqualWeight_ExactDailyExposure",
+    "paired_days": 752,
+    "block_length_sessions": 20,
+    "mean_daily_arithmetic_return_difference_bp": 0.013321408232219924,
+    "hac_95pct_ci_mean_daily_difference_bp": [
+      -0.01263991489400495,
+      0.039282731358444796
+    ],
+    "hac_t_statistic_mean_daily_difference": 1.005725324868979,
+    "cumulative_relative_return_pct": 0.10147033264007671,
+    "moving_block_bootstrap_95pct_ci_cumulative_relative_pct": [
+      -0.098665720668573,
+      0.2986913313689537
+    ],
+    "bootstrap_probability_relative_return_positive": 0.8176666666666667
+  },
+  "EqualWeight_ConstantExposureMatched_ExPost": {
+    "benchmark": "EqualWeight_ConstantExposureMatched_ExPost",
+    "paired_days": 752,
+    "block_length_sessions": 20,
+    "mean_daily_arithmetic_return_difference_bp": -0.04697423715359077,
+    "hac_95pct_ci_mean_daily_difference_bp": [
+      -0.19623197403475154,
+      0.10228349972756999
+    ],
+    "hac_t_statistic_mean_daily_difference": -0.6168491278568948,
+    "cumulative_relative_return_pct": -0.3251622124654992,
+    "moving_block_bootstrap_95pct_ci_cumulative_relative_pct": [
+      -1.5041131276851518,
+      0.7295135208280504
+    ],
+    "bootstrap_probability_relative_return_positive": 0.24933333333333332
+  },
+  "Previous AMAGO critic": {
+    "benchmark": "Previous AMAGO critic",
+    "paired_days": 752,
+    "block_length_sessions": 20,
+    "mean_daily_arithmetic_return_difference_bp": -0.6283035828267528,
+    "hac_95pct_ci_mean_daily_difference_bp": [
+      -1.1566680952194164,
+      -0.09993907043408906
+    ],
+    "hac_t_statistic_mean_daily_difference": -2.330730004488345,
+    "cumulative_relative_return_pct": -4.249591286692142,
+    "moving_block_bootstrap_95pct_ci_cumulative_relative_pct": [
+      -8.260435495292061,
+      -0.869041589222546
+    ],
+    "bootstrap_probability_relative_return_positive": 0.007
+  }
+}

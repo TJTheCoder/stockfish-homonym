@@ -7,7 +7,9 @@ from stockfish_homonym.env.entity_critic import (
     EntityAwareCritic,
     decode_hierarchical_actions_torch,
 )
-from stockfish_homonym.env.entity_encoder import hierarchical_cash_equity_weights
+from stockfish_homonym.env.entity_encoder import (
+    EntitySetEncoder, EquivariantSecurityActor, hierarchical_cash_equity_weights,
+)
 
 
 def make_obs(batch=2, length=3, capacity=128, active_n=8, n_ids=40):
@@ -32,11 +34,12 @@ def make_obs(batch=2, length=3, capacity=128, active_n=8, n_ids=40):
     }
 
 
-def make_critic(n_ids=40, state_dim=16, critics=3, gammas=(0.9, 0.99)):
+def make_critic(n_ids=40, state_dim=16, critics=3, gammas=(0.9, 0.99), cross_attention=False):
     return EntityAwareCritic(
         state_dim=state_dim, action_dim=129, discrete=False,
         gammas=torch.tensor(gammas), num_critics=critics,
         n_security_ids=n_ids, d_model=16, d_hidden=24,
+        n_heads=4, n_layers=2, d_ff=32, cross_attention=cross_attention,
     )
 
 
@@ -144,3 +147,109 @@ def test_original_amago_critic_does_not_guarantee_permutation_invariance():
     q0 = critic(state, action).detach()
     q1 = critic(state, changed).detach()
     assert not torch.allclose(q0, q1)
+
+
+def make_entity_encoder(n_ids=40, cross_attention=True):
+    return EntitySetEncoder(n_numeric=11, n_security_ids=n_ids, n_global=9,
+                            d_model=16, n_heads=4, n_layers=2, d_ff=32,
+                            dropout=0.0, cross_attention=cross_attention)
+
+
+def test_cross_attention_handles_empty_single_and_variable_sets_without_nans():
+    encoder = make_entity_encoder().eval()
+    obs = make_obs(batch=3, length=2, active_n=4)
+    obs["active_mask"][0].zero_(); obs["price_valid_mask"][0].zero_(); obs["trade_eligible_mask"][0].zero_()
+    obs["active_mask"][1, :, 1:] = 0; obs["price_valid_mask"][1, :, 1:] = 0; obs["trade_eligible_mask"][1, :, 1:] = 0
+    market, stock, maps = encoder(
+        obs["stock_features"], obs["security_ids"], obs["active_mask"],
+        obs["price_valid_mask"], obs["trade_eligible_mask"], obs["global_features"],
+        return_attention=True,
+    )
+    assert torch.isfinite(market).all() and torch.isfinite(stock).all()
+    assert torch.equal(stock[0], torch.zeros_like(stock[0]))
+    assert len(maps) == 2 and maps[0].shape == (3, 2, 4, 128, 128)
+    # Active queries cannot attend to padded keys. An active but untradeable
+    # name remains available as context because attention eligibility is active_mask.
+    valid_queries = obs["active_mask"].bool().unsqueeze(2).unsqueeze(-1)
+    padded_keys = ~obs["active_mask"].bool().unsqueeze(2).unsqueeze(-2)
+    assert torch.all(maps[0].masked_select(valid_queries & padded_keys.expand_as(maps[0])) == 0)
+    obs["trade_eligible_mask"][2, :, 0] = 0
+    _, _, active_untradeable_maps = encoder(
+        obs["stock_features"], obs["security_ids"], obs["active_mask"],
+        obs["price_valid_mask"], obs["trade_eligible_mask"], obs["global_features"],
+        return_attention=True,
+    )
+    assert active_untradeable_maps[0][2, :, :, :, 0].sum() > 0
+
+
+def test_cross_attention_is_permutation_equivariant_and_padding_invariant():
+    torch.manual_seed(71)
+    encoder = make_entity_encoder().eval()
+    obs = make_obs(batch=1, length=2, active_n=12)
+    output = encoder(*[obs[k] for k in ("stock_features", "security_ids", "active_mask", "price_valid_mask", "trade_eligible_mask", "global_features")], return_attention=True)
+    market, stocks, _ = output
+    altered = {k: v.clone() for k, v in obs.items()}
+    altered["stock_features"][..., 12:, :] = 1000.0
+    altered["security_ids"][..., 12:] = 30
+    market_pad, stocks_pad, _ = encoder(*[altered[k] for k in ("stock_features", "security_ids", "active_mask", "price_valid_mask", "trade_eligible_mask", "global_features")], return_attention=True)
+    assert torch.allclose(market, market_pad, atol=1e-6)
+    assert torch.allclose(stocks[..., :12, :], stocks_pad[..., :12, :], atol=1e-6)
+    perm = torch.randperm(128)
+    perm_obs = {k: v.clone() for k, v in obs.items()}
+    for key in ("stock_features", "security_ids", "active_mask", "price_valid_mask", "trade_eligible_mask"):
+        perm_obs[key] = perm_obs[key][..., perm, :] if key == "stock_features" else perm_obs[key][..., perm]
+    market_perm, stock_perm, _ = encoder(*[perm_obs[k] for k in ("stock_features", "security_ids", "active_mask", "price_valid_mask", "trade_eligible_mask", "global_features")], return_attention=True)
+    assert torch.allclose(market, market_perm, atol=2e-5, rtol=2e-5)
+    assert torch.allclose(stock_perm, stocks[..., perm, :], atol=2e-5, rtol=2e-5)
+    # Cross-sectional attention is applied independently within each timestep.
+    future = {k: v.clone() for k, v in obs.items()}
+    future["stock_features"][:, 1, 0, 0] += 5.0
+    earlier_market, earlier_stocks, _ = encoder(*[future[k] for k in ("stock_features", "security_ids", "active_mask", "price_valid_mask", "trade_eligible_mask", "global_features")], return_attention=True)
+    assert torch.allclose(market[:, 0], earlier_market[:, 0], atol=1e-7, rtol=1e-7)
+    assert torch.allclose(stocks[:, 0], earlier_stocks[:, 0], atol=1e-7, rtol=1e-7)
+
+
+def test_cross_attention_has_cross_security_interactions_and_receives_gradients():
+    torch.manual_seed(81)
+    encoder = make_entity_encoder().eval()
+    tokens = torch.randn(1, 1, 4, 16, requires_grad=True)
+    mask = torch.tensor([[[1, 1, 1, 0]]], dtype=torch.bool)
+    contextual, maps = encoder.contextualize_tokens(tokens, mask, return_attention=True)
+    changed = tokens.detach().clone(); changed[..., 0, 0] += 2.0
+    contextual_changed, _ = encoder.contextualize_tokens(changed, mask, return_attention=True)
+    assert (contextual[..., 1, :] - contextual_changed[..., 1, :]).abs().max() > 1e-5
+    assert torch.equal(contextual[..., 3, :], torch.zeros_like(contextual[..., 3, :]))
+    contextual.square().sum().backward()
+    assert encoder.cross_layers[0].attn.in_proj_weight.grad is not None
+    assert encoder.cross_layers[0].attn.in_proj_weight.grad.abs().sum() > 0
+    assert len(maps) == 2 and torch.isfinite(maps[0]).all()
+
+
+def test_attention_actor_is_permutation_equivariant_and_critic_invariant():
+    torch.manual_seed(92)
+    obs = make_obs(batch=1, length=2, active_n=10)
+    state = torch.randn(1, 2, 16)
+    actor = EquivariantSecurityActor(
+        state_dim=16, action_dim=129, discrete=False, gammas=torch.tensor([0.9, 0.99]),
+        n_security_ids=40, n_numeric=11, n_global=9, d_model=16,
+        n_heads=4, n_layers=2, d_ff=32, cross_attention=True, d_hidden=24,
+    ).eval()
+    params = actor.actor_network_forward(state, straight_from_obs=obs)
+    perm = torch.randperm(128)
+    perm_obs = {k: v.clone() for k, v in obs.items()}
+    for key in ("stock_features", "security_ids", "active_mask", "price_valid_mask", "trade_eligible_mask"):
+        perm_obs[key] = perm_obs[key][..., perm, :] if key == "stock_features" else perm_obs[key][..., perm]
+    params_perm = actor.actor_network_forward(state, straight_from_obs=perm_obs)
+    # Distribution coordinates are [all means, all log-stds], including cash at 0.
+    dim = 129
+    expected = params.clone()
+    expected[..., 1:dim] = params[..., 1:dim][..., perm]
+    expected[..., dim+1:2*dim] = params[..., dim+1:2*dim][..., perm]
+    assert torch.allclose(params_perm, expected, atol=3e-5, rtol=3e-5)
+
+    critic = make_critic(cross_attention=True).eval()
+    action = torch.rand(2, 1, 2, 2, 129) * 2 - 1
+    action_perm = action.clone(); action_perm[..., 1:] = action[..., 1:][..., perm]
+    q = critic(state, action, obs)
+    q_perm = critic(state, action_perm, perm_obs)
+    assert torch.allclose(q, q_perm, atol=3e-5, rtol=3e-5)
