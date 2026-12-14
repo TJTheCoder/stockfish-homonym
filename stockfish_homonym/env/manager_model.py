@@ -1,0 +1,175 @@
+"""Permutation-aware Bernoulli manager networks built on AMAGO 3.4.0 heads."""
+from __future__ import annotations
+
+from typing import Optional, Type
+
+import gin
+import torch
+from torch import nn
+from torch.nn import functional as F
+from torch.distributions import Categorical
+
+from amago.nets import actor_critic
+from amago.nets.policy_dists import Multibinary, PolicyOutput
+
+from stockfish_homonym.env.entity_encoder import EntitySetEncoder
+
+
+@gin.configurable
+class EquivariantManagerActor(actor_critic.BaseActorHead):
+    """Shared per-security Bernoulli logits; no slot-position information."""
+
+    def __init__(
+        self, state_dim: int, action_dim: int, discrete: bool, gammas: torch.Tensor,
+        n_security_ids: int, n_numeric: int = 12, n_global: int = 10,
+        d_model: int = 64, n_heads: int = 4, n_layers: int = 2,
+        d_hidden: int = 128, d_ff: int = 128, dropout_p: float = 0.0,
+        cross_attention: bool = False, target_cardinality: float = 8.0,
+        continuous_dist_type: Type[PolicyOutput] = Multibinary,
+    ):
+        if discrete or action_dim < 1:
+            raise ValueError("EquivariantManagerActor requires a MultiBinary action space")
+        super().__init__(state_dim, action_dim, discrete, gammas,
+                         continuous_dist_type=continuous_dist_type)
+        self.capacity = int(action_dim)
+        self.target_cardinality = float(target_cardinality)
+        self.entities = EntitySetEncoder(
+            n_numeric=n_numeric, n_security_ids=n_security_ids, n_global=n_global,
+            d_model=d_model, n_heads=n_heads, n_layers=n_layers, dropout=dropout_p,
+            d_ff=d_ff, cross_attention=cross_attention,
+        )
+        self.temporal = nn.Linear(state_dim, d_model)
+        self.logit_head = nn.Sequential(
+            nn.Linear(3 * d_model, d_hidden), nn.LayerNorm(d_hidden), nn.GELU(),
+            nn.Linear(d_hidden, d_hidden), nn.GELU(), nn.Linear(d_hidden, 1),
+        )
+        self.num_gammas = len(gammas)
+        nn.init.zeros_(self.logit_head[-1].bias)
+        nn.init.normal_(self.logit_head[-1].weight, std=0.01)
+
+    def actor_network_forward(self, state, log_dict: Optional[dict] = None, straight_from_obs=None):
+        if straight_from_obs is None:
+            raise ValueError("manager actor requires security-set observations")
+        market, stocks = self.entities(
+            straight_from_obs["stock_features"], straight_from_obs["security_ids"],
+            straight_from_obs["active_mask"], straight_from_obs["price_valid_mask"],
+            straight_from_obs["trade_eligible_mask"], straight_from_obs["global_features"],
+        )
+        temporal = self.temporal(state).unsqueeze(-2).expand_as(stocks)
+        market_ctx = market.unsqueeze(-2).expand_as(stocks)
+        logits = self.logit_head(torch.cat((stocks, temporal, market_ctx), dim=-1)).squeeze(-1)
+        eligible = straight_from_obs["trade_eligible_mask"].bool()
+        # Initialize expected subset size near the configured target for any
+        # current universe size. The actor learns residual per-name preferences.
+        n = eligible.sum(-1, keepdim=True).clamp_min(1).to(logits.dtype)
+        p = (self.target_cardinality / n).clamp(1e-4, 1.0 - 1e-4)
+        logits = logits + torch.logit(p)
+        logits = logits.masked_fill(~eligible, -30.0)
+        if log_dict is not None:
+            with torch.no_grad():
+                probs = torch.sigmoid(logits)
+                log_dict["Manager Expected Selection Count"] = (probs * eligible).sum(-1).mean()
+                log_dict["Manager Bernoulli Entropy"] = (-(probs * probs.clamp_min(1e-8).log() + (1-probs) * (1-probs).clamp_min(1e-8).log()) * eligible).sum(-1).mean()
+        return logits.unsqueeze(-2).expand(*logits.shape[:-1], self.num_gammas, self.capacity)
+
+
+@gin.configurable
+class EntitySelectionCritic(actor_critic.NCriticsTwoHot):
+    """Action-conditioned set critic with symmetric pooling over security-mask pairs."""
+
+    def __init__(
+        self, state_dim: int, action_dim: int, discrete: bool, gammas: torch.Tensor,
+        num_critics: int, n_security_ids: int, n_numeric: int = 12,
+        n_global: int = 10, d_model: int = 64, n_heads: int = 4,
+        n_layers: int = 2, d_ff: int = 128, d_hidden: int = 128,
+        cross_attention: bool = False, dropout_p: float = 0.0,
+        min_return: float = -100.0, max_return: float = 100.0,
+        output_bins: int = 128, use_symlog: bool = True,
+        label_type: str = "twohot", sigma: float = 0.75,
+        init_value: Optional[float] = None,
+    ):
+        if action_dim < 1:
+            raise ValueError("selection action must have at least one bit")
+        super().__init__(
+            state_dim=state_dim, action_dim=action_dim, discrete=False, gammas=gammas,
+            num_critics=num_critics, d_hidden=d_hidden, n_layers=2,
+            dropout_p=dropout_p, min_return=min_return, max_return=max_return,
+            output_bins=output_bins, use_symlog=use_symlog,
+            label_type=label_type, sigma=sigma, init_value=init_value,
+        )
+        # Replace AMAGO's generic flattened action MLP with a shared entity-pair
+        # encoder while retaining its categorical value support and target math.
+        del self.net
+        self.n_global = int(n_global)
+        self.entities = EntitySetEncoder(
+            n_numeric=n_numeric, n_security_ids=n_security_ids, n_global=n_global,
+            d_model=d_model, n_heads=n_heads, n_layers=n_layers,
+            dropout=dropout_p, d_ff=d_ff, cross_attention=cross_attention,
+        )
+        pair_dim = d_model + 3 + state_dim + n_global
+        self.pair = nn.Sequential(
+            nn.Linear(pair_dim, d_hidden), nn.LayerNorm(d_hidden), nn.GELU(),
+            nn.Linear(d_hidden, d_hidden), nn.GELU(),
+        )
+        self.value_heads = nn.ModuleList([
+            nn.Sequential(
+                nn.Linear(2 * d_hidden + state_dim + n_global + 6 + 1, d_hidden),
+                nn.LayerNorm(d_hidden), nn.GELU(),
+                nn.Linear(d_hidden, d_hidden), nn.GELU(),
+                nn.Linear(d_hidden, output_bins),
+            ) for _ in range(num_critics)
+        ])
+
+    def forward(self, state, action, obs, log_dict=None):
+        if action.ndim != 5:
+            raise ValueError("manager critic actions must have (K,B,L,G,N) axes")
+        K, B, L, G, N = action.shape
+        if N != self.action_dim:
+            raise ValueError("manager action dimension does not match critic")
+        _, tokens = self.entities(
+            obs["stock_features"], obs["security_ids"], obs["active_mask"],
+            obs["price_valid_mask"], obs["trade_eligible_mask"], obs["global_features"],
+        )
+        eligible = obs["trade_eligible_mask"].bool()
+        active = obs["active_mask"].bool()
+        prev = obs["stock_features"][..., 11].clamp(0, 1)
+        selected = action.clamp(0, 1)
+        expanded_tokens = tokens.unsqueeze(0).unsqueeze(3).expand(K, B, L, G, N, -1)
+        previous = prev.unsqueeze(0).unsqueeze(3).expand(K, B, L, G, N).unsqueeze(-1)
+        chosen = selected.unsqueeze(-1)
+        changed = (chosen - previous).abs()
+        state_k = state.unsqueeze(0).unsqueeze(3).expand(K, B, L, G, -1)
+        global_k = obs["global_features"].unsqueeze(0).unsqueeze(3).expand(K, B, L, G, -1)
+        per_entity = torch.cat((
+            expanded_tokens, chosen, previous, changed,
+            state_k.unsqueeze(-2).expand(K, B, L, G, N, -1),
+            global_k.unsqueeze(-2).expand(K, B, L, G, N, -1),
+        ), dim=-1)
+        encoded = self.pair(per_entity)
+        mask = (eligible & active).unsqueeze(0).unsqueeze(3).to(encoded.dtype).unsqueeze(-1)
+        denom = mask.sum(-2).clamp_min(1.0)
+        pooled_mean = (encoded * mask).sum(-2) / denom
+        pooled_max = encoded.masked_fill(mask == 0, -1e4).max(-2).values
+        pooled_max = torch.where(mask.sum(-2) > 0, pooled_max, torch.zeros_like(pooled_max))
+        count = (selected * eligible.unsqueeze(0).unsqueeze(3)).sum(-1)
+        eligible_count = eligible.sum(-1).clamp_min(1).unsqueeze(0).unsqueeze(3).expand(K, B, L, G)
+        previous_count = (prev * eligible).sum(-1).unsqueeze(0).unsqueeze(3).expand(K, B, L, G)
+        selection_turnover = ((selected - previous.squeeze(-1)).abs() * eligible.unsqueeze(0).unsqueeze(3)).sum(-1)
+        current_exposure = obs["global_features"][..., 6].unsqueeze(0).unsqueeze(3).expand(K, B, L, G)
+        current_cash = obs["global_features"][..., 5].unsqueeze(0).unsqueeze(3).expand(K, B, L, G)
+        stats = torch.stack((
+            count / eligible_count, count / max(N, 1),
+            previous_count / eligible_count,
+            selection_turnover / eligible_count,
+            current_exposure, current_cash,
+        ), dim=-1)
+        gamma_features = torch.log1p(1.0 / (1.0 - self.gammas.to(state.device).clamp(max=1.0 - 1e-6)))
+        gamma_features = gamma_features.view(1, 1, 1, G, 1).expand(K, B, L, G, 1)
+        pooled = torch.cat((pooled_mean, pooled_max, state_k, global_k, stats, gamma_features), dim=-1)
+        logits = torch.stack([head(pooled) for head in self.value_heads], dim=3)
+        if log_dict is not None:
+            log_dict["Manager Critic Q Entropy"] = Categorical(logits=logits).entropy().detach().mean()
+        return Categorical(logits=logits)
+
+    def critic_network_forward(self, state, action, log_dict=None):
+        raise RuntimeError("EntitySelectionCritic requires aligned security observations")

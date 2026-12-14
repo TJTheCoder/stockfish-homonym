@@ -1,0 +1,76 @@
+[
+  {
+    "n_binary_actions": 4,
+    "epochs": 60,
+    "optimizer_updates": 240,
+    "deterministic_action_before": [
+      0,
+      1,
+      1,
+      0
+    ],
+    "deterministic_action_after": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "mean_bernoulli_probability_before": 0.48465973138809204,
+    "mean_bernoulli_probability_after": 0.8143689632415771,
+    "mean_reward_before": 0.48465973138809204,
+    "mean_reward_after": 0.8143689632415771,
+    "replay_trajectory_files": 100,
+    "state_dict_roundtrip_identical": true,
+    "amago_policy_checkpoint_exists": true,
+    "checkpoint_path": "results/hrl_2026-12-14/native_multibinary_smoke_retry1/dim_4/multibinary_4/ckpts/latest/policy.pt"
+  },
+  {
+    "n_binary_actions": 16,
+    "epochs": 60,
+    "optimizer_updates": 240,
+    "deterministic_action_before": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "deterministic_action_after": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "mean_bernoulli_probability_before": 0.5013126730918884,
+    "mean_bernoulli_probability_after": 0.5569044947624207,
+    "mean_reward_before": 0.5013126730918884,
+    "mean_reward_after": 0.5569044947624207,
+    "replay_trajectory_files": 100,
+    "state_dict_roundtrip_identical": true,
+    "amago_policy_checkpoint_exists": true,
+    "checkpoint_path": "results/hrl_2026-12-14/native_multibinary_smoke_retry1/dim_16/multibinary_16/ckpts/latest/policy.pt"
+  }
+]

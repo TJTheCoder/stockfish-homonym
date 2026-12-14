@@ -1,0 +1,150 @@
+import numpy as np
+import pandas as pd
+import pytest
+import torch
+
+from stockfish_homonym.env.dynamic_sp100_env import DynamicSP100Env
+from stockfish_homonym.env.hierarchy import (
+    DynamicMaskedAllocatorEnv, ManagerCycleEnv, RandomSubsetManager, StructuredBinaryExploration,
+    equal_weight_action, mask_allocator_action, selected_ids_from_mask,
+)
+from stockfish_homonym.env.manager_model import EquivariantManagerActor, EntitySelectionCritic
+
+
+def market_panel(n=12, days=320):
+    dates = pd.bdate_range("2018-01-01", periods=days)
+    rng = np.random.default_rng(9)
+    names = [f"SEC{i:03d}" for i in range(n)]
+    prices = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.0002, 0.01, (days, n)), axis=0)),
+                          index=dates, columns=names)
+    prices["SPY"] = 100 * np.exp(np.cumsum(rng.normal(0.0002, 0.008, days)))
+    member = pd.DataFrame({
+        "security_id": names, "ticker": names, "company_name": names,
+        "snapshot_date": dates[0] - pd.Timedelta(days=2),
+        "known_from": dates[124].date().isoformat(),
+    })
+    return prices, member
+
+
+def test_manager_mask_resolves_stable_ids_at_current_slot_order():
+    assert selected_ids_from_mask([1, 0, 1], ["A", "B", ""], [1, 1, 0]) == {"A"}
+    first = selected_ids_from_mask([1, 0], ["A", "B"], [1, 1])
+    second = selected_ids_from_mask([1, 0], ["B", "A"], [1, 1])
+    assert first == {"A"}
+    assert second == {"B"}
+    with pytest.raises(ValueError):
+        selected_ids_from_mask([1], ["A", "B"], [1, 1])
+
+
+@pytest.mark.parametrize("exposure", [0, .2, .5, .75, 1.0])
+def test_equal_weight_action_roundtrips_target_exposure(exposure):
+    from stockfish_homonym.env.entity_encoder import hierarchical_cash_equity_weights
+    n, cap = 5, 128
+    mask = np.zeros(cap, bool); mask[:n] = True
+    action = equal_weight_action(mask, exposure, cap)
+    ids = [f"S{i}" for i in range(n)] + [""] * (cap - n)
+    cash, weights = hierarchical_cash_equity_weights(action, ids, mask, capacity=cap)
+    assert sum(weights.values()) == pytest.approx(exposure, abs=1e-6)
+    assert cash == pytest.approx(1 - exposure, abs=1e-6)
+    if exposure == 0:
+        assert weights == {}
+    else:
+        assert list(weights.values()) == pytest.approx([exposure / n] * n, abs=1e-6)
+
+
+def test_allocator_mask_keeps_cash_and_zeroes_excluded_names():
+    action = np.ones(129, np.float32)
+    selected = np.zeros(128, bool); selected[[2, 17]] = True
+    safe = mask_allocator_action(action, selected)
+    assert safe[0] == 1
+    assert np.flatnonzero(safe[1:]).tolist() == [2, 17]
+    empty = mask_allocator_action(action, np.zeros(128, bool))
+    assert np.all(empty == 0)
+
+
+def test_structured_binary_exploration_is_binary_and_seeded():
+    a = StructuredBinaryExploration(32, seed=5, eps_start=1, eps_end=1, cardinalities=(0, 4, 8))
+    b = StructuredBinaryExploration(32, seed=5, eps_start=1, eps_end=1, cardinalities=(0, 4, 8))
+    x = np.zeros((8, 32), np.int64)
+    out_a, out_b = a(x, 0), b(x, 0)
+    assert np.array_equal(out_a, out_b)
+    assert set(np.unique(out_a)).issubset({0, 1})
+    assert len(set(out_a.sum(-1).tolist())) > 1
+
+
+def test_manager_cycle_executes_five_days_in_one_shared_portfolio():
+    prices, members = market_panel()
+    market = DynamicSP100Env(prices, members, train_end=200, capacity=16,
+                             start_index=125, stop_index=260, episode_steps=100,
+                             fee_bps=5, security_token_ids={f"SEC{i:03d}": i+2 for i in range(12)})
+    env = ManagerCycleEnv(market, cycle_days=5, exposure=.6, daily_gamma=.99)
+    obs, _ = env.reset(seed=2, options={"start_index": 130})
+    assert obs["stock_features"].shape == (16, 12)
+    assert obs["global_features"].shape == (10,)
+    act = np.zeros(16, np.int8); act[:12] = 1
+    obs2, reward, terminated, _, info = env.step(act)
+    assert info["daily_steps"] == 5
+    assert info["selected_count"] == 12
+    assert market._index == 135
+    assert np.isfinite(reward)
+    assert market._equity > 0
+    assert env.manager_discount == pytest.approx(.99 ** 5)
+    env.close()
+
+
+def test_masked_allocator_enforces_manager_approval_and_cycle_frequency():
+    prices, members = market_panel()
+    env = DynamicMaskedAllocatorEnv(
+        prices, members, train_end=200, capacity=16, start_index=125,
+        stop_index=260, episode_steps=30, fee_bps=5,
+        security_token_ids={f"SEC{i:03d}": i+2 for i in range(12)},
+        manager=RandomSubsetManager(k=2), cycle_days=5, manager_seed=11,
+    )
+    obs, _ = env.reset(seed=11, options={"start_index": 130})
+    chosen = set(env.manager_selection)
+    actions = np.ones(17, dtype=np.float32)
+    seen_decisions = []
+    for _ in range(6):
+        obs, _, _, _, info = env.step(actions)
+        seen_decisions.append(info["manager_decision_id"])
+        assert set(__import__("json").loads(info["target_weights_json"])).issubset(set(info["manager_selected_ids"]))
+    assert seen_decisions[:5] == [1] * 5
+    assert seen_decisions[5] == 2
+    assert obs["stock_features"].shape == (16, 12)
+    assert len(env.manager_selection) == 2
+    env.close()
+
+
+def test_equivariant_manager_actor_and_set_critic_are_permutation_consistent():
+    torch.manual_seed(12)
+    B, L, N, D = 2, 3, 16, 32
+    obs = {
+        "stock_features": torch.randn(B, L, N, 12),
+        "security_ids": torch.randint(1, 10, (B, L, N)),
+        "active_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "price_valid_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "trade_eligible_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "global_features": torch.randn(B, L, 10),
+    }
+    state = torch.randn(B, L, D)
+    perm = torch.randperm(N)
+    permuted = {k: v.clone() for k, v in obs.items()}
+    for key in ("stock_features", "security_ids", "active_mask", "price_valid_mask", "trade_eligible_mask"):
+        permuted[key] = permuted[key][:, :, perm]
+    actor = EquivariantManagerActor(D, N, False, torch.tensor([.95]), 10,
+                                    d_model=32, n_heads=4, n_layers=1).eval()
+    dist = actor(state, straight_from_obs=obs)
+    dist_perm = actor(state, straight_from_obs=permuted)
+    assert torch.allclose(dist_perm.logits, dist.logits[..., perm], atol=1e-6)
+
+    critic = EntitySelectionCritic(D, N, False, torch.tensor([.95]), 2, 10,
+                                   n_numeric=12, n_global=10, d_model=32,
+                                   n_heads=4, n_layers=1, d_hidden=32,
+                                   output_bins=32, min_return=-20, max_return=20).eval()
+    action = (dist.probs > .5).float().unsqueeze(0)
+    q = critic(state, action, obs)
+    q_perm = critic(state, action[..., perm], permuted)
+    assert torch.allclose(q.logits, q_perm.logits, atol=1e-5)
+    loss = -critic.bin_dist_to_raw_vals(q).mean()
+    loss.backward()
+    assert all(p.grad is None or torch.isfinite(p.grad).all() for p in critic.parameters())

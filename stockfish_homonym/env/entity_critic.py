@@ -145,8 +145,15 @@ class EntityAwareCritic(actor_critic.BaseCriticHead):
             obs["stock_features"], obs["security_ids"], obs["active_mask"],
             obs["price_valid_mask"], obs["trade_eligible_mask"], obs["global_features"],
         )
+        effective_eligibility = obs["trade_eligible_mask"].bool()
+        # Hierarchical allocator observations append the manager's stable-ID
+        # approval mask as numeric feature 11. Decode exactly the portfolio
+        # that the environment executes, while preserving legacy 11-feature
+        # behavior when no manager mask is present.
+        if obs["stock_features"].shape[-1] > 11:
+            effective_eligibility = effective_eligibility & (obs["stock_features"][..., 11] > 0.5)
         cash, target = decode_hierarchical_actions_torch(
-            action, obs["trade_eligible_mask"], capacity=self.capacity,
+            action, effective_eligibility, capacity=self.capacity,
         )
         current = obs["stock_features"][..., 10]
         active = obs["active_mask"].bool()

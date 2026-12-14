@@ -113,6 +113,8 @@ def make_security_token_ids(membership: pd.DataFrame, dates: pd.DatetimeIndex, t
 
 
 def _make_experiment(args, prices, membership, split, token_ids, output, *, critic_kind="original"):
+    n_numeric = int(getattr(args, "n_numeric", 11))
+    n_global = int(getattr(args, "n_global", 9))
     train_env_cls = getattr(args, "training_env_cls", TrainingTraceEnv)
     def factory(panel, panel_membership, panel_train_end, start, stop, i, cls=DynamicSP100Env):
         return lambda: AMAGOEnv(cls(
@@ -133,15 +135,15 @@ def _make_experiment(args, prices, membership, split, token_ids, output, *, crit
                for i in range(args.actors)]
     gin_config = {}
     tstep = cli_utils.switch_tstep_encoder(
-        gin_config, "security_set", n_security_ids=len(token_ids), n_numeric=11,
-        n_global=9, d_model=64, n_heads=4, n_layers=2, extra_emb_dim=16, dropout=0.0,
+        gin_config, "security_set", n_security_ids=len(token_ids), n_numeric=n_numeric,
+        n_global=n_global, d_model=64, n_heads=4, n_layers=2, extra_emb_dim=16, dropout=0.0,
         d_ff=128, cross_attention=(critic_kind == "entity_attention"),
     )
     traj = cli_utils.switch_traj_encoder(gin_config, "transformer", memory_size=128, layers=2, pos_emb="rope")
     gin_config["amago.nets.traj_encoders.TformerTrajEncoder.attention_type"] = VanillaAttention
     gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.n_security_ids"] = len(token_ids)
-    gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.n_numeric"] = 11
-    gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.n_global"] = 9
+    gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.n_numeric"] = n_numeric
+    gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.n_global"] = n_global
     gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.d_model"] = 64
     gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.n_heads"] = 4
     gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.n_layers"] = 2
@@ -151,8 +153,8 @@ def _make_experiment(args, prices, membership, split, token_ids, output, *, crit
         cross_attention = critic_kind == "entity_attention"
         gin_config.update({
             f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_security_ids": len(token_ids),
-            f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_numeric": 11,
-            f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_global": 9,
+            f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_numeric": n_numeric,
+            f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_global": n_global,
             f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.d_model": 64,
             f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_heads": 4,
             f"{EntityAwareCritic.__module__}.{EntityAwareCritic.__name__}.n_layers": 2,
