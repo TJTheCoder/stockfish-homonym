@@ -75,7 +75,7 @@ The critic scored seven alternatives at 25 evenly spaced test states: all cash, 
 | momentum_weighted | 0.00070 | -0.091% |
 | random_diversified | 0.00240 | 0.104% |
 
-The average within-state Spearman correlation between Q rankings and realized one-session rewards was 0.28 (median 0.36). This weak positive signal over just 25 states and seven choices is noisy; the critic assigned the highest average Q to equal weight, not to the scenario with the highest realized average next-session reward. It does not establish calibrated or reliably useful Q estimates. Full observations/scenario results are in `critic_scenarios.csv` and `critic_scenario_summary.json`.
+The average within-state Spearman correlation between Q rankings and realized one-session rewards was 0.28 (median 0.36). This weak positive signal over just 25 states and seven choices is noisy; the critic assigned the highest average Q to equal weight, not to the scenario with the highest realized average next-session reward. It does not establish calibrated or reliably useful Q estimates. Complete sampled scenario Q, target exposure, and next-session reward rows are in `critic_scenarios.csv`; grouped statistics are in `critic_scenario_summary.json`.
 
 ## Cost sensitivity and market conditions
 
