@@ -1,0 +1,32 @@
+{
+  "status": "interrupted before planned 1000-epoch endpoint",
+  "last_validation_completed_epochs": 440,
+  "last_validation_optimizer_updates": 7040,
+  "latest_resumable_amago_state_epoch": 440,
+  "resume_target_epochs": 1000,
+  "selection_basis": "maximum deterministic full-validation net log growth",
+  "best_validation_epoch": 330,
+  "reason": "training process ended before the planned 750-epoch stopping milestone; all emitted checkpoints and logs are retained",
+  "log_recovery": {
+    "exploration_actions": {
+      "valid_rows": 449568,
+      "discarded_incomplete_or_invalid_lines": 1,
+      "raw_interrupted_copy": "logs/exploration_actions_interrupted_raw.jsonl.gz"
+    },
+    "exploration_actor_distance": {
+      "valid_rows": 22528,
+      "discarded_incomplete_or_invalid_lines": 1,
+      "raw_interrupted_copy": "logs/exploration_actor_distance_interrupted_raw.jsonl.gz"
+    },
+    "update_diagnostics": {
+      "valid_rows": 7141,
+      "discarded_incomplete_or_invalid_lines": 1,
+      "raw_interrupted_copy": "logs/update_diagnostics_interrupted_raw.jsonl.gz"
+    },
+    "amago_metrics": {
+      "valid_rows": 939,
+      "discarded_incomplete_or_invalid_lines": 0,
+      "raw_interrupted_copy": "logs/amago_metrics_interrupted_raw.jsonl.gz"
+    }
+  }
+}

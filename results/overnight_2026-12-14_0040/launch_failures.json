@@ -1,0 +1,16 @@
+[
+  {
+    "run": "task_A_fixed_identity_independent_pooled_seed7_200ep (pre-created run directory)",
+    "status": "failed before training",
+    "reason": "runner safety check refused a nonempty run directory containing only a redirected stdout log",
+    "recovery": "restarted under task_A_fixed_identity_independent_pooled_seed7_200ep_retry2",
+    "source_log": "synthetic/task_A_fixed_identity_independent_pooled_seed7_200ep/logs/training_stdout.log"
+  },
+  {
+    "run": "historical pooled 1000 epoch launch using system Python",
+    "status": "failed before training",
+    "reason": "the system Python did not have AMAGO installed",
+    "recovery": "restarted immediately with /home/tanuj/miniconda3/envs/stockfish-homonym/bin/python; completed training is underway",
+    "source_log": "failed_launches/historical_pooled_system_python.log"
+  }
+]

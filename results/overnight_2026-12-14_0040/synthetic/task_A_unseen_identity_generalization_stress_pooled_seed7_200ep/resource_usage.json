@@ -1,0 +1,9 @@
+{
+  "training_plus_evaluation_seconds_this_process": 942.5265206240001,
+  "completed_epochs": 200,
+  "optimizer_updates": 3200,
+  "environment_interactions_per_epoch": 1008,
+  "peak_process_rss_bytes": 2763665408,
+  "peak_gpu_memory_bytes": 3846579200,
+  "device": "NVIDIA GeForce RTX 5070"
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "issue": "Attention historical run ended before the planned 750-epoch milestone",
+    "status": "incomplete but resumable",
+    "last_amago_state_epoch": 440,
+    "optimizer_updates_in_stream": 7140,
+    "best_validation_epoch": 330,
+    "recovery": "all complete streamed records were recovered; interrupted raw streams and AMAGO training state are preserved"
+  },
+  {
+    "issue": "First pooled financial-evaluator attempt raised KeyError due to mixed-case metric dictionary key",
+    "status": "fixed and rerun successfully",
+    "details": "agent_daily stored Agent_5bps inconsistently; corrected key casing and repeated both final evaluations",
+    "log": "failed_evaluations/pooled_evaluator_first_attempt.log"
+  },
+  {
+    "issue": "Initial pooled launch used system Python without AMAGO",
+    "status": "fixed before any training began",
+    "log": "failed_launches/historical_pooled_system_python.log"
+  },
+  {
+    "issue": "Initial fixed-identity Task A pooled run reused a pre-created output directory",
+    "status": "fixed by rerunning in a fresh retry2 directory",
+    "log": "launch_failures.json"
+  }
+]

@@ -1,0 +1,46 @@
+{
+  "agent_vs_exact_daily_exposure_equal": {
+    "paired_observations": 752,
+    "mean_daily_difference_pct": 0.0002695168481101812,
+    "annualized_mean_difference_pct": 0.06791824572376566,
+    "circular_block_sessions": 5,
+    "bootstrap_replicates": 5000,
+    "annualized_difference_95pct_block_bootstrap_pct": [
+      -0.028856957466122206,
+      0.16841903386776674
+    ]
+  },
+  "agent_vs_validation_exposure_equal": {
+    "paired_observations": 752,
+    "mean_daily_difference_pct": 0.00383627209174417,
+    "annualized_mean_difference_pct": 0.9667405671195308,
+    "circular_block_sessions": 5,
+    "bootstrap_replicates": 5000,
+    "annualized_difference_95pct_block_bootstrap_pct": [
+      -0.7968014357611529,
+      2.7342125418403973
+    ]
+  },
+  "agent_vs_ex_post_constant_exposure_equal": {
+    "paired_observations": 752,
+    "mean_daily_difference_pct": 0.004829231621561503,
+    "annualized_mean_difference_pct": 1.2169663686334986,
+    "circular_block_sessions": 5,
+    "bootstrap_replicates": 5000,
+    "annualized_difference_95pct_block_bootstrap_pct": [
+      -0.5763439210513907,
+      2.972406726262227
+    ]
+  },
+  "net_stock_selection_vs_exact_daily_exposure_equal": {
+    "paired_observations": 752,
+    "mean_daily_difference_pct": 0.0002695168481101812,
+    "annualized_mean_difference_pct": 0.06791824572376566,
+    "circular_block_sessions": 5,
+    "bootstrap_replicates": 5000,
+    "annualized_difference_95pct_block_bootstrap_pct": [
+      -0.028856957466122206,
+      0.16841903386776674
+    ]
+  }
+}

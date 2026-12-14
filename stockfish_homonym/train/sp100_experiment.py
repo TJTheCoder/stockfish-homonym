@@ -113,17 +113,24 @@ def make_security_token_ids(membership: pd.DataFrame, dates: pd.DatetimeIndex, t
 
 
 def _make_experiment(args, prices, membership, split, token_ids, output, *, critic_kind="original"):
-    def factory(start, stop, i, cls=DynamicSP100Env):
+    train_env_cls = getattr(args, "training_env_cls", TrainingTraceEnv)
+    def factory(panel, panel_membership, panel_train_end, start, stop, i, cls=DynamicSP100Env):
         return lambda: AMAGOEnv(cls(
-            prices, membership, train_end=split.train_end, capacity=SECURITY_CAPACITY,
+            panel, panel_membership, train_end=panel_train_end, capacity=SECURITY_CAPACITY,
             start_index=start, stop_index=stop,
             episode_steps=min(args.episode_steps, max(2, stop - start)),
             fee_bps=args.fee_bps, security_token_ids=token_ids,
             seed=args.seed + i,
         ), env_name="S100HoldingsProxy")
 
-    train_env = [factory(0, split.train_end, i, TrainingTraceEnv) for i in range(args.actors)]
-    val_env = [factory(split.train_end, split.validation_end, 10_000 + i) for i in range(args.actors)]
+    train_env = [factory(prices, membership, split.train_end, 0, split.train_end, i, train_env_cls)
+                 for i in range(args.actors)]
+    eval_env_cls = getattr(args, "evaluation_env_cls", DynamicSP100Env)
+    validation_prices = getattr(args, "validation_prices", prices)
+    validation_membership = getattr(args, "validation_membership", membership)
+    val_env = [factory(validation_prices, validation_membership, split.train_end,
+                       split.train_end, split.validation_end, 10_000 + i, eval_env_cls)
+               for i in range(args.actors)]
     gin_config = {}
     tstep = cli_utils.switch_tstep_encoder(
         gin_config, "security_set", n_security_ids=len(token_ids), n_numeric=11,
@@ -163,17 +170,21 @@ def _make_experiment(args, prices, membership, split, token_ids, output, *, crit
             gin_config, "agent", reward_multiplier=1.0, gamma=0.99, tau=0.005,
             actor_type=EquivariantSecurityActor, pass_obs_keys_to_actor=OBS_KEYS,
         )
-    exploration = cli_utils.switch_exploration(
-        gin_config, "egreedy", eps_start=0.5, eps_end=0.05,
-        steps_anneal=max(1000, args.epochs * args.steps_per_epoch),
-    )
+    exploration_steps = getattr(args, "fixed_exploration_steps", None)
+    if exploration_steps is None:
+        exploration_steps = max(1000, args.epochs * args.steps_per_epoch)
+    exploration_strategy = getattr(args, "exploration_strategy", "egreedy")
+    exploration_kwargs = dict(eps_start=0.5, eps_end=0.05, steps_anneal=int(exploration_steps))
+    if exploration_strategy == "stockfish_seeded_egreedy":
+        exploration_kwargs.update(randomize_eps=True, seed=int(args.seed))
+    exploration = cli_utils.switch_exploration(gin_config, exploration_strategy, **exploration_kwargs)
     cli_utils.use_config(gin_config)
     output = Path(output)
     dataset = DiskTrajDataset(str(output), "amago_sp100_entity", dset_max_size=1000, dset_min_size=0)
     # Keep the thin update-metric hook enabled for both the pooled baseline and
     # attention variants. It only records the metrics returned by AMAGO's own
     # train_step and does not alter the optimization path.
-    experiment_cls = CriticDiagnosticExperiment
+    experiment_cls = getattr(args, "experiment_cls", CriticDiagnosticExperiment)
     return experiment_cls(
         run_name="amago_sp100_entity", ckpt_base_dir=str(output),
         max_seq_len=min(128, args.episode_steps), traj_save_len=args.episode_steps,
@@ -183,7 +194,9 @@ def _make_experiment(args, prices, membership, split, token_ids, output, *, crit
         sample_actions_train=True, sample_actions_val=False, log_to_wandb=False,
         epochs=args.epochs, train_timesteps_per_epoch=args.steps_per_epoch,
         train_batches_per_epoch=args.batches_per_epoch, batch_size=4,
-        dloader_workers=0, val_interval=None, ckpt_interval=max(1, args.epochs),
+        dloader_workers=0, val_interval=getattr(args, "val_interval", None),
+        ckpt_interval=getattr(args, "checkpoint_interval", max(1, args.epochs)),
+        log_interval=getattr(args, "log_interval", 300),
         val_timesteps_per_epoch=args.episode_steps, mixed_precision="no", verbose=True,
     )
 
@@ -221,7 +234,8 @@ def run_policy(experiment, prices, membership, token_ids, start, stop, args, *, 
     model = experiment.accelerator.unwrap_model(experiment.policy)
     model.eval()
     runner = PolicyRunner(model, experiment.DEVICE)
-    env = AMAGOEnv(DynamicSP100Env(
+    eval_env_cls = getattr(args, "evaluation_env_cls", DynamicSP100Env)
+    env = AMAGOEnv(eval_env_cls(
         prices, membership, train_end=chronological_split(len(prices)).train_end,
         capacity=SECURITY_CAPACITY, start_index=start, stop_index=stop,
         episode_steps=stop - start, fee_bps=args.fee_bps, security_token_ids=token_ids, seed=args.seed,

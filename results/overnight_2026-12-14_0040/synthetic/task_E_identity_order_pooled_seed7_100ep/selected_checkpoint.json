@@ -1,0 +1,32 @@
+{
+  "criterion": "maximum deterministic full-validation net log growth",
+  "selected_completed_epochs": 100,
+  "selected_optimizer_updates": 1600,
+  "selected_metrics": {
+    "total_return_pct": -2.476742328388626,
+    "cagr_pct": -0.873934166585999,
+    "annual_volatility_pct": 0.3752342819561509,
+    "sharpe": -2.3373585018439,
+    "max_drawdown_pct": -2.6348488854856966,
+    "annual_turnover": 4.621724282456709,
+    "observations": 720.0,
+    "mean_cash_pct": 77.39786224631938,
+    "mean_active_stocks": 4.0,
+    "mean_stock_hhi": 0.251352049545206,
+    "mean_effective_stocks": 3.9785614218127208,
+    "total_transaction_cost": 0.0065123449689736,
+    "mean_exposure": 0.2260213775368062,
+    "exposure_std": 0.0480429122446535,
+    "min_exposure": 0.130208918330894,
+    "max_exposure": 0.3558081768511279,
+    "days_below_25pct": 67.36111111111111,
+    "days_below_50pct": 100.0,
+    "days_below_75pct": 100.0,
+    "days_below_99pct": 100.0,
+    "net_log_growth": -0.0250792962088298,
+    "optimizer_updates": 1600.0,
+    "completed_epochs": 100.0
+  },
+  "checkpoint": "checkpoints/best_validation_policy.pt",
+  "development_test_used_for_selection": false
+}
