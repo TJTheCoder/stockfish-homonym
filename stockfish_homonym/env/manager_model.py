@@ -25,6 +25,9 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
         d_model: int = 64, n_heads: int = 4, n_layers: int = 2,
         d_hidden: int = 128, d_ff: int = 128, dropout_p: float = 0.0,
         cross_attention: bool = False, target_cardinality: float = 8.0,
+        momentum_prior_scale: float = 0.0,
+        selection_persistence_prior: float = 0.0,
+        cardinality_calibration: bool = True,
         continuous_dist_type: Type[PolicyOutput] = Multibinary,
     ):
         if discrete or action_dim < 1:
@@ -33,6 +36,9 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
                          continuous_dist_type=continuous_dist_type)
         self.capacity = int(action_dim)
         self.target_cardinality = float(target_cardinality)
+        self.momentum_prior_scale = float(momentum_prior_scale)
+        self.selection_persistence_prior = float(selection_persistence_prior)
+        self.cardinality_calibration = bool(cardinality_calibration)
         self.entities = EntitySetEncoder(
             n_numeric=n_numeric, n_security_ids=n_security_ids, n_global=n_global,
             d_model=d_model, n_heads=n_heads, n_layers=n_layers, dropout=dropout_p,
@@ -57,13 +63,37 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
         )
         temporal = self.temporal(state).unsqueeze(-2).expand_as(stocks)
         market_ctx = market.unsqueeze(-2).expand_as(stocks)
-        logits = self.logit_head(torch.cat((stocks, temporal, market_ctx), dim=-1)).squeeze(-1)
+        scores = self.logit_head(torch.cat((stocks, temporal, market_ctx), dim=-1)).squeeze(-1)
         eligible = straight_from_obs["trade_eligible_mask"].bool()
-        # Initialize expected subset size near the configured target for any
-        # current universe size. The actor learns residual per-name preferences.
-        n = eligible.sum(-1, keepdim=True).clamp_min(1).to(logits.dtype)
-        p = (self.target_cardinality / n).clamp(1e-4, 1.0 - 1e-4)
-        logits = logits + torch.logit(p)
+        if self.momentum_prior_scale:
+            # DynamicSP100Env channel 4 is causal, training-normalized
+            # 120-session momentum. This term is a policy prior; AMAGO still
+            # learns the per-security residual through its normal actor loss.
+            momentum_120 = straight_from_obs["stock_features"][..., 4].clamp(-6.0, 6.0)
+            scores = scores + self.momentum_prior_scale * momentum_120
+        if self.selection_persistence_prior:
+            previously_selected = straight_from_obs["stock_features"][..., 11].clamp(0.0, 1.0)
+            scores = scores + self.selection_persistence_prior * previously_selected
+        # Symmetric Newton calibration makes the independent Bernoulli policy's
+        # expected subset size equal to K. The Newton iterations remain in the
+        # autograd graph, so policy gradients include the normalization change.
+        # Individual actions remain independent Bernoulli samples; this is an
+        # expected-cardinality policy, not a hidden top-K projection.
+        eligible_count = eligible.sum(-1, keepdim=True).to(scores.dtype)
+        target = torch.minimum(eligible_count, torch.full_like(eligible_count, self.target_cardinality))
+        if self.cardinality_calibration:
+            frac = target / eligible_count.clamp_min(1.0)
+            mean_score = (scores * eligible).sum(-1, keepdim=True) / eligible_count.clamp_min(1.0)
+            bias = torch.logit(frac.clamp(1e-4, 1.0 - 1e-4)) - mean_score
+            for _ in range(8):
+                p_iter = torch.sigmoid((scores + bias).clamp(-20.0, 20.0)) * eligible
+                error = p_iter.sum(-1, keepdim=True) - target
+                derivative = (p_iter * (1.0 - p_iter)).sum(-1, keepdim=True).clamp_min(1e-6)
+                bias = (bias - error / derivative).clamp(-20.0, 20.0)
+            logits = scores + bias
+        else:
+            frac = (self.target_cardinality / eligible_count.clamp_min(1.0)).clamp(1e-4, 1.0-1e-4)
+            logits = scores + torch.logit(frac)
         logits = logits.masked_fill(~eligible, -30.0)
         if log_dict is not None:
             with torch.no_grad():

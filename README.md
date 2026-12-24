@@ -22,7 +22,7 @@ conda activate stockfish-homonym
 pip install -e .
 ```
 
-The AMAGO dependency is pinned to the upstream source revision used for this rework (`UT-Austin-RPL/amago` commit `54c25ab`, AMAGO 3.4.0). There is no paid data, tracking service, or GPU requirement. Training defaults to CPU-compatible settings and does not log to Weights & Biases.
+AMAGO 3.4.0 is vendored in the repository at upstream commit `54c25ab6da9371614c47352f569a56c0fe938d3b`; installing this project no longer needs to clone AMAGO. Its upstream MIT license and revision are recorded in `third_party/amago/`. Base AMAGO dependencies are declared in `pyproject.toml`. There is no paid data, tracking service, or GPU requirement. Training can run on CPU, though broad-universe experiments are faster with a GPU.
 
 ## Run the controlled exposure experiment
 
@@ -66,11 +66,22 @@ The default run uses the 20-epoch, 4-actor, 252-steps-per-actor, 16-batch budget
 
 The historical test interval has already been used by earlier work and is a development comparison, not a fresh independent holdout. The trained policy was lower-return than the simple portfolio and ETF benchmarks in this run; it should not be treated as having found an investment edge.
 
+## Broad S&P 500 and AMAGO manager research
+
+The free broad-universe research loader caches adjusted daily closes for current S&P 500 constituents and SPY/QQQ reference series. Run the causal factor controls first, then the five-day AMAGO selection manager:
+
+```bash
+stockfish-factor-research --data data/us_large_universe --output results/large_universe_factor
+stockfish-large-manager --data data/us_large_universe --output results/large_universe_manager
+```
+
+The constituent roster is the current roster, applied to historical prices, so backtests have survivorship bias. The cached December 2026 panel contains the S&P 500 roster and QQQ reference; the live Nasdaq 100 roster endpoint timed out during this download. The manager uses AMAGO MultiBinary training. Its optional deterministic top-eight evaluation projects learned Bernoulli scores to exactly eight names, so that result is separate from the trained Bernoulli action distribution.
+
 ## Reported metrics
 
 Total return, CAGR, annualized daily-return volatility, annualized Sharpe ratio, maximum drawdown, annualized turnover, and observation count are reported for both AMAGO policies, fixed-share equal-weight buy-and-hold, daily-rebalanced equal-weight, SPY buy-and-hold, an SPY 200-day trend filter, and cash. Exposure and per-stock allocation distributions are included for the 8D policy. The original 7D environment and checkpoint are preserved as a development baseline. The shared test dates were already examined in the 7D experiment, so this controlled comparison is not a fresh independent test. Cash earns zero. Metrics are descriptive backtest results, not evidence of expected future returns.
 
-The [December 2026 seven-action Magnificent Seven report](results/magnificent7_backtest_2026-12-13.md) records the preserved baseline experiment. The controlled exposure experiment writes its report and outputs to the separate `results/magnificent7_exposure8_2026-12-13/` folder.
+The December 2026 reports and checkpoints for each experiment are written to separate folders under `results/` and `artifacts/`.
 
 ## Scope and limitations
 

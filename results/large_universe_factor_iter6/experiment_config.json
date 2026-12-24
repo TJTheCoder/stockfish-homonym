@@ -1,0 +1,20 @@
+{
+  "frequency": "daily observations; target rebalances every 21 trading days",
+  "momentum_lookback": 252,
+  "momentum_skip_recent": 21,
+  "volatility_lookback": 63,
+  "top_k_variants": [
+    20,
+    40
+  ],
+  "max_conditional_single_name_weight": 0.1,
+  "market_filter": "SPY close above trailing 200-session SMA",
+  "volatility_target_annual": 0.12,
+  "fees_bps": 5.0,
+  "split": {
+    "train": 0.6,
+    "validation": 0.2,
+    "test": 0.2
+  },
+  "survivorship_bias": "current S&P 500 roster applied to full history"
+}

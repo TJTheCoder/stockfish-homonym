@@ -1,0 +1,26 @@
+[
+  {
+    "strategy": "equal_75",
+    "block_days": 21,
+    "replicates": 5000,
+    "point_sharpe": 1.256627157131606,
+    "ci_2_5": 0.30870591385650126,
+    "ci_97_5": 2.334460440979327
+  },
+  {
+    "strategy": "momentum_120d_top8",
+    "block_days": 21,
+    "replicates": 5000,
+    "point_sharpe": 1.746347724729405,
+    "ci_2_5": 0.5969333054689892,
+    "ci_97_5": 2.908584970599908
+  },
+  {
+    "strategy": "momentum_12_1_top8",
+    "block_days": 21,
+    "replicates": 5000,
+    "point_sharpe": 1.5524432782027318,
+    "ci_2_5": 0.47098072945524877,
+    "ci_97_5": 2.747010351857984
+  }
+]

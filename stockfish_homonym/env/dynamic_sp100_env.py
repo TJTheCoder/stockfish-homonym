@@ -254,6 +254,16 @@ class DynamicSP100Env(gym.Env):
         slots = self._ordered_slots(self._index)
         observation = self._obs()
         eligible = observation["trade_eligible_mask"].astype(bool)
+        # Hierarchical wrappers can narrow daily eligibility while keeping this
+        # environment as the single owner of cash, holdings, and execution.
+        # The override is expressed in the current slot order and consumed only
+        # for this step; callers must rebuild it from stable security IDs.
+        external_eligibility = getattr(self, "_effective_eligibility_override", None)
+        if external_eligibility is not None:
+            external_eligibility = np.asarray(external_eligibility, dtype=bool).reshape(-1)
+            if external_eligibility.shape != eligible.shape:
+                raise ValueError("effective eligibility override has the wrong shape")
+            eligible &= external_eligibility
         cash_target, target_weights = hierarchical_cash_equity_weights(action, slots, eligible, capacity=self.capacity)
         previous_active = self._active_by_index[max(0, self._index - 1)]
         current_active = self._active_by_index[self._index]

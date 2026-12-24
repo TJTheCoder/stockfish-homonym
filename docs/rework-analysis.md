@@ -14,7 +14,7 @@ That architecture was a plausible execution-simulator experiment, but it did not
 
 ## AMAGO state found in WSL
 
-The existing `~/amago` clone was at `2d85600` (`v3.1-32-g2d85600`) and the `stockfish-homonym` Conda environment could not import AMAGO. I fast-forwarded the clone to upstream commit `54c25ab` (`v3.4.0-2-g54c25ab`) and installed that source into the project environment. The project now pins the same upstream commit as a normal dependency and uses AMAGO's public `Experiment`, environment adapter, replay dataset, agent, and network components. AMAGO's FlashAttention extension is optional; the project explicitly uses AMAGO's built-in PyTorch attention so a fresh CPU-only install works.
+The existing `~/amago` clone was at `2d85600` (`v3.1-32-g2d85600`) and the `stockfish-homonym` Conda environment could not import AMAGO. It was fast-forwarded to upstream commit `54c25ab` (`v3.4.0-2-g54c25ab`) and installed into the project environment. As of 2026-12-24, upstream `main` is still commit `54c25ab6da9371614c47352f569a56c0fe938d3b`. That AMAGO 3.4.0 Python package is now vendored in the repo root under `amago/`, with the upstream MIT license and revision in `third_party/amago/`. The wheel build contains the vendored package and project installation no longer clones AMAGO. The project uses AMAGO's public `Experiment`, environment adapter, replay dataset, agent, and network components. FlashAttention is optional and the project uses AMAGO's built-in PyTorch attention so CPU-only installation works.
 
 ## New research task
 

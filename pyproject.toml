@@ -8,7 +8,15 @@ version = "0.3.0"
 description = "AMAGO sequence reinforcement learning and chronological backtesting for daily stock portfolios"
 requires-python = ">=3.10"
 dependencies = [
-  "amago @ git+https://github.com/UT-Austin-RPL/amago.git@54c25ab",
+  "gymnasium>=0.26,<=0.29.1",
+  "torch>=2.5,<3",
+  "gin-config",
+  "wandb",
+  "einops",
+  "tqdm",
+  "gym",
+  "accelerate>=1.0",
+  "termcolor",
   "numpy>=1.21,<3",
   "pandas>=2.0",
   "requests>=2.31",
@@ -20,11 +28,13 @@ dependencies = [
 stockfish-train = "stockfish_homonym.train.exposure_comparison:main"
 stockfish-run = "stockfish_homonym.train.exposure_comparison:main"
 stockfish-sp100 = "stockfish_homonym.train.sp100_experiment:main"
+stockfish-factor-research = "stockfish_homonym.train.quant_factor_research:main"
+stockfish-large-manager = "stockfish_homonym.train.large_universe_manager:main"
 
 [tool.setuptools.package-data]
 stockfish_homonym = ["configs/*.yaml"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["stockfish_homonym*"]
+include = ["stockfish_homonym*", "amago*"]
 exclude = ["tests*"]

@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 
 import gymnasium as gym
+import gin
 import numpy as np
 from gymnasium import spaces
 from amago.envs.exploration import ExplorationWrapper, register_exploration
@@ -147,7 +148,11 @@ class ManagerCycleEnv(gym.Env):
             else:
                 daily_action = self.allocator(daily_obs)
                 daily_action = mask_allocator_action(daily_action, approved, self.market.capacity)
-            _, r, terminated, truncated, info = self.market.step(daily_action)
+            self.market._effective_eligibility_override = approved
+            try:
+                _, r, terminated, truncated, info = self.market.step(daily_action)
+            finally:
+                self.market._effective_eligibility_override = None
             reward += (self.daily_gamma ** j) * float(r)
             daily_infos.append(info)
             self.days_left = max(0, self.cycle_days - j - 1)
@@ -162,6 +167,9 @@ class ManagerCycleEnv(gym.Env):
             "manager_discount": self.daily_gamma ** len(daily_infos),
             "market_equity": self.market._equity,
         }
+        if terminated:
+            info["AMAGO_LOG_METRIC episode_return"] = float(self.market._equity - 1.0)
+            info["AMAGO_LOG_METRIC manager_selected_count"] = float(len(self.selection))
         return _manager_observation(self.market, self.selection, self.days_left, self.cycle_days), reward, terminated, False, info
 
     def close(self):
@@ -259,7 +267,11 @@ class MaskedAllocatorEnv(gym.Env):
         selected_mask = np.asarray([sid in self.selection if sid else False for sid in slots])
         selected_mask &= current["trade_eligible_mask"].astype(bool)
         safe_action = mask_allocator_action(action, selected_mask, self.market.capacity)
-        obs, reward, terminated, truncated, info = self.market.step(safe_action)
+        self.market._effective_eligibility_override = selected_mask
+        try:
+            obs, reward, terminated, truncated, info = self.market.step(safe_action)
+        finally:
+            self.market._effective_eligibility_override = None
         self.days_left = max(0, self.days_left - 1)
         if self.days_left == 0 and not (terminated or truncated):
             self._select()
@@ -311,8 +323,10 @@ class DynamicMaskedAllocatorEnv(DynamicSP100Env):
         stock = np.zeros((self.capacity, 12), dtype=np.float32)
         stock[:, :11] = base["stock_features"]
         stock[:, 11] = np.asarray([sid in self.manager_selection if sid else False for sid in slots], np.float32)
+        effective_eligible = base["trade_eligible_mask"].astype(bool) & stock[:, 11].astype(bool)
         global_features = np.r_[base["global_features"], self.manager_days_left / max(self.cycle_days, 1)].astype(np.float32)
         return {**base, "stock_features": stock, "global_features": global_features,
+                "trade_eligible_mask": effective_eligible.astype(np.int8),
                 "previous_selection": stock[:, 11].astype(np.int8),
                 "manager_days_remaining": np.asarray([self.manager_days_left], dtype=np.int16)}
 
@@ -400,6 +414,7 @@ class StructuredBinaryExploration:
         return actions
 
 
+@gin.configurable
 @register_exploration("stockfish_binary")
 class AMAGOBinaryExploration(ExplorationWrapper):
     """AMAGO-compatible structured exploration for MultiBinary selections."""

@@ -1,0 +1,134 @@
+{
+  "validation_raw_bernoulli_threshold": {
+    "total_return_pct": 0.0,
+    "cagr_pct": 0.0,
+    "annual_volatility_pct": 0.0,
+    "sharpe": 0.0,
+    "max_drawdown_pct": 0.0,
+    "annual_turnover": 0.0,
+    "observations": 753.0
+  },
+  "test_raw_bernoulli_threshold": {
+    "total_return_pct": 0.0,
+    "cagr_pct": 0.0,
+    "annual_volatility_pct": 0.0,
+    "sharpe": 0.0,
+    "max_drawdown_pct": 0.0,
+    "annual_turnover": 0.0,
+    "observations": 753.0
+  },
+  "validation_sampled_bernoulli": {
+    "total_return_pct": 30.488341216907866,
+    "cagr_pct": 9.314402455286164,
+    "annual_volatility_pct": 15.071008915212136,
+    "sharpe": 0.6661823875980768,
+    "max_drawdown_pct": -16.767765669055724,
+    "annual_turnover": 75.01201818706303,
+    "observations": 753.0
+  },
+  "validation_deterministic_top8_projection": {
+    "total_return_pct": 131.80617236729555,
+    "cagr_pct": 32.49308905160031,
+    "annual_volatility_pct": 26.1099223925028,
+    "sharpe": 1.2086512277377401,
+    "max_drawdown_pct": -22.099719780238747,
+    "annual_turnover": 9.337685543210515,
+    "observations": 753.0
+  },
+  "test_deterministic_top8_projection": {
+    "total_return_pct": 580.4192119475937,
+    "cagr_pct": 89.97573532744778,
+    "annual_volatility_pct": 39.091555528401685,
+    "sharpe": 1.839094245533664,
+    "max_drawdown_pct": -35.45328867921119,
+    "annual_turnover": 9.764729389838775,
+    "observations": 753.0
+  },
+  "test_momentum_top8_75pct_baseline": {
+    "total_return_pct": 434.13050726358665,
+    "cagr_pct": 75.19247944165181,
+    "annual_volatility_pct": 42.18233779628983,
+    "sharpe": 1.5524432782027349,
+    "max_drawdown_pct": -40.58242377608181,
+    "annual_turnover": 9.301813575595896,
+    "observations": 753.0
+  },
+  "test_equal_weight_75pct_baseline": {
+    "total_return_pct": 47.36190579667525,
+    "cagr_pct": 13.854979386177346,
+    "annual_volatility_pct": 10.82655051994027,
+    "sharpe": 1.2566271571316112,
+    "max_drawdown_pct": -13.716546412253084,
+    "annual_turnover": 0.8264322887193567,
+    "observations": 753.0
+  },
+  "validation_mean_selected": 0.0,
+  "test_mean_selected": 0.0,
+  "validation_sampled_mean_selected": 7.887417218543046,
+  "validation_top8_mean_selected": 8.0,
+  "test_top8_mean_selected": 8.0,
+  "test_sampled_bernoulli_seed_metrics": [
+    {
+      "total_return_pct": 41.59077622269558,
+      "cagr_pct": 12.342883107536974,
+      "annual_volatility_pct": 17.18817406514669,
+      "sharpe": 0.7635087017770744,
+      "max_drawdown_pct": -22.01978726164674,
+      "annual_turnover": 75.51390268460958,
+      "observations": 753.0
+    },
+    {
+      "total_return_pct": 19.726832369782187,
+      "cagr_pct": 6.210553177273681,
+      "annual_volatility_pct": 16.330308518922283,
+      "sharpe": 0.45052446657580136,
+      "max_drawdown_pct": -20.169146335305122,
+      "annual_turnover": 75.52690314047437,
+      "observations": 753.0
+    },
+    {
+      "total_return_pct": 47.35228075136306,
+      "cagr_pct": 13.852490617205815,
+      "annual_volatility_pct": 15.817700719128835,
+      "sharpe": 0.899362994480332,
+      "max_drawdown_pct": -21.080540742482878,
+      "annual_turnover": 74.6278899081641,
+      "observations": 753.0
+    },
+    {
+      "total_return_pct": 91.67163132067877,
+      "cagr_pct": 24.32577902461017,
+      "annual_volatility_pct": 15.921793660442532,
+      "sharpe": 1.4475780847186013,
+      "max_drawdown_pct": -11.618630271994036,
+      "annual_turnover": 75.89096109442664,
+      "observations": 753.0
+    },
+    {
+      "total_return_pct": 72.63203597062807,
+      "cagr_pct": 20.048120881551345,
+      "annual_volatility_pct": 16.384425537972312,
+      "sharpe": 1.1971883685072673,
+      "max_drawdown_pct": -11.527131336741581,
+      "annual_turnover": 75.51572284328718,
+      "observations": 753.0
+    }
+  ],
+  "test_sampled_bernoulli_sharpe_mean": 0.9516325232118152,
+  "test_sampled_bernoulli_sharpe_std": 0.38584052190885465,
+  "test_sampled_bernoulli_mean_selected": 7.977483443708609,
+  "epochs": 50,
+  "optimizer_updates": 200,
+  "daily_interactions_per_eval": 753,
+  "manager_decisions_test": 151,
+  "universe_size": 503,
+  "universe": "current S&P 500 roster with survivorship bias",
+  "manager_cycle_days": 5,
+  "target_selection_cardinality": 8,
+  "momentum_120_prior_scale": 0.5,
+  "selection_persistence_prior": 0.5,
+  "cardinality_calibration": true,
+  "checkpoint_evaluated": null,
+  "fixed_equity_exposure": 0.75,
+  "fee_bps": 5.0
+}

@@ -1,0 +1,20 @@
+{
+  "created_utc": "2026-12-24T09:01:51.468228+00:00",
+  "membership_source": {
+    "sp500": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+    "nasdaq100": null
+  },
+  "price_source": "Yahoo Finance via yfinance adjusted daily close",
+  "membership_type": "current S&P 500 roster; historical survivorship bias",
+  "price_start_requested": "2012-01-01",
+  "price_start_actual": "2012-01-03",
+  "price_end_actual": "2026-12-23",
+  "roster_count": 503,
+  "s_and_p_500_count": 503,
+  "nasdaq_100_count": 0,
+  "price_columns": 505,
+  "fully_missing_price_columns": [],
+  "roster_sha256": "12284c75539f16bca7843b7b35641edf0e2fc7036c3741461d6fb0ce402ac038",
+  "price_sha256": "68f85e76ea9bc25f970e372ddddfbb242767e77abe4219019e5a8b84f55cb761",
+  "nasdaq100_roster_included": false
+}
