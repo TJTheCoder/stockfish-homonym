@@ -1,0 +1,154 @@
+# Parameters for Agent:
+# ==============================================================================
+# None.
+
+# Parameters for AMAGOBinaryExploration:
+# ==============================================================================
+AMAGOBinaryExploration.cardinalities = (0, 4, 8, 16, 32)
+AMAGOBinaryExploration.eps_end = 0.1
+AMAGOBinaryExploration.eps_start = 0.7
+AMAGOBinaryExploration.seed = 19
+AMAGOBinaryExploration.steps_anneal = 5000
+
+# Parameters for DiskTrajDataset:
+# ==============================================================================
+DiskTrajDataset.relabeler = None
+
+# Parameters for EntityManagerAgent:
+# ==============================================================================
+EntityManagerAgent.gamma = 0.9509900498999999
+EntityManagerAgent.num_actions_for_value_in_actor_loss = 2
+EntityManagerAgent.num_actions_for_value_in_critic_loss = 2
+EntityManagerAgent.num_critics = 2
+EntityManagerAgent.num_critics_td = 1
+EntityManagerAgent.offline_coeff = 1.0
+EntityManagerAgent.online_coeff = 0.0
+EntityManagerAgent.pass_obs_keys_to_actor = \
+    ['stock_features',
+     'security_ids',
+     'active_mask',
+     'price_valid_mask',
+     'trade_eligible_mask',
+     'global_features']
+EntityManagerAgent.reward_multiplier = 1.0
+EntityManagerAgent.use_multigamma = False
+
+# Parameters for EntitySelectionCritic:
+# ==============================================================================
+EntitySelectionCritic.cross_attention = False
+EntitySelectionCritic.d_ff = 128
+EntitySelectionCritic.d_hidden = 128
+EntitySelectionCritic.d_model = 64
+EntitySelectionCritic.dropout_p = 0.0
+EntitySelectionCritic.init_value = None
+EntitySelectionCritic.label_type = 'twohot'
+EntitySelectionCritic.max_return = 500.0
+EntitySelectionCritic.min_return = -500.0
+EntitySelectionCritic.n_global = 10
+EntitySelectionCritic.n_heads = 4
+EntitySelectionCritic.n_layers = 1
+EntitySelectionCritic.n_numeric = 12
+EntitySelectionCritic.n_security_ids = 505
+EntitySelectionCritic.output_bins = 128
+EntitySelectionCritic.sigma = 0.75
+EntitySelectionCritic.use_symlog = True
+
+# Parameters for EquivariantManagerActor:
+# ==============================================================================
+EquivariantManagerActor.cardinality_calibration = True
+EquivariantManagerActor.cross_attention = False
+EquivariantManagerActor.d_ff = 128
+EquivariantManagerActor.d_hidden = 128
+EquivariantManagerActor.d_model = 64
+EquivariantManagerActor.dropout_p = 0.0
+EquivariantManagerActor.momentum_prior_scale = 0.5
+EquivariantManagerActor.n_global = 10
+EquivariantManagerActor.n_heads = 4
+EquivariantManagerActor.n_layers = 1
+EquivariantManagerActor.n_numeric = 12
+EquivariantManagerActor.n_security_ids = 505
+EquivariantManagerActor.selection_persistence_prior = 0.5
+EquivariantManagerActor.target_cardinality = 8.0
+
+# Parameters for Experiment:
+# ==============================================================================
+Experiment.always_load_latest = False
+Experiment.always_save_latest = True
+Experiment.async_env_mp_context = None
+Experiment.batches_per_update = 1
+Experiment.force_reset_train_envs_every = None
+Experiment.grad_clip = 1.0
+Experiment.has_dset_edit_rights = True
+Experiment.l2_coeff = 0.001
+Experiment.learning_rate = 0.0001
+Experiment.lr_warmup_steps = 500
+Experiment.padded_sampling = 'none'
+Experiment.save_trajs_as = 'npz'
+Experiment.stagger_traj_file_lengths = True
+Experiment.start_collecting_at_epoch = 0
+Experiment.start_learning_at_epoch = 0
+Experiment.wandb_entity = None
+Experiment.wandb_group_name = None
+Experiment.wandb_project = None
+
+# Parameters for Multibinary:
+# ==============================================================================
+# None.
+
+# Parameters for Multigammas:
+# ==============================================================================
+Multigammas.continuous = [0.1, 0.9, 0.95, 0.97, 0.99, 0.995]
+Multigammas.discrete = [0.1, 0.9, 0.95, 0.97, 0.99, 0.995]
+
+# Parameters for MultiTaskAgent:
+# ==============================================================================
+MultiTaskAgent.critic_loss_weight = 10.0
+MultiTaskAgent.fake_filter = False
+MultiTaskAgent.n_step = 1
+MultiTaskAgent.popart = True
+MultiTaskAgent.tau = 0.003
+MultiTaskAgent.use_target_actor = True
+
+# Parameters for NCriticsTwoHot:
+# ==============================================================================
+NCriticsTwoHot.activation = 'leaky_relu'
+
+# Parameters for PopArtLayer:
+# ==============================================================================
+PopArtLayer.beta = 0.0005
+PopArtLayer.init_nu = 100.0
+
+# Parameters for SecuritySetTstepEncoder:
+# ==============================================================================
+SecuritySetTstepEncoder.cross_attention = False
+SecuritySetTstepEncoder.d_ff = 128
+SecuritySetTstepEncoder.d_model = 64
+SecuritySetTstepEncoder.dropout = 0.0
+SecuritySetTstepEncoder.extra_emb_dim = 16
+SecuritySetTstepEncoder.n_global = 10
+SecuritySetTstepEncoder.n_heads = 4
+SecuritySetTstepEncoder.n_layers = 1
+SecuritySetTstepEncoder.n_numeric = 12
+SecuritySetTstepEncoder.n_security_ids = 505
+
+# Parameters for SigmaReparam:
+# ==============================================================================
+SigmaReparam.bias = True
+SigmaReparam.fast_init = False
+
+# Parameters for TformerTrajEncoder:
+# ==============================================================================
+TformerTrajEncoder.activation = 'leaky_relu'
+TformerTrajEncoder.d_ff = 512
+TformerTrajEncoder.d_model = 128
+TformerTrajEncoder.dropout_attn = 0.0
+TformerTrajEncoder.dropout_emb = 0.05
+TformerTrajEncoder.dropout_ff = 0.05
+TformerTrajEncoder.dropout_qkv = 0.0
+TformerTrajEncoder.head_scaling = True
+TformerTrajEncoder.n_heads = 8
+TformerTrajEncoder.n_layers = 2
+TformerTrajEncoder.norm = 'layer'
+TformerTrajEncoder.normformer_norms = True
+TformerTrajEncoder.pos_emb = 'rope'
+TformerTrajEncoder.sigma_reparam = True
