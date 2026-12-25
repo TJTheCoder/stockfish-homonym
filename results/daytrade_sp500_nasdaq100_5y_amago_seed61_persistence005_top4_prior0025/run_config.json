@@ -1,0 +1,21 @@
+{
+  "bars": "data/intraday_sp500_nasdaq100_daytrade_5y.csv",
+  "output": "results/daytrade_sp500_nasdaq100_5y_amago_seed61_persistence005_top4_prior0025",
+  "benchmark": "SPY",
+  "capacity": 0,
+  "top_k": 4,
+  "exposure": 0.75,
+  "fee_bps": 5.0,
+  "min_history_sessions": 750,
+  "allow_short_history": false,
+  "eval_checkpoint": "results/daytrade_sp500_nasdaq100_5y_amago_seed61_persistence005/policy.pt",
+  "selection_persistence_prior": 0.025,
+  "validation_only": false,
+  "epochs": 50,
+  "actors": 2,
+  "steps_per_epoch": 256,
+  "batches_per_epoch": 16,
+  "episode_bars": 780,
+  "replay_max_trajectories": 1000,
+  "seed": 61
+}

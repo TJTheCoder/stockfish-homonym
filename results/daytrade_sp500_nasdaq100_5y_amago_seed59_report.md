@@ -42,6 +42,26 @@ and −60.96%. The dates overlap the project's earlier five-year experiments,
 so this is not a fresh independent holdout. It does not meet the 1.5 Sharpe
 target, including under the selected validation settings.
 
+## Training-seed replication
+
+Seeds 60 and 61 used the same five-year data, 0.05 training prior, top-eight
+training action, 5 bp cost, replay cap, and 30-epoch schedule as seed 59. Each
+completed 232 optimizer updates. The seed-59 validation-selected top-four /
+0.025-prior template was then applied unchanged to each saved checkpoint:
+
+| Seed | Top-8 test Sharpe | Fixed top-4 test Sharpe | Total return | 95% block-bootstrap interval |
+|---:|---:|---:|---:|---:|
+| 59 | −1.63 | −1.32 | −16.95% | [−3.51, 0.75] |
+| 60 | −1.85 | −1.57 | −15.24% | [−3.48, 0.29] |
+| 61 | −0.99 | −0.58 | −8.70% | [−2.60, 1.20] |
+
+None of these three seeds reached 1.5 Sharpe with the fixed template. Each
+selected one unchanged four-name basket throughout the same test year. These
+seeds measure optimizer variability on one previously examined market window,
+not performance across three independent market periods. The per-seed metrics
+and returns are summarized in
+[`daytrade_sp500_nasdaq100_5y_amago_seed_summary.json`](daytrade_sp500_nasdaq100_5y_amago_seed_summary.json).
+
 ## Artifacts
 
 - [`daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005/metrics.json`](daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005/metrics.json)
@@ -52,3 +72,8 @@ target, including under the selected validation settings.
   — selected top-four / 0.025-prior test replay.
 - Its daily returns, manager decisions, and intraday action log are in the same
   `..._top4_prior0025/` folder.
+- Seeds 60 and 61, including their fixed-template top-four replays, are under
+  `daytrade_sp500_nasdaq100_5y_amago_seed60_persistence005*` and
+  `daytrade_sp500_nasdaq100_5y_amago_seed61_persistence005*`.
+- [`daytrade_sp500_nasdaq100_5y_amago_seed_summary.json`](daytrade_sp500_nasdaq100_5y_amago_seed_summary.json)
+  — same-window cross-seed summary.

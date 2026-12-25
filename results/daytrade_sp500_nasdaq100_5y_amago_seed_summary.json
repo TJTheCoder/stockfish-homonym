@@ -1,0 +1,64 @@
+{
+  "protocol": "three independently initialized AMAGO training seeds; same five-year daily panel and 2025-12-26 through 2026-12-24 test interval; 5 bp all-in turnover cost",
+  "data_sha256": "1528202da89d5fde8d3482a076bdccb589996002a41425253d951f5e605d571c",
+  "test_start": "2025-12-26",
+  "test_end": "2026-12-24",
+  "test_sessions": 251,
+  "fixed_template": "top_k 4, selection persistence prior 0.025; selected on seed 59 validation and applied unchanged to seeds 59, 60, and 61",
+  "target_sharpe": 1.5,
+  "fixed_template_seeds_reaching_target": 0,
+  "runs": [
+    {
+      "seed": 59,
+      "optimizer_updates": 232,
+      "top8_validation_sharpe": -0.25693761121207936,
+      "top8_test_sharpe": -1.634586713507254,
+      "top8_test_return_pct": -18.004991271971626,
+      "fixed_top4_prior_0_025_test_sharpe": -1.3197595495850831,
+      "fixed_top4_prior_0_025_test_return_pct": -16.95366081964981,
+      "fixed_top4_prior_0_025_max_drawdown_pct": -22.612932631083492,
+      "fixed_top4_prior_0_025_annual_turnover": 378.0115655870594,
+      "fixed_top4_prior_0_025_bootstrap_ci_95": [
+        -3.5078365315465545,
+        0.7455308904621042
+      ],
+      "fixed_top4_prior_0_025_rolling_63session_fraction_ge_1_5": 0.0,
+      "fixed_top4_prior_0_025_unique_test_baskets": 1
+    },
+    {
+      "seed": 60,
+      "optimizer_updates": 232,
+      "top8_validation_sharpe": -0.3635460161740227,
+      "top8_test_sharpe": -1.8471829874984715,
+      "top8_test_return_pct": -15.575799498348697,
+      "fixed_top4_prior_0_025_test_sharpe": -1.5701412413266593,
+      "fixed_top4_prior_0_025_test_return_pct": -15.240140529437973,
+      "fixed_top4_prior_0_025_max_drawdown_pct": -20.965239955595806,
+      "fixed_top4_prior_0_025_annual_turnover": 378.02828618942283,
+      "fixed_top4_prior_0_025_bootstrap_ci_95": [
+        -3.479213544497299,
+        0.28979693099939885
+      ],
+      "fixed_top4_prior_0_025_rolling_63session_fraction_ge_1_5": 0.0,
+      "fixed_top4_prior_0_025_unique_test_baskets": 1
+    },
+    {
+      "seed": 61,
+      "optimizer_updates": 232,
+      "top8_validation_sharpe": -0.5370253793070305,
+      "top8_test_sharpe": -0.9914253560559264,
+      "top8_test_return_pct": -12.671173506720379,
+      "fixed_top4_prior_0_025_test_sharpe": -0.582080670335913,
+      "fixed_top4_prior_0_025_test_return_pct": -8.69948895457171,
+      "fixed_top4_prior_0_025_max_drawdown_pct": -14.734790833418144,
+      "fixed_top4_prior_0_025_annual_turnover": 378.10745968716725,
+      "fixed_top4_prior_0_025_bootstrap_ci_95": [
+        -2.603839497562195,
+        1.2030850239694524
+      ],
+      "fixed_top4_prior_0_025_rolling_63session_fraction_ge_1_5": 0.010582010582010581,
+      "fixed_top4_prior_0_025_unique_test_baskets": 1
+    }
+  ],
+  "holdout_note": "This same final-year interval was examined in earlier project experiments; repeated seeds measure training variability, not independent market intervals."
+}

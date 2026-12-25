@@ -430,7 +430,9 @@ used a persistence prior and a replay cap. Validation-only sweeps selected
 four names and a 0.025 prior, but the 251-session test scored -1.32 Sharpe and
 -16.95% return at 5 bp. Its bootstrap interval was [-3.51, 0.75], none of 189
 rolling windows reached 1.5, and it held the same four-name basket throughout
-the test. Full protocol and artifacts are in
+the test. Applying the same template to two other training seeds gave -1.57
+and -0.58 Sharpe; none of the three seeds reached 1.5. Full protocol, seed
+summary, and artifacts are in
 [`results/daytrade_sp500_nasdaq100_5y_amago_seed59_report.md`](results/daytrade_sp500_nasdaq100_5y_amago_seed59_report.md).
 
 Reproduce the saved-rule cost, latency, borrow, and participation grid with:
