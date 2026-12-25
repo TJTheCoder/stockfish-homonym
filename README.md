@@ -435,6 +435,16 @@ and -0.58 Sharpe; none of the three seeds reached 1.5. Full protocol, seed
 summary, and artifacts are in
 [`results/daytrade_sp500_nasdaq100_5y_amago_seed59_report.md`](results/daytrade_sp500_nasdaq100_5y_amago_seed59_report.md).
 
+The AMAGO manager also trained on the full current NASDAQ-listed plus S&P 500
+panel (5,910 assets after preparation). With replay batch size 1 and sequence
+length 32, it completed under the GPU queue's 25% VRAM cap. Validation selected
+an epoch with 1.60 Sharpe, but test Sharpe was -1.65 with -31.0% return and
+-42.1% max drawdown; the same eight names were selected on every test session.
+The 95% five-session bootstrap interval was [-4.04, 0.60]. The run does not
+meet the target; its current-roster daily data and test year also overlap prior
+research. Full details and artifacts are in the
+[`full NASDAQ-listed AMAGO report`](results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_seq32_report.md).
+
 Reproduce the saved-rule cost, latency, borrow, and participation grid with:
 
 ```bash
