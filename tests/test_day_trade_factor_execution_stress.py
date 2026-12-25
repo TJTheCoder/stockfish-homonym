@@ -1,0 +1,73 @@
+from __future__ import annotations
+
+import unittest
+
+import numpy as np
+
+from stockfish_homonym.train.day_trade_factor_execution_stress import (
+    _participation_summary,
+    _returns_for_fills,
+)
+
+
+class DailyFactorExecutionStressTests(unittest.TestCase):
+    def test_delay_uses_older_signal_ranking(self):
+        opens = np.full((4, 4), 10.0)
+        closes = np.full((4, 4), 10.0)
+        # At fill day 2, the lag-zero ranking longs symbol 3 and shorts 0.
+        closes[2] = [11.0, 10.0, 10.0, 9.0]
+        # The older ranking on day 0 is reversed and earns a positive return.
+        ranked = [np.array([3, 2, 1, 0]), np.array([0, 1, 2, 3]),
+                  np.array([0, 1, 2, 3]), np.array([0, 1, 2, 3])]
+        args = dict(
+            fill_indices=np.array([2]), ranked_candidates=ranked,
+            opens=opens, closes=closes, spy_close=np.full(4, 10.0),
+            gate_window=0, top_k=1, gross_exposure=0.75,
+            fee_bps_per_side=0.0, borrow_apr=0.0,
+        )
+        now = _returns_for_fills(**args, lag_sessions=0)[0]
+        stale = _returns_for_fills(**args, lag_sessions=1)[0]
+        self.assertLess(now, 0.0)
+        self.assertGreater(stale, 0.0)
+
+    def test_flat_round_trip_charges_entry_and_exit_costs(self):
+        opens = np.full((2, 2), 10.0)
+        closes = np.full((2, 2), 10.0)
+        returns = _returns_for_fills(
+            fill_indices=np.array([1]), ranked_candidates=[np.array([0, 1])]*2,
+            opens=opens, closes=closes, spy_close=np.full(2, 10.0),
+            gate_window=0, top_k=1, gross_exposure=0.75,
+            fee_bps_per_side=5.0, borrow_apr=0.0, lag_sessions=0,
+        )
+        self.assertAlmostEqual(float(returns[0]), -0.00075, places=10)
+
+    def test_borrow_fee_applies_to_short_leg(self):
+        opens = np.full((2, 2), 10.0)
+        closes = np.full((2, 2), 10.0)
+        returns = _returns_for_fills(
+            fill_indices=np.array([1]), ranked_candidates=[np.array([0, 1])]*2,
+            opens=opens, closes=closes, spy_close=np.full(2, 10.0),
+            gate_window=0, top_k=1, gross_exposure=0.75,
+            fee_bps_per_side=0.0, borrow_apr=0.252, lag_sessions=0,
+        )
+        self.assertAlmostEqual(float(returns[0]), -0.000375, places=10)
+
+    def test_participation_uses_position_notional_over_trailing_dollar_adv(self):
+        fold = {"selected_validation_rule": {
+            "spy_sma_sessions": 0, "gross_exposure": 0.75, "top_k_each_side": 1,
+        }}
+        summary = _participation_summary(
+            baseline_folds=[fold], fill_arrays=[np.array([1])],
+            ranked_by_fold=[[np.array([0, 1]), np.array([0, 1])]],
+            opens=np.full((2, 2), 10.0), closes=np.full((2, 2), 10.0),
+            spy_close=np.full(2, 10.0), adv=np.full((2, 2), 1_000.0),
+            returns_by_fold=[np.array([0.0])], lag_sessions=0,
+            capital_levels=(100_000.0,),
+        )
+        row = summary["100000"]
+        self.assertEqual(row["orders"], 2)
+        self.assertAlmostEqual(row["max_pct_of_trailing_20session_dollar_adv"], 3_750.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

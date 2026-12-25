@@ -1,0 +1,456 @@
+"""Replay selected daily factor rules with stale signals and trading frictions.
+
+This research utility uses only NumPy and pandas. It does not import AMAGO or
+PyTorch and does not refit or reselect a rule on the test dates.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+
+def _metrics(returns: np.ndarray) -> dict[str, float | int]:
+    values = np.asarray(returns, dtype=np.float64)
+    values = values[np.isfinite(values)]
+    if not len(values):
+        raise ValueError("metric window must contain finite daily returns")
+    sigma = float(np.std(values, ddof=1)) if len(values) > 1 else 0.0
+    sharpe = float(np.mean(values) / sigma * np.sqrt(252.0)) if sigma > 0 else 0.0
+    equity = np.cumprod(1.0 + values)
+    peaks = np.maximum.accumulate(np.r_[1.0, equity])[1:]
+    return {
+        "sessions": int(len(values)),
+        "total_return_pct": float((equity[-1] - 1.0) * 100.0),
+        "cagr_pct": float((equity[-1] ** (252.0 / len(values)) - 1.0) * 100.0)
+        if equity[-1] > 0 else -100.0,
+        "annual_volatility_pct": float(sigma * np.sqrt(252.0) * 100.0),
+        "sharpe": sharpe,
+        "max_drawdown_pct": float(np.min(equity / peaks - 1.0) * 100.0),
+        "positive_session_fraction": float(np.mean(values > 0.0)),
+    }
+
+
+def _bootstrap_sharpe(values: np.ndarray, *, reps: int = 2000, block: int = 5,
+                      seed: int = 20261224) -> list[float]:
+    values = np.asarray(values, dtype=np.float64)
+    rng = np.random.default_rng(seed)
+    block_count = int(np.ceil(len(values) / block))
+    offsets = np.arange(block, dtype=np.int64)
+    estimates = np.empty(reps, dtype=np.float64)
+    for sample in range(reps):
+        starts = rng.integers(0, len(values), size=block_count)
+        indices = ((starts[:, None] + offsets[None, :]) % len(values)).reshape(-1)[:len(values)]
+        draw = values[indices]
+        sigma = float(np.std(draw, ddof=1))
+        estimates[sample] = float(np.mean(draw) / sigma * np.sqrt(252.0)) if sigma > 0 else 0.0
+    return [float(x) for x in np.percentile(estimates, [2.5, 97.5])]
+
+
+def _stress_metrics(returns: np.ndarray) -> dict:
+    values = np.asarray(returns, dtype=np.float64)
+    result = _metrics(values)
+    result["sharpe_block_bootstrap_5session_95pct"] = _bootstrap_sharpe(values)
+    if len(values) >= 63:
+        rolling = pd.Series(values).rolling(63).apply(
+            lambda x: float(np.mean(x) / np.std(x, ddof=1) * np.sqrt(252.0))
+            if np.std(x, ddof=1) > 0 else 0.0, raw=True,
+        ).dropna().to_numpy()
+        result["rolling_63session_sharpe"] = {
+            "windows": int(len(rolling)),
+            "median": float(np.median(rolling)),
+            "minimum": float(np.min(rolling)),
+            "fraction_at_or_above_1_5": float(np.mean(rolling >= 1.5)),
+        }
+    else:
+        result["rolling_63session_sharpe"] = {"windows": 0}
+    positive = np.flatnonzero(values > 0.0)
+    top = positive[np.argsort(values[positive])[-5:]][::-1] if len(positive) else np.array([], dtype=int)
+    remaining = np.delete(values, top)
+    result["positive_session_concentration"] = {
+        "positive_sessions": int(len(positive)),
+        "top_5_positive_sessions_sum_pct": float(values[top].sum() * 100.0),
+        "sharpe_after_dropping_top_5_positive_sessions":
+            _metrics(remaining)["sharpe"] if len(remaining) >= 2 else 0.0,
+    }
+    return result
+
+
+def _returns_for_fills(
+    *,
+    fill_indices: np.ndarray,
+    ranked_candidates: list[np.ndarray],
+    opens: np.ndarray,
+    closes: np.ndarray,
+    spy_close: np.ndarray,
+    gate_window: int,
+    top_k: int,
+    gross_exposure: float,
+    fee_bps_per_side: float,
+    borrow_apr: float,
+    lag_sessions: int,
+) -> np.ndarray:
+    """Replay prior-close rankings at next open, with optional stale sessions."""
+    if lag_sessions < 0 or fee_bps_per_side < 0 or borrow_apr < 0:
+        raise ValueError("latency, costs, and borrow must be non-negative")
+    gate_mean = (pd.Series(spy_close).rolling(gate_window, min_periods=gate_window)
+                 .mean().to_numpy() if gate_window else None)
+    fee_rate = float(fee_bps_per_side) / 10_000.0
+    borrow_daily = float(borrow_apr) / 252.0
+    side_weight = float(gross_exposure) / 2.0
+    output = np.zeros(len(fill_indices), dtype=np.float64)
+    for offset, fill_index in enumerate(fill_indices):
+        signal_index = int(fill_index) - 1 - int(lag_sessions)
+        if signal_index < 0:
+            continue
+        if gate_window and not (
+            np.isfinite(gate_mean[signal_index])
+            and spy_close[signal_index] > gate_mean[signal_index]
+        ):
+            continue
+        candidates = ranked_candidates[signal_index]
+        count = min(int(top_k), len(candidates) // 2)
+        if count < 1:
+            continue
+        shorts, longs = candidates[:count], candidates[-count:]
+        fill_open, fill_close = opens[fill_index], closes[fill_index]
+        short_ok = (np.isfinite(fill_open[shorts]) & (fill_open[shorts] > 0)
+                    & np.isfinite(fill_close[shorts]) & (fill_close[shorts] > 0))
+        long_ok = (np.isfinite(fill_open[longs]) & (fill_open[longs] > 0)
+                   & np.isfinite(fill_close[longs]) & (fill_close[longs] > 0))
+        short_ratio = fill_close[shorts[short_ok]] / fill_open[shorts[short_ok]]
+        long_ratio = fill_close[longs[long_ok]] / fill_open[longs[long_ok]]
+        weight = side_weight / count
+        gross = weight * (float(np.sum(long_ratio - 1.0))
+                          - float(np.sum(short_ratio - 1.0)))
+        entry_turnover = weight * (int(long_ok.sum()) + int(short_ok.sum()))
+        exit_turnover = weight * float(np.sum(long_ratio) + np.sum(short_ratio))
+        costs = fee_rate * (entry_turnover + exit_turnover)
+        borrow = borrow_daily * weight * int(short_ok.sum())
+        output[offset] = gross - costs - borrow
+    return output
+
+
+def _participation_summary(
+    *,
+    baseline_folds: list[dict],
+    fill_arrays: list[np.ndarray],
+    ranked_by_fold: list[list[np.ndarray]],
+    opens: np.ndarray,
+    closes: np.ndarray,
+    spy_close: np.ndarray,
+    adv: np.ndarray,
+    returns_by_fold: list[np.ndarray],
+    lag_sessions: int,
+    capital_levels: tuple[float, ...] = (100_000.0, 1_000_000.0, 5_000_000.0),
+) -> dict:
+    """Estimate per-order size versus trailing 20-session dollar ADV."""
+    observations = {capital: [] for capital in capital_levels}
+    nav_multiple = 1.0
+    for fold, fills, ranked, fold_returns in zip(
+        baseline_folds, fill_arrays, ranked_by_fold, returns_by_fold
+    ):
+        rule = fold["selected_validation_rule"]
+        gate_window = int(rule["spy_sma_sessions"])
+        gate_mean = (pd.Series(spy_close).rolling(gate_window, min_periods=gate_window)
+                     .mean().to_numpy() if gate_window else None)
+        side_weight = float(rule["gross_exposure"]) / 2.0
+        top_k = int(rule["top_k_each_side"])
+        for fill_index, daily_return in zip(fills, fold_returns):
+            signal_index = int(fill_index) - 1 - int(lag_sessions)
+            gate_passes = signal_index >= 0 and (
+                not gate_window
+                or (np.isfinite(gate_mean[signal_index])
+                    and spy_close[signal_index] > gate_mean[signal_index])
+            )
+            if gate_passes:
+                candidates = ranked[signal_index]
+                count = min(top_k, len(candidates) // 2)
+                if count > 0:
+                    selected = np.r_[candidates[:count], candidates[-count:]]
+                    open_row, close_row = opens[fill_index], closes[fill_index]
+                    valid = (np.isfinite(open_row[selected]) & (open_row[selected] > 0)
+                             & np.isfinite(close_row[selected]) & (close_row[selected] > 0))
+                    order_indices = selected[valid]
+                    for symbol_index in order_indices:
+                        trailing_adv = adv[signal_index, symbol_index]
+                        if not (np.isfinite(trailing_adv) and trailing_adv > 0):
+                            continue
+                        for capital in capital_levels:
+                            ratio_pct = (
+                                nav_multiple * capital * side_weight / count
+                                / trailing_adv * 100.0
+                            )
+                            observations[capital].append(float(ratio_pct))
+            nav_multiple = max(0.0, nav_multiple * (1.0 + float(daily_return)))
+    output = {}
+    for capital, values in observations.items():
+        p = np.asarray(values, dtype=np.float64)
+        if not len(p):
+            output[str(int(capital))] = {"orders": 0}
+            continue
+        output[str(int(capital))] = {
+            "orders": int(len(p)),
+            "median_pct_of_trailing_20session_dollar_adv": float(np.median(p)),
+            "p95_pct_of_trailing_20session_dollar_adv": float(np.percentile(p, 95)),
+            "p99_pct_of_trailing_20session_dollar_adv": float(np.percentile(p, 99)),
+            "max_pct_of_trailing_20session_dollar_adv": float(np.max(p)),
+            "fraction_over_1pct": float(np.mean(p > 1.0)),
+            "fraction_over_5pct": float(np.mean(p > 5.0)),
+            "fraction_over_10pct": float(np.mean(p > 10.0)),
+        }
+    return output
+
+
+def run(args: argparse.Namespace) -> dict:
+    baseline_path = Path(args.baseline)
+    baseline = json.loads(baseline_path.read_text())
+    if len(baseline.get("folds", [])) != 2:
+        raise ValueError("baseline must contain the two selected daily-factor folds")
+    bars_path = Path(args.bars)
+    bars_sha256 = hashlib.sha256(bars_path.read_bytes()).hexdigest()
+    if bars_sha256 != baseline.get("data_manifest", {}).get("sha256"):
+        raise ValueError("baseline data hash does not match the supplied daily bars")
+    roster_path = Path(args.symbols_file)
+    roster = {
+        line.strip().upper().replace(".", "-")
+        for line in roster_path.read_text().splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    }
+    benchmark = args.benchmark.upper()
+    wanted = roster | {benchmark}
+    frame = pd.read_csv(
+        bars_path,
+        usecols=["timestamp", "symbol", "open", "high", "low", "close", "volume"],
+        dtype={"symbol": "string", "open": "float64", "high": "float64", "low": "float64",
+               "close": "float64", "volume": "float64"},
+        parse_dates=["timestamp"],
+    )
+    frame["symbol"] = frame.symbol.str.upper().str.replace(".", "-", regex=False)
+    frame = frame.loc[frame.symbol.isin(wanted)].copy()
+    if frame.duplicated(["timestamp", "symbol"]).any():
+        raise ValueError("daily bar file contains duplicate timestamp/symbol rows")
+    symbols = sorted(set(frame.symbol) - {benchmark})
+    if not symbols:
+        raise ValueError("no roster symbols were found in the bar file")
+    index = pd.DatetimeIndex(sorted(frame.timestamp.unique()))
+    opens = frame.pivot(index="timestamp", columns="symbol", values="open").reindex(
+        index=index, columns=symbols).to_numpy(dtype=np.float64)
+    closes = frame.pivot(index="timestamp", columns="symbol", values="close").reindex(
+        index=index, columns=symbols).to_numpy(dtype=np.float64)
+    highs = frame.pivot(index="timestamp", columns="symbol", values="high").reindex(
+        index=index, columns=symbols).to_numpy(dtype=np.float64)
+    lows = frame.pivot(index="timestamp", columns="symbol", values="low").reindex(
+        index=index, columns=symbols).to_numpy(dtype=np.float64)
+    volumes = frame.pivot(index="timestamp", columns="symbol", values="volume").reindex(
+        index=index, columns=symbols).to_numpy(dtype=np.float64)
+    spy_close = frame.loc[frame.symbol == benchmark].set_index("timestamp").close.reindex(index).to_numpy()
+    dollar_volume = closes * volumes
+    adv = pd.DataFrame(dollar_volume, index=index).rolling(
+        int(baseline["liquidity"]["adv_sessions"]),
+        min_periods=int(baseline["liquidity"]["adv_sessions"]),
+    ).mean().to_numpy()
+    liquidity = (
+        np.isfinite(closes)
+        & (closes >= float(baseline["liquidity"]["min_price"]))
+        & (closes <= float(baseline["liquidity"]["max_price"]))
+        & np.isfinite(adv)
+        & (adv >= float(baseline["liquidity"]["min_dollar_adv"]))
+    )
+    open_frame = pd.DataFrame(opens, index=index, columns=symbols)
+    close_frame = pd.DataFrame(closes, index=index, columns=symbols)
+    high_frame = pd.DataFrame(highs, index=index, columns=symbols)
+    low_frame = pd.DataFrame(lows, index=index, columns=symbols)
+    volume_frame = pd.DataFrame(volumes, index=index, columns=symbols)
+    previous_close = close_frame.shift(1)
+    overnight_gap = open_frame / previous_close - 1.0
+    intraday_return = close_frame / open_frame - 1.0
+    close_return = close_frame / previous_close - 1.0
+    range_pct = (high_frame - low_frame) / close_frame
+    dollar_volume_frame = close_frame * volume_frame
+    adv_frame = dollar_volume_frame.rolling(20, min_periods=20).mean()
+    signals = {
+        "overnight_gap_1": overnight_gap,
+        "intraday_return_1": intraday_return,
+        "close_return_1": close_return,
+        "overnight_gap_mean_5": overnight_gap.rolling(5, min_periods=5).mean(),
+        "intraday_return_mean_5": intraday_return.rolling(5, min_periods=5).mean(),
+        "close_momentum_5": close_frame / close_frame.shift(5) - 1.0,
+        "close_momentum_20": close_frame / close_frame.shift(20) - 1.0,
+        "close_momentum_60": close_frame / close_frame.shift(60) - 1.0,
+        "range_mean_20": range_pct.rolling(20, min_periods=20).mean(),
+        "volume_surge_20": np.log1p(dollar_volume_frame.clip(lower=0))
+        - np.log1p(adv_frame.clip(lower=0)),
+    }
+
+    test_masks = []
+    ranked_by_fold = []
+    for fold_id, fold in enumerate(baseline["folds"]):
+        rule = fold["selected_validation_rule"]
+        factor_name = str(rule["factor"])
+        if factor_name not in signals:
+            raise ValueError(f"unsupported selected factor: {factor_name}")
+        factor = signals[factor_name].to_numpy(dtype=np.float64)
+        direction = str(rule["direction"])
+        if direction not in {"reversal", "momentum"}:
+            raise ValueError(f"unsupported selected direction: {direction}")
+        score = factor * (-1.0 if direction == "reversal" else 1.0)
+        ranked_candidates = []
+        for day in range(len(index)):
+            candidates = np.flatnonzero(liquidity[day] & np.isfinite(score[day]))
+            ranked_candidates.append(candidates[np.argsort(score[day, candidates], kind="mergesort")])
+        ranked_by_fold.append(ranked_candidates)
+        start = pd.Timestamp(fold["test_start"])
+        if fold_id + 1 < len(baseline["folds"]):
+            stop = pd.Timestamp(baseline["folds"][fold_id + 1]["test_start"])
+            mask = (index >= start) & (index < stop)
+        else:
+            mask = (index >= start) & (index <= pd.Timestamp(fold["test_end"]))
+        fills = np.flatnonzero(mask)
+        if not len(fills):
+            raise ValueError(f"no fill dates found for fold {fold_id + 1}")
+        test_masks.append(fills)
+
+    scenarios = []
+    for lag in args.latency_sessions:
+        for fee in args.fee_bps_per_side:
+            for borrow in args.borrow_apr:
+                fold_returns = []
+                fold_details = []
+                for fold, fills, ranked_candidates in zip(baseline["folds"], test_masks, ranked_by_fold):
+                    rule = fold["selected_validation_rule"]
+                    returns = _returns_for_fills(
+                        fill_indices=fills, ranked_candidates=ranked_candidates,
+                        opens=opens, closes=closes, spy_close=spy_close,
+                        gate_window=int(rule["spy_sma_sessions"]),
+                        top_k=int(rule["top_k_each_side"]),
+                        gross_exposure=float(rule["gross_exposure"]),
+                        fee_bps_per_side=fee, borrow_apr=borrow,
+                        lag_sessions=lag,
+                    )
+                    fold_returns.append(returns)
+                    fold_details.append({
+                        "test_start": str(index[fills[0]].date()),
+                        "test_end": str(index[fills[-1]].date()),
+                        "selected_factor": str(rule["factor"]),
+                        "selected_direction": str(rule["direction"]),
+                        "selected_top_k_each_side": int(rule["top_k_each_side"]),
+                        "selected_spy_sma_sessions": int(rule["spy_sma_sessions"]),
+                        **_metrics(returns),
+                    })
+                combined = np.concatenate(fold_returns)
+                participation = _participation_summary(
+                    baseline_folds=baseline["folds"], fill_arrays=test_masks,
+                    ranked_by_fold=ranked_by_fold, opens=opens, closes=closes,
+                    spy_close=spy_close, adv=adv, returns_by_fold=fold_returns,
+                    lag_sessions=lag,
+                )
+                scenarios.append({
+                    "scenario": f"lag{lag}_cost{fee:g}bp_borrow{borrow:g}apr",
+                    "latency_sessions_beyond_next_open": int(lag),
+                    "fee_bps_per_side": float(fee),
+                    "borrow_apr": float(borrow),
+                    "folds": fold_details,
+                    "order_notional_as_fraction_of_trailing_20session_dollar_adv": participation,
+                    **_stress_metrics(combined),
+                })
+
+    result = {
+        "protocol": (
+            "Replay the two factor/direction/top-k/SPY-gate rules selected by the saved 5-year baseline; "
+            "no test re-selection. Signals use only completed daily bars, orders fill at the next available "
+            "session open, positions exit at that session close, and latency uses older signal sessions."
+        ),
+        "data": {
+            "provider": "Yahoo Finance via yfinance",
+            "interval": "1d",
+            "symbols": len(symbols),
+            "benchmark": benchmark,
+            "start": str(index[0].date()),
+            "end": str(index[-1].date()),
+            "bars_sha256": bars_sha256,
+            "roster_sha256": hashlib.sha256(roster_path.read_bytes()).hexdigest(),
+            "roster_path": str(roster_path),
+            "limitations": [
+                "current membership is applied historically; survivorship and delisting bias remain",
+                "Yahoo adjusted daily OHLCV is not exchange-grade intraday or quote data",
+                "short availability, locate failures, recalls, and name-specific borrow fees are not modeled",
+                "reverse-split names drive much of the saved baseline result",
+            ],
+        },
+        "portfolio": {
+            "gross_exposure": float(baseline["gross_exposure"]),
+            "liquidity": baseline["liquidity"],
+            "participation_capital_levels_usd": [100_000.0, 1_000_000.0, 5_000_000.0],
+            "participation_basis": "orders scaled on the compounded return path at the stated starting capital",
+            "base_rule_source": str(baseline_path),
+            "base_rule_data_sha256": baseline["data_manifest"]["sha256"],
+        },
+        "test_scenarios": scenarios,
+    }
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, indent=2) + "\n")
+    daily_rows = []
+    for lag in args.latency_sessions:
+        for fee in args.fee_bps_per_side:
+            for borrow in args.borrow_apr:
+                item = next(x for x in scenarios if x["scenario"] == f"lag{lag}_cost{fee:g}bp_borrow{borrow:g}apr")
+                for fold_id, (fold, fills, ranked_candidates) in enumerate(
+                    zip(baseline["folds"], test_masks, ranked_by_fold), 1
+                ):
+                    rule = fold["selected_validation_rule"]
+                    returns = _returns_for_fills(
+                        fill_indices=fills, ranked_candidates=ranked_candidates,
+                        opens=opens, closes=closes, spy_close=spy_close,
+                        gate_window=int(rule["spy_sma_sessions"]),
+                        top_k=int(rule["top_k_each_side"]),
+                        gross_exposure=float(rule["gross_exposure"]),
+                        fee_bps_per_side=fee, borrow_apr=borrow,
+                        lag_sessions=lag,
+                    )
+                    scenario_key = item["scenario"]
+                    daily_rows.extend({
+                        "date": str(index[fill_index].date()),
+                        "fold": fold_id,
+                        "daily_return": float(ret),
+                        "scenario": scenario_key,
+                    } for fill_index, ret in zip(fills, returns))
+    pd.DataFrame(daily_rows).to_csv(output.with_name(output.stem + "_daily.csv"), index=False)
+    print(json.dumps({"output": str(output), "scenarios": scenarios}, indent=2))
+    return result
+
+
+def _parse_list(value: str, cast):
+    return [cast(part.strip()) for part in value.split(",") if part.strip()]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bars", required=True)
+    parser.add_argument("--baseline", required=True)
+    parser.add_argument("--symbols-file", required=True)
+    parser.add_argument("--benchmark", default="SPY")
+    parser.add_argument("--output", default="results/daily_factor_execution_stress.json")
+    parser.add_argument("--latency-sessions", default="0,1,2,4")
+    parser.add_argument("--fee-bps-per-side", default="5,10,25,50")
+    parser.add_argument("--borrow-apr", default="0.05,5.0")
+    args = parser.parse_args()
+    args.latency_sessions = _parse_list(args.latency_sessions, int)
+    args.fee_bps_per_side = _parse_list(args.fee_bps_per_side, float)
+    args.borrow_apr = _parse_list(args.borrow_apr, float)
+    if not args.latency_sessions or min(args.latency_sessions) < 0:
+        parser.error("latency sessions must be non-negative")
+    if not args.fee_bps_per_side or min(args.fee_bps_per_side) < 0:
+        parser.error("per-side fee assumptions must be non-negative")
+    if not args.borrow_apr or min(args.borrow_apr) < 0:
+        parser.error("borrow APR assumptions must be non-negative")
+    run(args)
+
+
+if __name__ == "__main__":
+    main()

@@ -93,6 +93,22 @@ stockfish-intraday-manager --bars data/intraday_sp500_daytrade_5y.csv \
 
 The default research gate requires 750 sessions. Train/validation/test are chronological 60/20/20 splits, and final Sharpe is computed from daily open-to-close returns after entry and exit costs. The test report includes a block-bootstrap interval and 63-session rolling Sharpe summary alongside the full-period Sharpe. The checkpoint is selected on validation and evaluated once on the held-out test interval. The roster is current membership, so historical survivorship bias remains.
 
+### Intraday execution-lag and cost stress
+
+The cached hourly panel covers about two years, not five. Use it to stress the fixed-rule baseline before relying on any AMAGO result:
+
+```bash
+stockfish-intraday-execution-stress \
+  --bars data/intraday_sp500_nasdaq100_60m_2y.csv \
+  --output results/intraday_sp500_nasdaq100_60m_execution_stress.json \
+  --latency-bars 0,1,2,4 --cost-bps-per-side 1,5,10,25,50 \
+  --rebalance-modes every_bar,session_open
+```
+
+The tool fits channel normalization on the first 60% of dates, selects a factor and ranking direction on the next 20% at the configured selection cost, then evaluates the unchanged choice on the final 20%. It selects separately for `every_bar` and `session_open`; the second mode holds the open-of-session basket until it exits at the last bar's open. A latency of one bar uses a signal from one additional completed hourly bar earlier and fills at the next available open. Cost scenarios are all-in per dollar traded on each side; they are stress proxies for commission, half-spread, and slippage, not estimates from historical quotes. Results include a five-session block-bootstrap interval, 63-session rolling Sharpe, positive-session concentration, annual turnover, order notional as a fraction of trailing 20-bar dollar volume, and a session-flat SPY reference. The hourly Yahoo panel is not quote-level data, its constituent list is current rather than point-in-time, and the final test window is short relative to a five-year claim.
+
+On the cached 518-stock-plus-SPY panel, the final test contains 101 sessions from August 4 through December 24, 2026. Validation selected `vol_adjusted_78bar` with `every_bar` and `vol_adjusted_12bar` with `session_open`, both with highest-score ranking. `every_bar` achieved Sharpe 2.42 at 1 bp per side, but its five-session block-bootstrap interval was [-0.60, 5.09]. At 5 bp per side its Sharpe was 1.34 with interval [-1.80, 4.01]; only one of 39 rolling 63-session windows reached 1.5. One, two, and four stale-bar delays at 5 bp reduced the `every_bar` test Sharpes to 1.00, 0.72, and -0.10. The top five positive sessions contributed 10.71 percentage points; dropping them lowered its Sharpe to -1.24. The once-per-session mode scored -2.34 at 5 bp with no delay. This is a short, previously inspected test window, so these results do not establish a stable 1.5+ edge. See the [full execution-stress report](results/intraday_sp500_nasdaq100_60m_execution_stress_report.md) and machine-readable artifacts under `results/intraday_sp500_nasdaq100_60m_execution_stress*`.
+
 Before training, compare momentum, reversal, volatility-adjusted, and SPY trend-gated rules on the validation dates only:
 
 ```bash
@@ -235,12 +251,16 @@ validation-selected daily factor has a test Sharpe of 0.68. Four independent
 
 On the expanded two-year hourly panel, the fixed `vol_adjusted_78bar` rule has
 train/validation/test Sharpes -1.56 / 2.35 / 2.42 at 1 bp per side and a
-full-sample Sharpe of 0.19. At 5 bp per side, its test Sharpe is 1.34. The
-final 101-session test block has a 5-session bootstrap interval of [-1.14,
-4.56]; 95% of its 63-session rolling windows reach 1.5, but the test period was
-inspected during the wider hourly search and is not a fresh holdout. These runs
-show a recent positive regime, not a stable 1.5+ result across the full sample.
-Exact artifacts are under `results/intraday_sp500_hourly_seed19_eval/`.
+full-sample Sharpe of 0.19. The independent replay in the execution-stress
+report reproduces the held-out 2.42 and adds per-side cost and stale-signal
+scenarios. At 5 bp its test Sharpe is 1.34, with a five-session block-bootstrap
+interval of [-1.80, 4.01]; only 2.6% of the 63-session rolling windows reach
+1.5. At 10 bp the test Sharpe is approximately zero. The test dates were
+already inspected in the wider hourly search, so the replay is not a fresh
+holdout. These results show a recent positive regime at optimistic costs, not
+a stable 1.5+ result across execution assumptions. Exact artifacts are under
+`results/intraday_sp500_hourly_seed19_eval/` and
+`results/intraday_sp500_nasdaq100_60m_execution_stress*`.
 
 The AMAGO seed-31 checkpoint, metrics, and scheduler log are under
 `results/daytrade_sp500_nasdaq100_5y_seed31/` and
@@ -342,6 +362,38 @@ stockfish-daytrade-factor-walkforward \
   --min-price 5 --max-price 10000 --min-dollar-adv 10000000 \
   --adv-sessions 20 --gross-exposure 0.75 --fee-bps 5 --borrow-apr 0.05 \
   --output results/daytrade_sp500_nasdaq_listed_5y/factor_common_stock_max10k_5bp.json
+```
+
+### Daily factor execution stress
+
+The saved five-year factor choices were replayed with 0/1/2/4 extra stale
+signal sessions, 5/10/25/50 bp per-side costs, 5% and 500% annual short-borrow
+rates, and compounded position-size participation checks. At 5 bp and 5%
+borrow, the fixed choices scored 3.61 with no extra delay and 3.41/3.42/3.80
+with 1/2/4 stale sessions. At 25 bp, applying those same 5 bp-selected rules
+scored 1.72 with a block-bootstrap interval of [0.23, 3.29]; at 50 bp Sharpe
+was -0.67. A separate 25 bp validation-selected result in the preceding
+section uses different fold choices, so it is not the same frozen-rule stress.
+
+Removing all names with reverse-split histories and selecting rules again on
+that reduced roster produced 0.41 Sharpe at 5 bp, with interval [-1.11, 1.93].
+This is a retrospective sensitivity, not a point-in-time tradable universe.
+The source prices are auto-adjusted, so the historical $5 floor may differ from
+an as-traded price screen before later splits. At $100,000 starting capital,
+the 95th-percentile order was 0.066% of trailing
+20-session dollar ADV; at $5 million it rose to 3.32%, with a 16.30% maximum.
+The participation values are capacity diagnostics and do not feed back into
+returns through an impact model. Full scenario tables and assumptions are in
+the [daily factor execution stress report](results/daytrade_sp500_nasdaq_listed_5y/factor_execution_stress_report.md).
+
+Reproduce the saved-rule cost, latency, borrow, and participation grid with:
+
+```bash
+stockfish-daytrade-factor-execution-stress \
+  --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
+  --baseline results/daytrade_sp500_nasdaq_listed_5y/factor_common_stock_max10k_5bp.json \
+  --symbols-file results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt \
+  --output results/daytrade_sp500_nasdaq_listed_5y/factor_execution_stress.json
 ```
 
 For the full current Nasdaq-listed roster plus S&P 500, fetch with `--universe nasdaq_listed`. The roster comes from Nasdaq Trader's current symbol directory and remains a current-roster historical backtest; it does not supply historical constituents or delisted securities.

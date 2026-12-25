@@ -42,6 +42,8 @@ stockfish-daytrade-walkforward = "stockfish_homonym.train.day_trade_walkforward:
 stockfish-daytrade-long-short = "stockfish_homonym.train.day_trade_long_short:main"
 stockfish-daytrade-factor-walkforward = "stockfish_homonym.train.day_trade_factor_walkforward:main"
 stockfish-intraday-rule = "stockfish_homonym.train.intraday_rule:main"
+stockfish-intraday-execution-stress = "stockfish_homonym.train.intraday_execution_stress:main"
+stockfish-daytrade-factor-execution-stress = "stockfish_homonym.train.day_trade_factor_execution_stress:main"
 stockfish-gpu-queue = "stockfish_homonym.train.gpu_scheduler:main"
 
 [tool.setuptools.package-data]
