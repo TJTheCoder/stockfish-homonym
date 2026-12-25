@@ -7,9 +7,8 @@ full-roster long/short factor result was almost entirely due to its short
 sleeve. For each side, ten causal daily factors, both ranking directions, four
 top-k settings, and three SPY trend gates (240 candidates) were scored on each
 fold's validation year. The selected rule was then replayed on the next year.
-The two sequential test blocks are 2024-12-24 through 2025-12-26 and
-2025-12-26 through 2026-12-24; the shared boundary session is included in
-both folds.
+The two non-overlapping 251-session test blocks are 2024-12-24 through
+2025-12-24 and 2025-12-26 through 2026-12-24.
 
 Unless noted, the NASDAQ-listed common-stock plus S&P 500 panel used a $10
 minimum price, $10,000 maximum price, $50M trailing 20-session dollar ADV,
@@ -52,6 +51,42 @@ gross exposure. On the $5/$10M split-proxy screen, validation-selected
 inverse-vol20 sizing scored 0.10 combined Sharpe, with fold Sharpes -0.05 and
 0.16, -40.0% return, and -81.2% max drawdown. This sizing change did not
 stabilize the result.
+
+## Frozen-rule follow-up
+
+The two validation windows overlap the preceding test window: fold one's
+2024-12 through 2025-12 test period is fold two's validation period. A separate
+run therefore selected a rule only on the first validation year
+(2023-12-26–2024-12-23) and held it fixed across both later test years. This
+avoids using the first test year to select the second test-year rule. Each
+latency and liquidity configuration below independently selected its one rule
+on that same first validation year; no rule was reselected between test
+folds. Each run uses the $5 historical price floor, $10,000 ceiling, 75% gross
+exposure, 5% annual borrow, and the same partial split proxy.
+
+| Minimum 20-session ADV | Extra stale sessions | Fee / side | Frozen rule | Test fold Sharpes | Combined Sharpe | Return | Max drawdown | 95% five-session bootstrap interval |
+|---:|---:|---:|---|---:|---:|---:|---:|---:|
+| $10M | 0 | 5 bp | Intraday return 1, reversal, top 4, SPY 50-day gate | 2.12, 1.84 | 1.98 | 658.0% | -41.5% | [0.62, 3.50] |
+| $10M | 1 | 5 bp | Overnight gap 1, reversal, top 8, SPY 50-day gate | 1.46, 0.66 | 1.08 | 102.3% | -32.0% | [-0.13, 2.68] |
+| $50M | 0 | 5 bp | Intraday return 1, reversal, top 4, SPY 50-day gate | 1.40, 1.88 | 1.65 | 273.0% | -31.8% | [0.36, 3.12] |
+| $50M | 1 | 5 bp | Intraday return 1, momentum, top 4, SPY 50-day gate | 1.36, 1.75 | 1.55 | 207.9% | -28.4% | [0.23, 2.96] |
+| $50M | 1 | 25 bp | Intraday return 1, momentum, top 4, SPY 50-day gate | 0.05, 0.56 | 0.30 | 7.8% | -46.1% | [-1.03, 1.68] |
+
+The 5 bp fixed rules produce a combined 1.5+ Sharpe in the $50M cases, but
+neither case clears 1.5 in both test years, and the bootstrap intervals are
+broad. A 25 bp per-side cost stress with the $50M screen and one-session delay
+reduces the combined Sharpe to 0.30. The
+$10M zero-delay result also has a 41.5% maximum drawdown and depends on a
+zero-extra-delay simulation. The $10M one-session-delay case falls to 1.08.
+For the zero-delay runs, the ten symbols with the largest summed position-level
+net PnL contributions account for 46% of that sum at $10M ADV and 60% at $50M
+ADV. These are still retrospective tests on a current roster, Yahoo adjusted
+daily bars, and an incomplete, noncausal split proxy; they do not establish
+live capacity or a stable 1.5+ result.
+
+Machine-readable frozen-rule outputs, daily returns, and position audits are
+saved beside this report with `frozen_fold1` in their filenames. The CLI option
+is `--freeze-first-fold-rule`.
 
 ## Order-size participation
 

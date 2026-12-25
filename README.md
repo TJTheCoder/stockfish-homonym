@@ -356,7 +356,7 @@ high-low range: short the higher-range names and long the lower-range names,
 then flatten at the close. With a $5 minimum adjusted price, $10M 20-session
 average dollar volume, a $10,000 adjusted-price ceiling, 75% gross exposure,
 5 bp per-side costs, and 5% annual borrow cost, test Sharpes were 3.81 and 3.67
-for 2024-12-24–2025-12-26 and 2025-12-26–2026-12-24. Combined Sharpe was 3.61,
+for 2024-12-24–2025-12-24 and 2025-12-26–2026-12-24. Combined Sharpe was 3.61,
 the 5-session block-bootstrap interval was [2.05, 5.37], and 86% of 63-session
 windows reached 1.5. The combined Sharpe remained 3.18 at 25 bp per side; with
 $10 minimum adjusted price and $50M average dollar volume, it was 3.95 at 5 bp.
@@ -415,6 +415,20 @@ The split snapshot is incomplete and the roster remains current rather than
 point in time. Full fold tables, per-session returns, position audits, and
 assumptions are in the
 [`single-sided split-aware walk-forward report`](results/daytrade_sp500_nasdaq_listed_5y/single_sided_split_aware_walkforward_report.md).
+
+Because the two-fold selector uses fold one's test year as fold two's
+validation year, I also added `--freeze-first-fold-rule`: the fold-one
+validation choice is then held unchanged across both test years. At 5 bp per
+side the split-proxy short-only run scored 1.98 combined Sharpe on the $10M
+ADV screen and 1.65 on the $50M screen, but the $50M annual test Sharpes were
+1.40 and 1.88. One stale session yielded 1.08 at $10M and 1.55 at $50M, with
+the latter's annual Sharpes at 1.36 and 1.75; 25 bp per side under that $50M
+lagged screen reduced it to 0.30. The intervals are wide, drawdowns are large,
+and the test uses current membership, Yahoo adjusted daily OHLCV, and an
+incomplete retrospective split proxy, so these runs do not demonstrate a
+stable 1.5+ result. The frozen-rule output JSON, daily return series, and
+position audits are stored under `results/daytrade_sp500_nasdaq_listed_5y/`
+with `frozen_fold1` in their filenames.
 
 The side and latency controls are available on the walk-forward command, for
 example:

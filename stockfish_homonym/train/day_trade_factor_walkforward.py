@@ -201,6 +201,7 @@ def run(args: argparse.Namespace) -> dict:
     fold_results, daily_parts, position_parts = [], [], []
     grid_signals = tuple(signals)
     grid_directions = (1, -1)
+    first_fold_rule = None
 
     for fold_id, (_, validation_fraction, test_fraction) in enumerate(folds, 1):
         train_day = int(len(sessions) * (0.40 if fold_id == 1 else 0.60))
@@ -209,49 +210,63 @@ def run(args: argparse.Namespace) -> dict:
         validation_start = int(timestamps.searchsorted(sessions[train_day]))
         validation_stop = int(timestamps.searchsorted(sessions[validation_day]))
         best, grid_rows = None, []
-        for name in grid_signals:
-            base_signal = signals[name].to_numpy(dtype=np.float64)
-            finite = np.isfinite(base_signal)
-            for direction in grid_directions:
-                score = np.where(finite, base_signal * direction, np.nan)
-                signal_liquidity = eligible.to_numpy(dtype=bool) & finite
-                ranked_candidates = []
-                for day in range(len(timestamps)):
-                    day_candidates = np.flatnonzero(signal_liquidity[day])
-                    ranked_candidates.append(
-                        day_candidates[np.argsort(score[day, day_candidates], kind="mergesort")]
-                    )
-                for top_k in (4, 8, 16, 32):
-                    for gate in (0, 50, 100):
-                        returns, turnover = _returns_for_rule(
-                            score, opens.to_numpy(), closes.to_numpy(),
-                            signal_liquidity, spy,
-                            start=max(0, validation_start - 1), stop=validation_stop - 1,
-                            top_k=top_k, gate_window=gate, gross_exposure=args.gross_exposure,
-                            fee_bps=args.fee_bps, borrow_apr=args.borrow_apr,
-                            side=args.side,
-                            latency_sessions=args.latency_sessions,
-                            position_weights=position_weights,
-                            ranked_candidates=ranked_candidates,
+        use_frozen_rule = args.freeze_first_fold_rule and fold_id > 1
+        if use_frozen_rule:
+            if first_fold_rule is None:
+                raise RuntimeError("fold-one validation rule was not selected")
+            best = dict(first_fold_rule)
+            best["fold"] = fold_id
+            best["rule_source"] = "frozen_from_fold_one_validation"
+        else:
+            for name in grid_signals:
+                base_signal = signals[name].to_numpy(dtype=np.float64)
+                finite = np.isfinite(base_signal)
+                for direction in grid_directions:
+                    score = np.where(finite, base_signal * direction, np.nan)
+                    signal_liquidity = eligible.to_numpy(dtype=bool) & finite
+                    ranked_candidates = []
+                    for day in range(len(timestamps)):
+                        day_candidates = np.flatnonzero(signal_liquidity[day])
+                        ranked_candidates.append(
+                            day_candidates[
+                                np.argsort(score[day, day_candidates], kind="mergesort")
+                            ]
                         )
-                        metrics, _ = _daily_stats(returns, turnover)
-                        row = {
-                            "fold": fold_id, "factor": name,
-                            "portfolio_side": args.side,
-                            "latency_sessions": args.latency_sessions,
-                            "weighting": args.weighting,
-                            "direction": "momentum" if direction > 0 else "reversal",
-                            "top_k_each_side": top_k, "spy_sma_sessions": gate,
-                            "gross_exposure": args.gross_exposure,
-                            "fee_bps_per_side": args.fee_bps,
-                            "borrow_apr": args.borrow_apr,
-                            "validation_sharpe": metrics["sharpe"],
-                            "validation_return_pct": metrics["total_return_pct"],
-                            "validation_max_drawdown_pct": metrics["max_drawdown_pct"],
-                        }
-                        grid_rows.append(row)
-                        if best is None or row["validation_sharpe"] > best["validation_sharpe"]:
-                            best = row
+                    for top_k in (4, 8, 16, 32):
+                        for gate in (0, 50, 100):
+                            returns, turnover = _returns_for_rule(
+                                score, opens.to_numpy(), closes.to_numpy(),
+                                signal_liquidity, spy,
+                                start=max(0, validation_start - 1), stop=validation_stop - 1,
+                                top_k=top_k, gate_window=gate,
+                                gross_exposure=args.gross_exposure,
+                                fee_bps=args.fee_bps, borrow_apr=args.borrow_apr,
+                                side=args.side,
+                                latency_sessions=args.latency_sessions,
+                                position_weights=position_weights,
+                                ranked_candidates=ranked_candidates,
+                            )
+                            metrics, _ = _daily_stats(returns, turnover)
+                            row = {
+                                "fold": fold_id, "factor": name,
+                                "portfolio_side": args.side,
+                                "latency_sessions": args.latency_sessions,
+                                "weighting": args.weighting,
+                                "direction": "momentum" if direction > 0 else "reversal",
+                                "top_k_each_side": top_k, "spy_sma_sessions": gate,
+                                "gross_exposure": args.gross_exposure,
+                                "fee_bps_per_side": args.fee_bps,
+                                "borrow_apr": args.borrow_apr,
+                                "validation_sharpe": metrics["sharpe"],
+                                "validation_return_pct": metrics["total_return_pct"],
+                                "validation_max_drawdown_pct": metrics["max_drawdown_pct"],
+                            }
+                            grid_rows.append(row)
+                            if best is None or row["validation_sharpe"] > best["validation_sharpe"]:
+                                best = row
+            best["rule_source"] = "current_fold_validation"
+            if fold_id == 1:
+                first_fold_rule = dict(best)
 
         test_start = validation_stop
         test_stop = int(timestamps.searchsorted(sessions[test_day])) if test_day < len(sessions) - 1 else len(timestamps)
@@ -278,7 +293,7 @@ def run(args: argparse.Namespace) -> dict:
         )
         metrics, daily = _daily_stats(returns, turnover)
         daily.index = timestamps[test_start:test_stop]
-        test_end_session = sessions[-1] if test_day >= len(sessions) - 1 else sessions[test_day]
+        test_end_session = pd.Timestamp(timestamps[test_stop - 1]).normalize()
         position_frame = _position_audit(
             timestamps, symbols, opens.to_numpy(), closes.to_numpy(), test_liquid,
             test_scores, spy, first_fill=test_start, stop_fill=test_stop,
@@ -298,19 +313,21 @@ def run(args: argparse.Namespace) -> dict:
             raise RuntimeError(f"Fold {fold_id} position-level PnL does not match daily returns")
         daily_parts.append(daily)
         fold_results.append({
-            "training_end": str(sessions[train_day]),
+            "training_end": str(sessions[train_day - 1]),
             "validation_start": str(sessions[train_day]),
-            "validation_end": str(sessions[validation_day]),
+            "validation_end": str(sessions[validation_day - 1]),
             "test_start": str(sessions[validation_day]),
             "test_end": str(test_end_session),
             "selected_validation_rule": best,
+            "rule_source": best["rule_source"],
             "test": metrics,
             "test_sharpe_block_bootstrap_5session": _bootstrap_sharpe(daily.daily_return),
             "test_63session_rolling_sharpe": _rolling_sharpe_summary(daily.daily_return),
         })
-        pd.DataFrame(grid_rows).sort_values("validation_sharpe", ascending=False).to_csv(
-            output_path.with_name(output_path.stem + f"_fold{fold_id}_grid.csv"), index=False,
-        )
+        if grid_rows:
+            pd.DataFrame(grid_rows).sort_values("validation_sharpe", ascending=False).to_csv(
+                output_path.with_name(output_path.stem + f"_fold{fold_id}_grid.csv"), index=False,
+            )
 
     combined = pd.concat(daily_parts).sort_index()
     combined["equity"] = (1.0 + combined.daily_return).cumprod()
@@ -320,11 +337,14 @@ def run(args: argparse.Namespace) -> dict:
     positions_path = output_path.with_name(output_path.stem + "_test_positions.csv")
     positions.to_csv(positions_path, index=False)
     result = {
-        "protocol": f"two nested expanding windows; 10 causal daily factors and both ranking directions selected on validation; {args.side}; {args.weighting} sizing; {args.latency_sessions} additional stale sessions; flat by close",
+        "protocol": f"two expanding walk-forward test folds; {'fold-one validation rule frozen for both test folds' if args.freeze_first_fold_rule else 'rule selected independently on each fold validation'}; 10 causal daily factors and both ranking directions; {args.side}; {args.weighting} sizing; {args.latency_sessions} additional stale sessions; flat by close",
+        "rule_selection": ("fold_one_validation_frozen_for_both_test_folds"
+                           if args.freeze_first_fold_rule else "per_fold_validation"),
         "portfolio_side": args.side,
         "latency_sessions": args.latency_sessions,
         "weighting": args.weighting,
         "candidate_count_per_fold": len(grid_signals) * len(grid_directions) * 4 * 3,
+        "validation_sweeps_run": 1 if args.freeze_first_fold_rule else len(folds),
         "gross_exposure": args.gross_exposure,
         "fee_bps_per_side": args.fee_bps,
         "borrow_apr": args.borrow_apr,
@@ -374,6 +394,8 @@ def main() -> None:
                         help="additional completed sessions of signal staleness before the next-open fill")
     parser.add_argument("--weighting", choices=("equal", "inverse_vol20"), default="equal",
                         help="equal weights or inverse trailing 20-session open-to-close volatility")
+    parser.add_argument("--freeze-first-fold-rule", action="store_true",
+                        help="select on fold-one validation, then freeze that rule across both test folds")
     args = parser.parse_args()
     if (args.min_price < 0 or args.max_price < args.min_price
             or args.min_dollar_adv < 0 or args.adv_sessions < 1
