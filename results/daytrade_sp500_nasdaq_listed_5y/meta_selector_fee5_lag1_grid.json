@@ -1,0 +1,412 @@
+{
+  "protocol": "daily policy chosen from trailing candidate Sharpe through the prior session",
+  "candidate_config": "results/daytrade_sp500_nasdaq_listed_5y/meta_policy_candidates.json",
+  "source_fee_bps_per_side": 1.0,
+  "evaluated_fee_bps_per_side": 5.0,
+  "execution_lag_sessions": 1,
+  "missing_position_prices": 0,
+  "validation_start": "2024-12-25",
+  "test_start": "2025-12-26",
+  "validation_selection": {
+    "window": 126,
+    "threshold": 1.5,
+    "train": {
+      "sessions": 753,
+      "sharpe": -0.11548654885913542,
+      "total_return_pct": -21.13337343560052,
+      "annual_volatility_pct": 29.969813724500447,
+      "max_drawdown_pct": -44.36412517490342
+    },
+    "validation": {
+      "sessions": 250,
+      "sharpe": 0.0,
+      "total_return_pct": 0.0,
+      "annual_volatility_pct": 0.0,
+      "max_drawdown_pct": 0.0
+    }
+  },
+  "grid": [
+    {
+      "window": 20,
+      "threshold": -0.5,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.4812178475197282,
+        "total_return_pct": 42.058790936745474,
+        "annual_volatility_pct": 43.80390247345052,
+        "max_drawdown_pct": -42.64359580190873
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -0.8933916285386191,
+        "total_return_pct": -48.693312830926615,
+        "annual_volatility_pct": 57.62579414887378,
+        "max_drawdown_pct": -68.0856952093905
+      }
+    },
+    {
+      "window": 20,
+      "threshold": 0.0,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.7613245554444656,
+        "total_return_pct": 102.23586791112412,
+        "annual_volatility_pct": 42.38458882760236,
+        "max_drawdown_pct": -33.934512672902095
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -1.0537393937923965,
+        "total_return_pct": -51.64572509537963,
+        "annual_volatility_pct": 55.59644647070831,
+        "max_drawdown_pct": -66.2835596183245
+      }
+    },
+    {
+      "window": 20,
+      "threshold": 0.5,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.6138837939319746,
+        "total_return_pct": 64.10285647424818,
+        "annual_volatility_pct": 39.25969791518772,
+        "max_drawdown_pct": -33.12328211711964
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -1.0451601118029923,
+        "total_return_pct": -50.015802868817026,
+        "annual_volatility_pct": 53.81087110611919,
+        "max_drawdown_pct": -65.38403051772943
+      }
+    },
+    {
+      "window": 20,
+      "threshold": 1.0,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.30040207822471376,
+        "total_return_pct": 14.024310470657841,
+        "annual_volatility_pct": 37.53306226767509,
+        "max_drawdown_pct": -37.882091737820524
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -0.977401848966175,
+        "total_return_pct": -47.80581604810523,
+        "annual_volatility_pct": 53.34661638946555,
+        "max_drawdown_pct": -64.01059246851479
+      }
+    },
+    {
+      "window": 20,
+      "threshold": 1.5,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.18052392304826315,
+        "total_return_pct": 0.38230681666908684,
+        "annual_volatility_pct": 36.26036667720304,
+        "max_drawdown_pct": -41.53935288069477
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -0.7538885139826283,
+        "total_return_pct": -39.905144754114886,
+        "annual_volatility_pct": 51.61201065603043,
+        "max_drawdown_pct": -58.56284987647062
+      }
+    },
+    {
+      "window": 42,
+      "threshold": -0.5,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.5158083463037898,
+        "total_return_pct": 50.07713917506158,
+        "annual_volatility_pct": 48.52568550595363,
+        "max_drawdown_pct": -39.87169928888753
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -1.0321641580235927,
+        "total_return_pct": -53.93132759079246,
+        "annual_volatility_pct": 59.333854860405324,
+        "max_drawdown_pct": -63.65980072808749
+      }
+    },
+    {
+      "window": 42,
+      "threshold": 0.0,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.6103340305844259,
+        "total_return_pct": 71.0681880704009,
+        "annual_volatility_pct": 46.80125049789684,
+        "max_drawdown_pct": -39.67547039063884
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -2.443847557885428,
+        "total_return_pct": -69.09000866484469,
+        "annual_volatility_pct": 44.211635297737274,
+        "max_drawdown_pct": -69.09000866484469
+      }
+    },
+    {
+      "window": 42,
+      "threshold": 0.5,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.6538269371157167,
+        "total_return_pct": 79.86352383767812,
+        "annual_volatility_pct": 44.87282894174655,
+        "max_drawdown_pct": -42.12114377200078
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -2.1842483078771044,
+        "total_return_pct": -56.77028431767819,
+        "annual_volatility_pct": 35.68702378501377,
+        "max_drawdown_pct": -56.77028431767819
+      }
+    },
+    {
+      "window": 42,
+      "threshold": 1.0,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.6750660944554527,
+        "total_return_pct": 78.94452494520566,
+        "annual_volatility_pct": 40.75686335080552,
+        "max_drawdown_pct": -40.385682408367416
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -2.3057316821543283,
+        "total_return_pct": -54.225868538545896,
+        "annual_volatility_pct": 31.877623388875847,
+        "max_drawdown_pct": -54.225868538545896
+      }
+    },
+    {
+      "window": 42,
+      "threshold": 1.5,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.26448312234888244,
+        "total_return_pct": 9.601381994801717,
+        "annual_volatility_pct": 38.1148584635641,
+        "max_drawdown_pct": -48.35883963565565
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -1.56663689587603,
+        "total_return_pct": -36.91956308983478,
+        "annual_volatility_pct": 27.220813391558845,
+        "max_drawdown_pct": -36.91956308983478
+      }
+    },
+    {
+      "window": 63,
+      "threshold": -0.5,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.5130262740464742,
+        "total_return_pct": 48.90299008223762,
+        "annual_volatility_pct": 46.84882731814468,
+        "max_drawdown_pct": -43.92347623650473
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -0.32635836719292277,
+        "total_return_pct": -31.119965415438166,
+        "annual_volatility_pct": 60.90539217743576,
+        "max_drawdown_pct": -49.59085456205511
+      }
+    },
+    {
+      "window": 63,
+      "threshold": 0.0,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.3575245618979666,
+        "total_return_pct": 20.620431704208663,
+        "annual_volatility_pct": 44.12137210330969,
+        "max_drawdown_pct": -50.33574565329446
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -0.9762981792412777,
+        "total_return_pct": -51.35505157563885,
+        "annual_volatility_pct": 57.935374020731075,
+        "max_drawdown_pct": -59.83720294941464
+      }
+    },
+    {
+      "window": 63,
+      "threshold": 0.5,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.3958447007896018,
+        "total_return_pct": 27.159537237923146,
+        "annual_volatility_pct": 42.54362100080677,
+        "max_drawdown_pct": -52.61309629381334
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -0.5749450521606194,
+        "total_return_pct": -31.21103979662404,
+        "annual_volatility_pct": 47.537158913955984,
+        "max_drawdown_pct": -48.21776912566066
+      }
+    },
+    {
+      "window": 63,
+      "threshold": 1.0,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.26373164180841036,
+        "total_return_pct": 8.786487528872833,
+        "annual_volatility_pct": 39.00664755271489,
+        "max_drawdown_pct": -46.72761461678078
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -1.386000115374924,
+        "total_return_pct": -35.09718508462453,
+        "annual_volatility_pct": 28.46261486453213,
+        "max_drawdown_pct": -37.05162312653842
+      }
+    },
+    {
+      "window": 63,
+      "threshold": 1.5,
+      "train": {
+        "sessions": 753,
+        "sharpe": -0.1317532249847645,
+        "total_return_pct": -27.0344541813464,
+        "annual_volatility_pct": 34.61949396335402,
+        "max_drawdown_pct": -51.20882956028646
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -1.962369456938169,
+        "total_return_pct": -26.89517053475572,
+        "annual_volatility_pct": 15.455939605976738,
+        "max_drawdown_pct": -26.89517053475572
+      }
+    },
+    {
+      "window": 126,
+      "threshold": -0.5,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.3343807320489582,
+        "total_return_pct": 15.043129586355697,
+        "annual_volatility_pct": 47.87748832284679,
+        "max_drawdown_pct": -40.281084425556365
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -1.0529413375774286,
+        "total_return_pct": -59.25013625680835,
+        "annual_volatility_pct": 66.04885125090124,
+        "max_drawdown_pct": -73.12043942446593
+      }
+    },
+    {
+      "window": 126,
+      "threshold": 0.0,
+      "train": {
+        "sessions": 753,
+        "sharpe": 0.20788188801607654,
+        "total_return_pct": -2.8649228495956858,
+        "annual_volatility_pct": 46.33006510499701,
+        "max_drawdown_pct": -41.95822531782607
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -1.0565359491774515,
+        "total_return_pct": -55.056553484093776,
+        "annual_volatility_pct": 60.01553351461947,
+        "max_drawdown_pct": -69.89618574212018
+      }
+    },
+    {
+      "window": 126,
+      "threshold": 0.5,
+      "train": {
+        "sessions": 753,
+        "sharpe": -0.010270492637174248,
+        "total_return_pct": -23.53971244157328,
+        "annual_volatility_pct": 41.34534613565294,
+        "max_drawdown_pct": -53.62060874022713
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -1.8779303525867845,
+        "total_return_pct": -42.68965134207357,
+        "annual_volatility_pct": 27.76395956168725,
+        "max_drawdown_pct": -42.68965134207357
+      }
+    },
+    {
+      "window": 126,
+      "threshold": 1.0,
+      "train": {
+        "sessions": 753,
+        "sharpe": -0.10075401497355173,
+        "total_return_pct": -24.986837510246275,
+        "annual_volatility_pct": 35.01072343100895,
+        "max_drawdown_pct": -52.01320105797509
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -0.8872951271862574,
+        "total_return_pct": -8.56601709120427,
+        "annual_volatility_pct": 9.638242612557073,
+        "max_drawdown_pct": -12.780525030055024
+      }
+    },
+    {
+      "window": 126,
+      "threshold": 1.5,
+      "train": {
+        "sessions": 753,
+        "sharpe": -0.11548654885913542,
+        "total_return_pct": -21.13337343560052,
+        "annual_volatility_pct": 29.969813724500447,
+        "max_drawdown_pct": -44.36412517490342
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": 0.0,
+        "total_return_pct": 0.0,
+        "annual_volatility_pct": 0.0,
+        "max_drawdown_pct": 0.0
+      }
+    }
+  ],
+  "test_evaluated_after_validation_selection": true,
+  "selected_test_stress_metrics": {
+    "sessions": 251,
+    "sharpe": 0.0,
+    "total_return_pct": 0.0,
+    "annual_volatility_pct": 0.0,
+    "max_drawdown_pct": 0.0,
+    "sharpe_block_bootstrap_5session_95pct": [
+      0.0,
+      0.0
+    ],
+    "rolling_63session_sharpe": {
+      "windows": 189,
+      "median": 0.0,
+      "minimum": 0.0,
+      "fraction_at_or_above_1_5": 0.0
+    },
+    "positive_session_concentration": {
+      "top_5_positive_sessions_sum_pct": 0.0,
+      "sharpe_after_dropping_top_5_positive_sessions": 0.0
+    }
+  }
+}

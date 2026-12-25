@@ -42,6 +42,14 @@ reduced Sharpe to 0.87. At 5 bp without extra delay, the point estimate remains
 above 1.5 but the bootstrap interval includes zero; one extra daily session
 of latency makes the result strongly negative.
 
+Reselecting the 20 selector settings on validation at 5 bp chose a 126-session
+window with a 1.5 threshold, which held cash for all 250 validation sessions.
+Its no-delay test Sharpe was 1.418. Repeating validation selection with a
+one-session delay chose the same cash setting and stayed in cash through test.
+Thus the 5 bp point estimate above 1.5 depends on carrying forward the
+1 bp-selected threshold; the 5 bp validation-only selector did not find a
+trading rule with positive validation Sharpe.
+
 The one-year test interval is 2025-12-26 through 2026-12-24 and overlaps dates
 already examined in the project. The candidate family was also part of prior
 exploratory work. This is a reproducible, previously inspected result, not a
@@ -75,3 +83,6 @@ The JSON output records the validation grid, selected parameters, fee and
 latency settings, missing-price count, bootstrap interval, rolling Sharpe,
 and concentration diagnostics. A matching daily CSV contains the selected
 candidate, return, turnover, trailing score, and positions for each session.
+The full validation-reselected 5 bp grids, including delayed fills, are
+`meta_selector_fee5_grid.json` and `meta_selector_fee5_lag1_grid.json` in the
+same results directory.

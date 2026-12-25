@@ -455,6 +455,10 @@ session of signal latency dropped test Sharpe to -1.76. Two sessions scored
 concentrated in a few sessions. The selector, validation grid, fee repricing,
 and exact saved-position latency replay are in the
 [`meta-policy stress report`](results/daytrade_sp500_nasdaq_listed_5y_meta_selector_report.md).
+When its selector grid was retuned on 5 bp validation data, it chose cash and
+test Sharpe was 1.42; with one session of delay it stayed in cash on both
+validation and test. The 5 bp result above 1.5 therefore does not come from a
+positive validation-selected rule.
 
 Run the validation-only meta-policy sweep with:
 
