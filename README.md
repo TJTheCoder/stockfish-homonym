@@ -273,7 +273,9 @@ A separate 30-epoch AMAGO run trained on the current S&P 500 plus Nasdaq 100
 60-minute panel (two years, 518 stocks plus SPY, seed 59). Its validation
 Sharpe was -5.88 and held-out Sharpe was -4.97 at 5 bp all-in turnover cost,
 with -23.45% total return and a five-session bootstrap interval of [-8.61,
--2.97]. The run completed 200 optimizer updates after five initial epochs
+-2.97]. Separate checkpoint replays scored -1.13 Sharpe at zero cost and
+-2.01 at 1 bp; zero-cost Sharpe's five-session bootstrap interval was
+[-4.65, 1.13]. The run completed 200 optimizer updates after five initial epochs
 without updates while replay filled. A second process loaded the saved policy
 and reproduced the test metrics and daily policy returns to floating-point
 tolerance. This confirms replay reproducibility, not another independent test;

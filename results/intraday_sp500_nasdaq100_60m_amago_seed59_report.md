@@ -31,9 +31,25 @@ held-out test block, its Sharpe was **−4.97**, total return **−23.45%**,
 annualized volatility 13.21%, maximum drawdown **−26.20%**, and annualized
 turnover 1,057.3. A five-session block bootstrap with 2,000 replicates gave a
 95% Sharpe interval of **[−8.61, −2.97]**. None of the 39 rolling 63-session
-windows reached 1.5. The same frozen policy scored −9.03 at 10 bp and −20.48
-at 25 bp. On these dates the momentum top-eight control scored −0.18 Sharpe
-and the 75%-exposure equal-weight control scored −2.87.
+windows reached 1.5. The momentum top-eight control scored −0.18 Sharpe and
+the 75%-exposure equal-weight control scored −2.87 on these dates.
+
+| All-in turnover cost | Test Sharpe | Total return | Maximum drawdown |
+|---:|---:|---:|---:|
+| 0 bp | −1.13 | −6.21% | −11.78% |
+| 1 bp | −2.01 | −10.47% | −15.42% |
+| 2.5 bp | −3.12 | −15.49% | −19.58% |
+| 5 bp | −4.97 | −23.45% | −26.20% |
+| 10 bp | −9.03 | −38.73% | −40.20% |
+| 25 bp | −20.48 | −66.65% | −67.04% |
+
+The 0, 1, and 2.5 bp rows came from separate checkpoint replays. Because the
+recurrent policy receives prior reward, changing costs also changes some
+subsequent selections: the 0, 1, and 2.5 bp replays matched 469, 499, and 574
+of the 700 5 bp manager decisions, respectively. These are policy-plus-cost
+scenarios rather than a fee subtraction from a frozen action tape. Even with
+zero transaction fees, the replay scored −1.13 Sharpe; its five-session
+bootstrap interval was [−4.65, 1.13].
 
 The model checkpoint was loaded in a separate evaluation process against the
 same data and split. The repeated test Sharpe, return, and drawdown match the
@@ -59,3 +75,6 @@ and simplified execution model limit what the result establishes.
 - The separate replay is under
   `intraday_sp500_nasdaq100_60m_amago_seed59_eval/`; its `metrics.json`,
   `run_config.json`, and daily return series are included for comparison.
+- The 0, 1, and 2.5 bp checkpoint replays are under the correspondingly named
+  `intraday_sp500_nasdaq100_60m_amago_seed59_fee*` folders. Their metrics,
+  configs, daily policy returns, and manager decisions are retained.
