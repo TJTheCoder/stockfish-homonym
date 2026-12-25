@@ -47,6 +47,25 @@ holdout. This experiment does not meet the 1.5 Sharpe target. It also uses
 current-roster, vendor-adjusted daily bars, so it does not establish
 point-in-time constituent coverage or realistic intraday execution.
 
+## Full-universe seed replications
+
+Two further 30-epoch runs used the same data, policy settings, chronological
+split, 5 bp cost, batch size 1, and sequence length 32, changing only the
+random seed. The selected checkpoint was chosen on validation in each run.
+All three selected policies lost money in the same 251-session test period:
+
+| Seed | Validation Sharpe | Test Sharpe | Test return | Max drawdown | 95% five-session bootstrap Sharpe interval |
+|---:|---:|---:|---:|---:|---:|
+| 59 | 1.597 | −1.649 | −31.0% | −42.1% | [−4.04, 0.60] |
+| 60 | 1.521 | −2.478 | −46.1% | −50.4% | [−4.45, −0.37] |
+| 61 | 0.947 | −2.672 | −57.2% | −63.5% | [−4.85, −0.41] |
+
+The 63-session rolling Sharpe reached 1.5 in 22.8% of windows for seed 59
+and in none for seeds 60 and 61. The selected AMAGO policies therefore did
+not reproduce the validation result across seeds. The compact values are in
+[`daytrade_sp500_nasdaq_listed_5y_amago_three_seed_summary.csv`](daytrade_sp500_nasdaq_listed_5y_amago_three_seed_summary.csv);
+each run's local directory contains its daily trace and checkpoint scores.
+
 ## Artifacts
 
 - `daytrade_sp500_nasdaq_listed_5y_amago_seed59_persistence005_batch1_seq32/metrics.json`

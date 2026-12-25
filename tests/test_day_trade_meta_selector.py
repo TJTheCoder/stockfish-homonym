@@ -95,6 +95,28 @@ class DayTradeMetaSelectorTests(unittest.TestCase):
         self.assertEqual(missing_now, 0)
         self.assertEqual(missing_delayed, 0)
 
+    def test_excluded_symbols_are_removed_from_saved_baskets(self):
+        dates = pd.date_range("2025-01-02", periods=2, freq="D")
+        returns = pd.DataFrame({"a": [0.0, 0.0]}, index=dates)
+        positions = {"a": pd.Series([
+            '{"AAA": 0.75, "BBB": 0.75}',
+            '{"AAA": 0.75, "BBB": 0.75}',
+        ], index=dates)}
+        prices = {
+            "2025-01-02|AAA": (10.0, 10.0),
+            "2025-01-02|BBB": (10.0, 10.0),
+            "2025-01-03|AAA": (10.0, 11.0),
+            "2025-01-03|BBB": (10.0, 9.0),
+        }
+        replay, _, shifted, missing = replay_candidate_positions(
+            returns, positions, prices, fee_bps=0.0, lag_sessions=0,
+            excluded_symbols={"AAA"},
+        )
+        self.assertAlmostEqual(float(replay.iloc[1, 0]), -0.075)
+        self.assertNotIn("AAA", json.loads(shifted["a"].iloc[1]))
+        self.assertAlmostEqual(json.loads(shifted["a"].iloc[1])["BBB"], 0.75)
+        self.assertEqual(missing, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

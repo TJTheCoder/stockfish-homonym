@@ -440,9 +440,11 @@ panel (5,910 assets after preparation). With replay batch size 1 and sequence
 length 32, it completed under the GPU queue's 25% VRAM cap. Validation selected
 an epoch with 1.60 Sharpe, but test Sharpe was -1.65 with -31.0% return and
 -42.1% max drawdown; the same eight names were selected on every test session.
-The 95% five-session bootstrap interval was [-4.04, 0.60]. The run does not
-meet the target; its current-roster daily data and test year also overlap prior
-research. Full details and artifacts are in the
+Two additional seeds scored -2.48 and -2.67 test Sharpe, so none of the three
+full-universe AMAGO seeds reproduced their validation performance. The seed-59
+95% five-session bootstrap interval was [-4.04, 0.60]. These runs do not meet
+the target; their current-roster daily data and test year also overlap prior
+research. Full details and the compact three-seed table are in the
 [`full NASDAQ-listed AMAGO report`](results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_seq32_report.md).
 
 A reproducible daily meta-selector combines four saved ridge-policy streams
@@ -458,7 +460,12 @@ and exact saved-position latency replay are in the
 When its selector grid was retuned on 5 bp validation data, it chose cash and
 test Sharpe was 1.42; with one session of delay it stayed in cash on both
 validation and test. The 5 bp result above 1.5 therefore does not come from a
-positive validation-selected rule.
+positive validation-selected rule. Excluding 889 reverse-split-history names
+kept the fixed rule's test Sharpe at 1.54 but its validation Sharpe was -1.81;
+full-grid reselection chose cash and scored 0.74 on test. The surviving point
+estimate was concentrated in five sessions and its bootstrap interval crossed
+zero, as detailed in the
+[`meta-policy stress report`](results/daytrade_sp500_nasdaq_listed_5y_meta_selector_report.md).
 
 Run the validation-only meta-policy sweep with:
 

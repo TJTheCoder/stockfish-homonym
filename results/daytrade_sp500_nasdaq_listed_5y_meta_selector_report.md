@@ -50,6 +50,30 @@ Thus the 5 bp point estimate above 1.5 depends on carrying forward the
 1 bp-selected threshold; the 5 bp validation-only selector did not find a
 trading rule with positive validation Sharpe.
 
+## Reverse-split-history exclusion sensitivity
+
+The selected daily baskets were also replayed after removing all 889 symbols
+in `nasdaq_common_reverse_splits_2021_2026.csv`, while keeping the 126-session
+/ −0.5 meta-rule and 5 bp per-side cost fixed. Removed weights stayed in cash;
+they were not redistributed to other stocks. The fixed rule scored 1.536
+test Sharpe and 57.20% return, with −17.37% max drawdown and a five-session
+bootstrap interval of [−0.34, 3.31]. Its validation Sharpe was −1.814 with
+−30.20% return. The top five positive test sessions contributed 39.49
+percentage points; dropping those sessions reduced Sharpe to 0.407.
+
+Reselecting the full 20-setting grid on that same 5 bp validation period chose
+the 126-session / 1.5 threshold, which stayed in cash throughout validation.
+It scored 0.745 test Sharpe, with a [−1.12, 2.44] bootstrap interval; dropping
+its top five positive sessions reduced Sharpe to −0.361. The validation
+selection and concentration therefore do not support a stable 1.5 result.
+
+This is only a post-hoc sensitivity. The exclusion file uses split history
+from the full 2021–2026 interval, so applying that list to earlier dates uses
+future information. It does not repair vendor-adjusted OHLC, reconstruct
+point-in-time membership, or model live intraday fills. The comparison is
+useful for diagnosing concentration and split sensitivity, not as an
+independent estimate of strategy performance.
+
 The one-year test interval is 2025-12-26 through 2026-12-24 and overlaps dates
 already examined in the project. The candidate family was also part of prior
 exploratory work. This is a reproducible, previously inspected result, not a
@@ -86,3 +110,18 @@ candidate, return, turnover, trailing score, and positions for each session.
 The full validation-reselected 5 bp grids, including delayed fills, are
 `meta_selector_fee5_grid.json` and `meta_selector_fee5_lag1_grid.json` in the
 same results directory.
+
+Replay the fixed 126 / −0.5 rule with reverse-split-history symbols excluded:
+
+```bash
+stockfish-daytrade-meta-selector \
+  --candidates-json results/daytrade_sp500_nasdaq_listed_5y/meta_policy_candidates.json \
+  --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
+  --exclude-symbols-file results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv \
+  --fee-bps=5 --windows=126 --thresholds=-0.5 \
+  --output results/daytrade_sp500_nasdaq_listed_5y/meta_selector_fee5_exclude_reverse_split.json \
+  --evaluate-test
+```
+
+The full-grid exclusion replay is in
+`meta_selector_fee5_exclude_reverse_split_grid.json`.

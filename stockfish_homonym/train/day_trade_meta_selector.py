@@ -80,7 +80,8 @@ def _position_weights(value: Any) -> dict[str, float]:
 
 
 def _position_orders(index: pd.DatetimeIndex,
-                     positions: dict[str, pd.Series], lag_sessions: int
+                     positions: dict[str, pd.Series], lag_sessions: int,
+                     excluded_symbols: set[str] | None = None
                      ) -> tuple[dict[str, dict[pd.Timestamp, dict[str, float]]],
                                 dict[str, pd.Series], set[str]]:
     if lag_sessions < 0:
@@ -88,16 +89,22 @@ def _position_orders(index: pd.DatetimeIndex,
     orders: dict[str, dict[pd.Timestamp, dict[str, float]]] = {}
     shifted: dict[str, pd.Series] = {}
     required: set[str] = set()
+    excluded = excluded_symbols or set()
     for name, position_series in positions.items():
         aligned = position_series.reindex(index).fillna("{}")
         shift_values = aligned.shift(lag_sessions, fill_value="{}")
         shifted[name] = shift_values
         orders[name] = {}
         for date, value in zip(index, shift_values):
-            weights = _position_weights(value)
+            weights = {symbol: weight for symbol, weight in _position_weights(value).items()
+                       if symbol not in excluded}
             date_key = pd.Timestamp(date).strftime("%Y-%m-%d")
             orders[name][pd.Timestamp(date)] = weights
             required.update(f"{date_key}|{symbol}" for symbol in weights)
+        shifted[name] = pd.Series(
+            [json.dumps(orders[name][pd.Timestamp(date)], sort_keys=True) for date in index],
+            index=index,
+        )
     return orders, shifted, required
 
 
@@ -124,7 +131,8 @@ def _load_required_prices(bars_path: Path, required: set[str]) -> dict[str, tupl
 
 def replay_candidate_positions(returns: pd.DataFrame, positions: dict[str, pd.Series],
                                prices: dict[str, tuple[float, float]], *,
-                               fee_bps: float, lag_sessions: int
+                               fee_bps: float, lag_sessions: int,
+                               excluded_symbols: set[str] | None = None
                                ) -> tuple[pd.DataFrame, pd.DataFrame,
                                           dict[str, pd.Series], int]:
     """Replay saved prior-close positions at current open/close prices."""
@@ -133,7 +141,7 @@ def replay_candidate_positions(returns: pd.DataFrame, positions: dict[str, pd.Se
     if fee_bps < 0 or not np.isfinite(fee_bps):
         raise ValueError("fee_bps must be finite and non-negative")
     orders, shifted, required = _position_orders(
-        pd.DatetimeIndex(returns.index), positions, lag_sessions,
+        pd.DatetimeIndex(returns.index), positions, lag_sessions, excluded_symbols,
     )
     del required
     fee_rate = float(fee_bps) / 10_000.0
@@ -266,21 +274,37 @@ def _stress_metrics(values: np.ndarray) -> dict[str, Any]:
 def run(config_path: Path, *, output: Path, fee_bps: float | None,
         windows: list[int], thresholds: list[float], validation_start: str,
         test_start: str, evaluate_test: bool, bars_path: Path | None,
-        lag_sessions: int) -> dict[str, Any]:
+        lag_sessions: int, exclude_symbols_file: Path | None) -> dict[str, Any]:
     returns, turnovers, positions, base_fee = load_candidate_panels(
         config_path, include_test=evaluate_test, fee_bps=fee_bps,
     )
     evaluated_fee = base_fee if fee_bps is None else float(fee_bps)
+    excluded_symbols: set[str] = set()
+    if exclude_symbols_file is not None:
+        if bars_path is None:
+            raise ValueError("--bars is required when excluding saved position symbols")
+        if exclude_symbols_file.suffix.lower() == ".csv":
+            actions = pd.read_csv(exclude_symbols_file)
+            symbol_column = "symbol" if "symbol" in actions.columns else actions.columns[0]
+            excluded_symbols = set(actions[symbol_column].astype(str).str.strip())
+        else:
+            excluded_symbols = {
+                line.strip() for line in exclude_symbols_file.read_text().splitlines()
+                if line.strip()
+            }
     if lag_sessions and bars_path is None:
         raise ValueError("--bars is required when --lag-sessions is non-zero")
     missing_position_prices = 0
     if bars_path is not None:
         if not positions:
             raise ValueError("--bars replay requires positions_json in candidate daily files")
-        _, _, required = _position_orders(pd.DatetimeIndex(returns.index), positions, lag_sessions)
+        _, _, required = _position_orders(
+            pd.DatetimeIndex(returns.index), positions, lag_sessions, excluded_symbols,
+        )
         prices = _load_required_prices(bars_path, required)
         returns, turnovers, positions, missing_position_prices = replay_candidate_positions(
-            returns, positions, prices, fee_bps=evaluated_fee, lag_sessions=lag_sessions,
+            returns, positions, prices, fee_bps=evaluated_fee,
+            lag_sessions=lag_sessions, excluded_symbols=excluded_symbols,
         )
     validation_date = pd.Timestamp(validation_start)
     test_date = pd.Timestamp(test_start)
@@ -308,6 +332,9 @@ def run(config_path: Path, *, output: Path, fee_bps: float | None,
         "candidate_config": str(config_path), "source_fee_bps_per_side": base_fee,
         "evaluated_fee_bps_per_side": base_fee if fee_bps is None else fee_bps,
         "execution_lag_sessions": int(lag_sessions),
+        "excluded_symbols_file": (str(exclude_symbols_file)
+                                  if exclude_symbols_file else None),
+        "excluded_symbol_count": int(len(excluded_symbols)),
         "missing_position_prices": int(missing_position_prices),
         "validation_start": validation_date.date().isoformat(),
         "test_start": test_date.date().isoformat(), "validation_selection": winner,
@@ -347,6 +374,8 @@ def main() -> None:
                         help="Daily OHLC CSV for exact position-based fee and latency replay")
     parser.add_argument("--lag-sessions", type=int, default=0,
                         help="Additional completed sessions between signal and fill")
+    parser.add_argument("--exclude-symbols-file", type=Path,
+                        help="CSV with a symbol column or newline text list removed from every saved basket")
     parser.add_argument("--windows", type=_csv_ints, default=[20, 42, 63, 126])
     parser.add_argument("--thresholds", type=_csv_floats, default=[-0.5, 0.0, 0.5, 1.0, 1.5])
     parser.add_argument("--validation-start", default="2024-12-25")
@@ -358,7 +387,8 @@ def main() -> None:
                  windows=args.windows, thresholds=args.thresholds,
                  validation_start=args.validation_start, test_start=args.test_start,
                  evaluate_test=args.evaluate_test, bars_path=args.bars,
-                 lag_sessions=args.lag_sessions)
+                 lag_sessions=args.lag_sessions,
+                 exclude_symbols_file=args.exclude_symbols_file)
     print(json.dumps(result, indent=2, default=str))
 
 
