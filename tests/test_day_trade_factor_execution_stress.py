@@ -3,8 +3,10 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+import pandas as pd
 
 from stockfish_homonym.train.day_trade_factor_execution_stress import (
+    _future_split_factors,
     _participation_summary,
     _returns_for_fills,
 )
@@ -67,6 +69,19 @@ class DailyFactorExecutionStressTests(unittest.TestCase):
         row = summary["100000"]
         self.assertEqual(row["orders"], 2)
         self.assertAlmostEqual(row["max_pct_of_trailing_20session_dollar_adv"], 3_750.0)
+
+    def test_split_factors_apply_only_before_each_action_date(self):
+        timestamps = pd.DatetimeIndex([
+            "2025-01-02", "2025-01-03", "2025-01-04", "2025-01-05",
+        ])
+        actions = pd.DataFrame({
+            "symbol": ["AAA", "BBB"],
+            "date": ["2025-01-04", "2025-01-05"],
+            "split_ratio": [0.1, 2.0],
+        })
+        factors = _future_split_factors(timestamps, ["AAA", "BBB"], actions)
+        np.testing.assert_allclose(factors[:, 0], [0.1, 0.1, 1.0, 1.0])
+        np.testing.assert_allclose(factors[:, 1], [2.0, 2.0, 2.0, 1.0])
 
 
 if __name__ == "__main__":

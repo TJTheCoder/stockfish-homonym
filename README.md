@@ -386,6 +386,17 @@ The participation values are capacity diagnostics and do not feed back into
 returns through an impact model. Full scenario tables and assumptions are in
 the [daily factor execution stress report](results/daytrade_sp500_nasdaq_listed_5y/factor_execution_stress_report.md).
 
+Applying the saved reverse-split ratios to historical adjusted prices and
+dollar volume as a partial as-traded proxy, while keeping the original fold
+choices fixed, lowered the 5 bp Sharpe to 0.70; one, two, and four stale
+sessions scored 0.91, 0.45, and 0.72. The action snapshot lacks forward splits
+and dividend adjustment factors, so this is a sensitivity run rather than a
+complete historical price reconstruction. Reselecting the 240-rule validation
+grid under the same proxy produced 1.13 Sharpe at zero extra delay, with a
+95% bootstrap interval of [-0.22, 2.49]; one, two, and four stale sessions
+scored -0.06, -2.02, and -0.26. The unchanged-price control reselected the
+same rules and validation scores as the saved baseline.
+
 Reproduce the saved-rule cost, latency, borrow, and participation grid with:
 
 ```bash

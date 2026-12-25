@@ -206,6 +206,36 @@ def _participation_summary(
     return output
 
 
+def _future_split_factors(
+    timestamps: pd.DatetimeIndex,
+    symbols: list[str],
+    actions: pd.DataFrame,
+) -> np.ndarray:
+    """Map adjusted bars back across known split events, before each event.
+
+    For a split ratio expressed as new shares / old shares, pre-event prices
+    are multiplied by that ratio to approximate the as-traded price. This
+    helper applies only actions present in the supplied snapshot.
+    """
+    factors = np.ones((len(timestamps), len(symbols)), dtype=np.float64)
+    symbol_to_index = {symbol: i for i, symbol in enumerate(symbols)}
+    required = {"symbol", "date", "split_ratio"}
+    if not required.issubset(actions.columns):
+        raise ValueError(f"split action data must contain {sorted(required)}")
+    for row in actions.itertuples(index=False):
+        symbol = str(getattr(row, "symbol")).upper().replace(".", "-")
+        if symbol not in symbol_to_index:
+            continue
+        ratio = float(getattr(row, "split_ratio"))
+        event_date = pd.Timestamp(getattr(row, "date"))
+        if not (np.isfinite(ratio) and ratio > 0.0):
+            raise ValueError(f"invalid split ratio for {symbol}: {ratio}")
+        event_index = int(timestamps.searchsorted(event_date))
+        if event_index > 0:
+            factors[:event_index, symbol_to_index[symbol]] *= ratio
+    return factors
+
+
 def run(args: argparse.Namespace) -> dict:
     baseline_path = Path(args.baseline)
     baseline = json.loads(baseline_path.read_text())
@@ -249,15 +279,21 @@ def run(args: argparse.Namespace) -> dict:
     volumes = frame.pivot(index="timestamp", columns="symbol", values="volume").reindex(
         index=index, columns=symbols).to_numpy(dtype=np.float64)
     spy_close = frame.loc[frame.symbol == benchmark].set_index("timestamp").close.reindex(index).to_numpy()
-    dollar_volume = closes * volumes
+    actions_path = Path(args.reverse_split_actions) if args.reverse_split_actions else None
+    split_factors = np.ones_like(closes)
+    if actions_path is not None:
+        actions = pd.read_csv(actions_path, dtype={"symbol": "string"})
+        split_factors = _future_split_factors(index, symbols, actions)
+    eligibility_close = closes * split_factors
+    dollar_volume = closes * volumes * split_factors
     adv = pd.DataFrame(dollar_volume, index=index).rolling(
         int(baseline["liquidity"]["adv_sessions"]),
         min_periods=int(baseline["liquidity"]["adv_sessions"]),
     ).mean().to_numpy()
     liquidity = (
-        np.isfinite(closes)
-        & (closes >= float(baseline["liquidity"]["min_price"]))
-        & (closes <= float(baseline["liquidity"]["max_price"]))
+        np.isfinite(eligibility_close)
+        & (eligibility_close >= float(baseline["liquidity"]["min_price"]))
+        & (eligibility_close <= float(baseline["liquidity"]["max_price"]))
         & np.isfinite(adv)
         & (adv >= float(baseline["liquidity"]["min_dollar_adv"]))
     )
@@ -266,12 +302,13 @@ def run(args: argparse.Namespace) -> dict:
     high_frame = pd.DataFrame(highs, index=index, columns=symbols)
     low_frame = pd.DataFrame(lows, index=index, columns=symbols)
     volume_frame = pd.DataFrame(volumes, index=index, columns=symbols)
+    split_factor_frame = pd.DataFrame(split_factors, index=index, columns=symbols)
     previous_close = close_frame.shift(1)
     overnight_gap = open_frame / previous_close - 1.0
     intraday_return = close_frame / open_frame - 1.0
     close_return = close_frame / previous_close - 1.0
     range_pct = (high_frame - low_frame) / close_frame
-    dollar_volume_frame = close_frame * volume_frame
+    dollar_volume_frame = close_frame * volume_frame * split_factor_frame
     adv_frame = dollar_volume_frame.rolling(20, min_periods=20).mean()
     signals = {
         "overnight_gap_1": overnight_gap,
@@ -287,23 +324,19 @@ def run(args: argparse.Namespace) -> dict:
         - np.log1p(adv_frame.clip(lower=0)),
     }
 
-    test_masks = []
-    ranked_by_fold = []
-    for fold_id, fold in enumerate(baseline["folds"]):
-        rule = fold["selected_validation_rule"]
-        factor_name = str(rule["factor"])
-        if factor_name not in signals:
-            raise ValueError(f"unsupported selected factor: {factor_name}")
+    def ranked_for(factor_name: str, direction: str) -> list[np.ndarray]:
         factor = signals[factor_name].to_numpy(dtype=np.float64)
-        direction = str(rule["direction"])
         if direction not in {"reversal", "momentum"}:
             raise ValueError(f"unsupported selected direction: {direction}")
         score = factor * (-1.0 if direction == "reversal" else 1.0)
-        ranked_candidates = []
+        ranked = []
         for day in range(len(index)):
             candidates = np.flatnonzero(liquidity[day] & np.isfinite(score[day]))
-            ranked_candidates.append(candidates[np.argsort(score[day, candidates], kind="mergesort")])
-        ranked_by_fold.append(ranked_candidates)
+            ranked.append(candidates[np.argsort(score[day, candidates], kind="mergesort")])
+        return ranked
+
+    test_masks = []
+    for fold_id, fold in enumerate(baseline["folds"]):
         start = pd.Timestamp(fold["test_start"])
         if fold_id + 1 < len(baseline["folds"]):
             stop = pd.Timestamp(baseline["folds"][fold_id + 1]["test_start"])
@@ -315,13 +348,77 @@ def run(args: argparse.Namespace) -> dict:
             raise ValueError(f"no fill dates found for fold {fold_id + 1}")
         test_masks.append(fills)
 
+    selected_rules = [dict(fold["selected_validation_rule"]) for fold in baseline["folds"]]
+    validation_grid = []
+    if args.reselect_validation:
+        selection_cost = float(baseline["fee_bps_per_side"])
+        selection_borrow = float(baseline["borrow_apr"])
+        gross_exposure = float(baseline["gross_exposure"])
+        selected_rules = []
+        for fold_id, fold in enumerate(baseline["folds"]):
+            validation_start = pd.Timestamp(fold["validation_start"])
+            validation_stop = pd.Timestamp(fold["test_start"])
+            validation_fills = np.flatnonzero((index >= validation_start) & (index < validation_stop))
+            best_rule = None
+            for factor_name in signals:
+                for direction in ("momentum", "reversal"):
+                    ranked = ranked_for(factor_name, direction)
+                    for top_k in (4, 8, 16, 32):
+                        for gate in (0, 50, 100):
+                            validation_returns = _returns_for_fills(
+                                fill_indices=validation_fills, ranked_candidates=ranked,
+                                opens=opens, closes=closes, spy_close=spy_close,
+                                gate_window=gate, top_k=top_k,
+                                gross_exposure=gross_exposure,
+                                fee_bps_per_side=selection_cost,
+                                borrow_apr=selection_borrow, lag_sessions=0,
+                            )
+                            validation_metrics = _metrics(validation_returns)
+                            row = {
+                                "fold": fold_id + 1,
+                                "factor": factor_name,
+                                "direction": direction,
+                                "top_k_each_side": top_k,
+                                "spy_sma_sessions": gate,
+                                "gross_exposure": gross_exposure,
+                                "selection_fee_bps_per_side": selection_cost,
+                                "selection_borrow_apr": selection_borrow,
+                                "validation_sharpe": validation_metrics["sharpe"],
+                                "validation_total_return_pct": validation_metrics["total_return_pct"],
+                                "validation_max_drawdown_pct": validation_metrics["max_drawdown_pct"],
+                            }
+                            validation_grid.append(row)
+                            if best_rule is None or row["validation_sharpe"] > best_rule["validation_sharpe"]:
+                                best_rule = {
+                                    "fold": fold_id + 1,
+                                    "factor": factor_name,
+                                    "direction": direction,
+                                    "top_k_each_side": top_k,
+                                    "spy_sma_sessions": gate,
+                                    "gross_exposure": gross_exposure,
+                                    "fee_bps_per_side": selection_cost,
+                                    "borrow_apr": selection_borrow,
+                                    "validation_sharpe": validation_metrics["sharpe"],
+                                    "validation_return_pct": validation_metrics["total_return_pct"],
+                                    "validation_max_drawdown_pct": validation_metrics["max_drawdown_pct"],
+                                }
+            selected_rules.append(best_rule)
+
+    replay_folds = []
+    ranked_by_fold = []
+    for fold, rule in zip(baseline["folds"], selected_rules):
+        replay_fold = dict(fold)
+        replay_fold["selected_validation_rule"] = rule
+        replay_folds.append(replay_fold)
+        ranked_by_fold.append(ranked_for(str(rule["factor"]), str(rule["direction"])))
+
     scenarios = []
     for lag in args.latency_sessions:
         for fee in args.fee_bps_per_side:
             for borrow in args.borrow_apr:
                 fold_returns = []
                 fold_details = []
-                for fold, fills, ranked_candidates in zip(baseline["folds"], test_masks, ranked_by_fold):
+                for fold, fills, ranked_candidates in zip(replay_folds, test_masks, ranked_by_fold):
                     rule = fold["selected_validation_rule"]
                     returns = _returns_for_fills(
                         fill_indices=fills, ranked_candidates=ranked_candidates,
@@ -344,7 +441,7 @@ def run(args: argparse.Namespace) -> dict:
                     })
                 combined = np.concatenate(fold_returns)
                 participation = _participation_summary(
-                    baseline_folds=baseline["folds"], fill_arrays=test_masks,
+                    baseline_folds=replay_folds, fill_arrays=test_masks,
                     ranked_by_fold=ranked_by_fold, opens=opens, closes=closes,
                     spy_close=spy_close, adv=adv, returns_by_fold=fold_returns,
                     lag_sessions=lag,
@@ -361,8 +458,10 @@ def run(args: argparse.Namespace) -> dict:
 
     result = {
         "protocol": (
-            "Replay the two factor/direction/top-k/SPY-gate rules selected by the saved 5-year baseline; "
-            "no test re-selection. Signals use only completed daily bars, orders fill at the next available "
+            ("Replay factor/direction/top-k/SPY-gate rules reselected on each saved validation window; "
+             if args.reselect_validation else
+             "Replay the two factor/direction/top-k/SPY-gate rules selected by the saved 5-year baseline; ")
+            + "no test re-selection. Signals use only completed daily bars, orders fill at the next available "
             "session open, positions exit at that session close, and latency uses older signal sessions."
         ),
         "data": {
@@ -375,11 +474,17 @@ def run(args: argparse.Namespace) -> dict:
             "bars_sha256": bars_sha256,
             "roster_sha256": hashlib.sha256(roster_path.read_bytes()).hexdigest(),
             "roster_path": str(roster_path),
+            "reverse_split_actions_path": str(actions_path) if actions_path else None,
+            "reverse_split_actions_sha256": (
+                hashlib.sha256(actions_path.read_bytes()).hexdigest() if actions_path else None
+            ),
+            "reverse_split_actions_applied": int(len(actions)) if actions_path else 0,
             "limitations": [
                 "current membership is applied historically; survivorship and delisting bias remain",
                 "Yahoo adjusted daily OHLCV is not exchange-grade intraday or quote data",
                 "short availability, locate failures, recalls, and name-specific borrow fees are not modeled",
                 "reverse-split names drive much of the saved baseline result",
+                "when supplied, the split adjustment is a partial as-traded proxy; forward splits and dividends are not included",
             ],
         },
         "portfolio": {
@@ -387,9 +492,16 @@ def run(args: argparse.Namespace) -> dict:
             "liquidity": baseline["liquidity"],
             "participation_capital_levels_usd": [100_000.0, 1_000_000.0, 5_000_000.0],
             "participation_basis": "orders scaled on the compounded return path at the stated starting capital",
+            "eligibility_price_basis": (
+                "adjusted OHLC prices" if actions_path is None
+                else "adjusted OHLC scaled by known future reverse-split ratios; partial as-traded proxy"
+            ),
             "base_rule_source": str(baseline_path),
+            "reselected_on_validation": bool(args.reselect_validation),
+            "selected_validation_rules_by_fold": selected_rules,
             "base_rule_data_sha256": baseline["data_manifest"]["sha256"],
         },
+        "validation_grid": validation_grid,
         "test_scenarios": scenarios,
     }
     output = Path(args.output)
@@ -401,7 +513,7 @@ def run(args: argparse.Namespace) -> dict:
             for borrow in args.borrow_apr:
                 item = next(x for x in scenarios if x["scenario"] == f"lag{lag}_cost{fee:g}bp_borrow{borrow:g}apr")
                 for fold_id, (fold, fills, ranked_candidates) in enumerate(
-                    zip(baseline["folds"], test_masks, ranked_by_fold), 1
+                    zip(replay_folds, test_masks, ranked_by_fold), 1
                 ):
                     rule = fold["selected_validation_rule"]
                     returns = _returns_for_fills(
@@ -434,6 +546,8 @@ def main() -> None:
     parser.add_argument("--bars", required=True)
     parser.add_argument("--baseline", required=True)
     parser.add_argument("--symbols-file", required=True)
+    parser.add_argument("--reverse-split-actions", default=None)
+    parser.add_argument("--reselect-validation", action="store_true")
     parser.add_argument("--benchmark", default="SPY")
     parser.add_argument("--output", default="results/daily_factor_execution_stress.json")
     parser.add_argument("--latency-sessions", default="0,1,2,4")

@@ -39,6 +39,34 @@ The project separately found 889 of the 3,757 current-roster symbols had a rever
 
 The exclusion is retrospective: it uses corporate actions observed later in the same five-year sample and is not an investable point-in-time universe rule. It is a sensitivity test showing how dependent the headline result is on reverse-split-history names. The source OHLCV is auto-adjusted, and the strategy's historical $5 price floor is applied to those adjusted prices; it can therefore differ from a $5 floor using the as-traded historical price before later splits. A proper point-in-time price filter needs raw prices or a complete split-factor history. Historical locate availability and name-specific borrow costs remain unknown.
 
+## Reverse-split-aware historical price screen
+
+As a second check, the saved reverse-split dates and ratios were used to scale historical adjusted OHLC and dollar volume by the product of later reverse-split ratios. This reconstructs a partial as-traded price/volume proxy before known reverse splits. The original fold rule choices were held fixed, but eligibility was recomputed with the $5/$10,000 price limits and $10M ADV filter using this proxy. This is still not a full point-in-time correction: the action snapshot omits forward splits and the source's dividend adjustment factors.
+
+| Extra stale sessions | Cost / side | Sharpe | Total return | Max drawdown | 95% five-session block-bootstrap interval |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 5 bp | 0.698 | 41.69% | -26.82% | [-0.50, 1.98] |
+| 1 | 5 bp | 0.912 | 61.82% | -24.61% | [-0.27, 2.16] |
+| 2 | 5 bp | 0.449 | 19.77% | -36.12% | [-0.81, 1.69] |
+| 4 | 5 bp | 0.715 | 39.60% | -33.99% | [-0.57, 2.18] |
+| 0 | 10 bp | 0.267 | 6.75% | -31.47% | [-0.92, 1.52] |
+| 0 | 25 bp | -1.022 | -54.41% | -55.92% | [-2.19, 0.15] |
+
+This adjustment sensitivity also stays below 1.5 in every tested 5 bp delay case. It is not a substitute for rebuilding the backtest from raw prices and a complete corporate-action history.
+
+The validation grid was then rerun under this partial price/volume proxy, using the same 240 candidates per fold as the original study and keeping both final test blocks untouched. As a control, running this selector without the split correction exactly reproduced the original two selected rules and their validation Sharpes. With the correction, validation selected one-session intraday-return reversal with four names per side and no SPY gate in fold 1, and 20-session close-momentum reversal with eight names per side and a 50-session SPY gate in fold 2.
+
+| Extra stale sessions | Cost / side | Sharpe | Total return | 95% five-session block-bootstrap interval |
+|---:|---:|---:|---:|---:|
+| 0 | 5 bp | 1.127 | 101.32% | [-0.22, 2.49] |
+| 1 | 5 bp | -0.055 | -14.54% | [-1.33, 1.18] |
+| 2 | 5 bp | -2.020 | -75.46% | [-3.30, -0.81] |
+| 4 | 5 bp | -0.256 | -24.83% | [-1.54, 1.00] |
+| 0 | 10 bp | 0.710 | 47.74% | [-0.66, 2.08] |
+| 0 | 25 bp | -0.542 | -41.70% | [-2.01, 0.88] |
+
+Rerunning validation selection improves the zero-delay 5 bp result relative to the frozen-rule proxy, but the held-out result remains below 1.5 and signal delays remove the remaining positive Sharpe. This is the strongest current check of the reverse-split price-screen issue, subject to the incomplete action history described above.
+
 ## Capital and participation diagnostic
 
 The replay estimates orders on the compounded return path using the selected equal-weight position sizes and trailing 20-session dollar volume. At 5 bp cost, 5% borrow, and zero extra delay, per-order participation has these percentiles:
@@ -68,3 +96,10 @@ stockfish-daytrade-factor-execution-stress \
 ```
 
 The no-reverse-split results use the same command with `factor_no_reverse_split_5bp.json`, `nasdaq_common_no_reverse_split_2021_2026.txt`, and output `factor_execution_stress_no_reverse_split.json`. JSON and daily return CSVs are beside this report.
+
+To reproduce the reverse-split-aware price sensitivity, add
+`--reverse-split-actions results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv`
+and use output `factor_execution_stress_reverse_split_price_adjusted.json`. Add
+`--reselect-validation` and use output
+`factor_execution_stress_reverse_split_price_reselected.json` to rerun the
+240-rule validation grid under that eligibility proxy.
