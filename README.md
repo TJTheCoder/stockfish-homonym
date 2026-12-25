@@ -425,6 +425,14 @@ Selecting the 240-rule grid at 25 bp per side under the proxy also failed:
 fold validation Sharpes were -0.71 and 0.40, and held-out Sharpe was -0.73 at
 25 bp with no extra delay.
 
+Additional validation-reselected screens under that split proxy used a $10
+or $20 historical minimum price and $10M/$50M/$100M minimum 20-session ADV.
+The strongest was $10/$50M at 0.61 test Sharpe and fell to -0.43 with one
+extra stale session; the $10/$10M and $20/$100M screens scored 0.07 and -0.60.
+All three were negative at 25 bp. The screen definitions, chosen rules, and
+full fee/latency outputs are in the
+[`split-aware liquidity stress report`](results/daytrade_sp500_nasdaq_listed_5y/split_aware_liquidity_stress_report.md).
+
 A five-year daily AMAGO run on the same 518-stock S&P 500 plus Nasdaq 100 panel
 used a persistence prior and a replay cap. Validation-only sweeps selected
 four names and a 0.025 prior, but the 251-session test scored -1.32 Sharpe and
