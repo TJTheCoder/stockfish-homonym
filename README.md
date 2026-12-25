@@ -454,6 +454,9 @@ full-universe AMAGO seeds reproduced their validation performance. The seed-59
 the target; their current-roster daily data and test year also overlap prior
 research. Full details and the compact three-seed table are in the
 [`full NASDAQ-listed AMAGO report`](results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_seq32_report.md).
+Suppressing learned security identities in a matched seed-59 ablation scored
+-6.30 test Sharpe, -94.1% return, and chose the same eight names every test
+session; removing the ID embedding did not fix the policy's generalization.
 
 A reproducible daily meta-selector combines four saved ridge-policy streams
 (`raw`, `clip1`, `clip5`, `residual`) using only trailing prior-session

@@ -76,6 +76,7 @@ class EntitySetEncoder(nn.Module):
         dropout: float = 0.0,
         d_ff: int = 128,
         cross_attention: bool = False,
+        use_identity: bool = True,
     ):
         super().__init__()
         self.d_model = int(d_model)
@@ -83,6 +84,7 @@ class EntitySetEncoder(nn.Module):
         self.n_layers = int(n_layers)
         self.d_ff = int(d_ff)
         self.cross_attention_enabled = bool(cross_attention)
+        self.use_identity = bool(use_identity)
         if self.cross_attention_enabled and self.n_layers < 1:
             raise ValueError("Cross-sectional attention requires at least one layer")
         if self.cross_attention_enabled and self.d_model % self.n_heads:
@@ -142,7 +144,7 @@ class EntitySetEncoder(nn.Module):
         price_valid = price_valid_mask.bool()
         eligible = trade_eligible_mask.bool()
         ids = security_ids.long().clamp(0, self.identity.num_embeddings - 1)
-        identity = self.identity(ids)
+        identity = self.identity(ids) if self.use_identity else self.identity(torch.zeros_like(ids))
         flags = torch.stack((active, price_valid, eligible), dim=-1).to(stock_features.dtype)
         stock_tokens = self.stock_mlp(torch.cat((stock_features, identity, flags), dim=-1))
         stock_tokens = stock_tokens * active.unsqueeze(-1).to(stock_tokens.dtype)
@@ -179,11 +181,13 @@ class SecuritySetTstepEncoder(tstep_encoders.TstepEncoder):
         d_model: int = 64, n_heads: int = 4, n_layers: int = 2,
         extra_emb_dim: int = 16, dropout: float = 0.0,
         d_ff: int = 128, cross_attention: bool = False,
+        use_identity: bool = True,
     ):
         super().__init__(obs_space=obs_space, rl2_space=rl2_space)
         self.entities = EntitySetEncoder(
             n_numeric, n_security_ids, n_global, d_model, n_heads, n_layers,
             dropout, d_ff=d_ff, cross_attention=cross_attention,
+            use_identity=use_identity,
         )
         self.reward_embedding = nn.Sequential(nn.Linear(1, extra_emb_dim), nn.Tanh())
         self.fuse = nn.Sequential(nn.Linear(d_model + extra_emb_dim, d_model), nn.LayerNorm(d_model), nn.GELU())

@@ -288,6 +288,8 @@ def train(args):
         d_model=64, n_heads=4, n_layers=1, extra_emb_dim=16, dropout=0.0,
         d_ff=128, cross_attention=False,
     )
+    use_identity = not args.disable_identity_embeddings
+    config[f"{tstep.__module__}.{tstep.__name__}.use_identity"] = use_identity
     traj = cli_utils.switch_traj_encoder(config, "transformer", memory_size=128, layers=2, pos_emb="rope")
     config[f"{traj.__module__}.{traj.__name__}.attention_type"] = VanillaAttention
     for cls, params in (
@@ -295,10 +297,12 @@ def train(args):
                                        d_model=64, n_heads=4, n_layers=1, d_ff=128,
                                        target_cardinality=float(args.top_k),
                                        selection_persistence_prior=args.selection_persistence_prior,
+                                       use_identity=use_identity,
                                        cardinality_calibration=True)),
         (EntitySelectionCritic, dict(n_security_ids=membership_end, n_numeric=12, n_global=10,
                                      d_model=64, n_heads=4, n_layers=1, d_ff=128,
                                      d_hidden=128, output_bins=128,
+                                     use_identity=use_identity,
                                      min_return=-500.0, max_return=500.0)),
     ):
         for name, value in params.items():
@@ -409,6 +413,7 @@ def train(args):
             "selected_validation_checkpoint": str(selected_path) if selected_path is not None else "final_in_memory_policy",
             "selected_validation_metrics": best_row,
             "selection_persistence_prior": args.selection_persistence_prior,
+            "use_identity_embeddings": use_identity,
             "all_in_turnover_cost_bps": args.fee_bps,
             "train_end": str(train_end_day),
             "validation_end": str(val_end_day),
@@ -529,6 +534,8 @@ def main():
                         help="Evaluate an existing policy checkpoint without optimizer updates")
     parser.add_argument("--selection-persistence-prior", type=float, default=0.0,
                         help="Logit bonus for names selected on the prior bar")
+    parser.add_argument("--disable-identity-embeddings", action="store_true",
+                        help="Use only causal features and cross-sectional context; suppress learned security-ID effects")
     parser.add_argument("--validation-only", action="store_true",
                         help="Evaluate checkpoints on validation and return before touching test data")
     parser.add_argument("--epochs", type=int, default=50)

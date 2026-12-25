@@ -66,6 +66,22 @@ not reproduce the validation result across seeds. The compact values are in
 [`daytrade_sp500_nasdaq_listed_5y_amago_three_seed_summary.csv`](daytrade_sp500_nasdaq_listed_5y_amago_three_seed_summary.csv);
 each run's local directory contains its daily trace and checkpoint scores.
 
+## Security-identity ablation
+
+To test whether the fixed baskets came from learned ticker identity, seed 59
+was retrained with the same data and settings while suppressing identity
+embeddings in the timestep encoder, actor, and critic. Validation selected
+epoch 18 at 0.747 Sharpe. Its test Sharpe was **−6.303**, with **−94.1% total
+return**, −94.3% max drawdown, and a 95% five-session bootstrap interval of
+[−8.43, −4.23]. It selected the same eight names on all 251 test sessions and
+scored below the random top-8 reference at −1.541 Sharpe. Removing learned
+identity effects therefore did not produce test generalization in this run.
+
+The run used the cooperative GPU queue and its utilization and memory limits.
+Its compact `run_config.json`, validation checkpoint scores, daily test trace,
+and queue log are versioned; the large checkpoint and replay buffer remain
+local.
+
 ## Artifacts
 
 - `daytrade_sp500_nasdaq_listed_5y_amago_seed59_persistence005_batch1_seq32/metrics.json`

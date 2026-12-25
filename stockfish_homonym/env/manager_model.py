@@ -28,6 +28,7 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
         momentum_prior_scale: float = 0.0,
         selection_persistence_prior: float = 0.0,
         cardinality_calibration: bool = True,
+        use_identity: bool = True,
         continuous_dist_type: Type[PolicyOutput] = Multibinary,
     ):
         if discrete or action_dim < 1:
@@ -42,7 +43,7 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
         self.entities = EntitySetEncoder(
             n_numeric=n_numeric, n_security_ids=n_security_ids, n_global=n_global,
             d_model=d_model, n_heads=n_heads, n_layers=n_layers, dropout=dropout_p,
-            d_ff=d_ff, cross_attention=cross_attention,
+            d_ff=d_ff, cross_attention=cross_attention, use_identity=use_identity,
         )
         self.temporal = nn.Linear(state_dim, d_model)
         self.logit_head = nn.Sequential(
@@ -113,6 +114,7 @@ class EntitySelectionCritic(actor_critic.NCriticsTwoHot):
         n_global: int = 10, d_model: int = 64, n_heads: int = 4,
         n_layers: int = 2, d_ff: int = 128, d_hidden: int = 128,
         cross_attention: bool = False, dropout_p: float = 0.0,
+        use_identity: bool = True,
         min_return: float = -100.0, max_return: float = 100.0,
         output_bins: int = 128, use_symlog: bool = True,
         label_type: str = "twohot", sigma: float = 0.75,
@@ -135,6 +137,7 @@ class EntitySelectionCritic(actor_critic.NCriticsTwoHot):
             n_numeric=n_numeric, n_security_ids=n_security_ids, n_global=n_global,
             d_model=d_model, n_heads=n_heads, n_layers=n_layers,
             dropout=dropout_p, d_ff=d_ff, cross_attention=cross_attention,
+            use_identity=use_identity,
         )
         pair_dim = d_model + 3 + state_dim + n_global
         self.pair = nn.Sequential(

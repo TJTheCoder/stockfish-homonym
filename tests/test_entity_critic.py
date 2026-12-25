@@ -209,6 +209,28 @@ def test_cross_attention_is_permutation_equivariant_and_padding_invariant():
     assert torch.allclose(stocks[:, 0], earlier_stocks[:, 0], atol=1e-7, rtol=1e-7)
 
 
+def test_entity_encoder_can_suppress_security_identity_effects():
+    torch.manual_seed(101)
+    encoder = EntitySetEncoder(
+        n_numeric=11, n_security_ids=40, n_global=9,
+        d_model=16, n_heads=4, n_layers=1, d_ff=32,
+        dropout=0.0, cross_attention=False, use_identity=False,
+    ).eval()
+    obs = make_obs(batch=1, length=2, active_n=8)
+    changed_ids = {key: value.clone() for key, value in obs.items()}
+    changed_ids["security_ids"][..., :8] = torch.randint(2, 42, (1, 2, 8))
+    first = encoder(*[obs[key] for key in (
+        "stock_features", "security_ids", "active_mask", "price_valid_mask",
+        "trade_eligible_mask", "global_features",
+    )])
+    second = encoder(*[changed_ids[key] for key in (
+        "stock_features", "security_ids", "active_mask", "price_valid_mask",
+        "trade_eligible_mask", "global_features",
+    )])
+    assert torch.allclose(first[0], second[0], atol=0.0, rtol=0.0)
+    assert torch.allclose(first[1], second[1], atol=0.0, rtol=0.0)
+
+
 def test_cross_attention_has_cross_security_interactions_and_receives_gradients():
     torch.manual_seed(81)
     encoder = make_entity_encoder().eval()
