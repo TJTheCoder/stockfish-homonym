@@ -390,6 +390,39 @@ stockfish-daytrade-factor-walkforward \
   --output results/daytrade_sp500_nasdaq_listed_5y/factor_common_stock_max10k_5bp.json
 ```
 
+The follow-up added validation-selected long-only and short-only modes, a
+causal stale-signal delay, and a retrospective partial reverse-split
+correction for historical price and dollar-ADV eligibility. The correction
+uses split events observed later in the sample, so it is a sensitivity check,
+not a point-in-time trading screen. On the full common-stock panel, a short-only
+240-rule sweep at a $10 floor and $50M ADV scored 3.79 Sharpe at 5 bp per side,
+but excluding the 889 reverse-split-history names reduced it to -0.21. Applying
+the known split-ratio proxy and reselecting rules reduced the zero-delay result
+to 0.38; one extra stale session rose to 1.26, but its two test folds were only
+1.31 and 1.21 and its bootstrap interval was [0.14, 2.58]. Two stale sessions
+scored 0.53. At 25 bp per side or 100% annual borrow, the one-session-delay
+proxy result was near zero. On the 504-symbol S&P 500 panel, short-only and
+long-only scored -1.74 and -0.40. None of these validation-selected runs
+demonstrated 1.5 Sharpe on both test folds under the partial split-aware screen.
+The split snapshot is incomplete and the roster remains current rather than
+point in time. Full fold tables, per-session returns, position audits, and
+assumptions are in the
+[`single-sided split-aware walk-forward report`](results/daytrade_sp500_nasdaq_listed_5y/single_sided_split_aware_walkforward_report.md).
+
+The side and latency controls are available on the walk-forward command, for
+example:
+
+```bash
+stockfish-daytrade-factor-walkforward \
+  --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
+  --symbols-file results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt \
+  --reverse-split-actions results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv \
+  --min-price 10 --max-price 10000 --min-dollar-adv 50000000 \
+  --fee-bps 5 --borrow-apr 0.05 --gross-exposure 0.75 \
+  --side short_only --latency-sessions 1 \
+  --output results/daytrade_sp500_nasdaq_listed_5y/side_short_only.json
+```
+
 ### Daily factor execution stress
 
 The saved five-year factor choices were replayed with 0/1/2/4 extra stale

@@ -12,16 +12,20 @@ import pandas as pd
 from stockfish_homonym.backtest import performance_metrics
 from stockfish_homonym.data_intraday import intraday_panels, load_intraday_bars
 from stockfish_homonym.train.day_trade_long_short import _daily_stats, _returns_for_rule
+from stockfish_homonym.train.day_trade_factor_execution_stress import _future_split_factors
 from stockfish_homonym.train.intraday_manager import _bootstrap_sharpe, _rolling_sharpe_summary
 
 
 def _make_signals(opens: pd.DataFrame, closes: pd.DataFrame, highs: pd.DataFrame,
-                  lows: pd.DataFrame, volumes: pd.DataFrame) -> dict[str, pd.DataFrame]:
+                  lows: pd.DataFrame, volumes: pd.DataFrame,
+                  split_factors: pd.DataFrame | None = None) -> dict[str, pd.DataFrame]:
     previous_close = closes.shift(1)
     overnight_gap = opens / previous_close - 1.0
     intraday_return = closes / opens - 1.0
     close_return = closes / previous_close - 1.0
     dollar_volume = closes * volumes
+    if split_factors is not None:
+        dollar_volume = dollar_volume * split_factors
     adv20 = dollar_volume.rolling(20, min_periods=20).mean()
     range_pct = (highs - lows) / closes
     return {
@@ -42,7 +46,9 @@ def _position_audit(timestamps: pd.DatetimeIndex, symbols: list[str], opens: np.
                     closes: np.ndarray, eligible: np.ndarray, signal: np.ndarray,
                     spy: pd.Series, *, first_fill: int, stop_fill: int, top_k: int,
                     gate_window: int, gross_exposure: float, fee_bps: float,
-                    borrow_apr: float, factor: str) -> pd.DataFrame:
+                    borrow_apr: float, factor: str,
+                    side: str = "long_short",
+                    latency_sessions: int = 0) -> pd.DataFrame:
     """Return position-level PnL and cost rows that reconcile to portfolio returns."""
     gate_mean = (spy.rolling(gate_window, min_periods=gate_window).mean().to_numpy()
                  if gate_window else None)
@@ -50,20 +56,31 @@ def _position_audit(timestamps: pd.DatetimeIndex, symbols: list[str], opens: np.
     daily_borrow = float(borrow_apr) / 252.0
     rows = []
     for fill_index in range(first_fill, stop_fill):
-        decision = fill_index - 1
+        decision = fill_index - 1 - int(latency_sessions)
+        if decision < 0:
+            continue
         if gate_window and not (
             np.isfinite(gate_mean[decision]) and spy.iloc[decision] > gate_mean[decision]
         ):
             continue
         candidates = np.flatnonzero(eligible[decision] & np.isfinite(signal[decision]))
-        count = min(int(top_k), len(candidates) // 2)
+        max_count = len(candidates) // 2 if side == "long_short" else len(candidates)
+        count = min(int(top_k), max_count)
         if count < 1:
             continue
-        side_weight = float(gross_exposure) / 2.0 / count
+        side_weight = float(gross_exposure) / (2.0 if side == "long_short" else 1.0) / count
         order = np.argsort(signal[decision, candidates], kind="mergesort")
-        short_indices = candidates[order[:count]]
-        long_indices = candidates[order[-count:]]
-        for side, indices in (("long", long_indices), ("short", short_indices)):
+        low_indices = candidates[order[:count]]
+        high_indices = candidates[order[-count:]]
+        short_indices = (
+            low_indices if side in {"long_short", "short_only"}
+            else np.empty(0, dtype=np.int64)
+        )
+        long_indices = (
+            high_indices if side in {"long_short", "long_only"}
+            else np.empty(0, dtype=np.int64)
+        )
+        for position_side, indices in (("long", long_indices), ("short", short_indices)):
             for index in indices:
                 open_price = float(opens[fill_index, index])
                 close_price = float(closes[fill_index, index])
@@ -71,13 +88,15 @@ def _position_audit(timestamps: pd.DatetimeIndex, symbols: list[str], opens: np.
                         and np.isfinite(close_price) and close_price > 0):
                     continue
                 ratio = close_price / open_price
-                gross_pnl = side_weight * (ratio - 1.0) * (1.0 if side == "long" else -1.0)
+                gross_pnl = side_weight * (ratio - 1.0) * (
+                    1.0 if position_side == "long" else -1.0
+                )
                 entry_cost = fee_rate * side_weight
                 exit_cost = fee_rate * side_weight * ratio
-                borrow_cost = daily_borrow * side_weight if side == "short" else 0.0
+                borrow_cost = daily_borrow * side_weight if position_side == "short" else 0.0
                 rows.append({
                     "fill_timestamp": timestamps[fill_index],
-                    "symbol": symbols[index], "side": side, "factor": factor,
+                    "symbol": symbols[index], "side": position_side, "factor": factor,
                     "signal": float(signal[decision, index]),
                     "open": open_price, "close": close_price,
                     "open_to_close_return": ratio - 1.0,
@@ -128,11 +147,22 @@ def run(args: argparse.Namespace) -> dict:
     highs = panels["high"].reindex(columns=symbols).astype(float)
     lows = panels["low"].reindex(columns=symbols).astype(float)
     volumes = panels["volume"].reindex(columns=symbols).astype(float)
-    dollar_volume = closes * volumes
+    split_actions_path = Path(args.reverse_split_actions) if args.reverse_split_actions else None
+    split_factors = pd.DataFrame(1.0, index=closes.index, columns=symbols)
+    action_count = 0
+    if split_actions_path is not None:
+        actions = pd.read_csv(split_actions_path, dtype={"symbol": "string"})
+        action_count = len(actions)
+        split_factors = pd.DataFrame(
+            _future_split_factors(timestamps, symbols, actions),
+            index=closes.index, columns=symbols,
+        )
+    eligibility_closes = closes * split_factors
+    dollar_volume = closes * volumes * split_factors
     adv = dollar_volume.rolling(args.adv_sessions, min_periods=args.adv_sessions).mean()
-    eligible = (closes.ge(args.min_price) & closes.le(args.max_price)
+    eligible = (eligibility_closes.ge(args.min_price) & eligibility_closes.le(args.max_price)
                 & adv.ge(args.min_dollar_adv))
-    signals = _make_signals(opens, closes, highs, lows, volumes)
+    signals = _make_signals(opens, closes, highs, lows, volumes, split_factors)
     spy = panels["close"][args.benchmark.upper()]
     fold_results, daily_parts, position_parts = [], [], []
     grid_signals = tuple(signals)
@@ -144,8 +174,6 @@ def run(args: argparse.Namespace) -> dict:
         test_day = min(len(sessions) - 1, int(len(sessions) * test_fraction))
         validation_start = int(timestamps.searchsorted(sessions[train_day]))
         validation_stop = int(timestamps.searchsorted(sessions[validation_day]))
-        decision_start = max(0, validation_start - 1)
-        stop_index = validation_stop - 1
         best, grid_rows = None, []
         for name in grid_signals:
             base_signal = signals[name].to_numpy(dtype=np.float64)
@@ -163,14 +191,19 @@ def run(args: argparse.Namespace) -> dict:
                     for gate in (0, 50, 100):
                         returns, turnover = _returns_for_rule(
                             score, opens.to_numpy(), closes.to_numpy(),
-                            signal_liquidity, spy, start=decision_start, stop=stop_index,
+                            signal_liquidity, spy,
+                            start=max(0, validation_start - 1), stop=validation_stop - 1,
                             top_k=top_k, gate_window=gate, gross_exposure=args.gross_exposure,
                             fee_bps=args.fee_bps, borrow_apr=args.borrow_apr,
+                            side=args.side,
+                            latency_sessions=args.latency_sessions,
                             ranked_candidates=ranked_candidates,
                         )
                         metrics, _ = _daily_stats(returns, turnover)
                         row = {
                             "fold": fold_id, "factor": name,
+                            "portfolio_side": args.side,
+                            "latency_sessions": args.latency_sessions,
                             "direction": "momentum" if direction > 0 else "reversal",
                             "top_k_each_side": top_k, "spy_sma_sessions": gate,
                             "gross_exposure": args.gross_exposure,
@@ -202,6 +235,8 @@ def run(args: argparse.Namespace) -> dict:
             top_k=int(best["top_k_each_side"]), gate_window=int(best["spy_sma_sessions"]),
             gross_exposure=args.gross_exposure, fee_bps=args.fee_bps,
             borrow_apr=args.borrow_apr,
+            side=args.side,
+            latency_sessions=args.latency_sessions,
             ranked_candidates=test_ranked,
         )
         metrics, daily = _daily_stats(returns, turnover)
@@ -212,7 +247,8 @@ def run(args: argparse.Namespace) -> dict:
             test_scores, spy, first_fill=test_start, stop_fill=test_stop,
             top_k=int(best["top_k_each_side"]), gate_window=int(best["spy_sma_sessions"]),
             gross_exposure=args.gross_exposure, fee_bps=args.fee_bps,
-            borrow_apr=args.borrow_apr, factor=str(best["factor"]),
+            borrow_apr=args.borrow_apr, factor=str(best["factor"]), side=args.side,
+            latency_sessions=args.latency_sessions,
         )
         if not position_frame.empty:
             position_frame["fold"] = fold_id
@@ -246,7 +282,9 @@ def run(args: argparse.Namespace) -> dict:
     positions_path = output_path.with_name(output_path.stem + "_test_positions.csv")
     positions.to_csv(positions_path, index=False)
     result = {
-        "protocol": "two nested expanding windows; 10 causal daily factors and both ranking directions selected on validation; long top-k and short bottom-k; flat by close",
+        "protocol": f"two nested expanding windows; 10 causal daily factors and both ranking directions selected on validation; {args.side}; {args.latency_sessions} additional stale sessions; flat by close",
+        "portfolio_side": args.side,
+        "latency_sessions": args.latency_sessions,
         "candidate_count_per_fold": len(grid_signals) * len(grid_directions) * 4 * 3,
         "gross_exposure": args.gross_exposure,
         "fee_bps_per_side": args.fee_bps,
@@ -254,6 +292,13 @@ def run(args: argparse.Namespace) -> dict:
         "liquidity": {"min_price": args.min_price, "min_dollar_adv": args.min_dollar_adv,
                       "max_price": (float(args.max_price) if np.isfinite(args.max_price) else None),
                       "adv_sessions": args.adv_sessions},
+        "reverse_split_proxy": {
+            "actions_path": str(split_actions_path.resolve()) if split_actions_path else None,
+            "actions_sha256": hashlib.sha256(split_actions_path.read_bytes()).hexdigest()
+            if split_actions_path else None,
+            "known_actions_applied": int(action_count),
+            "used_for": "historical price and dollar-ADV eligibility; volume-surge signal",
+        },
         "folds": fold_results,
         "test_positions_file": str(positions_path),
         "combined_test": performance_metrics(combined),
@@ -271,6 +316,8 @@ def main() -> None:
     parser.add_argument("--bars", required=True)
     parser.add_argument("--symbols-file",
                         help="optional newline-delimited roster to filter the supplied bars to stocks")
+    parser.add_argument("--reverse-split-actions",
+                        help="optional known reverse-split CSV for historical price/ADV proxy")
     parser.add_argument("--output", default="results/daytrade_factor_walkforward.json")
     parser.add_argument("--benchmark", default="SPY")
     parser.add_argument("--min-price", type=float, default=5.0)
@@ -281,10 +328,16 @@ def main() -> None:
     parser.add_argument("--gross-exposure", type=float, default=0.75)
     parser.add_argument("--fee-bps", type=float, default=5.0)
     parser.add_argument("--borrow-apr", type=float, default=0.05)
+    parser.add_argument("--side", choices=("long_short", "long_only", "short_only"),
+                        default="long_short",
+                        help="trade both ranked tails, only the high-score tail, or only the low-score tail")
+    parser.add_argument("--latency-sessions", type=int, default=0,
+                        help="additional completed sessions of signal staleness before the next-open fill")
     args = parser.parse_args()
     if (args.min_price < 0 or args.max_price < args.min_price
             or args.min_dollar_adv < 0 or args.adv_sessions < 1
-            or not 0 < args.gross_exposure <= 1 or args.fee_bps < 0 or args.borrow_apr < 0):
+            or not 0 < args.gross_exposure <= 1 or args.fee_bps < 0 or args.borrow_apr < 0
+            or args.latency_sessions < 0):
         parser.error("liquidity, exposure, cost, and borrow assumptions are invalid")
     run(args)
 

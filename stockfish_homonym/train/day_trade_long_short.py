@@ -28,33 +28,56 @@ def _returns_for_rule(predictions: np.ndarray, opens: np.ndarray, closes: np.nda
                       top_k: int, gate_window: int, gross_exposure: float,
                       fee_bps: float, borrow_apr: float,
                       min_score_spread: float = 0.0,
+                      side: str = "long_short",
+                      latency_sessions: int = 0,
                       ranked_candidates: list[np.ndarray] | None = None) -> tuple[np.ndarray, np.ndarray]:
+    if side not in {"long_short", "long_only", "short_only"}:
+        raise ValueError(f"unsupported portfolio side: {side}")
+    if int(latency_sessions) < 0:
+        raise ValueError("latency_sessions must be non-negative")
     decisions = np.arange(start, stop, dtype=np.int64)
     gate_mean = (spy.rolling(gate_window, min_periods=gate_window).mean().to_numpy()
                  if gate_window else None)
-    gross_each_side = float(gross_exposure) / 2.0
+    gross_each_side = float(gross_exposure) / (2.0 if side == "long_short" else 1.0)
     fee_rate = float(fee_bps) / 10_000.0
     borrow_per_session = float(borrow_apr) / 252.0
     returns = np.zeros(len(decisions), dtype=np.float64)
     turnover = np.zeros(len(decisions), dtype=np.float64)
     for offset, t in enumerate(decisions):
-        if gate_window and not (np.isfinite(gate_mean[t]) and spy.iloc[t] > gate_mean[t]):
+        decision = int(t) - int(latency_sessions)
+        if decision < 0:
+            continue
+        if gate_window and not (
+            np.isfinite(gate_mean[decision]) and spy.iloc[decision] > gate_mean[decision]
+        ):
             continue
         if ranked_candidates is None:
-            candidates = np.flatnonzero(liquidity[t])
-            candidates = candidates[np.argsort(predictions[t, candidates], kind="mergesort")]
+            candidates = np.flatnonzero(liquidity[decision])
+            candidates = candidates[
+                np.argsort(predictions[decision, candidates], kind="mergesort")
+            ]
         else:
-            candidates = ranked_candidates[t]
-        count = min(int(top_k), len(candidates) // 2)
+            candidates = ranked_candidates[decision]
+        max_count = len(candidates) // 2 if side == "long_short" else len(candidates)
+        count = min(int(top_k), max_count)
         if count < 1:
             continue
-        short_indices = candidates[:count]
-        long_indices = candidates[-count:]
+        low_indices = candidates[:count]
+        high_indices = candidates[-count:]
         score_spread = float(
-            np.mean(predictions[t, long_indices]) - np.mean(predictions[t, short_indices])
+            np.mean(predictions[decision, high_indices])
+            - np.mean(predictions[decision, low_indices])
         )
         if score_spread < min_score_spread:
             continue
+        short_indices = (
+            low_indices if side in {"long_short", "short_only"}
+            else np.empty(0, dtype=np.int64)
+        )
+        long_indices = (
+            high_indices if side in {"long_short", "long_only"}
+            else np.empty(0, dtype=np.int64)
+        )
         fill_open = opens[t + 1]
         fill_close = closes[t + 1]
         long_ok = (np.isfinite(fill_open[long_indices]) & (fill_open[long_indices] > 0)
