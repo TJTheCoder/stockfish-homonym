@@ -1,0 +1,67 @@
+{
+  "protocol": "fixed checkpoint; 5 bp all-in turnover cost; validation-only replay; no test interval evaluated during grid selection",
+  "checkpoint": "intraday_sp500_nasdaq100_60m_amago_seed59/policy.pt",
+  "data_sha256": "349603a9f4329a96b72aa1c587fe5e41740cabe79b9d0bedbd913d0c5927d993",
+  "train_end": "2026-03-11 00:00:00",
+  "validation_end": "2026-08-04 00:00:00",
+  "test_start_not_evaluated": "2026-08-04 00:00:00",
+  "test_end_not_evaluated": "2026-12-24 00:00:00",
+  "candidates": [
+    {
+      "selection_persistence_prior": 0.0,
+      "validation_sharpe": -5.875950003439277,
+      "validation_total_return_pct": -24.259039687169725,
+      "validation_max_drawdown_pct": -24.514659507748682
+    },
+    {
+      "selection_persistence_prior": 0.05,
+      "validation_sharpe": -1.2864474601335603,
+      "validation_total_return_pct": -7.390001712101557,
+      "validation_max_drawdown_pct": -8.44966724027313
+    },
+    {
+      "selection_persistence_prior": 0.1,
+      "validation_sharpe": -1.2864474601335603,
+      "validation_total_return_pct": -7.390001712101557,
+      "validation_max_drawdown_pct": -8.44966724027313
+    },
+    {
+      "selection_persistence_prior": 0.15,
+      "validation_sharpe": -1.2864474601335603,
+      "validation_total_return_pct": -7.390001712101557,
+      "validation_max_drawdown_pct": -8.44966724027313
+    },
+    {
+      "selection_persistence_prior": 0.2,
+      "validation_sharpe": -1.2864474601335603,
+      "validation_total_return_pct": -7.390001712101557,
+      "validation_max_drawdown_pct": -8.44966724027313
+    },
+    {
+      "selection_persistence_prior": 0.25,
+      "validation_sharpe": -1.2864474601335603,
+      "validation_total_return_pct": -7.390001712101557,
+      "validation_max_drawdown_pct": -8.44966724027313
+    },
+    {
+      "selection_persistence_prior": 0.5,
+      "validation_sharpe": -1.2864474601335603,
+      "validation_total_return_pct": -7.390001712101557,
+      "validation_max_drawdown_pct": -8.44966724027313
+    },
+    {
+      "selection_persistence_prior": 1.0,
+      "validation_sharpe": -1.2864474601335603,
+      "validation_total_return_pct": -7.390001712101557,
+      "validation_max_drawdown_pct": -8.44966724027313
+    },
+    {
+      "selection_persistence_prior": 2.0,
+      "validation_sharpe": -1.2864474601335603,
+      "validation_total_return_pct": -7.390001712101557,
+      "validation_max_drawdown_pct": -8.44966724027313
+    }
+  ],
+  "selection_rule": "maximum validation Sharpe; ties broken toward the smallest persistence prior",
+  "selected_prior": 0.05
+}

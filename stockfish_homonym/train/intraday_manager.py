@@ -294,6 +294,7 @@ def train(args):
         (EquivariantManagerActor, dict(n_security_ids=membership_end, n_numeric=12, n_global=10,
                                        d_model=64, n_heads=4, n_layers=1, d_ff=128,
                                        target_cardinality=float(args.top_k),
+                                       selection_persistence_prior=args.selection_persistence_prior,
                                        cardinality_calibration=True)),
         (EntitySelectionCritic, dict(n_security_ids=membership_end, n_numeric=12, n_global=10,
                                      d_model=64, n_heads=4, n_layers=1, d_ff=128,
@@ -332,7 +333,10 @@ def train(args):
     experiment = amago.Experiment(
         run_name="intraday_manager", ckpt_base_dir=str(output),
         max_seq_len=min(128, args.episode_bars), traj_save_len=args.episode_bars,
-        dataset=DiskTrajDataset(str(output), "intraday_manager", dset_max_size=1000, dset_min_size=0),
+        dataset=DiskTrajDataset(
+            str(output), "intraday_manager",
+            dset_max_size=args.replay_max_trajectories, dset_min_size=0,
+        ),
         tstep_encoder_type=tstep, traj_encoder_type=traj, agent_type=agent,
         make_train_env=train_factories, make_val_env=val_factories,
         parallel_actors=args.actors, env_mode="sync", exploration_wrapper_type=exploration,
@@ -398,6 +402,27 @@ def train(args):
         model.load_state_dict(torch.load(selected_path, map_location=experiment.DEVICE, weights_only=True))
         model.eval()
     pd.DataFrame(validation_scores).to_csv(output / "validation_checkpoint_scores.csv", index=False)
+
+    if args.validation_only:
+        metrics = {
+            "protocol": "validation-only checkpoint replay; no test interval evaluated",
+            "selected_validation_checkpoint": str(selected_path) if selected_path is not None else "final_in_memory_policy",
+            "selected_validation_metrics": best_row,
+            "selection_persistence_prior": args.selection_persistence_prior,
+            "all_in_turnover_cost_bps": args.fee_bps,
+            "train_end": str(train_end_day),
+            "validation_end": str(val_end_day),
+            "seed": args.seed,
+            "data_manifest": source_manifest,
+        }
+        (output / "validation_only_metrics.json").write_text(
+            json.dumps(metrics, indent=2, default=str) + "\n"
+        )
+        (output / "run_config.json").write_text(json.dumps(vars(args), indent=2, default=str) + "\n")
+        if hasattr(experiment.accelerator, "end_training"):
+            experiment.accelerator.end_training()
+        print(json.dumps(metrics, indent=2, default=str))
+        return metrics
 
     test_raw, selections, policy_metrics, policy_daily = _evaluate_policy(
         model, experiment.DEVICE, prices, panels, membership, token_ids,
@@ -502,17 +527,26 @@ def main():
     parser.add_argument("--allow-short-history", action="store_true")
     parser.add_argument("--eval-checkpoint",
                         help="Evaluate an existing policy checkpoint without optimizer updates")
+    parser.add_argument("--selection-persistence-prior", type=float, default=0.0,
+                        help="Logit bonus for names selected on the prior bar")
+    parser.add_argument("--validation-only", action="store_true",
+                        help="Evaluate checkpoints on validation and return before touching test data")
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--actors", type=int, default=2)
     parser.add_argument("--steps-per-epoch", type=int, default=256)
     parser.add_argument("--batches-per-epoch", type=int, default=16)
     parser.add_argument("--episode-bars", type=int, default=780)
+    parser.add_argument("--replay-max-trajectories", type=int, default=1000,
+                        help="Maximum finished trajectories retained in the on-disk FIFO replay buffer")
     parser.add_argument("--seed", type=int, default=19)
     args = parser.parse_args()
-    if args.capacity < 0 or args.top_k < 1 or args.actors < 1:
-        parser.error("capacity must be non-negative, and top-k and actors must be positive")
+    if (args.capacity < 0 or args.top_k < 1 or args.actors < 1
+            or args.replay_max_trajectories < 1):
+        parser.error("capacity must be non-negative; top-k, actors, and replay-max-trajectories must be positive")
     if not 0 <= args.exposure <= 1 or args.fee_bps < 0:
         parser.error("exposure must be in [0,1] and fee-bps must be non-negative")
+    if not np.isfinite(args.selection_persistence_prior):
+        parser.error("selection-persistence-prior must be finite")
     train(args)
 
 

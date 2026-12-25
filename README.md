@@ -280,6 +280,12 @@ without updates while replay filled. A second process loaded the saved policy
 and reproduced the test metrics and daily policy returns to floating-point
 tolerance. This confirms replay reproducibility, not another independent test;
 the two-year hourly sample and vendor execution assumptions remain limitations.
+A nine-value validation-only persistence-prior sweep reduced validation
+turnover, but the selected prior still scored -2.31 Sharpe on the already-used
+test block; it cut annualized turnover from 1,057 to 396 and produced only
+eight distinct baskets across 700 hourly decisions. The CLI can run a
+validation replay without touching test data. The grid and persistence result
+are included in the linked report.
 Full protocol and artifacts are in
 [`results/intraday_sp500_nasdaq100_60m_amago_seed59_report.md`](results/intraday_sp500_nasdaq100_60m_amago_seed59_report.md).
 

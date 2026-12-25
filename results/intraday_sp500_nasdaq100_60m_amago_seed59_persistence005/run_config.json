@@ -1,0 +1,20 @@
+{
+  "bars": "data/intraday_sp500_nasdaq100_60m_2y.csv",
+  "output": "results/intraday_sp500_nasdaq100_60m_amago_seed59_persistence005",
+  "benchmark": "SPY",
+  "capacity": 0,
+  "top_k": 8,
+  "exposure": 0.75,
+  "fee_bps": 5.0,
+  "min_history_sessions": 400,
+  "allow_short_history": false,
+  "eval_checkpoint": "results/intraday_sp500_nasdaq100_60m_amago_seed59/policy.pt",
+  "selection_persistence_prior": 0.05,
+  "validation_only": false,
+  "epochs": 50,
+  "actors": 2,
+  "steps_per_epoch": 256,
+  "batches_per_epoch": 16,
+  "episode_bars": 780,
+  "seed": 59
+}

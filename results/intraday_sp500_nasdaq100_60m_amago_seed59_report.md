@@ -51,6 +51,28 @@ scenarios rather than a fee subtraction from a frozen action tape. Even with
 zero transaction fees, the replay scored −1.13 Sharpe; its five-session
 bootstrap interval was [−4.65, 1.13].
 
+## Validation-only persistence check
+
+The manager CLI now accepts `--selection-persistence-prior` and
+`--validation-only`. The latter returns after the validation replay and does
+not evaluate or write test results. I used it to check priors
+`0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 1, 2` against this saved checkpoint at
+5 bp. Prior zero scored −5.88 validation Sharpe. Every nonzero candidate scored
+−1.29 with −7.39% validation return and −8.45% validation drawdown. The scores
+were tied, so the smallest prior, 0.05, was selected before the test replay.
+The full grid is in
+[`intraday_sp500_nasdaq100_60m_amago_seed59_validation_prior_grid.json`](intraday_sp500_nasdaq100_60m_amago_seed59_validation_prior_grid.json).
+
+The selected 0.05 prior scored **−2.31 test Sharpe**, −12.76% return, and
+−16.94% maximum drawdown at 5 bp. Annualized turnover fell from 1,057 to 396,
+but none of the 39 rolling 63-session windows reached 1.5; its five-session
+bootstrap interval was [−5.71, 0.04]. The replay used only eight distinct
+manager baskets across 700 hourly decisions, compared with 647 for the
+zero-prior policy. The prior reduced churn but did not deliver positive
+risk-adjusted returns. This test interval had already been examined by the
+earlier runs, so this is an exploratory comparison rather than an independent
+holdout result.
+
 The model checkpoint was loaded in a separate evaluation process against the
 same data and split. The repeated test Sharpe, return, and drawdown match the
 training-run metrics exactly; the 101 daily policy rows match within
@@ -78,3 +100,7 @@ and simplified execution model limit what the result establishes.
 - The 0, 1, and 2.5 bp checkpoint replays are under the correspondingly named
   `intraday_sp500_nasdaq100_60m_amago_seed59_fee*` folders. Their metrics,
   configs, daily policy returns, and manager decisions are retained.
+- The validation-only prior grid is in
+  [`intraday_sp500_nasdaq100_60m_amago_seed59_validation_prior_grid.json`](intraday_sp500_nasdaq100_60m_amago_seed59_validation_prior_grid.json).
+- The 0.05-prior replay is under
+  `intraday_sp500_nasdaq100_60m_amago_seed59_persistence005/`.
