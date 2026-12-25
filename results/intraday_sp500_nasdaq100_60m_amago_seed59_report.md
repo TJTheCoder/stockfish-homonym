@@ -1,0 +1,61 @@
+# Intraday AMAGO seed 59 result
+
+## Setup
+
+This run trained the vendored AMAGO intraday manager on the cached 60-minute
+OHLCV panel for the current S&P 500 and Nasdaq 100 roster. The panel contains
+518 equities plus SPY, spans 2024-12-24 through 2026-12-24, and has SHA-256
+`349603a9f4329a96b72aa1c587fe5e41740cabe79b9d0bedbd913d0c5927d993`. It is
+Yahoo Finance auto-adjusted data, regular hours only; the roster is current
+membership applied historically. The data is not an exchange-grade feed and
+does not provide point-in-time membership.
+
+The chronological split has 60% training, 20% validation, and 20% test dates.
+The held-out block is 101 sessions from 2026-08-04 through 2026-12-24. The
+manager selected its checkpoint on validation, ranked eight names, held 75%
+exposure, and used the configured 5 bp all-in turnover cost. Signals use
+completed bars, orders are modeled at the next open, and positions are marked
+to the next close and flattened each session. Eight forced flatten orders
+were unfilled in the replay.
+
+Training ran for 30 epochs and 200 optimizer updates. AMAGO skipped epochs
+0–4 because the replay dataset was not yet ready for training. The cooperative
+GPU queue managed one job on GPU 6 with a 25% PyTorch memory cap, pausing over
+70% utilization and resuming at or below 50%; it completed successfully with
+exit code zero.
+
+## Result
+
+The validation-selected checkpoint had validation Sharpe **−5.88**. On the
+held-out test block, its Sharpe was **−4.97**, total return **−23.45%**,
+annualized volatility 13.21%, maximum drawdown **−26.20%**, and annualized
+turnover 1,057.3. A five-session block bootstrap with 2,000 replicates gave a
+95% Sharpe interval of **[−8.61, −2.97]**. None of the 39 rolling 63-session
+windows reached 1.5. The same frozen policy scored −9.03 at 10 bp and −20.48
+at 25 bp. On these dates the momentum top-eight control scored −0.18 Sharpe
+and the 75%-exposure equal-weight control scored −2.87.
+
+The model checkpoint was loaded in a separate evaluation process against the
+same data and split. The repeated test Sharpe, return, and drawdown match the
+training-run metrics exactly; the 101 daily policy rows match within
+1e-12. This verifies checkpoint loading and replay reproducibility on this
+sample. It is a replay of the same holdout, not a second independent test.
+
+This experiment does not meet the 1.5 Sharpe target. Its two-year hourly
+history is shorter than the five-year daily history used in separate project
+experiments, and the vendor feed, current-roster bias, unfilled flatten orders,
+and simplified execution model limit what the result establishes.
+
+## Artifacts
+
+- [`metrics.json`](intraday_sp500_nasdaq100_60m_amago_seed59/metrics.json) —
+  metrics, data manifest, split dates, and bootstrap summary.
+- [`policy.pt`](intraday_sp500_nasdaq100_60m_amago_seed59/policy.pt) — saved
+  validation-selected policy checkpoint.
+- [`test_daily_policy.csv`](intraday_sp500_nasdaq100_60m_amago_seed59/test_daily_policy.csv)
+  — held-out daily policy returns and turnover.
+- [`run_config.json`](intraday_sp500_nasdaq100_60m_amago_seed59/run_config.json)
+  — training configuration.
+- The separate replay is under
+  `intraday_sp500_nasdaq100_60m_amago_seed59_eval/`; its `metrics.json`,
+  `run_config.json`, and daily return series are included for comparison.

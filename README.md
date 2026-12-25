@@ -269,6 +269,18 @@ the other three runs are in `results/`; their shared scheduler log is under
 `results/daytrade_sp500_nasdaq100_5y_replication_logs/`. The daily factor run
 is under `results/daytrade_sp500_nasdaq100_5y/`.
 
+A separate 30-epoch AMAGO run trained on the current S&P 500 plus Nasdaq 100
+60-minute panel (two years, 518 stocks plus SPY, seed 59). Its validation
+Sharpe was -5.88 and held-out Sharpe was -4.97 at 5 bp all-in turnover cost,
+with -23.45% total return and a five-session bootstrap interval of [-8.61,
+-2.97]. The run completed 200 optimizer updates after five initial epochs
+without updates while replay filled. A second process loaded the saved policy
+and reproduced the test metrics and daily policy returns to floating-point
+tolerance. This confirms replay reproducibility, not another independent test;
+the two-year hourly sample and vendor execution assumptions remain limitations.
+Full protocol and artifacts are in
+[`results/intraday_sp500_nasdaq100_60m_amago_seed59_report.md`](results/intraday_sp500_nasdaq100_60m_amago_seed59_report.md).
+
 The newest 5 bp AMAGO run uses the volume feature and the cooperative GPU
 queue. The queue paused its process when GPU utilization reached 76% and
 resumed below the 50% threshold; the job then completed with exit code 0. Its
