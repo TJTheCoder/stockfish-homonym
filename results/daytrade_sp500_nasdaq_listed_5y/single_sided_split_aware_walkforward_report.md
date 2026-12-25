@@ -53,6 +53,26 @@ inverse-vol20 sizing scored 0.10 combined Sharpe, with fold Sharpes -0.05 and
 0.16, -40.0% return, and -81.2% max drawdown. This sizing change did not
 stabilize the result.
 
+## Order-size participation
+
+Entry and exit dollar notional were compared with trailing 20-session dollar
+ADV using the same partial split proxy, while NAV was compounded separately
+inside each fold. These are capacity diagnostics; they do not estimate market
+impact or alter the backtested returns.
+
+| Screen and timing | Fold | 95th-percentile order / ADV at $100k | At $1M | At $5M | Orders above 5% ADV at $5M |
+|---|---:|---:|---:|---:|---:|
+| $5 / $10M, zero extra delay | 1 | 0.413% | 4.128% | 20.640% | 42.8% |
+| $5 / $10M, zero extra delay | 2 | 0.110% | 1.102% | 5.511% | 6.7% |
+| $10 / $50M, one extra stale session | 1 | 0.039% | 0.394% | 1.970% | 0.0% |
+| $10 / $50M, one extra stale session | 2 | 0.036% | 0.364% | 1.822% | 0.0% |
+
+The wider screen's first-fold capacity becomes poor at $5M, even before a
+market-impact model. The narrower screen has lower participation but scored
+only 1.26 Sharpe and fell near zero at 25 bp per side or 100% annual borrow.
+Machine-readable details are in
+[`side_only_participation_diagnostic.json`](side_only_participation_diagnostic.json).
+
 ## Implementation and artifacts
 
 The factor walk-forward CLI now accepts `--side long_short`, `long_only`, or

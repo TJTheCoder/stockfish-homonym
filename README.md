@@ -408,6 +408,9 @@ demonstrated 1.5 Sharpe on both test folds under the partial split-aware screen.
 Inverse-20-session-volatility sizing on the wider screen scored 0.10 combined,
 with fold Sharpes -0.05 and 0.16, so reducing high-volatility position weights
 did not stabilize the short basket.
+At $5M capital, the wider screen's 95th-percentile order was 20.6% of trailing
+ADV in fold one; the narrower lagged screen reduced it to 2.0% but its Sharpe
+was only 1.26. The report includes the participation diagnostics.
 The split snapshot is incomplete and the roster remains current rather than
 point in time. Full fold tables, per-session returns, position audits, and
 assumptions are in the

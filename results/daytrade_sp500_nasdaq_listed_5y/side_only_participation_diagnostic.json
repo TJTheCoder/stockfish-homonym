@@ -1,0 +1,162 @@
+{
+  "protocol": "Entry and exit notional divided by trailing 20-session dollar ADV using the known reverse-split proxy; NAV compounded within each test fold independently.",
+  "capital_levels_usd": [
+    100000,
+    1000000,
+    5000000
+  ],
+  "runs": {
+    "side_short_only_split_proxy_price5_adv10m_5bp": {
+      "weighting": "equal",
+      "latency_sessions": 0,
+      "liquidity": {
+        "min_price": 5.0,
+        "min_dollar_adv": 10000000.0,
+        "max_price": 10000.0,
+        "adv_sessions": 20
+      },
+      "folds": {
+        "1": {
+          "100000": {
+            "orders": 1496,
+            "median_pct_adv": 0.08193022263574037,
+            "p95_pct_adv": 0.41279065857951014,
+            "p99_pct_adv": 0.5244354313691186,
+            "max_pct_adv": 0.6152227794915119,
+            "fraction_over_1pct": 0.0,
+            "fraction_over_5pct": 0.0,
+            "fraction_over_10pct": 0.0
+          },
+          "1000000": {
+            "orders": 1496,
+            "median_pct_adv": 0.8193022263574037,
+            "p95_pct_adv": 4.127906585795101,
+            "p99_pct_adv": 5.244354313691185,
+            "max_pct_adv": 6.1522277949151185,
+            "fraction_over_1pct": 0.428475935828877,
+            "fraction_over_5pct": 0.014037433155080214,
+            "fraction_over_10pct": 0.0
+          },
+          "5000000": {
+            "orders": 1496,
+            "median_pct_adv": 4.096511131787018,
+            "p95_pct_adv": 20.63953292897551,
+            "p99_pct_adv": 26.22177156845593,
+            "max_pct_adv": 30.7611389745756,
+            "fraction_over_1pct": 0.8415775401069518,
+            "fraction_over_5pct": 0.428475935828877,
+            "fraction_over_10pct": 0.23729946524064172
+          }
+        },
+        "2": {
+          "100000": {
+            "orders": 1528,
+            "median_pct_adv": 0.022057808295852695,
+            "p95_pct_adv": 0.11022765713679446,
+            "p99_pct_adv": 0.14652235447650463,
+            "max_pct_adv": 0.17537247394743016,
+            "fraction_over_1pct": 0.0,
+            "fraction_over_5pct": 0.0,
+            "fraction_over_10pct": 0.0
+          },
+          "1000000": {
+            "orders": 1528,
+            "median_pct_adv": 0.220578082958527,
+            "p95_pct_adv": 1.1022765713679448,
+            "p99_pct_adv": 1.465223544765046,
+            "max_pct_adv": 1.7537247394743014,
+            "fraction_over_1pct": 0.06675392670157068,
+            "fraction_over_5pct": 0.0,
+            "fraction_over_10pct": 0.0
+          },
+          "5000000": {
+            "orders": 1528,
+            "median_pct_adv": 1.1028904147926348,
+            "p95_pct_adv": 5.511382856839723,
+            "p99_pct_adv": 7.32611772382523,
+            "max_pct_adv": 8.768623697371506,
+            "fraction_over_1pct": 0.5268324607329843,
+            "fraction_over_5pct": 0.06675392670157068,
+            "fraction_over_10pct": 0.0
+          }
+        }
+      }
+    },
+    "side_short_only_split_proxy_price10_adv50m_5bp_lag1": {
+      "weighting": "equal",
+      "latency_sessions": 1,
+      "liquidity": {
+        "min_price": 10.0,
+        "min_dollar_adv": 50000000.0,
+        "max_price": 10000.0,
+        "adv_sessions": 20
+      },
+      "folds": {
+        "1": {
+          "100000": {
+            "orders": 1496,
+            "median_pct_adv": 0.014759861875228514,
+            "p95_pct_adv": 0.03940629863738701,
+            "p99_pct_adv": 0.04774059547378351,
+            "max_pct_adv": 0.05707659397658371,
+            "fraction_over_1pct": 0.0,
+            "fraction_over_5pct": 0.0,
+            "fraction_over_10pct": 0.0
+          },
+          "1000000": {
+            "orders": 1496,
+            "median_pct_adv": 0.14759861875228514,
+            "p95_pct_adv": 0.3940629863738701,
+            "p99_pct_adv": 0.47740595473783515,
+            "max_pct_adv": 0.5707659397658373,
+            "fraction_over_1pct": 0.0,
+            "fraction_over_5pct": 0.0,
+            "fraction_over_10pct": 0.0
+          },
+          "5000000": {
+            "orders": 1496,
+            "median_pct_adv": 0.7379930937614256,
+            "p95_pct_adv": 1.9703149318693505,
+            "p99_pct_adv": 2.3870297736891755,
+            "max_pct_adv": 2.8538296988291862,
+            "fraction_over_1pct": 0.38636363636363635,
+            "fraction_over_5pct": 0.0,
+            "fraction_over_10pct": 0.0
+          }
+        },
+        "2": {
+          "100000": {
+            "orders": 1312,
+            "median_pct_adv": 0.012296965353673864,
+            "p95_pct_adv": 0.036435517827664465,
+            "p99_pct_adv": 0.04679360723713455,
+            "max_pct_adv": 0.05172384822846517,
+            "fraction_over_1pct": 0.0,
+            "fraction_over_5pct": 0.0,
+            "fraction_over_10pct": 0.0
+          },
+          "1000000": {
+            "orders": 1312,
+            "median_pct_adv": 0.12296965353673867,
+            "p95_pct_adv": 0.36435517827664465,
+            "p99_pct_adv": 0.46793607237134555,
+            "max_pct_adv": 0.5172384822846517,
+            "fraction_over_1pct": 0.0,
+            "fraction_over_5pct": 0.0,
+            "fraction_over_10pct": 0.0
+          },
+          "5000000": {
+            "orders": 1312,
+            "median_pct_adv": 0.6148482676836933,
+            "p95_pct_adv": 1.8217758913832236,
+            "p99_pct_adv": 2.3396803618567272,
+            "max_pct_adv": 2.5861924114232586,
+            "fraction_over_1pct": 0.3163109756097561,
+            "fraction_over_5pct": 0.0,
+            "fraction_over_10pct": 0.0
+          }
+        }
+      }
+    }
+  }
+}
