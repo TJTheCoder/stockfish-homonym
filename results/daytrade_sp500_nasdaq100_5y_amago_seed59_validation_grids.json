@@ -1,0 +1,75 @@
+{
+  "protocol": "validation-only sweeps; fixed five-year daily data hash; selected checkpoint from persistence-aware training; 5 bp all-in turnover cost",
+  "checkpoint": "daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005/policy.pt",
+  "data_sha256": "1528202da89d5fde8d3482a076bdccb589996002a41425253d951f5e605d571c",
+  "train_end": "2024-12-24 00:00:00",
+  "validation_end": "2025-12-26 00:00:00",
+  "test_start_not_evaluated_during_selection": "2025-12-26 00:00:00",
+  "test_end_not_evaluated_during_selection": "2026-12-24 00:00:00",
+  "top_k_grid": [
+    {
+      "top_k": 1,
+      "validation_sharpe": -0.7298356684032141,
+      "validation_total_return_pct": -13.506396769837913,
+      "validation_max_drawdown_pct": -19.741780630192242
+    },
+    {
+      "top_k": 2,
+      "validation_sharpe": -0.5466103827847993,
+      "validation_total_return_pct": -9.974502379774375,
+      "validation_max_drawdown_pct": -19.509461110435733
+    },
+    {
+      "top_k": 4,
+      "validation_sharpe": -0.07103783211046094,
+      "validation_total_return_pct": -2.2135333754998543,
+      "validation_max_drawdown_pct": -12.77678596127294
+    },
+    {
+      "top_k": 8,
+      "validation_sharpe": -0.25693761121207936,
+      "validation_total_return_pct": -3.6168165614025582,
+      "validation_max_drawdown_pct": -10.145157387935521
+    },
+    {
+      "top_k": 16,
+      "validation_sharpe": -0.7130532528509768,
+      "validation_total_return_pct": -8.434401152603332,
+      "validation_max_drawdown_pct": -10.664326011282698
+    }
+  ],
+  "top_k_selection": "maximum validation Sharpe at persistence prior 0.05; selected top_k 4",
+  "prior_grid_at_top_k_4": [
+    {
+      "selection_persistence_prior": 0.0,
+      "validation_sharpe": -1.8139152456074645,
+      "validation_total_return_pct": -22.613171229832275,
+      "validation_max_drawdown_pct": -25.38676088979025
+    },
+    {
+      "selection_persistence_prior": 0.005,
+      "validation_sharpe": -1.2128255835287087,
+      "validation_total_return_pct": -15.017355849929082,
+      "validation_max_drawdown_pct": -18.12983788771556
+    },
+    {
+      "selection_persistence_prior": 0.01,
+      "validation_sharpe": -1.3268231787756275,
+      "validation_total_return_pct": -15.814086767728043,
+      "validation_max_drawdown_pct": -17.35366736967262
+    },
+    {
+      "selection_persistence_prior": 0.025,
+      "validation_sharpe": -0.06639567988343928,
+      "validation_total_return_pct": -2.2935878815276256,
+      "validation_max_drawdown_pct": -12.14100802688931
+    },
+    {
+      "selection_persistence_prior": 0.05,
+      "validation_sharpe": -0.07103783211046094,
+      "validation_total_return_pct": -2.2135333754998543,
+      "validation_max_drawdown_pct": -12.77678596127294
+    }
+  ],
+  "prior_selection": "maximum validation Sharpe; selected prior 0.025"
+}
