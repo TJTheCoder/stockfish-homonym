@@ -73,6 +73,33 @@ risk-adjusted returns. This test interval had already been examined by the
 earlier runs, so this is an exploratory comparison rather than an independent
 holdout result.
 
+## Persistence-aware retraining and basket-size check
+
+I trained a second AMAGO policy with the 0.05 persistence prior, 5 bp cost,
+30 epochs, and a three-trajectory FIFO replay cap. It completed 200 optimizer
+updates after epochs 0–4 were skipped while replay filled. Validation selected
+epoch 24 at top-eight, with −1.14 validation Sharpe. Its top-eight test replay
+scored −2.06 Sharpe, −11.56% return, −16.80% maximum drawdown, and 397 annual
+turnover; the five-session bootstrap interval was [−5.22, 0.32].
+
+With that checkpoint and prior fixed, a validation-only grid compared basket
+sizes 1, 2, 4, 8, and 16:
+
+| Names | Validation Sharpe | Validation return | Validation drawdown |
+|---:|---:|---:|---:|
+| 1 | 0.06 | −1.67% | −23.42% |
+| 2 | 0.79 | 9.10% | −21.06% |
+| 4 | −0.07 | −1.06% | −9.70% |
+| 8 | −1.14 | −6.73% | −8.28% |
+| 16 | −1.67 | −8.38% | −10.51% |
+
+Top-two was selected from validation. Its repeated holdout replay scored
+**−0.06 Sharpe**, −2.16% return, 27.92% annualized volatility, −24.50% maximum
+drawdown, and 383 annual turnover. The five-session bootstrap interval was
+[−3.60, 2.63], and none of the rolling 63-session windows reached 1.5. This
+top-two holdout result is also exploratory because the dates were inspected
+earlier; validation selection did not make those dates fresh.
+
 The model checkpoint was loaded in a separate evaluation process against the
 same data and split. The repeated test Sharpe, return, and drawdown match the
 training-run metrics exactly; the 101 daily policy rows match within
@@ -104,3 +131,8 @@ and simplified execution model limit what the result establishes.
   [`intraday_sp500_nasdaq100_60m_amago_seed59_validation_prior_grid.json`](intraday_sp500_nasdaq100_60m_amago_seed59_validation_prior_grid.json).
 - The 0.05-prior replay is under
   `intraday_sp500_nasdaq100_60m_amago_seed59_persistence005/`.
+- The persistence-aware trained policy and top-two replay are under
+  `intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_trained/` and
+  `intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_trained_top2/`.
+- The validation-only basket-size grid is in
+  [`intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_topk_validation_grid.json`](intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_topk_validation_grid.json).

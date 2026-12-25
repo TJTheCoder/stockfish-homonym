@@ -285,7 +285,11 @@ turnover, but the selected prior still scored -2.31 Sharpe on the already-used
 test block; it cut annualized turnover from 1,057 to 396 and produced only
 eight distinct baskets across 700 hourly decisions. The CLI can run a
 validation replay without touching test data. The grid and persistence result
-are included in the linked report.
+are included in the linked report. A persistence-aware retrain completed 200
+optimizer updates; its top-eight result scored -2.06 Sharpe. A validation-only
+basket-size sweep selected two names, but its repeated holdout replay scored
+-0.06 Sharpe with -2.16% return and a five-session bootstrap interval of
+[-3.60, 2.63]. It also missed the target.
 Full protocol and artifacts are in
 [`results/intraday_sp500_nasdaq100_60m_amago_seed59_report.md`](results/intraday_sp500_nasdaq100_60m_amago_seed59_report.md).
 

@@ -1,0 +1,44 @@
+{
+  "protocol": "fixed persistence-aware AMAGO checkpoint; 5 bp all-in turnover cost; validation-only top-k replay; no test interval evaluated during selection",
+  "checkpoint": "intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_trained/policy.pt",
+  "selection_persistence_prior": 0.05,
+  "data_sha256": "349603a9f4329a96b72aa1c587fe5e41740cabe79b9d0bedbd913d0c5927d993",
+  "train_end": "2026-03-11 00:00:00",
+  "validation_end": "2026-08-04 00:00:00",
+  "test_start_not_evaluated": "2026-08-04 00:00:00",
+  "test_end_not_evaluated": "2026-12-24 00:00:00",
+  "candidates": [
+    {
+      "top_k": 1,
+      "validation_sharpe": 0.06289384723630512,
+      "validation_total_return_pct": -1.6702587565182725,
+      "validation_max_drawdown_pct": -23.421122035780783
+    },
+    {
+      "top_k": 2,
+      "validation_sharpe": 0.7912548648017719,
+      "validation_total_return_pct": 9.100422803795439,
+      "validation_max_drawdown_pct": -21.057301649180193
+    },
+    {
+      "top_k": 4,
+      "validation_sharpe": -0.06878704497746276,
+      "validation_total_return_pct": -1.0570370633972703,
+      "validation_max_drawdown_pct": -9.704285220847309
+    },
+    {
+      "top_k": 8,
+      "validation_sharpe": -1.1393889582247774,
+      "validation_total_return_pct": -6.7307762620022356,
+      "validation_max_drawdown_pct": -8.279407725661025
+    },
+    {
+      "top_k": 16,
+      "validation_sharpe": -1.6671008039665054,
+      "validation_total_return_pct": -8.380997331013095,
+      "validation_max_drawdown_pct": -10.50963041508285
+    }
+  ],
+  "selection_rule": "maximum validation Sharpe",
+  "selected_top_k": 2
+}
