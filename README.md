@@ -401,7 +401,8 @@ the known split-ratio proxy and reselecting rules reduced the zero-delay result
 to 0.38; one extra stale session rose to 1.26, but its two test folds were only
 1.31 and 1.21 and its bootstrap interval was [0.14, 2.58]. Two stale sessions
 scored 0.53. At 25 bp per side or 100% annual borrow, the one-session-delay
-proxy result was near zero. On the 504-symbol S&P 500 panel, short-only and
+proxy result was near zero. The wider $5/$10M split-proxy screen also scored
+0.53, with fold Sharpes 2.12 and -0.68. On the 504-symbol S&P 500 panel, short-only and
 long-only scored -1.74 and -0.40. None of these validation-selected runs
 demonstrated 1.5 Sharpe on both test folds under the partial split-aware screen.
 The split snapshot is incomplete and the roster remains current rather than

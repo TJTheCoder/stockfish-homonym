@@ -29,6 +29,7 @@ historically, and the Yahoo daily OHLCV is not quote-level execution data.
 | Full current common-stock roster, adjusted-price screen | Short only | 0 | 5 bp | 5% | 2.97, 4.49 | 3.79 | 12,413% | [2.42, 5.24] |
 | Exclude names with a reverse split during sample | Short only | 0 | 5 bp | 5% | -0.45, 0.05 | -0.21 | -22.1% | [-1.48, 1.26] |
 | Full roster with partial split-price/ADV proxy | Short only | 0 | 5 bp | 5% | 0.44, 0.33 | 0.38 | 15.7% | [-0.88, 1.80] |
+| Full roster with partial split proxy, $5/$10M screen | Short only | 0 | 5 bp | 5% | 2.12, -0.68 | 0.53 | 26.9% | [-0.92, 2.12] |
 | Full roster with partial split proxy | Short only | 1 | 5 bp | 5% | 1.31, 1.21 | 1.26 | 117.3% | [0.14, 2.58] |
 | Full roster with partial split proxy | Short only | 2 | 5 bp | 5% | -0.98, 1.30 | 0.53 | 31.3% | [-0.93, 2.13] |
 | Full roster with partial split proxy | Short only | 1 | 25 bp | 5% | -0.11, 0.06 | 0.00 | -32.1% | [-1.34, 1.40] |
