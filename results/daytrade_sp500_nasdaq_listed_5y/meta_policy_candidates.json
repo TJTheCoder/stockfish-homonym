@@ -1,0 +1,25 @@
+{
+  "base_fee_bps_per_side": 1.0,
+  "candidates": {
+    "raw": {
+      "train": "results/daytrade_sp500_nasdaq_listed_5y/daily_ridge_price1_adv1m_fee1bp_train_daily.csv",
+      "validation": "results/daytrade_sp500_nasdaq_listed_5y/daily_ridge_price1_adv1m_fee1bp_validation_daily.csv",
+      "test": "results/daytrade_sp500_nasdaq_listed_5y/daily_ridge_price1_adv1m_fee1bp_test_daily.csv"
+    },
+    "clip1": {
+      "train": "results/daytrade_sp500_nasdaq_listed_5y/daily_ridge_raw_clip1pct_alpha1_top8_sma50_price1_adv1m_fee1bp_train_daily.csv",
+      "validation": "results/daytrade_sp500_nasdaq_listed_5y/daily_ridge_raw_clip1pct_alpha1_top8_sma50_price1_adv1m_fee1bp_validation_daily.csv",
+      "test": "results/daytrade_sp500_nasdaq_listed_5y/daily_ridge_raw_clip1pct_alpha1_top8_sma50_price1_adv1m_fee1bp_test_daily.csv"
+    },
+    "clip5": {
+      "train": "results/daytrade_sp500_nasdaq_listed_5y/daily_ridge_raw_clip5pct_alpha1_top8_sma50_price1_adv1m_fee1bp_train_daily.csv",
+      "validation": "results/daytrade_sp500_nasdaq_listed_5y/daily_ridge_raw_clip5pct_alpha1_top8_sma50_price1_adv1m_fee1bp_validation_daily.csv",
+      "test": "results/daytrade_sp500_nasdaq_listed_5y/daily_ridge_raw_clip5pct_alpha1_top8_sma50_price1_adv1m_fee1bp_test_daily.csv"
+    },
+    "residual": {
+      "train": "results/daytrade_sp500_nasdaq_listed_5y/daily_ridge_residual_alpha001_top4_sma50_price1_adv1m_fee1bp_train_daily.csv",
+      "validation": "results/daytrade_sp500_nasdaq_listed_5y/daily_ridge_residual_alpha001_top4_sma50_price1_adv1m_fee1bp_validation_daily.csv",
+      "test": "results/daytrade_sp500_nasdaq_listed_5y/daily_ridge_residual_alpha001_top4_sma50_price1_adv1m_fee1bp_test_daily.csv"
+    }
+  }
+}

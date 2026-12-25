@@ -445,6 +445,30 @@ meet the target; its current-roster daily data and test year also overlap prior
 research. Full details and artifacts are in the
 [`full NASDAQ-listed AMAGO report`](results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_seq32_report.md).
 
+A reproducible daily meta-selector combines four saved ridge-policy streams
+(`raw`, `clip1`, `clip5`, `residual`) using only trailing prior-session
+Sharpe. It exactly reproduces the earlier 1 bp test result of 1.91 Sharpe, but
+the selected configuration had 0.12 train and 0.02 validation Sharpe. At 5 bp
+it scored 1.55 on test with a bootstrap interval crossing zero; one extra daily
+session of signal latency dropped test Sharpe to -1.76. Two sessions scored
+0.37. The test year is previously inspected, and positive returns are
+concentrated in a few sessions. The selector, validation grid, fee repricing,
+and exact saved-position latency replay are in the
+[`meta-policy stress report`](results/daytrade_sp500_nasdaq_listed_5y_meta_selector_report.md).
+
+Run the validation-only meta-policy sweep with:
+
+```bash
+stockfish-daytrade-meta-selector \
+  --candidates-json results/daytrade_sp500_nasdaq_listed_5y/meta_policy_candidates.json \
+  --output results/daytrade_sp500_nasdaq_listed_5y/meta_selector_reproduction.json \
+  --windows=20,42,63,126 --thresholds=-0.5,0,0.5,1,1.5
+```
+
+Add `--evaluate-test` after validation selection to score the chosen setting on
+the final test block. Add `--bars`, `--fee-bps`, and `--lag-sessions` to reprice
+saved candidate positions and test execution delay.
+
 Reproduce the saved-rule cost, latency, borrow, and participation grid with:
 
 ```bash

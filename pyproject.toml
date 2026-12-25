@@ -25,6 +25,9 @@ dependencies = [
   "matplotlib>=3.8",
 ]
 
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
 [project.scripts]
 stockfish-train = "stockfish_homonym.train.exposure_comparison:main"
 stockfish-run = "stockfish_homonym.train.exposure_comparison:main"
@@ -40,6 +43,7 @@ stockfish-daytrade-ridge-sweep = "stockfish_homonym.train.day_trade_ridge_sweep:
 stockfish-daytrade-mlp = "stockfish_homonym.train.day_trade_mlp:main"
 stockfish-daytrade-walkforward = "stockfish_homonym.train.day_trade_walkforward:main"
 stockfish-daytrade-long-short = "stockfish_homonym.train.day_trade_long_short:main"
+stockfish-daytrade-meta-selector = "stockfish_homonym.train.day_trade_meta_selector:main"
 stockfish-daytrade-factor-walkforward = "stockfish_homonym.train.day_trade_factor_walkforward:main"
 stockfish-intraday-rule = "stockfish_homonym.train.intraday_rule:main"
 stockfish-intraday-execution-stress = "stockfish_homonym.train.intraday_execution_stress:main"
