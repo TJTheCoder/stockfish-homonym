@@ -148,3 +148,29 @@ def test_equivariant_manager_actor_and_set_critic_are_permutation_consistent():
     loss = -critic.bin_dist_to_raw_vals(q).mean()
     loss.backward()
     assert all(p.grad is None or torch.isfinite(p.grad).all() for p in critic.parameters())
+
+
+def test_manager_momentum_prior_adds_causal_feature_to_each_stock_logit():
+    torch.manual_seed(202)
+    B, L, N, D = 1, 2, 8, 16
+    obs = {
+        "stock_features": torch.randn(B, L, N, 12),
+        "security_ids": torch.randint(1, 10, (B, L, N)),
+        "active_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "price_valid_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "trade_eligible_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "global_features": torch.randn(B, L, 10),
+    }
+    state = torch.randn(B, L, D)
+    common = dict(
+        state_dim=D, action_dim=N, discrete=False, gammas=torch.tensor([0.95]),
+        n_security_ids=10, n_numeric=12, n_global=10, d_model=16,
+        n_heads=4, n_layers=1, cardinality_calibration=False,
+    )
+    baseline = EquivariantManagerActor(**common, momentum_prior_scale=0.0).eval()
+    with_prior = EquivariantManagerActor(**common, momentum_prior_scale=1.0).eval()
+    with_prior.load_state_dict(baseline.state_dict())
+    base_logits = baseline(state, straight_from_obs=obs).logits
+    prior_logits = with_prior(state, straight_from_obs=obs).logits
+    expected = obs["stock_features"][..., 4].unsqueeze(-2)
+    assert torch.allclose(prior_logits - base_logits, expected, atol=1e-5, rtol=1e-5)

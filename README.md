@@ -81,6 +81,8 @@ The constituent roster is the current roster, applied to historical prices, so b
 
 The day-trading path uses causal per-stock features, an AMAGO temporal policy, a permutation-equivariant MultiBinary security scorer, an action-conditioned entity critic, and a fixed-exposure equal-weight sleeve over the manager's top-ranked names. With daily OHLC it observes the prior close, enters at the next session open, and exits at that session close, so it carries no overnight equity. Hourly and sub-hour files use completed-bar signals and next-open fills. It charges the configured turnover cost. The fetch default requests the current S&P 500 plus Nasdaq 100; use `--universe sp500` for only the S&P 500, `--universe nasdaq_listed` for the full current Nasdaq symbol directory plus S&P 500, or `--universe nasdaq_stocks` for the directory with ETFs and named warrants, rights, units, preferred securities, and debt instruments removed. These are static current rosters across historical dates and have survivorship bias. The trainer auto-sizes set capacity to the supplied universe, with a 768-slot floor; `--capacity` can override it.
 
+For manager ablations, `--disable-identity-embeddings` suppresses learned ticker-ID effects in its timestep encoder, actor, and critic. `--momentum-prior-scale` adds a configurable multiple of the normalized causal 120-session momentum feature to each stock's actor logit; its default is zero.
+
 The canonical bar file is a long-form CSV with `timestamp,symbol,open,high,low,close,volume` columns. Keep OHLC prices consistently adjusted for splits and distributions across the supplied history; the Yahoo helper requests adjusted OHLC. Fetch five years of S&P 500 daily bars and train an open-to-close day-trading manager with:
 
 ```bash

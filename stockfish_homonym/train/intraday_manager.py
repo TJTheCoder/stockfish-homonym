@@ -297,6 +297,7 @@ def train(args):
                                        d_model=64, n_heads=4, n_layers=1, d_ff=128,
                                        target_cardinality=float(args.top_k),
                                        selection_persistence_prior=args.selection_persistence_prior,
+                                       momentum_prior_scale=args.momentum_prior_scale,
                                        use_identity=use_identity,
                                        cardinality_calibration=True)),
         (EntitySelectionCritic, dict(n_security_ids=membership_end, n_numeric=12, n_global=10,
@@ -413,6 +414,7 @@ def train(args):
             "selected_validation_checkpoint": str(selected_path) if selected_path is not None else "final_in_memory_policy",
             "selected_validation_metrics": best_row,
             "selection_persistence_prior": args.selection_persistence_prior,
+            "momentum_prior_scale": args.momentum_prior_scale,
             "use_identity_embeddings": use_identity,
             "all_in_turnover_cost_bps": args.fee_bps,
             "train_end": str(train_end_day),
@@ -505,6 +507,9 @@ def train(args):
         "optimizer_updates": (None if args.eval_checkpoint else int(experiment.grad_update_counter)),
         "selected_top_k": args.top_k,
         "exposure": args.exposure, "all_in_turnover_cost_bps": args.fee_bps,
+        "selection_persistence_prior": args.selection_persistence_prior,
+        "momentum_prior_scale": args.momentum_prior_scale,
+        "use_identity_embeddings": use_identity,
         "seed": args.seed, "selection_decoder": "top-k projection of learned Bernoulli probabilities",
         "data_manifest": source_manifest,
     }
@@ -534,6 +539,8 @@ def main():
                         help="Evaluate an existing policy checkpoint without optimizer updates")
     parser.add_argument("--selection-persistence-prior", type=float, default=0.0,
                         help="Logit bonus for names selected on the prior bar")
+    parser.add_argument("--momentum-prior-scale", type=float, default=0.0,
+                        help="Scale causal normalized 120-session momentum in manager logits")
     parser.add_argument("--disable-identity-embeddings", action="store_true",
                         help="Use only causal features and cross-sectional context; suppress learned security-ID effects")
     parser.add_argument("--validation-only", action="store_true",
@@ -559,6 +566,8 @@ def main():
         parser.error("exposure must be in [0,1] and fee-bps must be non-negative")
     if not np.isfinite(args.selection_persistence_prior):
         parser.error("selection-persistence-prior must be finite")
+    if not np.isfinite(args.momentum_prior_scale):
+        parser.error("momentum-prior-scale must be finite")
     train(args)
 
 
