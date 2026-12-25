@@ -332,7 +332,7 @@ def train(args):
         for i in range(args.actors)]
     experiment = amago.Experiment(
         run_name="intraday_manager", ckpt_base_dir=str(output),
-        max_seq_len=min(128, args.episode_bars), traj_save_len=args.episode_bars,
+        max_seq_len=min(args.max_seq_len, args.episode_bars), traj_save_len=args.episode_bars,
         dataset=DiskTrajDataset(
             str(output), "intraday_manager",
             dset_max_size=args.replay_max_trajectories, dset_min_size=0,
@@ -342,7 +342,7 @@ def train(args):
         parallel_actors=args.actors, env_mode="sync", exploration_wrapper_type=exploration,
         sample_actions_train=True, sample_actions_val=False, log_to_wandb=False,
         epochs=args.epochs, train_timesteps_per_epoch=args.steps_per_epoch,
-        train_batches_per_epoch=args.batches_per_epoch, batch_size=2, dloader_workers=0,
+        train_batches_per_epoch=args.batches_per_epoch, batch_size=args.batch_size, dloader_workers=0,
         val_interval=max(1, args.epochs // 5), ckpt_interval=max(1, args.epochs // 5),
         log_interval=100, val_timesteps_per_epoch=min(args.episode_bars, val_end-train_end),
         mixed_precision="no", verbose=False,
@@ -535,14 +535,19 @@ def main():
     parser.add_argument("--actors", type=int, default=2)
     parser.add_argument("--steps-per-epoch", type=int, default=256)
     parser.add_argument("--batches-per-epoch", type=int, default=16)
+    parser.add_argument("--batch-size", type=int, default=2,
+                        help="AMAGO replay batch size; lower it for wide stock universes with limited VRAM")
+    parser.add_argument("--max-seq-len", type=int, default=128,
+                        help="Maximum replay sequence length; lower it to reduce activation memory")
     parser.add_argument("--episode-bars", type=int, default=780)
     parser.add_argument("--replay-max-trajectories", type=int, default=1000,
                         help="Maximum finished trajectories retained in the on-disk FIFO replay buffer")
     parser.add_argument("--seed", type=int, default=19)
     args = parser.parse_args()
-    if (args.capacity < 0 or args.top_k < 1 or args.actors < 1
+    if (args.capacity < 0 or args.top_k < 1 or args.actors < 1 or args.batch_size < 1
+            or args.max_seq_len < 1
             or args.replay_max_trajectories < 1):
-        parser.error("capacity must be non-negative; top-k, actors, and replay-max-trajectories must be positive")
+        parser.error("capacity must be non-negative; top-k, actors, batch-size, max-seq-len, and replay-max-trajectories must be positive")
     if not 0 <= args.exposure <= 1 or args.fee_bps < 0:
         parser.error("exposure must be in [0,1] and fee-bps must be non-negative")
     if not np.isfinite(args.selection_persistence_prior):

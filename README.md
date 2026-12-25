@@ -471,6 +471,11 @@ stockfish-gpu-queue jobs.json --poll-seconds 1 --memory-fraction 0.25 \
 
 The queue admits at most one managed job by default, and allows sharing while total GPU utilization stays at or below 70%. It pauses a managed job above 70% and resumes after utilization falls to 50%. If another workload leaves less than the job's requested free VRAM, it sends a clean interrupt and stops that job after a grace period. Each job receives a PyTorch memory cap. If GPU telemetry is unavailable, it waits instead of launching jobs.
 
+`intraday_manager` exposes `--batch-size` and `--max-seq-len` to bound replay
+training memory for wider stock universes. Lower values reduce GPU activation
+memory while preserving the loaded universe and market data; the defaults are
+2 sequences and 128 timesteps.
+
 After several independently trained seeds use the same panel and date split, aggregate whether they meet the target:
 
 ```bash
