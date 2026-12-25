@@ -110,3 +110,29 @@ def test_returns_for_rule_uses_stale_signal_with_next_open_fill():
     )
 
     assert returns[0] == pytest.approx(-0.15)
+
+
+def test_returns_for_rule_normalizes_optional_weights_to_side_exposure():
+    predictions, opens, closes, liquidity, benchmark, ranked = _small_market()
+    position_weights = np.array([[1.0, 1.0, 1.0, 3.0], [1.0, 1.0, 1.0, 3.0]])
+
+    returns, turnover = _returns_for_rule(
+        predictions,
+        opens,
+        closes,
+        liquidity,
+        benchmark,
+        start=0,
+        stop=1,
+        top_k=2,
+        gate_window=0,
+        gross_exposure=0.8,
+        fee_bps=0.0,
+        borrow_apr=0.0,
+        side="long_only",
+        position_weights=position_weights,
+        ranked_candidates=ranked,
+    )
+
+    assert returns[0] == pytest.approx(0.12)
+    assert turnover[0] == pytest.approx(1.72)

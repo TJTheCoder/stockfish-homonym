@@ -405,6 +405,9 @@ proxy result was near zero. The wider $5/$10M split-proxy screen also scored
 0.53, with fold Sharpes 2.12 and -0.68. On the 504-symbol S&P 500 panel, short-only and
 long-only scored -1.74 and -0.40. None of these validation-selected runs
 demonstrated 1.5 Sharpe on both test folds under the partial split-aware screen.
+Inverse-20-session-volatility sizing on the wider screen scored 0.10 combined,
+with fold Sharpes -0.05 and 0.16, so reducing high-volatility position weights
+did not stabilize the short basket.
 The split snapshot is incomplete and the roster remains current rather than
 point in time. Full fold tables, per-session returns, position audits, and
 assumptions are in the
@@ -423,6 +426,10 @@ stockfish-daytrade-factor-walkforward \
   --side short_only --latency-sessions 1 \
   --output results/daytrade_sp500_nasdaq_listed_5y/side_short_only.json
 ```
+
+Add `--weighting inverse_vol20` to allocate less weight to names with high
+trailing 20-session open-to-close volatility. The default remains equal
+weighting.
 
 ### Daily factor execution stress
 

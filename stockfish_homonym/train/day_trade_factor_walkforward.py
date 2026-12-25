@@ -48,7 +48,8 @@ def _position_audit(timestamps: pd.DatetimeIndex, symbols: list[str], opens: np.
                     gate_window: int, gross_exposure: float, fee_bps: float,
                     borrow_apr: float, factor: str,
                     side: str = "long_short",
-                    latency_sessions: int = 0) -> pd.DataFrame:
+                    latency_sessions: int = 0,
+                    position_weights: np.ndarray | None = None) -> pd.DataFrame:
     """Return position-level PnL and cost rows that reconcile to portfolio returns."""
     gate_mean = (spy.rolling(gate_window, min_periods=gate_window).mean().to_numpy()
                  if gate_window else None)
@@ -68,7 +69,7 @@ def _position_audit(timestamps: pd.DatetimeIndex, symbols: list[str], opens: np.
         count = min(int(top_k), max_count)
         if count < 1:
             continue
-        side_weight = float(gross_exposure) / (2.0 if side == "long_short" else 1.0) / count
+        gross_each_side = float(gross_exposure) / (2.0 if side == "long_short" else 1.0)
         order = np.argsort(signal[decision, candidates], kind="mergesort")
         low_indices = candidates[order[:count]]
         high_indices = candidates[order[-count:]]
@@ -80,27 +81,44 @@ def _position_audit(timestamps: pd.DatetimeIndex, symbols: list[str], opens: np.
             high_indices if side in {"long_short", "long_only"}
             else np.empty(0, dtype=np.int64)
         )
-        for position_side, indices in (("long", long_indices), ("short", short_indices)):
-            for index in indices:
+
+        def allocate(indices: np.ndarray) -> np.ndarray:
+            if not len(indices):
+                return np.empty(0, dtype=np.float64)
+            if position_weights is None:
+                return np.full(len(indices), gross_each_side / len(indices), dtype=np.float64)
+            values = np.asarray(position_weights[decision, indices], dtype=np.float64)
+            values = np.where(np.isfinite(values) & (values > 0.0), values, 0.0)
+            if float(values.sum()) <= 0.0:
+                values = np.ones(len(indices), dtype=np.float64)
+            return values / values.sum() * gross_each_side
+
+        long_weights = allocate(long_indices)
+        short_weights = allocate(short_indices)
+        for position_side, indices, weights in (
+            ("long", long_indices, long_weights),
+            ("short", short_indices, short_weights),
+        ):
+            for index, position_weight in zip(indices, weights):
                 open_price = float(opens[fill_index, index])
                 close_price = float(closes[fill_index, index])
                 if not (np.isfinite(open_price) and open_price > 0
                         and np.isfinite(close_price) and close_price > 0):
                     continue
                 ratio = close_price / open_price
-                gross_pnl = side_weight * (ratio - 1.0) * (
+                gross_pnl = position_weight * (ratio - 1.0) * (
                     1.0 if position_side == "long" else -1.0
                 )
-                entry_cost = fee_rate * side_weight
-                exit_cost = fee_rate * side_weight * ratio
-                borrow_cost = daily_borrow * side_weight if position_side == "short" else 0.0
+                entry_cost = fee_rate * position_weight
+                exit_cost = fee_rate * position_weight * ratio
+                borrow_cost = daily_borrow * position_weight if position_side == "short" else 0.0
                 rows.append({
                     "fill_timestamp": timestamps[fill_index],
                     "symbol": symbols[index], "side": position_side, "factor": factor,
                     "signal": float(signal[decision, index]),
                     "open": open_price, "close": close_price,
                     "open_to_close_return": ratio - 1.0,
-                    "weight": side_weight,
+                    "weight": float(position_weight),
                     "gross_pnl_contribution": gross_pnl,
                     "entry_cost": entry_cost, "exit_cost": exit_cost,
                     "borrow_cost": borrow_cost,
@@ -163,6 +181,22 @@ def run(args: argparse.Namespace) -> dict:
     eligible = (eligibility_closes.ge(args.min_price) & eligibility_closes.le(args.max_price)
                 & adv.ge(args.min_dollar_adv))
     signals = _make_signals(opens, closes, highs, lows, volumes, split_factors)
+    position_weights = None
+    if args.weighting == "inverse_vol20":
+        intraday_returns = closes / opens - 1.0
+        volatility = intraday_returns.rolling(20, min_periods=20).std()
+        cross_sectional_median = volatility.where(eligible).median(axis=1)
+        median_values = cross_sectional_median.to_numpy(dtype=np.float64)[:, None]
+        volatility_values = volatility.to_numpy(dtype=np.float64)
+        valid_volatility = (
+            np.isfinite(volatility_values) & (volatility_values > 0.0)
+            & np.isfinite(median_values) & (median_values > 0.0)
+        )
+        position_weights = np.zeros_like(volatility_values, dtype=np.float64)
+        np.divide(median_values, volatility_values, out=position_weights,
+                  where=valid_volatility)
+        position_weights = np.clip(position_weights, 0.25, 4.0)
+        position_weights[~np.isfinite(position_weights)] = 0.0
     spy = panels["close"][args.benchmark.upper()]
     fold_results, daily_parts, position_parts = [], [], []
     grid_signals = tuple(signals)
@@ -197,6 +231,7 @@ def run(args: argparse.Namespace) -> dict:
                             fee_bps=args.fee_bps, borrow_apr=args.borrow_apr,
                             side=args.side,
                             latency_sessions=args.latency_sessions,
+                            position_weights=position_weights,
                             ranked_candidates=ranked_candidates,
                         )
                         metrics, _ = _daily_stats(returns, turnover)
@@ -204,6 +239,7 @@ def run(args: argparse.Namespace) -> dict:
                             "fold": fold_id, "factor": name,
                             "portfolio_side": args.side,
                             "latency_sessions": args.latency_sessions,
+                            "weighting": args.weighting,
                             "direction": "momentum" if direction > 0 else "reversal",
                             "top_k_each_side": top_k, "spy_sma_sessions": gate,
                             "gross_exposure": args.gross_exposure,
@@ -237,6 +273,7 @@ def run(args: argparse.Namespace) -> dict:
             borrow_apr=args.borrow_apr,
             side=args.side,
             latency_sessions=args.latency_sessions,
+            position_weights=position_weights,
             ranked_candidates=test_ranked,
         )
         metrics, daily = _daily_stats(returns, turnover)
@@ -249,6 +286,7 @@ def run(args: argparse.Namespace) -> dict:
             gross_exposure=args.gross_exposure, fee_bps=args.fee_bps,
             borrow_apr=args.borrow_apr, factor=str(best["factor"]), side=args.side,
             latency_sessions=args.latency_sessions,
+            position_weights=position_weights,
         )
         if not position_frame.empty:
             position_frame["fold"] = fold_id
@@ -282,9 +320,10 @@ def run(args: argparse.Namespace) -> dict:
     positions_path = output_path.with_name(output_path.stem + "_test_positions.csv")
     positions.to_csv(positions_path, index=False)
     result = {
-        "protocol": f"two nested expanding windows; 10 causal daily factors and both ranking directions selected on validation; {args.side}; {args.latency_sessions} additional stale sessions; flat by close",
+        "protocol": f"two nested expanding windows; 10 causal daily factors and both ranking directions selected on validation; {args.side}; {args.weighting} sizing; {args.latency_sessions} additional stale sessions; flat by close",
         "portfolio_side": args.side,
         "latency_sessions": args.latency_sessions,
+        "weighting": args.weighting,
         "candidate_count_per_fold": len(grid_signals) * len(grid_directions) * 4 * 3,
         "gross_exposure": args.gross_exposure,
         "fee_bps_per_side": args.fee_bps,
@@ -333,6 +372,8 @@ def main() -> None:
                         help="trade both ranked tails, only the high-score tail, or only the low-score tail")
     parser.add_argument("--latency-sessions", type=int, default=0,
                         help="additional completed sessions of signal staleness before the next-open fill")
+    parser.add_argument("--weighting", choices=("equal", "inverse_vol20"), default="equal",
+                        help="equal weights or inverse trailing 20-session open-to-close volatility")
     args = parser.parse_args()
     if (args.min_price < 0 or args.max_price < args.min_price
             or args.min_dollar_adv < 0 or args.adv_sessions < 1

@@ -30,6 +30,7 @@ def _returns_for_rule(predictions: np.ndarray, opens: np.ndarray, closes: np.nda
                       min_score_spread: float = 0.0,
                       side: str = "long_short",
                       latency_sessions: int = 0,
+                      position_weights: np.ndarray | None = None,
                       ranked_candidates: list[np.ndarray] | None = None) -> tuple[np.ndarray, np.ndarray]:
     if side not in {"long_short", "long_only", "short_only"}:
         raise ValueError(f"unsupported portfolio side: {side}")
@@ -78,6 +79,20 @@ def _returns_for_rule(predictions: np.ndarray, opens: np.ndarray, closes: np.nda
             high_indices if side in {"long_short", "long_only"}
             else np.empty(0, dtype=np.int64)
         )
+
+        def allocate(indices: np.ndarray) -> np.ndarray:
+            if not len(indices):
+                return np.empty(0, dtype=np.float64)
+            if position_weights is None:
+                return np.full(len(indices), gross_each_side / len(indices), dtype=np.float64)
+            values = np.asarray(position_weights[decision, indices], dtype=np.float64)
+            values = np.where(np.isfinite(values) & (values > 0.0), values, 0.0)
+            if float(values.sum()) <= 0.0:
+                values = np.ones(len(indices), dtype=np.float64)
+            return values / values.sum() * gross_each_side
+
+        long_weights = allocate(long_indices)
+        short_weights = allocate(short_indices)
         fill_open = opens[t + 1]
         fill_close = closes[t + 1]
         long_ok = (np.isfinite(fill_open[long_indices]) & (fill_open[long_indices] > 0)
@@ -86,12 +101,16 @@ def _returns_for_rule(predictions: np.ndarray, opens: np.ndarray, closes: np.nda
                     & np.isfinite(fill_close[short_indices]) & (fill_close[short_indices] > 0))
         long_ratio = fill_close[long_indices[long_ok]] / fill_open[long_indices[long_ok]]
         short_ratio = fill_close[short_indices[short_ok]] / fill_open[short_indices[short_ok]]
-        weight = gross_each_side / count
-        long_pnl = weight * float(np.sum(long_ratio - 1.0))
-        short_pnl = -weight * float(np.sum(short_ratio - 1.0))
-        entry_turnover = weight * (int(long_ok.sum()) + int(short_ok.sum()))
-        exit_turnover = weight * float(np.sum(long_ratio) + np.sum(short_ratio))
-        borrowed_notional = weight * int(short_ok.sum())
+        long_filled_weights = long_weights[long_ok]
+        short_filled_weights = short_weights[short_ok]
+        long_pnl = float(np.sum(long_filled_weights * (long_ratio - 1.0)))
+        short_pnl = -float(np.sum(short_filled_weights * (short_ratio - 1.0)))
+        entry_turnover = float(long_filled_weights.sum() + short_filled_weights.sum())
+        exit_turnover = float(
+            np.sum(long_filled_weights * long_ratio)
+            + np.sum(short_filled_weights * short_ratio)
+        )
+        borrowed_notional = float(short_filled_weights.sum())
         cost = fee_rate * (entry_turnover + exit_turnover)
         borrow_cost = borrow_per_session * borrowed_notional
         returns[offset] = long_pnl + short_pnl - cost - borrow_cost

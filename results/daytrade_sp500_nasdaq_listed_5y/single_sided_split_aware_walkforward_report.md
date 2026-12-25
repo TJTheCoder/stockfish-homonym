@@ -45,10 +45,18 @@ both folds remain below 1.5 and its uncertainty interval spans zero. The
 25-bp, higher-borrow, two-session-delay, and S&P 500 checks also fail to show a
 stable 1.5+ edge. These runs do not meet the target.
 
+Inverse-volatility sizing used the trailing 20-session open-to-close standard
+deviation, scaled each name relative to the eligible universe's median, clipped
+the raw multiplier to 0.25–4, and normalized each selected side back to 75%
+gross exposure. On the $5/$10M split-proxy screen, validation-selected
+inverse-vol20 sizing scored 0.10 combined Sharpe, with fold Sharpes -0.05 and
+0.16, -40.0% return, and -81.2% max drawdown. This sizing change did not
+stabilize the result.
+
 ## Implementation and artifacts
 
 The factor walk-forward CLI now accepts `--side long_short`, `long_only`, or
-`short_only`, `--latency-sessions`, and `--reverse-split-actions`. When a
+`short_only`, `--latency-sessions`, `--weighting`, and `--reverse-split-actions`. When a
 latency is supplied, the simulator uses the older signal but preserves the
 next-open fill date. Each output JSON records the data hash, fold-selected
 rules, fees, borrow, split-action hash, and test metrics. Fold grids, daily
