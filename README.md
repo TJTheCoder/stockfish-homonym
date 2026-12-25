@@ -397,6 +397,10 @@ grid under the same proxy produced 1.13 Sharpe at zero extra delay, with a
 scored -0.06, -2.02, and -0.26. The unchanged-price control reselected the
 same rules and validation scores as the saved baseline.
 
+Selecting the 240-rule grid at 25 bp per side under the proxy also failed:
+fold validation Sharpes were -0.71 and 0.40, and held-out Sharpe was -0.73 at
+25 bp with no extra delay.
+
 Reproduce the saved-rule cost, latency, borrow, and participation grid with:
 
 ```bash

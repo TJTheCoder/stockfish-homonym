@@ -350,8 +350,13 @@ def run(args: argparse.Namespace) -> dict:
 
     selected_rules = [dict(fold["selected_validation_rule"]) for fold in baseline["folds"]]
     validation_grid = []
+    selection_cost = float(baseline["fee_bps_per_side"])
     if args.reselect_validation:
-        selection_cost = float(baseline["fee_bps_per_side"])
+        selection_cost = (
+            float(args.selection_cost_bps)
+            if args.selection_cost_bps is not None
+            else float(baseline["fee_bps_per_side"])
+        )
         selection_borrow = float(baseline["borrow_apr"])
         gross_exposure = float(baseline["gross_exposure"])
         selected_rules = []
@@ -498,6 +503,7 @@ def run(args: argparse.Namespace) -> dict:
             ),
             "base_rule_source": str(baseline_path),
             "reselected_on_validation": bool(args.reselect_validation),
+            "validation_selection_fee_bps_per_side": selection_cost,
             "selected_validation_rules_by_fold": selected_rules,
             "base_rule_data_sha256": baseline["data_manifest"]["sha256"],
         },
@@ -548,6 +554,7 @@ def main() -> None:
     parser.add_argument("--symbols-file", required=True)
     parser.add_argument("--reverse-split-actions", default=None)
     parser.add_argument("--reselect-validation", action="store_true")
+    parser.add_argument("--selection-cost-bps", type=float, default=None)
     parser.add_argument("--benchmark", default="SPY")
     parser.add_argument("--output", default="results/daily_factor_execution_stress.json")
     parser.add_argument("--latency-sessions", default="0,1,2,4")
@@ -563,6 +570,10 @@ def main() -> None:
         parser.error("per-side fee assumptions must be non-negative")
     if not args.borrow_apr or min(args.borrow_apr) < 0:
         parser.error("borrow APR assumptions must be non-negative")
+    if args.selection_cost_bps is not None and args.selection_cost_bps < 0:
+        parser.error("validation selection cost must be non-negative")
+    if args.selection_cost_bps is not None and not args.reselect_validation:
+        parser.error("selection-cost-bps requires --reselect-validation")
     run(args)
 
 

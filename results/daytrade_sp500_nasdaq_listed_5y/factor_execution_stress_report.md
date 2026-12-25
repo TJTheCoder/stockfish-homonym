@@ -67,6 +67,8 @@ The validation grid was then rerun under this partial price/volume proxy, using 
 
 Rerunning validation selection improves the zero-delay 5 bp result relative to the frozen-rule proxy, but the held-out result remains below 1.5 and signal delays remove the remaining positive Sharpe. This is the strongest current check of the reverse-split price-screen issue, subject to the incomplete action history described above.
 
+Validation was also rerun with 25 bp per-side cost. It selected intraday-return reversal with four names per side and no SPY gate in fold 1, and 20-session close-momentum reversal with four names per side and a 50-session SPY gate in fold 2. Fold validation Sharpes were -0.71 and 0.40. Test Sharpe was -0.725 at 25 bp with no extra delay and -2.458 at 50 bp; 1/2/4 stale sessions at 25 bp scored -1.901/-3.125/-1.852. This cost-aligned search also did not produce a positive 1.5+ test result.
+
 ## Capital and participation diagnostic
 
 The replay estimates orders on the compounded return path using the selected equal-weight position sizes and trailing 20-session dollar volume. At 5 bp cost, 5% borrow, and zero extra delay, per-order participation has these percentiles:
@@ -102,4 +104,6 @@ To reproduce the reverse-split-aware price sensitivity, add
 and use output `factor_execution_stress_reverse_split_price_adjusted.json`. Add
 `--reselect-validation` and use output
 `factor_execution_stress_reverse_split_price_reselected.json` to rerun the
-240-rule validation grid under that eligibility proxy.
+240-rule validation grid under that eligibility proxy. Add
+`--selection-cost-bps 25 --fee-bps-per-side 25,50` to select and evaluate at
+the higher cost budget.
