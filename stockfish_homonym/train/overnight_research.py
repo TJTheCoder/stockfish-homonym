@@ -43,6 +43,7 @@ from stockfish_homonym.train.sp100_experiment import (
     run_policy,
     weight_statistics,
 )
+from stockfish_homonym.train.gpu_scheduler import configure_torch_gpu_budget
 
 
 MILESTONES = (20, 50, 100, 200, 300, 500, 750, 1000)
@@ -832,6 +833,7 @@ def main():
     p.add_argument("--val-interval", type=int, default=10)
     p.add_argument("--checkpoint-interval", type=int, default=10)
     args = p.parse_args()
+    configure_torch_gpu_budget()
     run_experiment(mode=args.mode, task=args.task, arch=args.architecture, seed=args.seed,
                    epochs=args.epochs, run_dir=args.run_dir, output_dir=args.output_dir,
                    resume=args.resume, actors=args.actors, steps_per_epoch=args.steps_per_epoch,

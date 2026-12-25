@@ -1,0 +1,36 @@
+{
+  "jobs": [
+    {
+      "id": "amago_volume_519_seed19_5bp",
+      "cwd": "/home/tanuj/stockfish-homonym",
+      "gpu": "6",
+      "min_free_memory_gib": 6.0,
+      "max_gpu_utilization_pct": 70,
+      "command": [
+        "/tmp/stockfish-rl-venv/bin/python",
+        "-m",
+        "stockfish_homonym.train.intraday_manager",
+        "--bars",
+        "data/intraday_sp500_nasdaq100_daytrade_5y.csv",
+        "--output",
+        "results/daytrade_sp500_nasdaq100_5y/amago_volume_seed19_5bp",
+        "--epochs",
+        "30",
+        "--actors",
+        "1",
+        "--steps-per-epoch",
+        "128",
+        "--batches-per-epoch",
+        "8",
+        "--episode-bars",
+        "252",
+        "--top-k",
+        "4",
+        "--fee-bps",
+        "5",
+        "--seed",
+        "19"
+      ]
+    }
+  ]
+}

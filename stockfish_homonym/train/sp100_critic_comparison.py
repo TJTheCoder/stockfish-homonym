@@ -23,6 +23,7 @@ from stockfish_homonym.train.sp100_experiment import (
     _benchmark_run, make_security_token_ids, metrics_with_behavior,
     run_policy, weight_statistics,
 )
+from stockfish_homonym.train.gpu_scheduler import configure_torch_gpu_budget
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -157,6 +158,7 @@ def _plots(frames, agent, out):
 
 def main():
     args = _get_args()
+    configure_torch_gpu_budget()
     out, artifacts = Path(args.results), Path(args.output)
     if out.exists() and any(out.iterdir()): raise FileExistsError(f"Refusing to overwrite {out}")
     if artifacts.exists() and any(artifacts.iterdir()): raise FileExistsError(f"Refusing to overwrite {artifacts}")

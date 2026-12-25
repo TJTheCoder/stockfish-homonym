@@ -1,0 +1,18 @@
+{
+  "bars": "data/intraday_sp500_nasdaq100_daytrade_5y.csv",
+  "output": "results/daytrade_sp500_nasdaq100_5y/amago_volume_seed19_5bp",
+  "benchmark": "SPY",
+  "capacity": 0,
+  "top_k": 4,
+  "exposure": 0.75,
+  "fee_bps": 5.0,
+  "min_history_sessions": 750,
+  "allow_short_history": false,
+  "eval_checkpoint": null,
+  "epochs": 30,
+  "actors": 1,
+  "steps_per_epoch": 128,
+  "batches_per_epoch": 8,
+  "episode_bars": 252,
+  "seed": 19
+}

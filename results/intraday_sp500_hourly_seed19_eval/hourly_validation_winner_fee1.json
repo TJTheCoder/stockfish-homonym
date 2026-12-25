@@ -1,0 +1,33 @@
+{
+  "selected_by": "validation only",
+  "winner": {
+    "factor": "momentum_78_minus_vol",
+    "side": "long",
+    "top_k": 4,
+    "spy_sma_bars": 78,
+    "fee_bps_per_side": 1.0,
+    "train_n_sessions": 301,
+    "train_sharpe": -1.9225798882996148,
+    "train_return_pct": -20.03203671819238,
+    "train_vol_pct": 9.497069211318655,
+    "validation_n_sessions": 100,
+    "validation_sharpe": 2.5871794974858333,
+    "validation_return_pct": 14.668705659790081,
+    "validation_vol_pct": 13.699380535057557,
+    "test_n_sessions": 101,
+    "test_sharpe": 1.4633984136040719,
+    "test_return_pct": 6.392087412083525,
+    "test_vol_pct": 10.97107245024137
+  },
+  "test_bootstrap_5session": {
+    "replicates": 2000,
+    "block_days": 5,
+    "ci_2_5": -2.749230618470152,
+    "ci_97_5": 3.5870136277240845
+  },
+  "test_rolling_20session": {
+    "window_sessions": 20,
+    "windows": 82,
+    "fraction_at_or_above_1_5": 0.35365853658536583
+  }
+}

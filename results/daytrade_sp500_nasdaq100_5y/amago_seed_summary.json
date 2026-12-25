@@ -1,0 +1,52 @@
+{
+  "target_sharpe": 1.5,
+  "independent_training_runs": 4,
+  "runs_at_or_above_target": 0,
+  "fraction_at_or_above_target": 0.0,
+  "mean_sharpe": -1.0067612142356022,
+  "median_sharpe": -1.370466997490234,
+  "minimum_sharpe": -1.5765739210743042,
+  "maximum_sharpe": 0.2904630591123628,
+  "sample_std_sharpe": 0.8723219203590941,
+  "test_start": "2025-12-26 00:00:00",
+  "test_end": "2026-12-24 00:00:00",
+  "data_sha256": "1528202da89d5fde8d3482a076bdccb589996002a41425253d951f5e605d571c",
+  "per_run": [
+    {
+      "run": "results/daytrade_sp500_nasdaq100_5y_seed7/metrics.json",
+      "seed": 7,
+      "sharpe": -1.2969977235275842,
+      "total_return_pct": -12.864376096113572,
+      "max_drawdown_pct": -18.269290657656367,
+      "annual_volatility_pct": 10.251290944861289,
+      "turnover": 377.90482865635914
+    },
+    {
+      "run": "results/daytrade_sp500_nasdaq100_5y_seed19/metrics.json",
+      "seed": 19,
+      "sharpe": -1.4439362714528838,
+      "total_return_pct": -15.257646994489049,
+      "max_drawdown_pct": -18.1999521662912,
+      "annual_volatility_pct": 11.082607980817844,
+      "turnover": 377.8777591631389
+    },
+    {
+      "run": "results/daytrade_sp500_nasdaq100_5y_seed31/metrics.json",
+      "seed": 31,
+      "sharpe": 0.2904630591123628,
+      "total_return_pct": 3.0420162185252897,
+      "max_drawdown_pct": -12.159162884307662,
+      "annual_volatility_pct": 13.490618386338287,
+      "turnover": 378.0769901455532
+    },
+    {
+      "run": "results/daytrade_sp500_nasdaq100_5y_seed43/metrics.json",
+      "seed": 43,
+      "sharpe": -1.5765739210743042,
+      "total_return_pct": -18.158526057140577,
+      "max_drawdown_pct": -23.674123701516393,
+      "annual_volatility_pct": 12.278208091800773,
+      "turnover": 377.8442065775877
+    }
+  ]
+}

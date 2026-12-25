@@ -1,0 +1,520 @@
+"""Train and backtest an AMAGO intraday stock-selection agent.
+
+Input is a long-form, regular-session OHLCV CSV. The manager chooses up to K
+stocks at every bar; the environment invests a fixed sleeve equally in those
+names and flattens at each session boundary. Results are daily-aggregated so
+Sharpe uses daily, not five-minute, returns.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+from collections import Counter
+from pathlib import Path
+
+import amago
+import gin
+import numpy as np
+import pandas as pd
+import torch
+from amago import cli_utils
+from amago.envs import AMAGOEnv
+from amago.loading import DiskTrajDataset
+from amago.nets.transformer import VanillaAttention
+
+from stockfish_homonym.backtest import performance_metrics
+from stockfish_homonym.data_intraday import intraday_panels, load_intraday_bars
+from stockfish_homonym.env.hierarchy import AMAGOBinaryExploration, ManagerCycleEnv, equal_weight_action
+from stockfish_homonym.env.intraday_env import IntradayPortfolioEnv, make_static_membership
+from stockfish_homonym.env.day_trade_env import DayTradePortfolioEnv
+from stockfish_homonym.env.manager_agent import EntityManagerAgent
+from stockfish_homonym.env.manager_model import EntitySelectionCritic, EquivariantManagerActor
+from stockfish_homonym.env.entity_encoder import SecuritySetTstepEncoder
+from stockfish_homonym.train.gpu_scheduler import configure_torch_gpu_budget
+
+OBS_KEYS = ["stock_features", "security_ids", "active_mask", "price_valid_mask",
+            "trade_eligible_mask", "global_features"]
+
+
+class ManagerRunner:
+    def __init__(self, model, device, capacity: int, top_k: int):
+        self.model, self.device = model, device
+        self.capacity, self.top_k = int(capacity), int(top_k)
+        self.hidden = None
+        self.last_action = np.zeros(self.capacity, dtype=np.float32)
+        self.last_reward, self.time = 0.0, 0
+
+    def reset(self):
+        self.hidden = self.model.init_hidden_state(1, self.device)
+        self.last_action.fill(0)
+        self.last_reward, self.time = 0.0, 0
+
+    @torch.no_grad()
+    def act(self, obs):
+        data = {key: torch.as_tensor(value, device=self.device).unsqueeze(0).unsqueeze(0)
+                for key, value in obs.items()}
+        rl2 = torch.as_tensor(np.r_[self.last_reward, self.last_action][None, None],
+                              device=self.device, dtype=torch.float32)
+        time_index = torch.tensor([[[self.time]]], device=self.device, dtype=torch.long)
+        state, self.hidden = self.model.get_state_embedding(data, rl2, time_index, self.hidden)
+        dist = self.model.actor(
+            state, straight_from_obs={key: data[key] for key in self.model.pass_obs_keys_to_actor}
+        )
+        probabilities = dist.probs[0, -1, -1]
+        eligible = data["trade_eligible_mask"][0, -1].bool()
+        eligible_indices = torch.nonzero(eligible, as_tuple=False).flatten()
+        action = torch.zeros(self.capacity, device=self.device, dtype=torch.int8)
+        count = min(self.top_k, int(eligible_indices.numel()))
+        if count:
+            chosen = eligible_indices[torch.topk(probabilities[eligible_indices], k=count).indices]
+            action[chosen] = 1
+        self.time += 1
+        return action.cpu().numpy()
+
+    def record(self, action, reward):
+        self.last_action[:] = action
+        self.last_reward = float(reward)
+
+
+def _make_market(prices, bars, membership, token_ids, *, train_end, start, stop,
+                 capacity, episode_bars, fee_bps, seed):
+    session_counts = pd.Series(1, index=bars["close"].index).groupby(
+        bars["close"].index.normalize()
+    ).sum()
+    if float(session_counts.median()) <= 1.0:
+        return DayTradePortfolioEnv(
+            bars["open"], prices, membership, volumes=bars["volume"], train_end=train_end,
+            capacity=capacity, start_index=start, stop_index=stop,
+            episode_steps=min(episode_bars, max(2, stop - start)),
+            fee_bps=fee_bps, security_token_ids=token_ids, seed=seed,
+        )
+    return IntradayPortfolioEnv(
+        prices, bars, membership, train_end=train_end, capacity=capacity,
+        start_index=start, stop_index=stop,
+        episode_steps=min(episode_bars, max(2, stop - start)),
+        fee_bps=fee_bps, security_token_ids=token_ids, seed=seed,
+    )
+
+
+def _daily_metrics(frame: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
+    if frame.empty:
+        raise ValueError("Evaluation produced no intraday portfolio rows")
+    rows = frame.copy()
+    fill_time = pd.to_datetime(rows["fill_timestamp"])
+    rows["session"] = fill_time.dt.normalize()
+    daily = rows.groupby("session", sort=True).agg(
+        daily_return=("daily_return", lambda values: float(np.prod(1.0 + values.to_numpy()) - 1.0)),
+        turnover=("turnover", "sum"),
+        cost=("transaction_cost", "sum"),
+    )
+    daily["equity"] = (1.0 + daily.daily_return).cumprod()
+    daily["drawdown"] = daily.equity / daily.equity.cummax().clip(lower=1.0) - 1.0
+    return performance_metrics(daily), daily
+
+
+def _evaluate_policy(model, device, prices, bars, membership, token_ids, *, start, stop,
+                     train_end, capacity, top_k, exposure, fee_bps, seed):
+    decision_start = max(0, start - 1)
+    market = _make_market(
+        prices, bars, membership, token_ids, train_end=train_end, start=decision_start, stop=stop,
+        capacity=capacity, episode_bars=stop-decision_start, fee_bps=fee_bps, seed=seed,
+    )
+    env = ManagerCycleEnv(market, cycle_days=1, exposure=exposure, daily_gamma=0.99)
+    obs, _ = env.reset(seed=seed, options={"start_index": decision_start})
+    runner = ManagerRunner(model, device, capacity, top_k)
+    runner.reset()
+    records, decisions = [], []
+    done = False
+    while not done:
+        action = runner.act(obs)
+        obs, reward, terminated, truncated, info = env.step(action)
+        runner.record(action, reward)
+        daily_info = info["daily_infos"][0]
+        records.append(daily_info)
+        decisions.append({
+            "decision_timestamp": daily_info["decision_timestamp"],
+            "selected_count": int(action.sum()),
+            "selected_ids": json.dumps(info["selected_security_ids"]),
+            "forced_flatten": bool(daily_info["forced_flatten"]),
+        })
+        done = bool(terminated or truncated)
+    env.close()
+    result = pd.DataFrame(records)
+    metrics, daily = _daily_metrics(result)
+    return result, pd.DataFrame(decisions), metrics, daily
+
+
+def _evaluate_momentum(prices, bars, membership, token_ids, *, start, stop, train_end,
+                       capacity, top_k, exposure, fee_bps, seed):
+    decision_start = max(0, start - 1)
+    market = _make_market(
+        prices, bars, membership, token_ids, train_end=train_end, start=decision_start, stop=stop,
+        capacity=capacity, episode_bars=stop-decision_start, fee_bps=fee_bps, seed=seed,
+    )
+    env = ManagerCycleEnv(market, cycle_days=1, exposure=exposure, daily_gamma=0.99)
+    obs, _ = env.reset(seed=seed, options={"start_index": decision_start})
+    records = []
+    done = False
+    while not done:
+        eligible = obs["trade_eligible_mask"].astype(bool)
+        score = obs["stock_features"][:, 3]
+        choices = np.flatnonzero(eligible)
+        selection = np.zeros(capacity, dtype=bool)
+        if len(choices):
+            chosen = choices[np.argsort(score[choices])[-min(top_k, len(choices)):]]
+            selection[chosen] = True
+        obs, _, terminated, truncated, info = env.step(selection)
+        records.extend(info["daily_infos"])
+        done = bool(terminated or truncated)
+    env.close()
+    result = pd.DataFrame(records)
+    metrics, daily = _daily_metrics(result)
+    return result, metrics, daily
+
+
+def _evaluate_random(prices, bars, membership, token_ids, *, start, stop, train_end,
+                     capacity, top_k, exposure, fee_bps, seed):
+    decision_start = max(0, start - 1)
+    market = _make_market(
+        prices, bars, membership, token_ids, train_end=train_end, start=decision_start, stop=stop,
+        capacity=capacity, episode_bars=stop-decision_start, fee_bps=fee_bps, seed=seed,
+    )
+    rng = np.random.default_rng(seed)
+    env = ManagerCycleEnv(market, cycle_days=1, exposure=exposure, daily_gamma=0.99)
+    obs, _ = env.reset(seed=seed, options={"start_index": decision_start})
+    records = []
+    done = False
+    while not done:
+        eligible = np.flatnonzero(obs["trade_eligible_mask"].astype(bool))
+        selection = np.zeros(capacity, dtype=bool)
+        count = min(top_k, len(eligible))
+        if count:
+            selection[rng.choice(eligible, size=count, replace=False)] = True
+        obs, _, terminated, truncated, info = env.step(selection)
+        records.extend(info["daily_infos"])
+        done = bool(terminated or truncated)
+    env.close()
+    result = pd.DataFrame(records)
+    metrics, daily = _daily_metrics(result)
+    return result, metrics, daily
+
+
+def _bootstrap_sharpe(daily_returns: pd.Series, *, block_days: int = 5,
+                      replicates: int = 2000, seed: int = 7) -> dict[str, float]:
+    values = daily_returns.to_numpy(dtype=np.float64)
+    if len(values) < block_days * 4:
+        return {"replicates": 0, "block_days": block_days, "ci_2_5": float("nan"), "ci_97_5": float("nan")}
+    rng = np.random.default_rng(seed)
+    n_blocks = int(np.ceil(len(values) / block_days))
+    starts = np.arange(max(1, len(values) - block_days + 1))
+    sharpes = []
+    for _ in range(replicates):
+        selected = rng.choice(starts, size=n_blocks, replace=True)
+        sample = np.concatenate([values[i:i + block_days] for i in selected])[:len(values)]
+        sd = float(np.std(sample, ddof=1))
+        sharpes.append(float(np.mean(sample) / sd * np.sqrt(252.0)) if sd > 0 else 0.0)
+    low, high = np.quantile(sharpes, [0.025, 0.975])
+    return {"replicates": replicates, "block_days": block_days,
+            "ci_2_5": float(low), "ci_97_5": float(high)}
+
+
+def _rolling_sharpe_summary(daily_returns: pd.Series, *, window: int = 63) -> dict[str, float]:
+    values = daily_returns.astype(float).rolling(window).apply(
+        lambda sample: float(np.mean(sample) / np.std(sample, ddof=1) * np.sqrt(252.0))
+        if np.std(sample, ddof=1) > 0 else 0.0,
+        raw=True,
+    ).dropna()
+    if values.empty:
+        return {"window_sessions": window, "windows": 0, "fraction_at_or_above_target": float("nan"),
+                "minimum": float("nan"), "median": float("nan")}
+    return {
+        "window_sessions": window,
+        "windows": int(len(values)),
+        "fraction_at_or_above_target": float((values >= 1.5).mean()),
+        "minimum": float(values.min()),
+        "median": float(values.median()),
+    }
+
+
+def train(args):
+    output = Path(args.output)
+    if output.exists() and any(output.iterdir()):
+        raise FileExistsError(f"Refusing to overwrite non-empty output directory: {output}")
+    output.mkdir(parents=True, exist_ok=True)
+    configure_torch_gpu_budget()
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+
+    frame, source_manifest = load_intraday_bars(args.bars, regular_hours_only=True)
+    symbols = sorted(set(frame.symbol) - {args.benchmark.upper()})
+    if not symbols:
+        raise ValueError("Input bars must contain stocks as well as the benchmark")
+    capacity = max(768, len(symbols)) if args.capacity <= 0 else args.capacity
+    if len(symbols) > capacity:
+        raise ValueError(f"Input contains {len(symbols)} stocks but --capacity is {capacity}")
+    if args.benchmark.upper() not in set(frame.symbol):
+        raise ValueError(f"Input bars must include benchmark {args.benchmark.upper()}")
+    timestamps, panels = intraday_panels(frame, symbols, benchmark=args.benchmark)
+    prices = panels["close"]
+    membership = make_static_membership(symbols, timestamps[0])
+    token_ids = {symbol: index + 2 for index, symbol in enumerate(symbols)}
+
+    session_dates = pd.DatetimeIndex(timestamps.normalize().unique()).sort_values()
+    minimum = int(args.min_history_sessions)
+    if len(session_dates) < minimum and not args.allow_short_history:
+        raise ValueError(
+            f"Only {len(session_dates)} sessions are present; the default research gate is "
+            f"{minimum}. Intraday Yahoo history is a recent-window convenience, not a "
+            "multi-year validation set. Supply a longer OHLCV file or pass --allow-short-history "
+            "for a smoke run."
+        )
+    train_days = max(1, int(len(session_dates) * 0.60))
+    val_days = max(1, int(len(session_dates) * 0.20))
+    train_end_day = session_dates[min(train_days, len(session_dates)-1)]
+    val_end_day = session_dates[min(train_days + val_days, len(session_dates)-1)]
+    train_end = int(timestamps.searchsorted(train_end_day))
+    val_end = int(timestamps.searchsorted(val_end_day))
+    n = len(timestamps)
+    if train_end < 100 or val_end <= train_end or n - val_end < 100:
+        raise ValueError("Chronological split is too short for train/validation/test")
+    membership_end = int(len(symbols) + 2)
+
+    gin.clear_config()
+    config = {}
+    tstep = cli_utils.switch_tstep_encoder(
+        config, "security_set", n_security_ids=membership_end, n_numeric=12, n_global=10,
+        d_model=64, n_heads=4, n_layers=1, extra_emb_dim=16, dropout=0.0,
+        d_ff=128, cross_attention=False,
+    )
+    traj = cli_utils.switch_traj_encoder(config, "transformer", memory_size=128, layers=2, pos_emb="rope")
+    config[f"{traj.__module__}.{traj.__name__}.attention_type"] = VanillaAttention
+    for cls, params in (
+        (EquivariantManagerActor, dict(n_security_ids=membership_end, n_numeric=12, n_global=10,
+                                       d_model=64, n_heads=4, n_layers=1, d_ff=128,
+                                       target_cardinality=float(args.top_k),
+                                       cardinality_calibration=True)),
+        (EntitySelectionCritic, dict(n_security_ids=membership_end, n_numeric=12, n_global=10,
+                                     d_model=64, n_heads=4, n_layers=1, d_ff=128,
+                                     d_hidden=128, output_bins=128,
+                                     min_return=-500.0, max_return=500.0)),
+    ):
+        for name, value in params.items():
+            config[f"{cls.__module__}.{cls.__name__}.{name}"] = value
+    agent = cli_utils.switch_agent(
+        config, "entity_manager", actor_type=EquivariantManagerActor,
+        critic_type=EntitySelectionCritic, pass_obs_keys_to_actor=OBS_KEYS,
+        online_coeff=0.0, offline_coeff=1.0, use_multigamma=False, gamma=0.99,
+        num_critics=2, num_critics_td=1,
+        num_actions_for_value_in_actor_loss=2,
+        num_actions_for_value_in_critic_loss=2, reward_multiplier=1.0,
+    )
+    exploration = cli_utils.switch_exploration(
+        config, "stockfish_binary", seed=args.seed, eps_start=0.5, eps_end=0.05,
+        steps_anneal=max(1, args.epochs * args.steps_per_epoch),
+    )
+    cli_utils.use_config(config)
+
+    train_factories = [lambda seed=args.seed+i: AMAGOEnv(ManagerCycleEnv(
+        _make_market(prices, panels, membership, token_ids, train_end=train_end,
+                     start=0, stop=train_end-1, capacity=capacity,
+                     episode_bars=args.episode_bars, fee_bps=args.fee_bps, seed=seed),
+        cycle_days=1, exposure=args.exposure, daily_gamma=0.99), env_name="IntradayTrain")
+        for i in range(args.actors)]
+    val_factories = [lambda seed=args.seed+10_000+i: AMAGOEnv(ManagerCycleEnv(
+        _make_market(prices, panels, membership, token_ids, train_end=train_end,
+                     start=max(0, train_end-1), stop=val_end-1, capacity=capacity,
+                     episode_bars=min(args.episode_bars, val_end-train_end),
+                     fee_bps=args.fee_bps, seed=seed),
+        cycle_days=1, exposure=args.exposure, daily_gamma=0.99), env_name="IntradayValidation")
+        for i in range(args.actors)]
+    experiment = amago.Experiment(
+        run_name="intraday_manager", ckpt_base_dir=str(output),
+        max_seq_len=min(128, args.episode_bars), traj_save_len=args.episode_bars,
+        dataset=DiskTrajDataset(str(output), "intraday_manager", dset_max_size=1000, dset_min_size=0),
+        tstep_encoder_type=tstep, traj_encoder_type=traj, agent_type=agent,
+        make_train_env=train_factories, make_val_env=val_factories,
+        parallel_actors=args.actors, env_mode="sync", exploration_wrapper_type=exploration,
+        sample_actions_train=True, sample_actions_val=False, log_to_wandb=False,
+        epochs=args.epochs, train_timesteps_per_epoch=args.steps_per_epoch,
+        train_batches_per_epoch=args.batches_per_epoch, batch_size=2, dloader_workers=0,
+        val_interval=max(1, args.epochs // 5), ckpt_interval=max(1, args.epochs // 5),
+        log_interval=100, val_timesteps_per_epoch=min(args.episode_bars, val_end-train_end),
+        mixed_precision="no", verbose=False,
+    )
+    experiment.start()
+    if args.eval_checkpoint:
+        checkpoint = Path(args.eval_checkpoint)
+        if not checkpoint.is_file():
+            raise FileNotFoundError(f"Evaluation checkpoint does not exist: {checkpoint}")
+        experiment.policy.load_state_dict(
+            torch.load(checkpoint, map_location=experiment.DEVICE, weights_only=True)
+        )
+    else:
+        experiment.learn()
+    model = experiment.accelerator.unwrap_model(experiment.policy)
+    model.eval()
+
+    # Select a saved policy using the contiguous validation block only. The
+    # test block is evaluated once after this decision and never ranks weights.
+    weight_dir = output / "intraday_manager" / "ckpts" / "policy_weights"
+    if args.eval_checkpoint:
+        checkpoint_paths = [Path(args.eval_checkpoint)]
+    else:
+        checkpoint_paths = sorted(
+            weight_dir.glob("policy_epoch_*.pt"),
+            key=lambda path: int(path.stem.rsplit("_", 1)[1]),
+        )
+        latest_path = output / "intraday_manager" / "ckpts" / "latest" / "policy.pt"
+        if latest_path.exists():
+            checkpoint_paths.append(latest_path)
+    if not checkpoint_paths:
+        checkpoint_paths = [None]
+    validation_scores = []
+    selected_path = None
+    for candidate in checkpoint_paths:
+        if candidate is not None:
+            state = torch.load(candidate, map_location=experiment.DEVICE, weights_only=True)
+            model.load_state_dict(state)
+            model.eval()
+        _, _, candidate_metrics, _ = _evaluate_policy(
+            model, experiment.DEVICE, prices, panels, membership, token_ids,
+            start=train_end, stop=val_end-1, train_end=train_end, capacity=capacity,
+            top_k=args.top_k, exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+20_000,
+        )
+        validation_scores.append({
+            "checkpoint": str(candidate) if candidate is not None else "final_in_memory_policy",
+            "validation_sharpe": candidate_metrics["sharpe"],
+            "validation_total_return_pct": candidate_metrics["total_return_pct"],
+            "validation_max_drawdown_pct": candidate_metrics["max_drawdown_pct"],
+        })
+    best_row = max(validation_scores, key=lambda row: (
+        row["validation_sharpe"], row["validation_max_drawdown_pct"],
+        row["validation_total_return_pct"],
+    ))
+    selected_path = None if best_row["checkpoint"] == "final_in_memory_policy" else Path(best_row["checkpoint"])
+    if selected_path is not None:
+        model.load_state_dict(torch.load(selected_path, map_location=experiment.DEVICE, weights_only=True))
+        model.eval()
+    pd.DataFrame(validation_scores).to_csv(output / "validation_checkpoint_scores.csv", index=False)
+
+    test_raw, selections, policy_metrics, policy_daily = _evaluate_policy(
+        model, experiment.DEVICE, prices, panels, membership, token_ids,
+        start=val_end, stop=n-1, train_end=train_end, capacity=capacity,
+        top_k=args.top_k, exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+30_000,
+    )
+    momentum_raw, momentum_metrics, momentum_daily = _evaluate_momentum(
+        prices, panels, membership, token_ids, start=val_end, stop=n-1,
+        train_end=train_end, capacity=capacity, top_k=args.top_k,
+        exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+40_000,
+    )
+    equal_raw, equal_metrics, equal_daily = _evaluate_momentum(
+        prices, panels, membership, token_ids, start=val_end, stop=n-1,
+        train_end=train_end, capacity=capacity, top_k=len(symbols),
+        exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+50_000,
+    )
+    random_raw, random_metrics, random_daily = _evaluate_random(
+        prices, panels, membership, token_ids, start=val_end, stop=n-1,
+        train_end=train_end, capacity=capacity, top_k=args.top_k,
+        exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+60_000,
+    )
+    fee_sensitivity = {str(args.fee_bps): policy_metrics}
+    for fee in sorted({5.0, 10.0, 25.0} - {float(args.fee_bps)}):
+        _, _, fee_metrics_for_run, _ = _evaluate_policy(
+            model, experiment.DEVICE, prices, panels, membership, token_ids,
+            start=val_end, stop=n-1, train_end=train_end, capacity=capacity,
+            top_k=args.top_k, exposure=args.exposure, fee_bps=fee, seed=args.seed+30_000,
+        )
+        fee_sensitivity[str(fee)] = fee_metrics_for_run
+    test_raw.to_csv(output / "test_intraday_actions.csv.gz", index=False, compression="gzip")
+    selections.to_csv(output / "test_manager_selections.csv", index=False)
+    policy_daily.to_csv(output / "test_daily_policy.csv")
+    momentum_daily.to_csv(output / "test_daily_momentum.csv")
+    equal_daily.to_csv(output / "test_daily_equal_weight.csv")
+    random_daily.to_csv(output / "test_daily_random_topk.csv")
+    frequencies = Counter()
+    for serialized in selections.selected_ids:
+        frequencies.update(json.loads(serialized))
+    pd.DataFrame([{"symbol": symbol, "selected_bars": count,
+                   "selection_frequency": count / max(1, len(selections))}
+                  for symbol, count in frequencies.most_common()]).to_csv(
+                      output / "test_selection_frequency.csv", index=False)
+    metrics = {
+        "protocol": (
+            "daily close signal; enter next session at open; exit at that session close; no overnight equity; chronological 60/20/20"
+            if source_manifest.get("fetch_manifest", {}).get("interval") == "1d" else
+            "completed intraday-bar signal; prior holdings close-to-next-open; rebalance at next open; mark to next close; session-flat; chronological 60/20/20"
+        ),
+        "policy": policy_metrics,
+        "selected_validation_checkpoint": str(selected_path) if selected_path is not None else "final_in_memory_policy",
+        "evaluation_checkpoint": str(args.eval_checkpoint) if args.eval_checkpoint else None,
+        "selected_validation_metrics": best_row,
+        "momentum_topk": momentum_metrics,
+        "momentum_signal": (
+            "60-session close momentum" if source_manifest.get("fetch_manifest", {}).get("interval") == "1d"
+            else "78-bar intraday momentum"
+        ),
+        "equal_weight_75pct": equal_metrics,
+        "random_topk": random_metrics,
+        "fee_sensitivity": fee_sensitivity,
+        "policy_sharpe_block_bootstrap_5session": _bootstrap_sharpe(policy_daily.daily_return),
+        "momentum_sharpe_block_bootstrap_5session": _bootstrap_sharpe(momentum_daily.daily_return),
+        "policy_63session_rolling_sharpe": _rolling_sharpe_summary(policy_daily.daily_return),
+        "forced_flatten_bars": int(test_raw.forced_flatten.astype(bool).sum()),
+        "unfilled_forced_flatten_orders": int(sum(
+            len(json.loads(row)) for row in test_raw.loc[
+                test_raw.forced_flatten.astype(bool), "missing_price_liquidations_json"
+            ]
+        )),
+        "symbols": symbols,
+        "symbol_count": len(symbols), "capacity": capacity,
+        "sessions": len(session_dates), "train_end": str(train_end_day),
+        "validation_end": str(val_end_day), "test_start": str(session_dates[min(train_days+val_days, len(session_dates)-1)]),
+        "test_end": str(session_dates[-1]), "epochs": int(args.epochs),
+        "optimizer_updates": (None if args.eval_checkpoint else int(experiment.grad_update_counter)),
+        "selected_top_k": args.top_k,
+        "exposure": args.exposure, "all_in_turnover_cost_bps": args.fee_bps,
+        "seed": args.seed, "selection_decoder": "top-k projection of learned Bernoulli probabilities",
+        "data_manifest": source_manifest,
+    }
+    (output / "metrics.json").write_text(json.dumps(metrics, indent=2, default=str) + "\n")
+    (output / "run_config.json").write_text(json.dumps(vars(args), indent=2, default=str) + "\n")
+    torch.save(model.state_dict(), output / "policy.pt")
+    if hasattr(experiment.accelerator, "end_training"):
+        experiment.accelerator.end_training()
+    print(json.dumps(metrics, indent=2, default=str))
+    return metrics
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bars", required=True, help="Long-form OHLCV CSV")
+    parser.add_argument("--output", default="results/intraday_manager")
+    parser.add_argument("--benchmark", default="SPY")
+    parser.add_argument("--capacity", type=int, default=0,
+                        help="Fixed set capacity; default auto-sizes to the universe with a 768-slot floor")
+    parser.add_argument("--top-k", type=int, default=8)
+    parser.add_argument("--exposure", type=float, default=0.75)
+    parser.add_argument("--fee-bps", type=float, default=5.0,
+                        help="All-in proportional cost per dollar of one-way traded notional")
+    parser.add_argument("--min-history-sessions", type=int, default=750)
+    parser.add_argument("--allow-short-history", action="store_true")
+    parser.add_argument("--eval-checkpoint",
+                        help="Evaluate an existing policy checkpoint without optimizer updates")
+    parser.add_argument("--epochs", type=int, default=50)
+    parser.add_argument("--actors", type=int, default=2)
+    parser.add_argument("--steps-per-epoch", type=int, default=256)
+    parser.add_argument("--batches-per-epoch", type=int, default=16)
+    parser.add_argument("--episode-bars", type=int, default=780)
+    parser.add_argument("--seed", type=int, default=19)
+    args = parser.parse_args()
+    if args.capacity < 0 or args.top_k < 1 or args.actors < 1:
+        parser.error("capacity must be non-negative, and top-k and actors must be positive")
+    if not 0 <= args.exposure <= 1 or args.fee_bps < 0:
+        parser.error("exposure must be in [0,1] and fee-bps must be non-negative")
+    train(args)
+
+
+if __name__ == "__main__":
+    main()

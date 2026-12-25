@@ -1,0 +1,66 @@
+{
+  "protocol": "exact IntradayPortfolioEnv fills and portfolio carry; chronological 60/20/20",
+  "rule": {
+    "factor": "vol_adjusted_78bar",
+    "side": "long",
+    "top_k": 8,
+    "exposure": 0.75,
+    "spy_sma_bars": 78,
+    "fill_hour": null,
+    "min_score": 1.9,
+    "fee_bps_per_side": 1.0
+  },
+  "splits": {
+    "train": {
+      "total_return_pct": -14.474530833585764,
+      "cagr_pct": -12.269684366389965,
+      "annual_volatility_pct": 9.812152301245867,
+      "sharpe": -1.2847597125080066,
+      "max_drawdown_pct": -15.818344486644985,
+      "annual_turnover": 328.17542967701706,
+      "observations": 301.0
+    },
+    "validation": {
+      "total_return_pct": 17.619303467525892,
+      "cagr_pct": 50.52411417888325,
+      "annual_volatility_pct": 14.495235607128812,
+      "sharpe": 2.894745177055893,
+      "max_drawdown_pct": -4.694284374332902,
+      "annual_turnover": 350.3994566668392,
+      "observations": 100.0
+    },
+    "test": {
+      "total_return_pct": 4.86507545833641,
+      "cagr_pct": 12.583579142890212,
+      "annual_volatility_pct": 9.435425989893217,
+      "sharpe": 1.3029203916563377,
+      "max_drawdown_pct": -3.919618509395195,
+      "annual_turnover": 278.9077752588256,
+      "observations": 101.0
+    }
+  },
+  "data_manifest": {
+    "source_file": "/home/tanuj/stockfish-homonym/data/intraday_sp500_60m_2y.csv",
+    "created_utc": "2026-12-24T18:35:06.947179+00:00",
+    "timezone": "America/New_York",
+    "regular_hours_only": true,
+    "start": "2024-12-24 10:30:00",
+    "end": "2026-12-24 10:30:00",
+    "symbols": 504,
+    "rows": 1728370,
+    "sha256": "78820594a2848c3442dd9cb45ec38ce26dd2198be1255c4315f9c081e10e0bd4",
+    "fetch_manifest": {
+      "provider": "Yahoo Finance via yfinance",
+      "price_adjustment": "auto-adjusted OHLCV",
+      "interval": "60m",
+      "period_requested": "2y",
+      "symbols_requested": 504,
+      "symbols_returned": 504,
+      "rows": 1728370,
+      "start": "2024-12-24 10:30:00",
+      "end": "2026-12-24 10:30:00",
+      "universe": "sp500",
+      "limitations": "Yahoo hourly history is limited to about two years; current roster and vendor bars are not exchange-grade"
+    }
+  }
+}

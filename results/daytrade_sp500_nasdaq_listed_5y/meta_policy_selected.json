@@ -1,0 +1,44 @@
+{
+  "policy_candidates": [
+    "raw",
+    "clip1",
+    "clip5",
+    "residual"
+  ],
+  "selector": "choose the policy with best trailing Sharpe through the prior session; hold cash when best trailing Sharpe <= threshold",
+  "selected_on_validation": {
+    "window": 126,
+    "threshold": -0.5,
+    "validation_sharpe": 0.007907930103358935
+  },
+  "metrics": {
+    "train": {
+      "total_return_pct": -11.073185110502948,
+      "cagr_pct": -3.8563634377823397,
+      "annual_volatility_pct": 43.64035944449902,
+      "sharpe": 0.12044381092960635,
+      "max_drawdown_pct": -46.25716585563953,
+      "annual_turnover": 220.2394796416246,
+      "observations": 752.0
+    },
+    "validation": {
+      "total_return_pct": -3.169479249219065,
+      "cagr_pct": -3.181903599584912,
+      "annual_volatility_pct": 26.45131440672255,
+      "sharpe": 0.007907930103358935,
+      "max_drawdown_pct": -26.22501825240854,
+      "annual_turnover": 227.4272249609693,
+      "observations": 251.0
+    },
+    "test": {
+      "total_return_pct": 136.72101997104485,
+      "cagr_pct": 137.53510733487127,
+      "annual_volatility_pct": 52.6389343566718,
+      "sharpe": 1.9060797516596102,
+      "max_drawdown_pct": -29.396327711956772,
+      "annual_turnover": 246.50209381225278,
+      "observations": 251.0
+    }
+  },
+  "test_active_fraction": 1.0
+}

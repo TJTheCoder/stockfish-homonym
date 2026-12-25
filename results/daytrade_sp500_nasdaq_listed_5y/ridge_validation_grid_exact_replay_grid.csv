@@ -1,0 +1,2 @@
+target_mode,ridge_alpha,target_clip_quantile,side,top_k,spy_sma_sessions,exposure,fee_bps_per_side,min_price,min_dollar_adv,adv_sessions,validation_sharpe,validation_return_pct,validation_max_drawdown_pct
+residual,0.1,0.01,long,4,50,0.75,1.0,1.0,1000000.0,20,1.7976458369082204,47.18800425846445,-10.866279360727503

@@ -1,0 +1,239 @@
+[
+  {
+    "selection_window_sessions": 63,
+    "start_date": "2022-03-29",
+    "end_date": "2026-12-24",
+    "candidate_count": 288,
+    "full_walkforward": {
+      "observations": 1191,
+      "total_return_pct": 31.079201670631406,
+      "sharpe": 0.367851900247314,
+      "annual_volatility_pct": 22.344833279495933,
+      "max_drawdown_pct": -40.05162497584038
+    },
+    "heldout_final_20pct": {
+      "observations": 251,
+      "total_return_pct": -30.621031501191354,
+      "sharpe": -1.267158209498641,
+      "annual_volatility_pct": 26.239380925350915,
+      "max_drawdown_pct": -38.93222362377475
+    },
+    "unique_candidates_selected": 123,
+    "top_selected_rules": [
+      {
+        "factor": "mom120",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 0,
+        "selection_fraction": 0.054575986565911
+      },
+      {
+        "factor": "r1",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 200,
+        "selection_fraction": 0.04869857262804366
+      },
+      {
+        "factor": "gap1",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 0,
+        "selection_fraction": 0.041981528127623846
+      },
+      {
+        "factor": "mom120",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 50,
+        "selection_fraction": 0.031066330814441646
+      },
+      {
+        "factor": "mom20_intraday",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 50,
+        "selection_fraction": 0.028547439126784216
+      },
+      {
+        "factor": "gap1",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 200,
+        "selection_fraction": 0.027707808564231738
+      },
+      {
+        "factor": "r1",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 50,
+        "selection_fraction": 0.02518891687657431
+      },
+      {
+        "factor": "mom5",
+        "side": "reverse",
+        "top_k": 16,
+        "spy_sma": 0,
+        "selection_fraction": 0.0218303946263644
+      }
+    ]
+  },
+  {
+    "selection_window_sessions": 126,
+    "start_date": "2022-06-29",
+    "end_date": "2026-12-24",
+    "candidate_count": 288,
+    "full_walkforward": {
+      "observations": 1128,
+      "total_return_pct": -22.86116670851267,
+      "sharpe": -0.1391929728897947,
+      "annual_volatility_pct": 22.864092223394998,
+      "max_drawdown_pct": -42.688695498860874
+    },
+    "heldout_final_20pct": {
+      "observations": 251,
+      "total_return_pct": 0.777189006667367,
+      "sharpe": 0.15749521093450464,
+      "annual_volatility_pct": 25.443794509535213,
+      "max_drawdown_pct": -18.676785775282813
+    },
+    "unique_candidates_selected": 80,
+    "top_selected_rules": [
+      {
+        "factor": "gap1",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 0,
+        "selection_fraction": 0.09219858156028368
+      },
+      {
+        "factor": "gap1",
+        "side": "long",
+        "top_k": 8,
+        "spy_sma": 50,
+        "selection_fraction": 0.07801418439716312
+      },
+      {
+        "factor": "mom20_intraday",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 50,
+        "selection_fraction": 0.05053191489361702
+      },
+      {
+        "factor": "r1",
+        "side": "reverse",
+        "top_k": 4,
+        "spy_sma": 200,
+        "selection_fraction": 0.047872340425531915
+      },
+      {
+        "factor": "gap_rev_intraday",
+        "side": "long",
+        "top_k": 8,
+        "spy_sma": 0,
+        "selection_fraction": 0.041666666666666664
+      },
+      {
+        "factor": "gap_rev_intraday",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 50,
+        "selection_fraction": 0.038120567375886524
+      },
+      {
+        "factor": "mom120",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 0,
+        "selection_fraction": 0.031914893617021274
+      },
+      {
+        "factor": "mom5",
+        "side": "reverse",
+        "top_k": 4,
+        "spy_sma": 50,
+        "selection_fraction": 0.03102836879432624
+      }
+    ]
+  },
+  {
+    "selection_window_sessions": 252,
+    "start_date": "2022-12-28",
+    "end_date": "2026-12-24",
+    "candidate_count": 288,
+    "full_walkforward": {
+      "observations": 1002,
+      "total_return_pct": -7.7776895671932795,
+      "sharpe": 0.03424105535062983,
+      "annual_volatility_pct": 23.9101411378667,
+      "max_drawdown_pct": -49.829725417807644
+    },
+    "heldout_final_20pct": {
+      "observations": 251,
+      "total_return_pct": -20.622349887322457,
+      "sharpe": -0.6409550318383883,
+      "annual_volatility_pct": 29.415609930943937,
+      "max_drawdown_pct": -35.700937194050866
+    },
+    "unique_candidates_selected": 47,
+    "top_selected_rules": [
+      {
+        "factor": "gap1",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 0,
+        "selection_fraction": 0.2465069860279441
+      },
+      {
+        "factor": "mom5",
+        "side": "reverse",
+        "top_k": 16,
+        "spy_sma": 50,
+        "selection_fraction": 0.1157684630738523
+      },
+      {
+        "factor": "mom20_60",
+        "side": "reverse",
+        "top_k": 4,
+        "spy_sma": 0,
+        "selection_fraction": 0.0718562874251497
+      },
+      {
+        "factor": "mom20_intraday",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 50,
+        "selection_fraction": 0.05688622754491018
+      },
+      {
+        "factor": "gap1",
+        "side": "reverse",
+        "top_k": 8,
+        "spy_sma": 0,
+        "selection_fraction": 0.05389221556886228
+      },
+      {
+        "factor": "mom60_intraday",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 50,
+        "selection_fraction": 0.05189620758483034
+      },
+      {
+        "factor": "mom120",
+        "side": "reverse",
+        "top_k": 4,
+        "spy_sma": 200,
+        "selection_fraction": 0.04890219560878244
+      },
+      {
+        "factor": "gap_rev_intraday",
+        "side": "long",
+        "top_k": 4,
+        "spy_sma": 50,
+        "selection_fraction": 0.03592814371257485
+      }
+    ]
+  }
+]

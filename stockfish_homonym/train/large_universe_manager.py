@@ -27,6 +27,7 @@ from stockfish_homonym.env.manager_agent import EntityManagerAgent
 from stockfish_homonym.env.manager_model import EntitySelectionCritic, EquivariantManagerActor
 from stockfish_homonym.env.entity_encoder import SecuritySetTstepEncoder
 from stockfish_homonym.train.quant_factor_research import portfolio_frame
+from stockfish_homonym.train.gpu_scheduler import configure_torch_gpu_budget
 
 OBS_KEYS = ["stock_features", "security_ids", "active_mask", "price_valid_mask",
             "trade_eligible_mask", "global_features"]
@@ -122,6 +123,7 @@ def eval_manager(model, device, prices, membership, token_ids, train_end, start,
 
 
 def train(args):
+    configure_torch_gpu_budget()
     out = Path(args.output)
     if out.exists() and any(out.iterdir()):
         raise FileExistsError(f"Refusing to overwrite {out}")

@@ -5,11 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "stockfish-homonym"
 version = "0.3.0"
-description = "AMAGO sequence reinforcement learning and chronological backtesting for daily stock portfolios"
+description = "Vendored AMAGO reinforcement learning and chronological daily and intraday stock backtesting"
 requires-python = ">=3.10"
 dependencies = [
   "gymnasium>=0.26,<=0.29.1",
   "torch>=2.5,<3",
+  "setuptools>=61",
   "gin-config",
   "wandb",
   "einops",
@@ -30,6 +31,18 @@ stockfish-run = "stockfish_homonym.train.exposure_comparison:main"
 stockfish-sp100 = "stockfish_homonym.train.sp100_experiment:main"
 stockfish-factor-research = "stockfish_homonym.train.quant_factor_research:main"
 stockfish-large-manager = "stockfish_homonym.train.large_universe_manager:main"
+stockfish-intraday-fetch = "stockfish_homonym.train.fetch_intraday:main"
+stockfish-intraday-manager = "stockfish_homonym.train.intraday_manager:main"
+stockfish-intraday-report = "stockfish_homonym.train.intraday_report:main"
+stockfish-daytrade-factors = "stockfish_homonym.train.day_trade_factors:main"
+stockfish-daytrade-ridge = "stockfish_homonym.train.day_trade_ridge:main"
+stockfish-daytrade-ridge-sweep = "stockfish_homonym.train.day_trade_ridge_sweep:main"
+stockfish-daytrade-mlp = "stockfish_homonym.train.day_trade_mlp:main"
+stockfish-daytrade-walkforward = "stockfish_homonym.train.day_trade_walkforward:main"
+stockfish-daytrade-long-short = "stockfish_homonym.train.day_trade_long_short:main"
+stockfish-daytrade-factor-walkforward = "stockfish_homonym.train.day_trade_factor_walkforward:main"
+stockfish-intraday-rule = "stockfish_homonym.train.intraday_rule:main"
+stockfish-gpu-queue = "stockfish_homonym.train.gpu_scheduler:main"
 
 [tool.setuptools.package-data]
 stockfish_homonym = ["configs/*.yaml"]

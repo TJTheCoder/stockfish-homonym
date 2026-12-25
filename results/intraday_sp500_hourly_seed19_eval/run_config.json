@@ -1,0 +1,18 @@
+{
+  "bars": "data/intraday_sp500_60m_2y.csv",
+  "output": "results/intraday_sp500_hourly_seed19_eval",
+  "benchmark": "SPY",
+  "capacity": 0,
+  "top_k": 8,
+  "exposure": 0.75,
+  "fee_bps": 5.0,
+  "min_history_sessions": 400,
+  "allow_short_history": false,
+  "eval_checkpoint": "results/intraday_sp500_hourly_seed19_run2/intraday_manager/ckpts/policy_weights/policy_epoch_6.pt",
+  "epochs": 30,
+  "actors": 1,
+  "steps_per_epoch": 128,
+  "batches_per_epoch": 8,
+  "episode_bars": 780,
+  "seed": 19
+}

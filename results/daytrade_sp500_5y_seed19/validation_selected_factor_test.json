@@ -1,0 +1,66 @@
+{
+  "selection_protocol": "best validation Sharpe from the saved validation-only factor sweep; one fixed rule evaluated on test",
+  "selected_validation_factor": {
+    "factor": "momentum20_plus_intraday",
+    "side": "long",
+    "gate_sma_sessions": 50,
+    "top_k": 8,
+    "exposure": 0.75,
+    "fee_bps_per_side": 1.0,
+    "validation_sharpe": 1.5969941598975634
+  },
+  "test": {
+    "total_return_pct": -6.001806654064012,
+    "cagr_pct": -6.0249830107307005,
+    "annual_volatility_pct": 20.4464238093554,
+    "sharpe": -0.20248207636184348,
+    "max_drawdown_pct": -20.549398910039773,
+    "annual_turnover": 245.45724713797563,
+    "observations": 251.0,
+    "factor": "momentum20_plus_intraday",
+    "side": "long",
+    "gate_sma_sessions": 50,
+    "top_k": 8,
+    "exposure": 0.75,
+    "fee_bps_per_side": 1.0,
+    "start": "2025-12-26 00:00:00",
+    "end": "2026-12-24 00:00:00"
+  },
+  "test_sharpe_block_bootstrap_5session": {
+    "replicates": 2000,
+    "block_days": 5,
+    "ci_2_5": -1.8907871236631353,
+    "ci_97_5": 1.5396343609970828
+  },
+  "test_63session_rolling_sharpe": {
+    "window_sessions": 63,
+    "windows": 189,
+    "fraction_at_or_above_target": 0.2275132275132275,
+    "minimum": -3.050313515393598,
+    "median": -0.6071289762899161
+  },
+  "data_manifest": {
+    "source_file": "/home/tanuj/stockfish-homonym/data/intraday_sp500_daytrade_5y.csv",
+    "created_utc": "2026-12-24T18:10:50.563734+00:00",
+    "timezone": "America/New_York",
+    "regular_hours_only": false,
+    "start": "2021-12-27 00:00:00",
+    "end": "2026-12-24 00:00:00",
+    "symbols": 504,
+    "rows": 624555,
+    "sha256": "00e672f3785aea3a28bfb5c453423bc9173dc28704039baecf8048ab2d47b16c",
+    "fetch_manifest": {
+      "provider": "Yahoo Finance via yfinance",
+      "price_adjustment": "auto-adjusted OHLCV",
+      "interval": "1d",
+      "period_requested": "5y",
+      "symbols_requested": 504,
+      "symbols_returned": 504,
+      "rows": 624555,
+      "start": "2021-12-27 00:00:00",
+      "end": "2026-12-24 00:00:00",
+      "universe": "sp500",
+      "limitations": "daily OHLC bars simulate one session open-to-close trade; current roster and vendor bars are not exchange-grade"
+    }
+  }
+}

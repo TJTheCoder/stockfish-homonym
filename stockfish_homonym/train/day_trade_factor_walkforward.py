@@ -1,0 +1,293 @@
+"""Nested walk-forward study of causal daily factors for flat-by-close trading."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from stockfish_homonym.backtest import performance_metrics
+from stockfish_homonym.data_intraday import intraday_panels, load_intraday_bars
+from stockfish_homonym.train.day_trade_long_short import _daily_stats, _returns_for_rule
+from stockfish_homonym.train.intraday_manager import _bootstrap_sharpe, _rolling_sharpe_summary
+
+
+def _make_signals(opens: pd.DataFrame, closes: pd.DataFrame, highs: pd.DataFrame,
+                  lows: pd.DataFrame, volumes: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    previous_close = closes.shift(1)
+    overnight_gap = opens / previous_close - 1.0
+    intraday_return = closes / opens - 1.0
+    close_return = closes / previous_close - 1.0
+    dollar_volume = closes * volumes
+    adv20 = dollar_volume.rolling(20, min_periods=20).mean()
+    range_pct = (highs - lows) / closes
+    return {
+        "overnight_gap_1": overnight_gap,
+        "intraday_return_1": intraday_return,
+        "close_return_1": close_return,
+        "overnight_gap_mean_5": overnight_gap.rolling(5, min_periods=5).mean(),
+        "intraday_return_mean_5": intraday_return.rolling(5, min_periods=5).mean(),
+        "close_momentum_5": closes / closes.shift(5) - 1.0,
+        "close_momentum_20": closes / closes.shift(20) - 1.0,
+        "close_momentum_60": closes / closes.shift(60) - 1.0,
+        "range_mean_20": range_pct.rolling(20, min_periods=20).mean(),
+        "volume_surge_20": np.log1p(dollar_volume.clip(lower=0)) - np.log1p(adv20.clip(lower=0)),
+    }
+
+
+def _position_audit(timestamps: pd.DatetimeIndex, symbols: list[str], opens: np.ndarray,
+                    closes: np.ndarray, eligible: np.ndarray, signal: np.ndarray,
+                    spy: pd.Series, *, first_fill: int, stop_fill: int, top_k: int,
+                    gate_window: int, gross_exposure: float, fee_bps: float,
+                    borrow_apr: float, factor: str) -> pd.DataFrame:
+    """Return position-level PnL and cost rows that reconcile to portfolio returns."""
+    gate_mean = (spy.rolling(gate_window, min_periods=gate_window).mean().to_numpy()
+                 if gate_window else None)
+    fee_rate = float(fee_bps) / 10_000.0
+    daily_borrow = float(borrow_apr) / 252.0
+    rows = []
+    for fill_index in range(first_fill, stop_fill):
+        decision = fill_index - 1
+        if gate_window and not (
+            np.isfinite(gate_mean[decision]) and spy.iloc[decision] > gate_mean[decision]
+        ):
+            continue
+        candidates = np.flatnonzero(eligible[decision] & np.isfinite(signal[decision]))
+        count = min(int(top_k), len(candidates) // 2)
+        if count < 1:
+            continue
+        side_weight = float(gross_exposure) / 2.0 / count
+        order = np.argsort(signal[decision, candidates], kind="mergesort")
+        short_indices = candidates[order[:count]]
+        long_indices = candidates[order[-count:]]
+        for side, indices in (("long", long_indices), ("short", short_indices)):
+            for index in indices:
+                open_price = float(opens[fill_index, index])
+                close_price = float(closes[fill_index, index])
+                if not (np.isfinite(open_price) and open_price > 0
+                        and np.isfinite(close_price) and close_price > 0):
+                    continue
+                ratio = close_price / open_price
+                gross_pnl = side_weight * (ratio - 1.0) * (1.0 if side == "long" else -1.0)
+                entry_cost = fee_rate * side_weight
+                exit_cost = fee_rate * side_weight * ratio
+                borrow_cost = daily_borrow * side_weight if side == "short" else 0.0
+                rows.append({
+                    "fill_timestamp": timestamps[fill_index],
+                    "symbol": symbols[index], "side": side, "factor": factor,
+                    "signal": float(signal[decision, index]),
+                    "open": open_price, "close": close_price,
+                    "open_to_close_return": ratio - 1.0,
+                    "weight": side_weight,
+                    "gross_pnl_contribution": gross_pnl,
+                    "entry_cost": entry_cost, "exit_cost": exit_cost,
+                    "borrow_cost": borrow_cost,
+                    "net_return_contribution": gross_pnl - entry_cost - exit_cost - borrow_cost,
+                })
+    return pd.DataFrame(rows)
+
+
+def run(args: argparse.Namespace) -> dict:
+    output_path = Path(args.output)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    frame, manifest = load_intraday_bars(args.bars, regular_hours_only=True)
+    if manifest.get("fetch_manifest", {}).get("interval") != "1d":
+        raise ValueError("Daily factor walk-forward requires daily OHLCV bars")
+    if args.symbols_file:
+        roster_path = Path(args.symbols_file)
+        roster = {
+            line.strip().upper().replace(".", "-")
+            for line in roster_path.read_text().splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        }
+        if not roster:
+            raise ValueError("The symbol roster file is empty")
+        wanted = roster | {args.benchmark.upper()}
+        frame = frame.loc[frame.symbol.astype(str).str.upper().isin(wanted)].copy()
+        present = set(frame.symbol.astype(str).str.upper())
+        missing = sorted(wanted - present)
+        if args.benchmark.upper() not in present:
+            raise ValueError(f"Benchmark {args.benchmark.upper()} is absent after roster filtering")
+        manifest = dict(manifest)
+        manifest["backtest_roster_filter"] = {
+            "path": str(roster_path.resolve()),
+            "sha256": hashlib.sha256(roster_path.read_bytes()).hexdigest(),
+            "requested_symbols": len(roster),
+            "symbols_with_bars": len(present - {args.benchmark.upper()}),
+            "missing_symbols": missing,
+        }
+    symbols = sorted(set(frame.symbol) - {args.benchmark.upper()})
+    timestamps, panels = intraday_panels(frame, symbols, benchmark=args.benchmark)
+    sessions = pd.DatetimeIndex(timestamps.normalize().unique()).sort_values()
+    folds = ((0.40, 0.60, 0.80), (0.60, 0.80, 1.00))
+    opens = panels["open"].reindex(columns=symbols).astype(float)
+    closes = panels["close"].reindex(columns=symbols).astype(float)
+    highs = panels["high"].reindex(columns=symbols).astype(float)
+    lows = panels["low"].reindex(columns=symbols).astype(float)
+    volumes = panels["volume"].reindex(columns=symbols).astype(float)
+    dollar_volume = closes * volumes
+    adv = dollar_volume.rolling(args.adv_sessions, min_periods=args.adv_sessions).mean()
+    eligible = (closes.ge(args.min_price) & closes.le(args.max_price)
+                & adv.ge(args.min_dollar_adv))
+    signals = _make_signals(opens, closes, highs, lows, volumes)
+    spy = panels["close"][args.benchmark.upper()]
+    fold_results, daily_parts, position_parts = [], [], []
+    grid_signals = tuple(signals)
+    grid_directions = (1, -1)
+
+    for fold_id, (_, validation_fraction, test_fraction) in enumerate(folds, 1):
+        train_day = int(len(sessions) * (0.40 if fold_id == 1 else 0.60))
+        validation_day = int(len(sessions) * validation_fraction)
+        test_day = min(len(sessions) - 1, int(len(sessions) * test_fraction))
+        validation_start = int(timestamps.searchsorted(sessions[train_day]))
+        validation_stop = int(timestamps.searchsorted(sessions[validation_day]))
+        decision_start = max(0, validation_start - 1)
+        stop_index = validation_stop - 1
+        best, grid_rows = None, []
+        for name in grid_signals:
+            base_signal = signals[name].to_numpy(dtype=np.float64)
+            finite = np.isfinite(base_signal)
+            for direction in grid_directions:
+                score = np.where(finite, base_signal * direction, np.nan)
+                signal_liquidity = eligible.to_numpy(dtype=bool) & finite
+                ranked_candidates = []
+                for day in range(len(timestamps)):
+                    day_candidates = np.flatnonzero(signal_liquidity[day])
+                    ranked_candidates.append(
+                        day_candidates[np.argsort(score[day, day_candidates], kind="mergesort")]
+                    )
+                for top_k in (4, 8, 16, 32):
+                    for gate in (0, 50, 100):
+                        returns, turnover = _returns_for_rule(
+                            score, opens.to_numpy(), closes.to_numpy(),
+                            signal_liquidity, spy, start=decision_start, stop=stop_index,
+                            top_k=top_k, gate_window=gate, gross_exposure=args.gross_exposure,
+                            fee_bps=args.fee_bps, borrow_apr=args.borrow_apr,
+                            ranked_candidates=ranked_candidates,
+                        )
+                        metrics, _ = _daily_stats(returns, turnover)
+                        row = {
+                            "fold": fold_id, "factor": name,
+                            "direction": "momentum" if direction > 0 else "reversal",
+                            "top_k_each_side": top_k, "spy_sma_sessions": gate,
+                            "gross_exposure": args.gross_exposure,
+                            "fee_bps_per_side": args.fee_bps,
+                            "borrow_apr": args.borrow_apr,
+                            "validation_sharpe": metrics["sharpe"],
+                            "validation_return_pct": metrics["total_return_pct"],
+                            "validation_max_drawdown_pct": metrics["max_drawdown_pct"],
+                        }
+                        grid_rows.append(row)
+                        if best is None or row["validation_sharpe"] > best["validation_sharpe"]:
+                            best = row
+
+        test_start = validation_stop
+        test_stop = int(timestamps.searchsorted(sessions[test_day])) if test_day < len(sessions) - 1 else len(timestamps)
+        factor = signals[str(best["factor"])].to_numpy(dtype=np.float64)
+        sign = 1.0 if best["direction"] == "momentum" else -1.0
+        test_scores = factor * sign
+        test_liquid = eligible.to_numpy(dtype=bool) & np.isfinite(factor)
+        test_ranked = []
+        for day in range(len(timestamps)):
+            day_candidates = np.flatnonzero(test_liquid[day])
+            test_ranked.append(
+                day_candidates[np.argsort(test_scores[day, day_candidates], kind="mergesort")]
+            )
+        returns, turnover = _returns_for_rule(
+            test_scores, opens.to_numpy(), closes.to_numpy(), test_liquid, spy,
+            start=max(0, test_start - 1), stop=test_stop - 1,
+            top_k=int(best["top_k_each_side"]), gate_window=int(best["spy_sma_sessions"]),
+            gross_exposure=args.gross_exposure, fee_bps=args.fee_bps,
+            borrow_apr=args.borrow_apr,
+            ranked_candidates=test_ranked,
+        )
+        metrics, daily = _daily_stats(returns, turnover)
+        daily.index = timestamps[test_start:test_stop]
+        test_end_session = sessions[-1] if test_day >= len(sessions) - 1 else sessions[test_day]
+        position_frame = _position_audit(
+            timestamps, symbols, opens.to_numpy(), closes.to_numpy(), test_liquid,
+            test_scores, spy, first_fill=test_start, stop_fill=test_stop,
+            top_k=int(best["top_k_each_side"]), gate_window=int(best["spy_sma_sessions"]),
+            gross_exposure=args.gross_exposure, fee_bps=args.fee_bps,
+            borrow_apr=args.borrow_apr, factor=str(best["factor"]),
+        )
+        if not position_frame.empty:
+            position_frame["fold"] = fold_id
+            position_parts.append(position_frame)
+        audit_daily = (position_frame.groupby("fill_timestamp").net_return_contribution.sum()
+                       if not position_frame.empty else pd.Series(dtype=float))
+        reconciled = audit_daily.reindex(daily.index, fill_value=0.0).to_numpy()
+        if not np.allclose(reconciled, daily.daily_return.to_numpy(), rtol=0.0, atol=1e-10):
+            raise RuntimeError(f"Fold {fold_id} position-level PnL does not match daily returns")
+        daily_parts.append(daily)
+        fold_results.append({
+            "training_end": str(sessions[train_day]),
+            "validation_start": str(sessions[train_day]),
+            "validation_end": str(sessions[validation_day]),
+            "test_start": str(sessions[validation_day]),
+            "test_end": str(test_end_session),
+            "selected_validation_rule": best,
+            "test": metrics,
+            "test_sharpe_block_bootstrap_5session": _bootstrap_sharpe(daily.daily_return),
+            "test_63session_rolling_sharpe": _rolling_sharpe_summary(daily.daily_return),
+        })
+        pd.DataFrame(grid_rows).sort_values("validation_sharpe", ascending=False).to_csv(
+            output_path.with_name(output_path.stem + f"_fold{fold_id}_grid.csv"), index=False,
+        )
+
+    combined = pd.concat(daily_parts).sort_index()
+    combined["equity"] = (1.0 + combined.daily_return).cumprod()
+    combined["drawdown"] = combined.equity / combined.equity.cummax().clip(lower=1.0) - 1.0
+    combined.to_csv(output_path.with_name(output_path.stem + "_test_daily.csv"))
+    positions = pd.concat(position_parts, ignore_index=True) if position_parts else pd.DataFrame()
+    positions_path = output_path.with_name(output_path.stem + "_test_positions.csv")
+    positions.to_csv(positions_path, index=False)
+    result = {
+        "protocol": "two nested expanding windows; 10 causal daily factors and both ranking directions selected on validation; long top-k and short bottom-k; flat by close",
+        "candidate_count_per_fold": len(grid_signals) * len(grid_directions) * 4 * 3,
+        "gross_exposure": args.gross_exposure,
+        "fee_bps_per_side": args.fee_bps,
+        "borrow_apr": args.borrow_apr,
+        "liquidity": {"min_price": args.min_price, "min_dollar_adv": args.min_dollar_adv,
+                      "max_price": (float(args.max_price) if np.isfinite(args.max_price) else None),
+                      "adv_sessions": args.adv_sessions},
+        "folds": fold_results,
+        "test_positions_file": str(positions_path),
+        "combined_test": performance_metrics(combined),
+        "combined_test_sharpe_block_bootstrap_5session": _bootstrap_sharpe(combined.daily_return),
+        "combined_test_63session_rolling_sharpe": _rolling_sharpe_summary(combined.daily_return),
+        "data_manifest": manifest,
+    }
+    output_path.write_text(json.dumps(result, indent=2, default=str) + "\n")
+    print(json.dumps(result, indent=2, default=str))
+    return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bars", required=True)
+    parser.add_argument("--symbols-file",
+                        help="optional newline-delimited roster to filter the supplied bars to stocks")
+    parser.add_argument("--output", default="results/daytrade_factor_walkforward.json")
+    parser.add_argument("--benchmark", default="SPY")
+    parser.add_argument("--min-price", type=float, default=5.0)
+    parser.add_argument("--max-price", type=float, default=float("inf"),
+                        help="optional adjusted-price ceiling to screen split-adjustment outliers")
+    parser.add_argument("--min-dollar-adv", type=float, default=10_000_000.0)
+    parser.add_argument("--adv-sessions", type=int, default=20)
+    parser.add_argument("--gross-exposure", type=float, default=0.75)
+    parser.add_argument("--fee-bps", type=float, default=5.0)
+    parser.add_argument("--borrow-apr", type=float, default=0.05)
+    args = parser.parse_args()
+    if (args.min_price < 0 or args.max_price < args.min_price
+            or args.min_dollar_adv < 0 or args.adv_sessions < 1
+            or not 0 < args.gross_exposure <= 1 or args.fee_bps < 0 or args.borrow_apr < 0):
+        parser.error("liquidity, exposure, cost, and borrow assumptions are invalid")
+    run(args)
+
+
+if __name__ == "__main__":
+    main()

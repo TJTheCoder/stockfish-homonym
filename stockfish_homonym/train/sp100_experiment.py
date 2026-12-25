@@ -29,6 +29,7 @@ from stockfish_homonym.data_sp100 import load_membership_proxy, load_or_download
 from stockfish_homonym.env.dynamic_sp100_env import DynamicSP100Env
 from stockfish_homonym.env.entity_encoder import EquivariantSecurityActor, SecuritySetTstepEncoder
 from stockfish_homonym.env.entity_critic import EntityAwareCritic
+from stockfish_homonym.train.gpu_scheduler import configure_torch_gpu_budget
 
 
 OBS_KEYS = ["stock_features", "security_ids", "active_mask", "price_valid_mask", "trade_eligible_mask", "global_features"]
@@ -460,6 +461,7 @@ def _plot_results(frames, policy, result_dir):
 
 def main():
     args = parse_args()
+    configure_torch_gpu_budget()
     warnings.filterwarnings("ignore", category=UserWarning, module="gymnasium.core", message=r".*env\.env_name.*deprecated.*")
     random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed)
     torch.set_float32_matmul_precision("high")

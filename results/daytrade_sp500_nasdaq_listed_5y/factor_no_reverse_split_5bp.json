@@ -1,0 +1,159 @@
+{
+  "protocol": "two nested expanding windows; 10 causal daily factors and both ranking directions selected on validation; long top-k and short bottom-k; flat by close",
+  "candidate_count_per_fold": 240,
+  "gross_exposure": 0.75,
+  "fee_bps_per_side": 5.0,
+  "borrow_apr": 0.05,
+  "liquidity": {
+    "min_price": 5.0,
+    "min_dollar_adv": 10000000.0,
+    "max_price": 10000.0,
+    "adv_sessions": 20
+  },
+  "folds": [
+    {
+      "training_end": "2023-12-26 00:00:00",
+      "validation_start": "2023-12-26 00:00:00",
+      "validation_end": "2024-12-24 00:00:00",
+      "test_start": "2024-12-24 00:00:00",
+      "test_end": "2025-12-26 00:00:00",
+      "selected_validation_rule": {
+        "fold": 1,
+        "factor": "intraday_return_1",
+        "direction": "reversal",
+        "top_k_each_side": 4,
+        "spy_sma_sessions": 50,
+        "gross_exposure": 0.75,
+        "fee_bps_per_side": 5.0,
+        "borrow_apr": 0.05,
+        "validation_sharpe": 1.1704730664197165,
+        "validation_return_pct": 33.20910939555222,
+        "validation_max_drawdown_pct": -16.817150262815094
+      },
+      "test": {
+        "total_return_pct": 40.19216426376288,
+        "cagr_pct": 40.38098879206737,
+        "annual_volatility_pct": 27.939286499566784,
+        "sharpe": 1.3533694403197813,
+        "max_drawdown_pct": -13.362831417858533,
+        "annual_turnover": 281.2717787623123,
+        "observations": 251.0
+      },
+      "test_sharpe_block_bootstrap_5session": {
+        "replicates": 2000,
+        "block_days": 5,
+        "ci_2_5": -0.864506266934492,
+        "ci_97_5": 3.0438680238462394
+      },
+      "test_63session_rolling_sharpe": {
+        "window_sessions": 63,
+        "windows": 189,
+        "fraction_at_or_above_target": 0.43386243386243384,
+        "minimum": -2.627161727386264,
+        "median": 1.2178739316795562
+      }
+    },
+    {
+      "training_end": "2024-12-24 00:00:00",
+      "validation_start": "2024-12-24 00:00:00",
+      "validation_end": "2025-12-26 00:00:00",
+      "test_start": "2025-12-26 00:00:00",
+      "test_end": "2026-12-24 00:00:00",
+      "selected_validation_rule": {
+        "fold": 2,
+        "factor": "intraday_return_mean_5",
+        "direction": "reversal",
+        "top_k_each_side": 4,
+        "spy_sma_sessions": 50,
+        "gross_exposure": 0.75,
+        "fee_bps_per_side": 5.0,
+        "borrow_apr": 0.05,
+        "validation_sharpe": 1.851687397181758,
+        "validation_return_pct": 72.03524827295436,
+        "validation_max_drawdown_pct": -21.788509974827107
+      },
+      "test": {
+        "total_return_pct": -16.88296083508084,
+        "cagr_pct": -16.944173507471827,
+        "annual_volatility_pct": 29.92298079262036,
+        "sharpe": -0.4695944402469444,
+        "max_drawdown_pct": -27.555247478436982,
+        "annual_turnover": 245.4805050508542,
+        "observations": 251.0
+      },
+      "test_sharpe_block_bootstrap_5session": {
+        "replicates": 2000,
+        "block_days": 5,
+        "ci_2_5": -2.63041234462188,
+        "ci_97_5": 1.5954749906874073
+      },
+      "test_63session_rolling_sharpe": {
+        "window_sessions": 63,
+        "windows": 189,
+        "fraction_at_or_above_target": 0.026455026455026454,
+        "minimum": -3.7562444024412556,
+        "median": -0.541432413619301
+      }
+    }
+  ],
+  "test_positions_file": "results/daytrade_sp500_nasdaq_listed_5y/factor_no_reverse_split_5bp_test_positions.csv",
+  "combined_test": {
+    "total_return_pct": 16.523576077259627,
+    "cagr_pct": 7.97897502737972,
+    "annual_volatility_pct": 28.965418139150717,
+    "sharpe": 0.41015308328842176,
+    "max_drawdown_pct": -28.01215791817847,
+    "annual_turnover": 263.3761419065832,
+    "observations": 502.0
+  },
+  "combined_test_sharpe_block_bootstrap_5session": {
+    "replicates": 2000,
+    "block_days": 5,
+    "ci_2_5": -1.079360078643369,
+    "ci_97_5": 1.8681166986234985
+  },
+  "combined_test_63session_rolling_sharpe": {
+    "window_sessions": 63,
+    "windows": 440,
+    "fraction_at_or_above_target": 0.19772727272727272,
+    "minimum": -3.7562444024412556,
+    "median": -0.04938780086720029
+  },
+  "data_manifest": {
+    "source_file": "/home/tanuj/stockfish-homonym/data/intraday_sp500_nasdaq_listed_daytrade_5y.csv",
+    "created_utc": "2026-12-25T02:21:36.345362+00:00",
+    "timezone": "America/New_York",
+    "regular_hours_only": false,
+    "start": "2021-12-27 00:00:00",
+    "end": "2026-12-24 00:00:00",
+    "symbols": 5911,
+    "rows": 5035907,
+    "sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+    "fetch_manifest": {
+      "provider": "Yahoo Finance via yfinance",
+      "price_adjustment": "auto-adjusted OHLCV",
+      "interval": "1d",
+      "period_requested": "5y",
+      "symbols_requested": 5921,
+      "symbols_returned": 5911,
+      "rows": 5035907,
+      "start": "2021-12-27 00:00:00",
+      "end": "2026-12-24 00:00:00",
+      "universe": "nasdaq_listed",
+      "membership_sources": {
+        "sp500": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+        "nasdaq_listed": "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
+      },
+      "limitations": "daily OHLC bars simulate one session open-to-close trade; current roster and vendor bars are not exchange-grade"
+    },
+    "backtest_roster_filter": {
+      "path": "/home/tanuj/stockfish-homonym/results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_no_reverse_split_2021_2026.txt",
+      "sha256": "f5aff3a34735fdd4a8025ff1208615d193a7e1d4d2cd8b523e5f1ef059e04dd6",
+      "requested_symbols": 2868,
+      "symbols_with_bars": 2867,
+      "missing_symbols": [
+        "SVA"
+      ]
+    }
+  }
+}

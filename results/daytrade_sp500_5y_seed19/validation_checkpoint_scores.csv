@@ -1,0 +1,6 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+results/daytrade_sp500_5y_seed19/intraday_manager/ckpts/policy_weights/policy_epoch_6.pt,0.07501462361693317,0.03561084401995096,-12.59623341062971
+results/daytrade_sp500_5y_seed19/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt,0.24800629827772122,2.6977932509874236,-11.332578758257927
+results/daytrade_sp500_5y_seed19/intraday_manager/ckpts/policy_weights/policy_epoch_18.pt,0.007467994022455035,-0.9502368898183899,-12.661277626165223
+results/daytrade_sp500_5y_seed19/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt,0.527683255616827,6.3601303650883345,-9.870039871209302
+results/daytrade_sp500_5y_seed19/intraday_manager/ckpts/latest/policy.pt,0.1962662281116468,1.786223504824913,-11.02376106458517

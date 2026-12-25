@@ -19,6 +19,8 @@ import yfinance as yf
 
 SP500_URL = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
 NASDAQ100_URL = "https://api.nasdaq.com/api/quote/list-type/nasdaq100"
+NASDAQ100_WIKI_URL = "https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies"
+NASDAQ_LISTED_SYMBOLS_URL = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
 NASDAQ_HEADERS = {
     "User-Agent": "Mozilla/5.0 StockfishHomonymResearch/1.0",
     "Accept": "application/json, text/plain, */*",
@@ -41,6 +43,8 @@ def download_constituents(*, include_nasdaq: bool = False) -> pd.DataFrame:
 
     if include_nasdaq:
         last_exc = None
+        loaded_nasdaq = False
+        nasdaq_source = "S&P 500-only fallback"
         for attempt in range(2):
             try:
                 response = requests.get(NASDAQ100_URL, headers=NASDAQ_HEADERS, timeout=(10, 20))
@@ -49,15 +53,34 @@ def download_constituents(*, include_nasdaq: bool = False) -> pd.DataFrame:
                 for row in payload:
                     rows.append({"ticker": str(row["symbol"]).upper(), "company_name": str(row["companyName"]),
                                  "index_membership": "Nasdaq 100"})
+                loaded_nasdaq = True
+                nasdaq_source = NASDAQ100_URL
                 break
             except Exception as exc:
                 last_exc = exc
                 if attempt == 1:
-                    # The S&P 500 list remains a complete requested equity
-                    # universe if Nasdaq's dynamic endpoint is unavailable.
-                    print(f"Nasdaq 100 endpoint unavailable; using S&P 500 roster: {last_exc}")
+                    print(f"Nasdaq 100 API unavailable; trying component table: {last_exc}")
                 else:
                     time.sleep(2)
+        if not loaded_nasdaq:
+            try:
+                response = requests.get(
+                    NASDAQ100_WIKI_URL,
+                    headers={"User-Agent": NASDAQ_HEADERS["User-Agent"]},
+                    timeout=45,
+                )
+                response.raise_for_status()
+                table = next(
+                    candidate for candidate in pd.read_html(io.StringIO(response.text))
+                    if {"Ticker", "Company"}.issubset(set(candidate.columns))
+                )
+                for ticker, company in zip(table["Ticker"], table["Company"]):
+                    rows.append({"ticker": str(ticker).upper(), "company_name": str(company),
+                                 "index_membership": "Nasdaq 100"})
+                loaded_nasdaq = True
+                nasdaq_source = NASDAQ100_WIKI_URL
+            except Exception as exc:
+                print(f"Nasdaq 100 component table unavailable; using S&P 500 roster: {exc}")
     frame = pd.DataFrame(rows)
     frame["ticker"] = frame.ticker.str.upper()
     frame = frame.groupby("ticker", as_index=False).agg(
@@ -70,6 +93,55 @@ def download_constituents(*, include_nasdaq: bool = False) -> pd.DataFrame:
     ndx_count = int(frame.index_membership.str.contains("Nasdaq 100").sum())
     if ndx_count and not 95 <= ndx_count <= 110:
         raise ValueError("Nasdaq 100 roster count failed validation")
+    frame.attrs["membership_sources"] = {
+        "sp500": SP500_URL,
+        "nasdaq100": nasdaq_source if include_nasdaq else None,
+    }
+    return frame
+
+
+def download_nasdaq_listed_equities(*, common_stocks_only: bool = False) -> pd.DataFrame:
+    """Fetch the current Nasdaq Trader roster, optionally filtering to company shares.
+
+    Test issues and the file timestamp footer are always excluded. When
+    ``common_stocks_only`` is true, ETFs and named warrants, rights, units, and
+    debt or preferred securities are excluded. This is a current roster, not
+    point-in-time historical membership.
+    """
+    import io
+
+    response = requests.get(NASDAQ_LISTED_SYMBOLS_URL, headers=NASDAQ_HEADERS, timeout=45)
+    response.raise_for_status()
+    table = pd.read_csv(io.StringIO(response.text), sep="|", dtype=str).fillna("")
+    required = {"Symbol", "Security Name", "Test Issue"}
+    if not required.issubset(table.columns):
+        raise ValueError(f"Nasdaq Trader symbol file lacks columns: {sorted(required - set(table.columns))}")
+    symbols = table["Symbol"].astype(str).str.strip()
+    security_names = table["Security Name"].astype(str).str.strip()
+    keep = (
+        symbols.ne("")
+        & symbols.ne("File Creation Time")
+        & table["Test Issue"].str.upper().eq("N")
+    )
+    if common_stocks_only:
+        if "ETF" not in table:
+            raise ValueError("Nasdaq Trader symbol file has no ETF flag")
+        non_common_security = security_names.str.contains(
+            r"\b(?:warrants?|rights?|units?|preferred|notes?|debentures?|bonds?)\b"
+            r"|(?<!American )\bDepositary Shares\b",
+            case=False, regex=True, na=False,
+        )
+        keep &= table["ETF"].str.upper().eq("N") & ~non_common_security
+    frame = pd.DataFrame({
+        "ticker": symbols.loc[keep].str.replace(".", "-", regex=False).str.upper(),
+        "company_name": security_names.loc[keep],
+        "index_membership": "Nasdaq-listed",
+        "etf": (table.loc[keep, "ETF"].astype(str).str.upper()
+                if "ETF" in table else ""),
+    })
+    frame = frame.loc[frame.ticker.ne("")].drop_duplicates("ticker").sort_values("ticker").reset_index(drop=True)
+    if len(frame) < 1000:
+        raise ValueError(f"Nasdaq Trader returned an unexpectedly small equity roster: {len(frame)}")
     return frame
 
 

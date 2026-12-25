@@ -1,0 +1,5 @@
+target_mode,ridge_alpha,target_clip_quantile,side,top_k,spy_sma_sessions,weight_mode,exposure,fee_bps_per_side,min_price,min_dollar_adv,adv_sessions,validation_sharpe,validation_return_pct,validation_max_drawdown_pct
+residual,0.1,0.01,long,16,50,equal,0.75,1.0,1.0,1000000.0,20,1.6322362728052278,11.406635558803346,-3.3855783380131843
+residual,0.1,0.01,long,16,50,softmax,0.75,1.0,1.0,1000000.0,20,1.6142634842831536,14.424939402969606,-3.6853628871937216
+residual,0.1,0.01,long,16,50,linear_rank,0.75,1.0,1.0,1000000.0,20,1.5124856660538313,13.462645124209782,-4.144299677127905
+residual,0.1,0.01,long,16,50,inverse_vol,0.75,1.0,1.0,1000000.0,20,-0.4810430815574244,-1.026270904478932,-2.312815718873673

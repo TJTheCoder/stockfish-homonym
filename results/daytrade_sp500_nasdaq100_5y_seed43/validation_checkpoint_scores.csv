@@ -1,0 +1,6 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+results/daytrade_sp500_nasdaq100_5y_seed43/intraday_manager/ckpts/policy_weights/policy_epoch_6.pt,-0.4436983970563722,-6.471395413967462,-15.757748586613452
+results/daytrade_sp500_nasdaq100_5y_seed43/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt,-0.22349521159807023,-3.315816998774057,-12.015348826796156
+results/daytrade_sp500_nasdaq100_5y_seed43/intraday_manager/ckpts/policy_weights/policy_epoch_18.pt,-0.10702975015192902,-2.15826961280966,-9.645382787634682
+results/daytrade_sp500_nasdaq100_5y_seed43/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt,0.16922275312721377,1.3788914900991767,-9.948072349032733
+results/daytrade_sp500_nasdaq100_5y_seed43/intraday_manager/ckpts/latest/policy.pt,0.6562874587774734,8.84797997891762,-8.60695948166178

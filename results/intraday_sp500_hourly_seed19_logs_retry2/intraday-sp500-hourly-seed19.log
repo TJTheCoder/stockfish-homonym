@@ -1,0 +1,50 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/tanuj/stockfish-homonym/amago/utils.py:29: AmagoWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+[RANK 0] Detected kernel version 5.4.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:167: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+/tmp/stockfish-rl-venv/lib/python3.11/site-packages/gymnasium/core.py:311: UserWarning: [33mWARN: env.env_name to get variables from other wrappers is deprecated and will be removed in v1.0, to get this variable you can do `env.unwrapped.env_name` for environment variables or `env.get_wrapper_attr('env_name')` that will search the reminding wrappers.[0m
+  logger.warn(
+/tmp/stockfish-rl-venv/lib/python3.11/site-packages/gymnasium/core.py:311: UserWarning: [33mWARN: env.envs to get variables from other wrappers is deprecated and will be removed in v1.0, to get this variable you can do `env.unwrapped.envs` for environment variables or `env.get_wrapper_attr('envs')` that will search the reminding wrappers.[0m
+  logger.warn(
+/home/tanuj/stockfish-homonym/amago/utils.py:29: AmagoWarning: Skipping training on epoch 0 because `dataset.ready_for_training` is False
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+/home/tanuj/stockfish-homonym/amago/utils.py:29: AmagoWarning: Skipping training on epoch 1 because `dataset.ready_for_training` is False
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+/home/tanuj/stockfish-homonym/amago/utils.py:29: AmagoWarning: Skipping training on epoch 2 because `dataset.ready_for_training` is False
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+/home/tanuj/stockfish-homonym/amago/utils.py:29: AmagoWarning: Skipping training on epoch 3 because `dataset.ready_for_training` is False
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+/home/tanuj/stockfish-homonym/amago/utils.py:29: AmagoWarning: Skipping training on epoch 4 because `dataset.ready_for_training` is False
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+/tmp/stockfish-rl-venv/lib/python3.11/site-packages/gymnasium/core.py:311: UserWarning: [33mWARN: env.env_name to get variables from other wrappers is deprecated and will be removed in v1.0, to get this variable you can do `env.unwrapped.env_name` for environment variables or `env.get_wrapper_attr('env_name')` that will search the reminding wrappers.[0m
+  logger.warn(
+/tmp/stockfish-rl-venv/lib/python3.11/site-packages/gymnasium/core.py:311: UserWarning: [33mWARN: env.envs to get variables from other wrappers is deprecated and will be removed in v1.0, to get this variable you can do `env.unwrapped.envs` for environment variables or `env.get_wrapper_attr('envs')` that will search the reminding wrappers.[0m
+  logger.warn(
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 483, in <module>
+    main()
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 479, in main
+    train(args)
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 333, in train
+    experiment.learn()
+  File "/home/tanuj/stockfish-homonym/amago/experiment.py", line 975, in learn
+    self.save_checkpoint()
+  File "/home/tanuj/stockfish-homonym/amago/experiment.py", line 412, in save_checkpoint
+    self.accelerator.save_state(
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/accelerate/accelerator.py", line 3743, in save_state
+    save_location = save_accelerator_state(
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/accelerate/checkpointing.py", line 114, in save_accelerator_state
+    save(state, output_model_file, save_on_each_node=save_on_each_node, safe_serialization=safe_serialization)
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/accelerate/utils/other.py", line 439, in save
+    save_func(obj, f)
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/safetensors/torch.py", line 323, in save_file
+    serialize_file(
+safetensors._safetensors_rust.SafetensorError: Error while serializing: I/O error: No space left on device (os error 28)

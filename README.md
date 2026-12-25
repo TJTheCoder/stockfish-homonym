@@ -1,6 +1,6 @@
 # Stockfish Homonym
 
-Stockfish Homonym is a **daily stock portfolio research and backtesting project**. AMAGO 3.4.0 trains sequence-model policies on free, split- and dividend-adjusted daily prices. It now includes both the preserved Magnificent Seven exposure experiment and a dynamic-universe S&P 100 proxy experiment.
+Stockfish Homonym is a stock portfolio research and backtesting project. It preserves the daily AMAGO experiments and now includes an intraday, session-flat stock-selection path that reads OHLCV bars and uses the same vendored AMAGO training infrastructure.
 
 ## What changed
 
@@ -10,11 +10,11 @@ The preserved Magnificent Seven experiment uses AAPL, MSFT, NVDA, AMZN, GOOGL, M
 
 The data is split chronologically: first 60% for AMAGO training, next 20% for validation, and final 20% for the reported test. Feature windows only look backward. The final test interval is replayed once as a contiguous period, so metrics include all available unseen test dates. Episodes sample contiguous windows from the training split. No leverage, short selling, margin, or live order routing is implemented.
 
-Daily bars are the practical default for a free multi-year experiment. Free 5-minute data typically has far less history; this project prioritizes multiple market regimes and a meaningful held-out period over intraday noise. Yahoo Finance data is convenient and free for research, but is not an exchange-grade or guaranteed feed. Downloaded prices are cached locally so a run can be repeated without another download.
+The day-trading path supports daily open-to-close trades and hourly or sub-hour bars. Its daily Yahoo panel reaches five years and buys at the next session open, then exits at that session close; the hourly path is available for shorter intraday experiments. Yahoo data is not an exchange-grade consolidated feed.
 
 ## Setup
 
-AMAGO requires Python 3.10+ and supports Gymnasium through 0.29. The supplied environment works with the existing `stockfish-homonym` Conda environment in WSL:
+AMAGO requires Python 3.10+ and supports Gymnasium through 0.29. Create or update the Conda environment, then install this repository:
 
 ```bash
 conda env update -n stockfish-homonym -f environment.yml --prune
@@ -22,7 +22,7 @@ conda activate stockfish-homonym
 pip install -e .
 ```
 
-AMAGO 3.4.0 is vendored in the repository at upstream commit `54c25ab6da9371614c47352f569a56c0fe938d3b`; installing this project no longer needs to clone AMAGO. Its upstream MIT license and revision are recorded in `third_party/amago/`. Base AMAGO dependencies are declared in `pyproject.toml`. There is no paid data, tracking service, or GPU requirement. Training can run on CPU, though broad-universe experiments are faster with a GPU.
+AMAGO 3.4.0 is vendored in the repository at upstream commit `54c25ab6da9371614c47352f569a56c0fe938d3b` and ships in this project's installable distribution. Its upstream MIT license and revision are recorded in `third_party/amago/`; there is no separate AMAGO install or runtime package dependency. Training can run on CPU, though broad-universe experiments are faster with a GPU.
 
 ## Run the controlled exposure experiment
 
@@ -76,6 +76,309 @@ stockfish-large-manager --data data/us_large_universe --output results/large_uni
 ```
 
 The constituent roster is the current roster, applied to historical prices, so backtests have survivorship bias. The cached December 2026 panel contains the S&P 500 roster and QQQ reference; the live Nasdaq 100 roster endpoint timed out during this download. The manager uses AMAGO MultiBinary training. Its optional deterministic top-eight evaluation projects learned Bernoulli scores to exactly eight names, so that result is separate from the trained Bernoulli action distribution.
+
+## Intraday AMAGO manager and cooperative GPU queue
+
+The day-trading path uses causal per-stock features, an AMAGO temporal policy, a permutation-equivariant MultiBinary security scorer, an action-conditioned entity critic, and a fixed-exposure equal-weight sleeve over the manager's top-ranked names. With daily OHLC it observes the prior close, enters at the next session open, and exits at that session close, so it carries no overnight equity. Hourly and sub-hour files use completed-bar signals and next-open fills. It charges the configured turnover cost. The fetch default requests the current S&P 500 plus Nasdaq 100; use `--universe sp500` for only the S&P 500, `--universe nasdaq_listed` for the full current Nasdaq symbol directory plus S&P 500, or `--universe nasdaq_stocks` for the directory with ETFs and named warrants, rights, units, preferred securities, and debt instruments removed. These are static current rosters across historical dates and have survivorship bias. The trainer auto-sizes set capacity to the supplied universe, with a 768-slot floor; `--capacity` can override it.
+
+The canonical bar file is a long-form CSV with `timestamp,symbol,open,high,low,close,volume` columns. Keep OHLC prices consistently adjusted for splits and distributions across the supplied history; the Yahoo helper requests adjusted OHLC. Fetch five years of S&P 500 daily bars and train an open-to-close day-trading manager with:
+
+```bash
+stockfish-intraday-fetch --universe sp500 --interval 1d --period 5y \
+  --output data/intraday_sp500_daytrade_5y.csv
+stockfish-intraday-manager --bars data/intraday_sp500_daytrade_5y.csv \
+  --output results/daytrade_seed19 --min-history-sessions 750 \
+  --episode-bars 252 --fee-bps 1 --seed 19
+```
+
+The default research gate requires 750 sessions. Train/validation/test are chronological 60/20/20 splits, and final Sharpe is computed from daily open-to-close returns after entry and exit costs. The test report includes a block-bootstrap interval and 63-session rolling Sharpe summary alongside the full-period Sharpe. The checkpoint is selected on validation and evaluated once on the held-out test interval. The roster is current membership, so historical survivorship bias remains.
+
+Before training, compare momentum, reversal, volatility-adjusted, and SPY trend-gated rules on the validation dates only:
+
+```bash
+stockfish-daytrade-factors --bars data/intraday_sp500_daytrade_5y.csv \
+  --output results/daytrade_validation_factors.csv --fee-bps 1
+```
+
+This sweep does not read the held-out test interval.
+
+The ridge evaluator fits a compact cross-sectional model on the first 60% of
+the daily panel and replays next-open-to-close fills in `DayTradePortfolioEnv`.
+It can restrict fitting and trading to stocks above a prior-close price and a
+trailing average dollar-volume threshold:
+
+```bash
+stockfish-daytrade-ridge --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
+  --target-mode raw --alpha 1 --top-k 8 --exposure 0.75 \
+  --spy-sma-sessions 50 --min-price 1 --min-dollar-adv 1000000 \
+  --adv-sessions 20 --fee-bps 5 \
+  --output results/daytrade_sp500_nasdaq_listed_5y/daily_ridge.json
+```
+
+To choose model strength, target clipping, long/reverse side, top-k, and SPY
+trend gate on validation, use the ridge sweep. It exact-replays only the
+validation winner and final test:
+
+```bash
+stockfish-daytrade-ridge-sweep \
+  --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
+  --alphas 0.1,1,10 --target-modes raw,residual --clip-quantiles 0,0.01,0.05 \
+  --min-price 1 --min-dollar-adv 1000000 --adv-sessions 20 --fee-bps 1 \
+  --output results/daytrade_sp500_nasdaq_listed_5y/ridge_validation_grid.json
+```
+
+The 720-rule sweep selected residual-target ridge alpha 0.1, clipped at the
+training 1st/99th percentiles, long top four, with an SPY 50-session gate. It
+scored 1.80 on validation and 0.55 on the final-year test; test max drawdown
+was 32.7%, and only 23% of 63-session test windows reached 1.5. The sweep grid
+and exact replay are under `results/daytrade_sp500_nasdaq_listed_5y/ridge_validation_grid*`.
+
+The daily environment also exposes a train-normalized 20-session dollar-volume
+surge feature in the existing feature slot, and the ridge trainer now excludes
+the first validation fill from its training labels. A fresh 720-rule sweep with
+both changes selected residual ridge alpha 0.1, 1% clipping, long top 16, and
+the SPY 50-session gate: validation Sharpe 1.63, exact held-out test Sharpe
+1.06, test maximum drawdown 5.8%, and 52% of rolling 63-session test windows
+at or above 1.5. Its 5-session block-bootstrap interval is [-0.96, 3.35], so
+this improves the previous test result but does not establish consistent
+1.5 Sharpe. Artifacts are under
+`results/daytrade_sp500_nasdaq_listed_5y/ridge_volume_validation_grid*`.
+The volume-aware simple-factor sweep selected 20-session intraday momentum
+with a 20-session SPY gate and top eight stocks; it scored 0.03 on validation
+and 0.21 on test, with -61.9% test drawdown. Its artifacts are
+`daily_factor_volume_validation.csv` and `daily_factor_volume_test.json` in
+the same results directory.
+Training ridge against daily cross-sectional rank targets did not help: the
+240-candidate validation sweep selected a rule with -0.79 validation Sharpe
+and 0.70 test Sharpe (test drawdown -20.4%). A four-way allocation sweep around
+the best volume-aware ridge model selected equal weights again; the other
+weighting choices did not beat its 1.63 validation Sharpe. Rank and weighting
+artifacts are `ridge_rank_volume_validation_grid*` and
+`ridge_weight_validation_grid*`.
+At 5 bp per side, validation selected softmax weights but the exact test
+Sharpe fell to 0.44 (4.4% return, 11.1% annual volatility, -7.4% drawdown);
+only 20% of rolling 63-session windows reached 1.5. This cost sensitivity
+does not support a consistent 1.5 claim.
+The CPU MLP scorer overfit the training/validation regime: its selected
+checkpoint reached 1.82 validation Sharpe but -0.07 test Sharpe at the same
+5 bp cost, with -34.9% test drawdown and 11% of rolling 63-session windows at
+or above 1.5. Its source is `stockfish_homonym/train/day_trade_mlp.py`; the
+model, validation grid, and exact test replay are under
+`results/daytrade_sp500_nasdaq_listed_5y/daily_mlp_volume_5bp*`.
+
+The full current Nasdaq-listed plus S&P 500 fetch contains 5,911 returned
+symbols and 5,035,907 daily bars across 2021-12-27 through 2026-12-24. This
+broader panel exposed a major execution issue: an unfiltered replay reached
+2.60 test Sharpe at 1 bp, but selected hundreds of low-price and zero-volume
+symbols, including warrants and units, so that number is not treated as
+tradable evidence.
+
+At the $1 price / $1M 20-session average dollar-volume gate, the fixed ridge
+setting reaches test Sharpes 2.85 / 2.67 / 2.44 at 1 / 5 / 10 bp per side, but
+its validation Sharpes are -2.49 / -2.70 / -2.98. The 5-session bootstrap
+lower bounds are below 1.5, and only 56–67% of 63-session test windows reach
+1.5. This is a recent high-volatility small-cap regime result, not
+consistent performance. About 29% of selected position-days are in stocks
+below $5, and most selected position-days have under $10M average dollar
+volume.
+
+With the stricter $5 / $10M 20-session liquidity gate and 5 bp fees, ridge test
+Sharpe is -1.84. A 68-rule validation-only factor sweep under those same
+constraints had no positive validation Sharpe; its top rule (120-session
+momentum, top four) scored -0.75 on validation and -1.54 on the final-year
+test. The validation and test report is
+`results/daytrade_sp500_nasdaq_listed_5y/daily_factor_validation_winner_test_price5_adv10m_fee5bp.json`.
+All full-universe replays and per-day positions are under
+`results/daytrade_sp500_nasdaq_listed_5y/`.
+
+On the smaller current S&P 500 plus Nasdaq 100 panel, an exploratory
+ridge configuration had train/validation/test Sharpes of 0.82 / 1.67 / 1.72
+at 1 bp; the same rule fell to 1.25 at 5 bp and 0.65 at 10 bp. It was found
+after inspecting test results and does not establish consistent performance.
+Exact replays and model coefficients are under
+`results/daytrade_sp500_nasdaq100_5y/daily_ridge_*`.
+
+Selecting only the highest validation-Sharpe ridge setting (residual target,
+alpha 0.01, top four, same exposure and trend gate) yields a 3.29 validation
+Sharpe but only 1.05 on the final-year test block. This is the appropriate
+validation-only comparison and does not reach the target. Its exact replay is
+`results/daytrade_sp500_nasdaq100_5y/daily_ridge_validation_winner_resid_alpha001_top4_sma50.json`.
+
+For a fixed hourly factor rule, `stockfish-intraday-rule` replays fills and
+position carry through `IntradayPortfolioEnv` and reports chronological
+train/validation/test metrics:
+
+```bash
+stockfish-intraday-rule --bars data/intraday_sp500_60m_2y.csv \
+  --factor vol_adjusted_78bar --side long --top-k 8 --exposure 0.75 \
+  --spy-sma-bars 78 --fee-bps 1 \
+  --output results/intraday_exact_rule.json
+```
+
+The current two-year S&P 500 hourly panel (2024-12-24 through 2026-12-24)
+produces train/validation/test Sharpes of -1.32 / 3.08 / 2.48 for that rule at
+1 bp per side. Across all 502 sessions its Sharpe is 0.50. With 5 bp per side,
+the latest test block falls to 1.27. This factor was inspected during the wider
+rule sweep, so its test block is not a fresh, untouched holdout. The 1.5 target
+has not been established consistently across the full sample or under the
+higher cost assumption. The final 101-session test block's 5-session block
+bootstrap interval is [-1.04, 4.53], and 36% of its 63-session rolling windows
+reach 1.5. Exact replay artifacts are under
+`results/intraday_sp500_hourly_seed19_eval/`.
+
+The expanded current S&P 500 plus Nasdaq 100 panel contains 518 stocks plus
+SPY and 638,334 daily bars across the same five-year period. On that panel, the
+validation-selected daily factor has a test Sharpe of 0.68. Four independent
+30-epoch AMAGO runs (seeds 7, 19, 31, and 43) produced test Sharpes -1.30,
+-1.44, 0.29, and -1.58; none reached 1.5. Their report is
+`results/daytrade_sp500_nasdaq100_5y/amago_seed_summary.json`.
+
+On the expanded two-year hourly panel, the fixed `vol_adjusted_78bar` rule has
+train/validation/test Sharpes -1.56 / 2.35 / 2.42 at 1 bp per side and a
+full-sample Sharpe of 0.19. At 5 bp per side, its test Sharpe is 1.34. The
+final 101-session test block has a 5-session bootstrap interval of [-1.14,
+4.56]; 95% of its 63-session rolling windows reach 1.5, but the test period was
+inspected during the wider hourly search and is not a fresh holdout. These runs
+show a recent positive regime, not a stable 1.5+ result across the full sample.
+Exact artifacts are under `results/intraday_sp500_hourly_seed19_eval/`.
+
+The AMAGO seed-31 checkpoint, metrics, and scheduler log are under
+`results/daytrade_sp500_nasdaq100_5y_seed31/` and
+`results/daytrade_sp500_nasdaq100_5y_seed31_logs/`. Seed-specific folders for
+the other three runs are in `results/`; their shared scheduler log is under
+`results/daytrade_sp500_nasdaq100_5y_replication_logs/`. The daily factor run
+is under `results/daytrade_sp500_nasdaq100_5y/`.
+
+The newest 5 bp AMAGO run uses the volume feature and the cooperative GPU
+queue. The queue paused its process when GPU utilization reached 76% and
+resumed below the 50% threshold; the job then completed with exit code 0. Its
+validation-selected checkpoint had -0.83 validation Sharpe and -0.70 test
+Sharpe, so this AMAGO training run did not reach the target. Its metrics and
+scheduler log are under
+`results/daytrade_sp500_nasdaq100_5y/amago_volume_seed19_5bp/` and
+`results/daytrade_sp500_nasdaq100_5y/amago_volume_scheduler_logs/`.
+
+Two nested expanding-window ridge evaluations selected parameters only on each
+fold's validation year, then replayed the following year. The long-only run at
+5 bp had fold test Sharpes -0.10 and 1.83 and combined test Sharpe 0.93 across
+502 sessions; 44% of its 63-session rolling windows reached 1.5 and its
+5-session block-bootstrap interval was [-0.54, 2.47]. The initial dollar-neutral
+long/short run at the same cost had fold test Sharpes -0.56 and 0.85 and
+combined Sharpe 0.16. These runs do not show stable 1.5+ performance. The
+long/short implementation and its fold grids are available through
+`stockfish-daytrade-long-short` and are saved under
+`results/daytrade_sp500_nasdaq100_5y/long_short_nested_5bp*`.
+
+Further long/short checks added a validation-selected minimum score-spread
+filter and three gross-exposure settings. The combined two-fold test Sharpe was
+0.05; its chosen rules traded rarely and did not transfer their validation
+returns. Monthly causal refits of those frozen validation choices produced a
+combined Sharpe of -1.06, including one test fold with no trades and another at
+-1.50. Those results are in `long_short_spread_gate_5bp*` and
+`long_short_monthly_refit_5bp*` under the same results directory.
+
+A second validation-only sweep directly ranked 10 causal signals: overnight
+gaps, recent intraday and close returns, 5/20/60-session momentum, range, and
+volume surge. It selected a one-day reversal for the first fold and 20-session
+momentum for the second, but their held-out test Sharpes were -2.63 and -0.81;
+combined Sharpe was -1.63 with a 5-session block-bootstrap interval of
+[-2.95, -0.44]. Run or inspect it with:
+
+```bash
+stockfish-daytrade-factor-walkforward \
+  --bars data/intraday_sp500_nasdaq100_daytrade_5y.csv \
+  --min-price 5 --min-dollar-adv 10000000 --fee-bps 5 \
+  --output results/daytrade_sp500_nasdaq100_5y/factor_long_short_walkforward_5bp.json
+```
+
+Its fold grids and daily returns are under
+`results/daytrade_sp500_nasdaq100_5y/factor_long_short_walkforward_5bp*`.
+
+## Full Nasdaq common-stock factor study
+
+`stockfish-intraday-fetch --universe nasdaq_stocks --interval 1d --period 5y`
+uses the current Nasdaq Trader roster with its ETF flag and security names to
+exclude ETFs, named warrants, rights, units, preferred securities, and debt
+instruments, then adds current S&P 500 members. The saved December 2026 common
+stock roster contains 3,757 names; 3,756 have bars in the five-year Yahoo panel.
+The exact symbol list used here is
+`results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt`.
+
+A two-fold expanding walk-forward sweep considered 240 validation-only rules
+per fold. Its strongest repeated factor was reversal of the trailing 20-session
+high-low range: short the higher-range names and long the lower-range names,
+then flatten at the close. With a $5 minimum adjusted price, $10M 20-session
+average dollar volume, a $10,000 adjusted-price ceiling, 75% gross exposure,
+5 bp per-side costs, and 5% annual borrow cost, test Sharpes were 3.81 and 3.67
+for 2024-12-24–2025-12-26 and 2025-12-26–2026-12-24. Combined Sharpe was 3.61,
+the 5-session block-bootstrap interval was [2.05, 5.37], and 86% of 63-session
+windows reached 1.5. The combined Sharpe remained 3.18 at 25 bp per side; with
+$10 minimum adjusted price and $50M average dollar volume, it was 3.95 at 5 bp.
+
+The position audit reconciles each day's net return to selected positions and
+fees within 2e-15. However, this result is short-side driven: the short leg's
+cumulative daily contribution was +2.31 while the long leg's was -0.16. It also
+depends on names with reverse-split histories. Of 3,757 roster symbols, 889 had
+at least one reverse split in the five-year window; in an intentionally
+retrospective robustness sensitivity, removing all of them reduced combined
+Sharpe to 0.41 at 5 bp and -1.41 at 25 bp. Removing only names with two or more
+reverse splits yielded 1.71 at 5 bp, but the second test fold
+was 1.14; at 25 bp the combined value was 0.35. The 25 bp run with a 500% annual
+borrow-cost stress produced 0.32. The high base-case Sharpe is therefore a
+measured backtest result under its stated short-borrow assumption, not evidence
+that the edge is broadly available or reliable in live short selling; historical
+borrow availability, locate failures, halts, and market impact are not modeled.
+
+The exact 5 bp run, including fold grids, daily returns, and position-level
+audit, is under
+`results/daytrade_sp500_nasdaq_listed_5y/factor_common_stock_max10k_5bp*`.
+The split action snapshot and robustness runs are in the same directory. To
+replay the main experiment:
+
+```bash
+stockfish-daytrade-factor-walkforward \
+  --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
+  --symbols-file results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt \
+  --min-price 5 --max-price 10000 --min-dollar-adv 10000000 \
+  --adv-sessions 20 --gross-exposure 0.75 --fee-bps 5 --borrow-apr 0.05 \
+  --output results/daytrade_sp500_nasdaq_listed_5y/factor_common_stock_max10k_5bp.json
+```
+
+For the full current Nasdaq-listed roster plus S&P 500, fetch with `--universe nasdaq_listed`. The roster comes from Nasdaq Trader's current symbol directory and remains a current-roster historical backtest; it does not supply historical constituents or delisted securities.
+
+To queue jobs with utilization-aware GPU sharing, create a JSON file:
+
+```json
+{
+  "jobs": [
+    {"id": "daytrade-seed-7", "command": ["python", "-m", "stockfish_homonym.train.intraday_manager", "--bars", "data/intraday_sp500_daytrade_5y.csv", "--output", "results/daytrade_seed7", "--episode-bars", "252", "--fee-bps", "1", "--seed", "7"], "min_free_memory_gib": 6},
+    {"id": "daytrade-seed-19", "command": ["python", "-m", "stockfish_homonym.train.intraday_manager", "--bars", "data/intraday_sp500_daytrade_5y.csv", "--output", "results/daytrade_seed19", "--episode-bars", "252", "--fee-bps", "1", "--seed", "19"], "min_free_memory_gib": 6},
+    {"id": "daytrade-seed-31", "command": ["python", "-m", "stockfish_homonym.train.intraday_manager", "--bars", "data/intraday_sp500_daytrade_5y.csv", "--output", "results/daytrade_seed31", "--episode-bars", "252", "--fee-bps", "1", "--seed", "31"], "min_free_memory_gib": 6},
+    {"id": "daytrade-seed-43", "command": ["python", "-m", "stockfish_homonym.train.intraday_manager", "--bars", "data/intraday_sp500_daytrade_5y.csv", "--output", "results/daytrade_seed43", "--episode-bars", "252", "--fee-bps", "1", "--seed", "43"], "min_free_memory_gib": 6},
+    {"id": "daytrade-seed-59", "command": ["python", "-m", "stockfish_homonym.train.intraday_manager", "--bars", "data/intraday_sp500_daytrade_5y.csv", "--output", "results/daytrade_seed59", "--episode-bars", "252", "--fee-bps", "1", "--seed", "59"], "min_free_memory_gib": 6}
+  ]
+}
+```
+
+Then run:
+
+```bash
+stockfish-gpu-queue jobs.json --poll-seconds 1 --memory-fraction 0.25 \
+  --max-gpu-utilization-pct 70 --resume-gpu-utilization-pct 50 \
+  --max-managed-jobs 1
+```
+
+The queue admits at most one managed job by default, and allows sharing while total GPU utilization stays at or below 70%. It pauses a managed job above 70% and resumes after utilization falls to 50%. If another workload leaves less than the job's requested free VRAM, it sends a clean interrupt and stops that job after a grace period. Each job receives a PyTorch memory cap. If GPU telemetry is unavailable, it waits instead of launching jobs.
+
+After several independently trained seeds use the same panel and date split, aggregate whether they meet the target:
+
+```bash
+stockfish-intraday-report results/daytrade_seed7 results/daytrade_seed19 \
+  results/daytrade_seed31 results/daytrade_seed43 results/daytrade_seed59 \
+  --target-sharpe 1.5 --output results/daytrade_seed_summary.json
+```
+
+The summary checks that runs used the same data hash and test window and reports the fraction of training seeds whose held-out daily Sharpe reached 1.5. Those repeated seeds measure training variability on one held-out market interval; the rolling Sharpe and bootstrap summary expose within-interval variation and uncertainty.
 
 ## Reported metrics
 

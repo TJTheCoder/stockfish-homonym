@@ -22,6 +22,7 @@ from stockfish_homonym.backtest import (
 from stockfish_homonym.data import DEFAULT_SYMBOLS, MAGNIFICENT_7, load_prices
 from stockfish_homonym.env.baseline_7d import BaselineSevenActionEnv
 from stockfish_homonym.train import market
+from stockfish_homonym.train.gpu_scheduler import configure_torch_gpu_budget
 
 
 def parse_args():
@@ -131,6 +132,7 @@ def _baseline_eval(args, prices, split, symbols):
 
 def main():
     args = parse_args()
+    configure_torch_gpu_budget()
     warnings.filterwarnings("ignore", category=UserWarning, module="gymnasium.core", message=r".*env\.env_name.*deprecated.*")
     import random
     random.seed(args.seed)
