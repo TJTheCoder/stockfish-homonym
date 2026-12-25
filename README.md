@@ -459,6 +459,14 @@ research. Full details and the compact three-seed table are in the
 Suppressing learned security identities in a matched seed-59 ablation scored
 -6.30 test Sharpe, -94.1% return, and chose the same eight names every test
 session; removing the ID embedding did not fix the policy's generalization.
+A follow-up matched run added a 1.0-scale causal 120-session momentum prior to
+the stock logits while keeping identity embeddings disabled. Validation Sharpe
+was -0.98 and the one-year test Sharpe was -1.16 (-52.3% return, -63.6% max
+drawdown) at 5 bp all-in turnover cost. Its five-session block-bootstrap
+interval was [-3.27, 0.91], and only 1 of 189 rolling 63-session windows
+reached 1.5 Sharpe. The run remains below target; details and compact
+reproducibility artifacts are in the
+[`identity-free momentum-prior report`](results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_momentum1_report.md).
 
 A reproducible daily meta-selector combines four saved ridge-policy streams
 (`raw`, `clip1`, `clip5`, `residual`) using only trailing prior-session
