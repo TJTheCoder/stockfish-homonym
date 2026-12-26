@@ -8,9 +8,9 @@ The original project trained a recurrent agent in a hand-built C++ market simula
 
 The preserved Magnificent Seven experiment uses AAPL, MSFT, NVDA, AMZN, GOOGL, META, and TSLA, with an eight-dimensional action: total exposure plus seven relative stock preferences. See the original M7 reports and the controlled exposure comparison below.
 
-The data is split chronologically: first 60% for AMAGO training, next 20% for validation, and final 20% for the reported test. Feature windows only look backward. The final test interval is replayed once as a contiguous period, so metrics include all available unseen test dates. Episodes sample contiguous windows from the training split. No leverage, short selling, margin, or live order routing is implemented.
+The data is split chronologically: first 60% for AMAGO training, next 20% for validation, and final 20% for the reported test. Feature windows only look backward. The final test interval is replayed once as a contiguous period, so metrics include all available unseen test dates. Episodes sample contiguous windows from the training split. Portfolio exposure is unlevered; the daily day-trading manager also supports a short-only simulation with modeled borrow cost, but does not implement margin accounting, a locate feed, or live order routing.
 
-The day-trading path supports daily open-to-close trades and hourly or sub-hour bars. Its daily Yahoo panel reaches five years and buys at the next session open, then exits at that session close; the hourly path is available for shorter intraday experiments. Yahoo data is not an exchange-grade consolidated feed.
+The day-trading path supports daily open-to-close trades and hourly or sub-hour bars. Its daily Yahoo panel reaches five years and simulates long or short positions from the next session open through that session close; the hourly path is available for shorter intraday experiments. Yahoo data is not an exchange-grade consolidated feed.
 
 ## Setup
 
@@ -473,6 +473,8 @@ This remains a daily-bar simulation with current historical membership and no
 point-in-time locate availability or quote-level impact model. Evaluation
 includes the frozen checkpoint's per-session returns, bootstrap interval,
 rolling Sharpe, turnover, and liquidity-screen configuration.
+The current seed-by-seed outcome and saved run artifacts are documented in the
+[AMAGO short-side results](results/daytrade_sp500_nasdaq_listed_5y/amago_short_seed_results.md).
 
 ### Daily factor execution stress
 
