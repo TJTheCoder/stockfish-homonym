@@ -82,7 +82,12 @@ def build_report(
         equity_before = 1.0
         observations = []
         missing = []
-        for row in rows:
+        ruin_date = None
+        post_ruin_orders_ignored = 0
+        ending_equity = 1.0
+        valid_sessions = 0
+        for row_index, row in enumerate(rows):
+            valid_sessions += 1
             for symbol, weight in row["weights"].items():
                 value = adv.get((row["decision_date"], symbol), np.nan)
                 if pd.isna(value) or value <= 0:
@@ -90,10 +95,18 @@ def build_report(
                     continue
                 observations.append((abs(float(weight)), float(value), equity_before))
             equity_before = float(row["equity"])
+            ending_equity = equity_before
+            if equity_before <= 1e-10 or float(row["daily_return"]) <= -1.0 + 1e-10:
+                ruin_date = row["date"]
+                post_ruin_orders_ignored = sum(len(item["weights"]) for item in rows[row_index + 1:])
+                break
         seed_report = {
+            "valid_sessions": valid_sessions,
             "valid_order_observations": len(observations),
             "missing_adv_observations": len(missing),
-            "ending_equity_multiple": float(rows[-1]["equity"]),
+            "ending_equity_multiple": ending_equity,
+            "ruin_event_date": ruin_date,
+            "post_ruin_orders_ignored": post_ruin_orders_ignored,
             "capital_scenarios": {},
         }
         for capital in capital_levels:

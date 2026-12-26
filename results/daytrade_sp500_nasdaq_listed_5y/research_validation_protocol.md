@@ -99,3 +99,84 @@ both histories, no backtest can establish 100% confidence in future Sharpe
 without unverified assumptions about future markets. The goal of the protocol
 is to improve and measure evidence, not to convert historical Sharpe into a
 certainty claim.
+
+## Short-squeeze failure found in the seed replication
+
+Seed 73 selected a short on TDIC at 18.75% of simulated equity for the
+2026-05-13 session. In the supplied Yahoo adjusted bars, TDIC opened at 74.625
+and closed at 576.25 (+672.2% open-to-close); this single position drove the
+account to the simulator's 1e-12 equity floor. The full test return was
+effectively -100%, maximum drawdown was -100%, and the reported Sharpe was
+still +1.32 because the old environment continued generating returns after
+the account had reached the floor. That Sharpe is not a usable strategy
+result. Nasdaq records a 1-for-5 TDIC reverse split effective April 20 and a
+1-for-25 reverse split effective June 15, 2026; those corporate actions change
+the historical dollar scale, not the extreme same-session price ratio in the
+bar data ([April alert](https://www.nasdaqtrader.com/TraderNews.aspx?id=ECA2026-248),
+[June alert](https://www.nasdaqtrader.com/TraderNews.aspx?id=ECA2026-404),
+[Yahoo history](https://finance.yahoo.com/quote/TDIC/history/)).
+
+The daily simulator now terminates an episode as soon as equity reaches its
+floor, reports the ruin flag, and the capacity replay ignores orders after
+ruin. The earlier seed 70–74 results were produced before this correction; seed
+75 was also already running under the prior code when the issue was found.
+Seed 73's selected checkpoint, and any later checkpoint whose replay reaches
+ruin, need corrected evaluation before interpreting post-ruin Sharpe
+statistics. This fix prevents
+meaningless post-bankruptcy returns; it does not make short selling safe or
+model margin calls, broker liquidation, or losses beyond account equity.
+
+## External evidence and interpretation
+
+The project contains hundreds of saved experiment and daily-result files, so
+its 2024–2026 test block has been reused during strategy development. Seed
+replications on that same block measure training-seed sensitivity; they do not
+create independent out-of-sample evidence. Bailey et al. describe the
+probability of backtest overfitting when researchers select among multiple
+configurations on shared history, and the Deflated Sharpe Ratio adjusts for
+selection, sample length, skew, and kurtosis ([PBO paper](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf),
+[Deflated Sharpe paper](https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf)).
+
+Day-trading research also makes execution and cost assumptions central. In
+Taiwanese exchange records, Barber et al. found that fewer than 1% of day
+traders reliably earned positive abnormal returns net of fees; that market and
+sample are not a direct estimate for this U.S. strategy, but the finding is a
+useful base-rate warning ([study](https://faculty.haas.berkeley.edu/odean/papers/day%20traders/The%20Cross-Section%20of%20Speculator%20Skill.pdf)).
+Novy-Marx and Velikov show that accounting for trading costs substantially
+reduces the set of apparent anomaly returns that remain statistically and
+economically attractive ([study](https://academic.oup.com/rfs/article/29/1/104/1844518)).
+The strategy here turns over roughly 375 times per year and the data does not
+include executable quotes, short locates, or market impact, so its modeled
+5–25 bp per-side cost sweeps do not settle actual deployability.
+
+FINRA's amended intraday margin standard became effective June 4, 2026, with a
+member-firm transition period through October 20, 2027; firms can apply their
+own implementation during that period. A brokerage-specific margin and locate
+check is therefore part of any later paper-trading protocol
+([FINRA overview](https://syndication.finra.org/content/understanding-new-intraday-margin-requirements)).
+
+## Work that remains before paper or live evaluation
+
+- Replace the present-day ticker roster applied backward in time with a
+  point-in-time security and index-membership history that includes delisted
+  names, ticker changes, halts, and verified corporate actions.
+- Replace daily Yahoo bars and fixed basis-point costs with timestamped quotes
+  and prints, auction availability, spread, partial-fill, market-impact,
+  latency, and route-specific fee models. The current one-session signal lag
+  means the policy sees a prior close and fills at the next open; it does not
+  simulate network or broker latency.
+- Add historical and live borrow availability, locate fees, recalls, buy-ins,
+  and broker-specific short-sale restrictions before testing the short sleeve.
+- Freeze one strategy and its full configuration, then measure it on genuinely
+  new forward paper data with a broker feed and independent execution ledger.
+  Re-running seeds or costs on the already reused 2024–2026 block is not a
+  substitute for that prospective evidence.
+
+## GPU run record
+
+The ruin-aware seed 76 training ran on GPU 0 while the corrected seed 75
+checkpoint replay ran on GPU 4, each through the cooperative scheduler with an
+80% per-GPU utilization ceiling, a 50% resume threshold, and a 25% VRAM
+fraction. Observed utilization remained below 3%; the workloads already
+occupying other GPUs were not managed or stopped. The scheduler's defaults
+allow up to two managed jobs on separate GPUs.

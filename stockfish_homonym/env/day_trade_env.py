@@ -170,12 +170,14 @@ class DayTradePortfolioEnv(DynamicSP100Env):
         borrow_cost = equity_before * entry_turnover * self.borrow_apr / 252.0 \
             if self.side == "short" else 0.0
         if self.side == "short":
-            equity_after = max(
-                1e-12, equity_before + gross_short_pnl - entry_cost - exit_cost - borrow_cost
+            raw_equity_after = (
+                equity_before + gross_short_pnl - entry_cost - exit_cost - borrow_cost
             )
         else:
             uninvested_cash = max(0.0, equity_before * (1.0 - entry_turnover) - entry_cost)
-            equity_after = max(1e-12, uninvested_cash + gross_close_value - exit_cost)
+            raw_equity_after = uninvested_cash + gross_close_value - exit_cost
+        ruined = raw_equity_after <= 1e-12
+        equity_after = max(1e-12, raw_equity_after)
         daily_return = equity_after / equity_before - 1.0
         turnover = entry_turnover + exit_turnover
         cost = entry_cost + exit_cost
@@ -186,7 +188,7 @@ class DayTradePortfolioEnv(DynamicSP100Env):
         self._turnover_total += turnover
         self._cost_total += cost
         self._index += 1
-        terminated = self._index >= self._episode_end
+        terminated = self._index >= self._episode_end or ruined
         reward = float(np.log1p(max(daily_return, -0.999999999)) * 100.0)
         signed_weights = ({sid: -weight for sid, weight in target_weights.items()}
                           if self.side == "short" else target_weights)
@@ -204,6 +206,7 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             "forced_flatten": True,
             "equity": equity_after,
             "daily_return": daily_return,
+            "ruined": bool(ruined),
             "cash_weight": 1.0,
             "exposure": 0.0,
             "target_cash_weight": 1.0 if self.side == "short" else max(0.0, 1.0 - entry_turnover),

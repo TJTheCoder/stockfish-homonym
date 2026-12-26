@@ -474,6 +474,13 @@ This remains a daily-bar simulation with current historical membership and no
 point-in-time locate availability or quote-level impact model. Evaluation
 includes the frozen checkpoint's per-session returns, bootstrap interval,
 rolling Sharpe, turnover, and liquidity-screen configuration.
+Daily simulations stop at the equity floor and mark an account as ruined so a
+Sharpe ratio cannot continue accumulating hypothetical returns after a total
+loss.
+No short-side checkpoint in this research is cleared for real-money use: the
+corrected seed-73 replay reached total loss, while seed 75's 3.53 test Sharpe
+and 87x simulated growth came from a test block reused throughout strategy
+development.
 The current seed-by-seed outcome and saved run artifacts are documented in the
 [AMAGO short-side results](results/daytrade_sp500_nasdaq_listed_5y/amago_short_seed_results.md).
 The evidence gate, relevant trading research, and prospective-validation

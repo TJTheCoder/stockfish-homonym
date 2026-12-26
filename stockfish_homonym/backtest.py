@@ -109,9 +109,11 @@ def _equity_frame(dates, equity, returns, turnover) -> pd.DataFrame:
     return pd.DataFrame({"equity": equity, "daily_return": returns, "turnover": turnover, "drawdown": equity / peak - 1.0}, index=pd.Index(dates, name="date"))
 
 
-def performance_metrics(frame: pd.DataFrame) -> dict[str, float]:
+def performance_metrics(frame: pd.DataFrame) -> dict[str, float | bool | int | None]:
     returns = frame["daily_return"].to_numpy(dtype=float)
     equity = frame["equity"].to_numpy(dtype=float)
+    ruin_mask = (equity <= 1e-10) | (returns <= -1.0 + 1e-10)
+    ruin_positions = np.flatnonzero(ruin_mask)
     years = max(len(returns) / 252.0, 1 / 252.0)
     volatility = float(np.std(returns, ddof=1) * np.sqrt(252)) if len(returns) > 1 else 0.0
     sharpe = float(np.mean(returns) / np.std(returns, ddof=1) * np.sqrt(252)) if len(returns) > 1 and np.std(returns, ddof=1) > 0 else 0.0
@@ -123,5 +125,7 @@ def performance_metrics(frame: pd.DataFrame) -> dict[str, float]:
         "max_drawdown_pct": float(frame["drawdown"].min() * 100.0),
         "annual_turnover": float(frame["turnover"].sum() / years),
         "observations": float(len(frame)),
+        "ruined": bool(ruin_positions.size),
+        "ruin_observation": int(ruin_positions[0] + 1) if ruin_positions.size else None,
     }
 

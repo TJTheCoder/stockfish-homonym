@@ -2,10 +2,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from stockfish_homonym.backtest import performance_metrics
 from stockfish_homonym.env.day_trade_env import DayTradePortfolioEnv
+from stockfish_homonym.env.hierarchy import ManagerCycleEnv
 
 
-def _market(side, borrow_apr=0.0, min_dollar_adv=0.0):
+def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False):
     dates = pd.bdate_range("2021-01-04", periods=200)
     close = pd.DataFrame({
         "A": np.full(200, 100.0),
@@ -15,7 +17,7 @@ def _market(side, borrow_apr=0.0, min_dollar_adv=0.0):
     opens = close.copy()
     volumes = pd.DataFrame({"A": np.full(200, 1_000_000.0),
                             "B": np.full(200, 1_000_000.0)}, index=dates)
-    close.loc[dates[141], "A"] = 90.0
+    close.loc[dates[141], "A"] = 20_100.0 if short_squeeze else 90.0
     membership = pd.DataFrame({
         "security_id": ["A", "B"],
         "ticker": ["A", "B"],
@@ -75,4 +77,36 @@ def test_day_trade_liquidity_screen_blocks_names_below_trailing_adv():
     env = _market("short", min_dollar_adv=101_000_000.0)
     obs, _ = env.reset(seed=3, options={"start_index": 140})
     np.testing.assert_array_equal(obs["trade_eligible_mask"], np.zeros(2, dtype=np.int8))
+    env.close()
+
+
+def test_short_squeeze_bankruptcy_terminates_episode_and_is_reported():
+    env = _market("short", short_squeeze=True)
+    _, _, terminated, truncated, info = env.step(np.array([0.5, 1.0, 0.0], dtype=np.float32))
+    assert bool(terminated) is True
+    assert bool(truncated) is False
+    assert info["ruined"] is True
+    assert info["daily_return"] == pytest.approx(-1.0)
+    metrics = performance_metrics(pd.DataFrame([{
+        "daily_return": info["daily_return"],
+        "equity": info["equity"],
+        "turnover": info["turnover"],
+        "drawdown": info["drawdown"],
+    }]))
+    assert metrics["ruined"] is True
+    assert metrics["ruin_observation"] == 1
+    env.close()
+
+
+def test_manager_cycle_stops_after_short_squeeze_bankruptcy():
+    market = _market("short", short_squeeze=True)
+    env = ManagerCycleEnv(market, cycle_days=5, exposure=0.75)
+    env.reset(seed=3, options={"start_index": 140})
+
+    _, _, terminated, truncated, info = env.step(np.array([1, 0], dtype=np.int8))
+
+    assert bool(terminated) is True
+    assert bool(truncated) is False
+    assert info["daily_steps"] == 1
+    assert info["daily_infos"][0]["ruined"] is True
     env.close()

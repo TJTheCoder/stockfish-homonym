@@ -1,0 +1,528 @@
+{
+  "data_sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+  "universe_roster_sha256": "3cd816211049852f0bd481b973eae574f4c404174f9a4574cbb260fa2badaa8b",
+  "market_data": "Yahoo auto-adjusted daily OHLCV; current common-stock NASDAQ/S&P 500 roster applied historically",
+  "chronological_split": {
+    "train_fraction": 0.4,
+    "validation_fraction": 0.2,
+    "test_fraction": 0.4,
+    "test_start": "2024-12-24",
+    "test_end": "2026-12-24"
+  },
+  "common_config": {
+    "side": "short",
+    "borrow_apr": 0.05,
+    "fee_bps_per_side": 5.0,
+    "top_k": 4,
+    "gross_exposure": 0.75,
+    "epochs": 30,
+    "actors": 1,
+    "steps_per_epoch": 128,
+    "batches_per_epoch": 8,
+    "batch_size": 1,
+    "max_seq_len": 32,
+    "episode_bars": 252,
+    "replay_max_trajectories": 3,
+    "use_identity_embeddings": false,
+    "selection_persistence_prior": 0.0,
+    "momentum_prior_scale": 0.0,
+    "min_adjusted_price": 5.0,
+    "max_adjusted_price": 10000.0,
+    "minimum_20_session_dollar_adv": 10000000.0,
+    "selection": "validation Sharpe; test block not used to select within a run"
+  },
+  "interpretation": "Seeds 70-72 had no ruin event in their saved audits, so the floor-termination code does not alter those paths. Seeds 73-75 were re-evaluated with corrected code. Seed 76 was trained and evaluated with corrected code. The shared test block has already been reused across this project and is not independent confirmation.",
+  "model_weights": "New weights for seeds 73–76 are not included; existing seed 70–72 artifacts are unchanged. Compact daily returns, action weights, validation scores, and run summaries are preserved for seeds 73–76.",
+  "seeds": [
+    {
+      "seed": 70,
+      "verification_status": "legacy replay; saved action audit shows no ruin",
+      "selected_validation_checkpoint": "policy.pt",
+      "validation": {
+        "validation_sharpe": 1.086838394235552,
+        "validation_total_return_pct": 53.74082446034003,
+        "validation_max_drawdown_pct": -33.889228938328564
+      },
+      "test": {
+        "observations": 502.0,
+        "sharpe": 1.7027713304637335,
+        "total_return_pct": 463.2171782248797,
+        "max_drawdown_pct": -53.88043386977897,
+        "annual_turnover": 376.66985146098335,
+        "ruined": null,
+        "ruin_observation": null
+      },
+      "ruin_date": null,
+      "test_halves": [
+        {
+          "start_index": 1,
+          "observations": 251,
+          "sharpe": 1.617186041882111,
+          "total_return_pct": 149.06371051238128
+        },
+        {
+          "start_index": 252,
+          "observations": 251,
+          "sharpe": 1.9997490303077565,
+          "total_return_pct": 126.1337780065252
+        }
+      ],
+      "fee_sensitivity": {
+        "5.0": {
+          "sharpe": 1.7027713304637335,
+          "total_return_pct": 463.2171782248797,
+          "max_drawdown_pct": -53.88043386977897,
+          "ruined": null,
+          "ruin_observation": null
+        },
+        "10.0": {
+          "sharpe": 0.91320460320194,
+          "total_return_pct": 102.61514137204757,
+          "max_drawdown_pct": -54.62493306356884,
+          "ruined": null,
+          "ruin_observation": null
+        },
+        "25.0": {
+          "sharpe": 0.3756236008032069,
+          "total_return_pct": 1.97014083284075,
+          "max_drawdown_pct": -56.790812331148764,
+          "ruined": null,
+          "ruin_observation": null
+        }
+      },
+      "five_session_block_bootstrap_95pct": {
+        "replicates": 2000,
+        "block_days": 5,
+        "ci_2_5": 0.3163564287749126,
+        "ci_97_5": 3.499520427430347
+      },
+      "rolling_63_session_sharpe": {
+        "window_sessions": 63,
+        "windows": 440,
+        "fraction_at_or_above_target": 0.5545454545454546,
+        "minimum": -1.6621504413970731,
+        "median": 2.039362316264036
+      }
+    },
+    {
+      "seed": 71,
+      "verification_status": "legacy replay; saved action audit shows no ruin",
+      "selected_validation_checkpoint": "policy_epoch_6.pt",
+      "validation": {
+        "validation_sharpe": 1.3504227965569355,
+        "validation_total_return_pct": 25.213837350519697,
+        "validation_max_drawdown_pct": -10.538371997974071
+      },
+      "test": {
+        "observations": 502.0,
+        "sharpe": -1.115237860654515,
+        "total_return_pct": -41.404801527195744,
+        "max_drawdown_pct": -43.61885282402045,
+        "annual_turnover": 378.0176568887828,
+        "ruined": null,
+        "ruin_observation": null
+      },
+      "ruin_date": null,
+      "test_halves": [
+        {
+          "start_index": 1,
+          "observations": 251,
+          "sharpe": -1.2924519111447457,
+          "total_return_pct": -28.383006880067708
+        },
+        {
+          "start_index": 252,
+          "observations": 251,
+          "sharpe": -0.9113640267873919,
+          "total_return_pct": -18.182548693883504
+        }
+      ],
+      "fee_sensitivity": {
+        "5.0": {
+          "sharpe": -1.115237860654515,
+          "total_return_pct": -41.404801527195744,
+          "max_drawdown_pct": -43.61885282402045,
+          "ruined": null,
+          "ruin_observation": null
+        },
+        "10.0": {
+          "sharpe": -1.9775459233323287,
+          "total_return_pct": -59.814416481735755,
+          "max_drawdown_pct": -60.7236615832935,
+          "ruined": null,
+          "ruin_observation": null
+        },
+        "25.0": {
+          "sharpe": -4.5593091653547555,
+          "total_return_pct": -87.05938223169318,
+          "max_drawdown_pct": -87.05938223169318,
+          "ruined": null,
+          "ruin_observation": null
+        }
+      },
+      "five_session_block_bootstrap_95pct": {
+        "replicates": 2000,
+        "block_days": 5,
+        "ci_2_5": -2.2690708701903723,
+        "ci_97_5": 0.037492778812575976
+      },
+      "rolling_63_session_sharpe": {
+        "window_sessions": 63,
+        "windows": 440,
+        "fraction_at_or_above_target": 0.0022727272727272726,
+        "minimum": -3.005438856265952,
+        "median": -1.0759127530518322
+      }
+    },
+    {
+      "seed": 72,
+      "verification_status": "legacy replay; saved action audit shows no ruin",
+      "selected_validation_checkpoint": "policy_epoch_12.pt",
+      "validation": {
+        "validation_sharpe": 0.4773025528669036,
+        "validation_total_return_pct": 11.186500426730017,
+        "validation_max_drawdown_pct": -30.288368606930305
+      },
+      "test": {
+        "observations": 502.0,
+        "sharpe": 0.1567424839719391,
+        "total_return_pct": -2.4754297907267797,
+        "max_drawdown_pct": -48.2216664179067,
+        "annual_turnover": 377.71483174092555,
+        "ruined": null,
+        "ruin_observation": null
+      },
+      "ruin_date": null,
+      "test_halves": [
+        {
+          "start_index": 1,
+          "observations": 251,
+          "sharpe": 0.4465207176983424,
+          "total_return_pct": 10.242290321634172
+        },
+        {
+          "start_index": 252,
+          "observations": 251,
+          "sharpe": -0.25358127044177975,
+          "total_return_pct": -11.536153753024593
+        }
+      ],
+      "fee_sensitivity": {
+        "5.0": {
+          "sharpe": 0.1567424839719391,
+          "total_return_pct": -2.4754297907267797,
+          "max_drawdown_pct": -48.2216664179067,
+          "ruined": null,
+          "ruin_observation": null
+        },
+        "10.0": {
+          "sharpe": -0.3464507016695655,
+          "total_return_pct": -33.08145855143506,
+          "max_drawdown_pct": -59.14251934262115,
+          "ruined": null,
+          "ruin_observation": null
+        },
+        "25.0": {
+          "sharpe": -1.3269420196975918,
+          "total_return_pct": -71.14254899108656,
+          "max_drawdown_pct": -77.97544740878304,
+          "ruined": null,
+          "ruin_observation": null
+        }
+      },
+      "five_session_block_bootstrap_95pct": {
+        "replicates": 2000,
+        "block_days": 5,
+        "ci_2_5": -1.062451704004715,
+        "ci_97_5": 1.5584448386444831
+      },
+      "rolling_63_session_sharpe": {
+        "window_sessions": 63,
+        "windows": 440,
+        "fraction_at_or_above_target": 0.22045454545454546,
+        "minimum": -4.207841545233087,
+        "median": -0.10467077445310946
+      }
+    },
+    {
+      "seed": 73,
+      "verification_status": "corrected evaluation; checkpoint trained before ruin fix",
+      "selected_validation_checkpoint": "policy_epoch_6.pt",
+      "validation": {
+        "validation_sharpe": 0.8808850280222998,
+        "validation_total_return_pct": 43.202902932712696,
+        "validation_max_drawdown_pct": -37.403468257932424
+      },
+      "test": {
+        "observations": 346.0,
+        "sharpe": 0.9713816100206649,
+        "total_return_pct": -99.99999999990003,
+        "max_drawdown_pct": -99.9999999999899,
+        "annual_turnover": 376.94103398552204,
+        "ruined": true,
+        "ruin_observation": 346
+      },
+      "ruin_date": "2026-05-13",
+      "test_halves": [
+        {
+          "start_index": 1,
+          "observations": 251,
+          "sharpe": 3.3936821258504133,
+          "total_return_pct": 574.5555703634315
+        },
+        {
+          "start_index": 252,
+          "observations": 95,
+          "sharpe": -1.099252077767004,
+          "total_return_pct": -99.99999999998516
+        }
+      ],
+      "fee_sensitivity": {
+        "5.0": {
+          "sharpe": 0.9713816100206649,
+          "total_return_pct": -99.99999999990003,
+          "max_drawdown_pct": -99.9999999999899,
+          "ruined": true,
+          "ruin_observation": 346
+        },
+        "10.0": {
+          "sharpe": 0.8962439886607381,
+          "total_return_pct": -99.99999999989998,
+          "max_drawdown_pct": -99.99999999998882,
+          "ruined": true,
+          "ruin_observation": 346
+        },
+        "25.0": {
+          "sharpe": 0.3181648253622202,
+          "total_return_pct": -99.99999999989998,
+          "max_drawdown_pct": -99.99999999997736,
+          "ruined": true,
+          "ruin_observation": 346
+        }
+      },
+      "five_session_block_bootstrap_95pct": {
+        "replicates": 2000,
+        "block_days": 5,
+        "ci_2_5": 0.25049762333077036,
+        "ci_97_5": 4.552891194103877
+      },
+      "rolling_63_session_sharpe": {
+        "window_sessions": 63,
+        "windows": 284,
+        "fraction_at_or_above_target": 0.8204225352112676,
+        "minimum": -1.7414949331961715,
+        "median": 2.7135351169185435
+      }
+    },
+    {
+      "seed": 74,
+      "verification_status": "corrected evaluation; checkpoint trained before ruin fix",
+      "selected_validation_checkpoint": "policy_epoch_12.pt",
+      "validation": {
+        "validation_sharpe": 1.1695717924501714,
+        "validation_total_return_pct": 47.944581729106936,
+        "validation_max_drawdown_pct": -22.79085279517655
+      },
+      "test": {
+        "observations": 502.0,
+        "sharpe": -0.2056828952443361,
+        "total_return_pct": -36.64348606510154,
+        "max_drawdown_pct": -56.137276497270605,
+        "annual_turnover": 377.8760372359035,
+        "ruined": false,
+        "ruin_observation": null
+      },
+      "ruin_date": null,
+      "test_halves": [
+        {
+          "start_index": 1,
+          "observations": 251,
+          "sharpe": 0.5398205375262616,
+          "total_return_pct": 15.38859143469491
+        },
+        {
+          "start_index": 252,
+          "observations": 251,
+          "sharpe": -0.8735432564383665,
+          "total_return_pct": -45.09291330524965
+        }
+      ],
+      "fee_sensitivity": {
+        "5.0": {
+          "sharpe": -0.2056828952443361,
+          "total_return_pct": -36.64348606510154,
+          "max_drawdown_pct": -56.137276497270605,
+          "ruined": false,
+          "ruin_observation": null
+        },
+        "10.0": {
+          "sharpe": -0.9922212859901945,
+          "total_return_pct": -70.47681154955836,
+          "max_drawdown_pct": -71.30668080545549,
+          "ruined": false,
+          "ruin_observation": null
+        },
+        "25.0": {
+          "sharpe": -1.5243317613878742,
+          "total_return_pct": -85.56518233933346,
+          "max_drawdown_pct": -85.84555103346457,
+          "ruined": false,
+          "ruin_observation": null
+        }
+      },
+      "five_session_block_bootstrap_95pct": {
+        "replicates": 2000,
+        "block_days": 5,
+        "ci_2_5": -1.5433692816201607,
+        "ci_97_5": 1.3538952780176141
+      },
+      "rolling_63_session_sharpe": {
+        "window_sessions": 63,
+        "windows": 440,
+        "fraction_at_or_above_target": 0.2409090909090909,
+        "minimum": -3.5302220344083635,
+        "median": 0.06315012756861849
+      }
+    },
+    {
+      "seed": 75,
+      "verification_status": "corrected evaluation; checkpoint trained before ruin fix",
+      "selected_validation_checkpoint": "policy.pt",
+      "validation": {
+        "validation_sharpe": 0.8099174307157285,
+        "validation_total_return_pct": 37.334904521459464,
+        "validation_max_drawdown_pct": -53.19653194943734
+      },
+      "test": {
+        "observations": 502.0,
+        "sharpe": 3.5345302428080334,
+        "total_return_pct": 8721.61705936903,
+        "max_drawdown_pct": -36.677200559200344,
+        "annual_turnover": 375.25942503660804,
+        "ruined": false,
+        "ruin_observation": null
+      },
+      "ruin_date": null,
+      "test_halves": [
+        {
+          "start_index": 1,
+          "observations": 251,
+          "sharpe": 2.892571828793956,
+          "total_return_pct": 528.8898178656124
+        },
+        {
+          "start_index": 252,
+          "observations": 251,
+          "sharpe": 4.222115081525167,
+          "total_return_pct": 1302.728555744281
+        }
+      ],
+      "fee_sensitivity": {
+        "5.0": {
+          "sharpe": 3.5345302428080334,
+          "total_return_pct": 8721.61705936903,
+          "max_drawdown_pct": -36.677200559200344,
+          "ruined": false,
+          "ruin_observation": null
+        },
+        "10.0": {
+          "sharpe": 3.168699110878249,
+          "total_return_pct": 4933.744182146689,
+          "max_drawdown_pct": -37.82091692539118,
+          "ruined": false,
+          "ruin_observation": null
+        },
+        "25.0": {
+          "sharpe": 2.3566007995703706,
+          "total_return_pct": 1519.276737947972,
+          "max_drawdown_pct": -31.75194052051792,
+          "ruined": false,
+          "ruin_observation": null
+        }
+      },
+      "five_session_block_bootstrap_95pct": {
+        "replicates": 2000,
+        "block_days": 5,
+        "ci_2_5": 2.2662450313884572,
+        "ci_97_5": 4.9761789365258835
+      },
+      "rolling_63_session_sharpe": {
+        "window_sessions": 63,
+        "windows": 440,
+        "fraction_at_or_above_target": 0.8977272727272727,
+        "minimum": 0.9085158259856946,
+        "median": 3.46631951533486
+      }
+    },
+    {
+      "seed": 76,
+      "verification_status": "trained and evaluated with ruin-aware code",
+      "selected_validation_checkpoint": "policy.pt",
+      "validation": {
+        "validation_sharpe": 0.9331241519555719,
+        "validation_total_return_pct": 28.959275359549963,
+        "validation_max_drawdown_pct": -22.860608955870998
+      },
+      "test": {
+        "observations": 502.0,
+        "sharpe": 0.48990032980806586,
+        "total_return_pct": 25.27213808866926,
+        "max_drawdown_pct": -59.32603978406057,
+        "annual_turnover": 377.51834739650377,
+        "ruined": false,
+        "ruin_observation": null
+      },
+      "ruin_date": null,
+      "test_halves": [
+        {
+          "start_index": 1,
+          "observations": 251,
+          "sharpe": 1.6969780000813013,
+          "total_return_pct": 102.60412281256083
+        },
+        {
+          "start_index": 252,
+          "observations": 251,
+          "sharpe": -0.5837359125657022,
+          "total_return_pct": -38.16900843396641
+        }
+      ],
+      "fee_sensitivity": {
+        "5.0": {
+          "sharpe": 0.48990032980806586,
+          "total_return_pct": 25.27213808866926,
+          "max_drawdown_pct": -59.32603978406057,
+          "ruined": false,
+          "ruin_observation": null
+        },
+        "10.0": {
+          "sharpe": 0.23063010843540369,
+          "total_return_pct": -1.3312642157621735,
+          "max_drawdown_pct": -51.297235820086804,
+          "ruined": false,
+          "ruin_observation": null
+        },
+        "25.0": {
+          "sharpe": -1.9987375424302778,
+          "total_return_pct": -89.1612951311593,
+          "max_drawdown_pct": -89.1612951311593,
+          "ruined": false,
+          "ruin_observation": null
+        }
+      },
+      "five_session_block_bootstrap_95pct": {
+        "replicates": 2000,
+        "block_days": 5,
+        "ci_2_5": -0.6635778431734746,
+        "ci_97_5": 1.8745203032045683
+      },
+      "rolling_63_session_sharpe": {
+        "window_sessions": 63,
+        "windows": 440,
+        "fraction_at_or_above_target": 0.3159090909090909,
+        "minimum": -2.7515768117660118,
+        "median": 0.0636629830905712
+      }
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/dev/shm/amago_common_seed74/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt,1.1695717924501714,47.944581729106936,-22.79085279517655

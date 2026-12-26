@@ -26,7 +26,7 @@ bias.
 
 ## Exploratory full-listed AMAGO runs
 
-| Seed | Test sessions | Test Sharpe | Fold 1 Sharpe | Fold 2 Sharpe | Return | Max drawdown | 5-session bootstrap 95% interval |
+| Seed | Test sessions | Test Sharpe | First 251-session Sharpe | Second 251-session Sharpe | Return | Max drawdown | 5-session bootstrap 95% interval |
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 67 | 502 | -0.80 | -2.21 | 0.30 | -45.2% | -57.0% | [-2.01, 0.54] |
 | 68 | 502 | 0.03 | 0.37 | -0.80 | -27.2% | -62.6% | [-0.93, 1.58] |
@@ -40,11 +40,15 @@ on the full holdout. Seed 68's 25-bp fee result was -1.51 Sharpe. Seed 69's
 
 ## Common-stock-only AMAGO runs
 
-| Seed | Test sessions | Test Sharpe | Fold 1 Sharpe | Fold 2 Sharpe | Return | Max drawdown | 5-session bootstrap 95% interval |
+| Seed | Test sessions | Test Sharpe | First 251-session Sharpe | Second 251-session Sharpe | Return | Max drawdown | 5-session bootstrap 95% interval |
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 70 | 502 | 1.70 | 1.62 | 2.00 | 463.2% | -53.9% | [0.32, 3.50] |
 | 71 | 502 | -1.12 | -1.29 | -0.91 | -41.4% | -43.6% | [-2.27, 0.04] |
 | 72 | 502 | 0.16 | 0.45 | -0.25 | -2.5% | -48.2% | [-1.06, 1.56] |
+| 73 | 346* | 0.97* | 3.39 | -1.10* | -100.0% | -100.0% | [0.25, 4.55]* |
+| 74 | 502 | -0.21 | 0.54 | -0.87 | -36.6% | -56.1% | [-1.54, 1.35] |
+| 75 | 502 | 3.53 | 2.89 | 4.22 | 8,721.6% | -36.7% | [2.27, 4.98] |
+| 76 | 502 | 0.49 | 1.70 | -0.58 | 25.3% | -59.3% | [-0.66, 1.87] |
 
 Seed 70 is the first run using only the saved common-stock roster. Its
 validation-selected checkpoint scored 1.09 Sharpe, with 53.7% return and
@@ -58,10 +62,23 @@ were negative, and its 10-bp and 25-bp fee Sharpes were -1.98 and -4.56. Only
 0.2% of its rolling 63-session windows reached 1.5. Seed 72 selected a
 checkpoint at 0.48 validation Sharpe; test Sharpe was 0.16, its folds were 0.45
 and -0.25, and its 10-bp and 25-bp fee Sharpes were -0.35 and -1.33. Only
-22.0% of its rolling 63-session windows reached 1.5. Across the three
-common-stock seeds, the test Sharpes were 1.70, -1.12, and 0.16 (mean 0.25);
-one of three cleared 1.5 at the base 5-bp cost. The results do not show a
-consistent, cost-robust 1.5+ edge.
+22.0% of its rolling 63-session windows reached 1.5. Seed 73's initial
+pre-fix report showed +1.32 Sharpe over 502 rows because it continued after
+the account had reached the equity floor. The corrected replay stops on the
+346th test session (2026-05-13), records a total loss, and computes 0.97
+Sharpe over the surviving rows through ruin. Its second segment is only 95
+sessions and ends in the loss, not a full second half. The block bootstrap
+interval for this path is not a solvency measure: resamples that omit the
+single ruin event can have a positive Sharpe. Seeds 74 and 75 were replayed
+with the corrected code and did not hit the ruin floor; their results match
+the earlier full-length replays. Seed 75's 5-bp result is unusually strong and
+remains above 2 at the modeled 25-bp-per-side cost, but it was selected and
+evaluated on the same repeatedly reused test block. Seed 76 was trained and
+evaluated after the ruin fix; its test Sharpe was 0.49, both higher-cost cases
+were negative, and only 31.6% of its 63-session windows reached 1.5. Across
+seeds 70–76 only two of seven full-horizon outcomes reached 1.5 at the 5-bp
+cost, and seed 73 lost the account. These runs do not establish a consistent,
+executable 1.5+ edge.
 
 ## Order-capacity screen
 
@@ -69,24 +86,28 @@ consistent, cost-robust 1.5+ edge.
 strategy's prior-session equity times the absolute target weight, then divides
 by that symbol's trailing 20-session mean adjusted close times volume as of the
 decision-date close. This uses all 502 test sessions for each seed and 6,024
-target orders total. The account is compounded at the simulated return path;
-these are not estimates for a fixed, capped net asset value.
+target orders total. Across seeds 70–76, it uses 3,358 strategy sessions and
+13,432 target short-entry legs; seed 73 stops at its ruin event. The account is
+compounded at the simulated return path, so these are not estimates for a
+fixed, capped net asset value.
 
 | Starting capital | Pooled median participation | Pooled 95th percentile | Pooled 99th percentile | Maximum | Orders above 5% ADV |
 |---:|---:|---:|---:|---:|---:|
-| $100,000 | 0.018% | 0.280% | 0.456% | 0.994% | 0 / 6,024 |
-| $250,000 | 0.045% | 0.700% | 1.141% | 2.484% | 0 / 6,024 |
-| $500,000 | 0.090% | 1.399% | 2.282% | 4.969% | 0 / 6,024 |
-| $999,000 | 0.181% | 2.796% | 4.560% | 9.928% | 37 / 6,024 |
+| $100,000 | 0.053% | 0.797% | 4.293% | 16.618% | 102 / 13,432 |
+| $250,000 | 0.134% | 1.992% | 10.732% | 41.546% | 298 / 13,432 |
+| $500,000 | 0.267% | 3.983% | 21.464% | 83.092% | 564 / 13,432 |
+| $999,000 | 0.534% | 7.959% | 42.886% | 166.017% | 1,066 / 13,432 |
 
-At $999,000, seed 70 alone has 1.13% median, 4.03% 95th-percentile, and 9.93%
-maximum participation; it has 37 orders above 5% of ADV. Seed 71 ends at 0.586x
-capital and seed 72 at 0.975x, so their order sizes shrink on their realized
-paths. These ratios compare a single order with a whole day's volume. They do
-not model the volume available at the opening auction, spread, queue position,
-impact, intraday exit orders, short locates, or whether the historical shares
-and dollar ADV are correct after corporate actions. They therefore do not
-establish capacity or executable returns. Reproduce the calculation with
+Seed 75 alone ends at 88.22x its starting equity; at a $999,000 starting
+capital its simulated p95 order participation is 52.70% of whole-day ADV,
+maximum participation is 166.02%, and 759 of 2,008 orders exceed 5% of ADV.
+Even at $100,000 starting capital, its p95 is 5.28% and 102 orders exceed 5%
+of ADV because the simulation compounds the unusually large return path. These
+ratios compare a single entry order with a whole day's volume. They do not
+model the volume available at the opening auction, spread, queue position,
+impact, intraday exit orders, short locates, or whether historical shares and
+dollar ADV are correct after corporate actions. They do not establish capacity
+or executable returns. Reproduce the calculation with
 `python -m stockfish_homonym.train.amago_capacity`.
 
 ## What the holdout can establish
@@ -125,5 +146,12 @@ selection audits, and intraday action records. Seed 67 also has its selected
 policy weights. `amago_common_seed70/` contains the common-stock run's selected
 policy, full metrics, daily returns, validation scores, and action audit. The
 `amago_common_seed71/` and `amago_common_seed72/` contain their metrics, configs,
-validation scores, daily returns, and action audits. Each `metrics.json` records
-the source-data hash, filter manifest, fee sensitivity, and bootstrap summary.
+validation scores, daily returns, and action audits. The compact
+`amago_common_seed_replications.json` records provenance, metrics, fee
+sensitivity, bootstrap intervals, and test-half summaries for seeds 70–76.
+Directories `amago_common_seed73/` through `amago_common_seed76/` contain
+compressed daily returns, compact selected-order audits, and validation-score
+files. Checkpoint weights for seeds 73–76 were not included because each is
+about 11 MB; their settings, selected validation metrics, and outcomes are
+recorded so the training runs can be repeated. The complete seven-seed
+capacity output is in `amago_common_seed_capacity_70_76.json`.
