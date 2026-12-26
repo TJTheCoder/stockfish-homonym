@@ -344,6 +344,7 @@ def train(args):
                                        target_cardinality=float(args.top_k),
                                        selection_persistence_prior=args.selection_persistence_prior,
                                        momentum_prior_scale=args.momentum_prior_scale,
+                                       return_reversal_prior_scale=args.return_reversal_prior_scale,
                                        use_identity=use_identity,
                                        cardinality_calibration=True)),
         (EntitySelectionCritic, dict(n_security_ids=membership_end, n_numeric=12, n_global=10,
@@ -470,6 +471,7 @@ def train(args):
             "selected_validation_metrics": best_row,
             "selection_persistence_prior": args.selection_persistence_prior,
             "momentum_prior_scale": args.momentum_prior_scale,
+            "return_reversal_prior_scale": args.return_reversal_prior_scale,
             "use_identity_embeddings": use_identity,
             "all_in_turnover_cost_bps": args.fee_bps,
             "side": args.side,
@@ -594,6 +596,7 @@ def train(args):
         },
         "selection_persistence_prior": args.selection_persistence_prior,
         "momentum_prior_scale": args.momentum_prior_scale,
+        "return_reversal_prior_scale": args.return_reversal_prior_scale,
         "use_identity_embeddings": use_identity,
         "seed": args.seed, "selection_decoder": "top-k projection of learned Bernoulli probabilities",
         "train_fraction": args.train_fraction,
@@ -642,6 +645,8 @@ def main():
                         help="Logit bonus for names selected on the prior bar")
     parser.add_argument("--momentum-prior-scale", type=float, default=0.0,
                         help="Scale causal normalized 120-session momentum in manager logits")
+    parser.add_argument("--return-reversal-prior-scale", type=float, default=0.0,
+                        help="Bias manager logits toward names with low causal one-session close returns")
     parser.add_argument("--disable-identity-embeddings", action="store_true",
                         help="Use only causal features and cross-sectional context; suppress learned security-ID effects")
     parser.add_argument("--validation-only", action="store_true",
@@ -673,6 +678,8 @@ def main():
         parser.error("selection-persistence-prior must be finite")
     if not np.isfinite(args.momentum_prior_scale):
         parser.error("momentum-prior-scale must be finite")
+    if not np.isfinite(args.return_reversal_prior_scale):
+        parser.error("return-reversal-prior-scale must be finite")
     train(args)
 
 

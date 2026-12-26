@@ -25,7 +25,12 @@ split-proxy cash mask, 1.02 with one extra stale session and the mask, and
 momentum-prior replication (seed 87) reached validation Sharpe 1.70 but test
 Sharpe 0.41 and split-proxy Sharpe -0.16. The prior therefore did not stabilize
 the short policy. Its [results and audit](amago_common_short_seed87_prior005_results.md)
-are saved. A frozen short-only intraday-reversal factor rule scored 1.98 across
+are saved. Seed 88 added a causal one-session reversal prior; its best
+validation checkpoint scored -0.06, while raw test Sharpe was 3.08 and the
+split-proxy cash-mask Sharpe was 0.67. Its
+[results and audit](amago_common_short_seed88_reversalprior005_results.md)
+show the raw test outlier did not survive the corporate-action sensitivity.
+A frozen short-only intraday-reversal factor rule scored 1.98 across
 the two test folds at 5 bp per side, but its five-session bootstrap lower bound
 was 0.60, its maximum drawdown was 41.5%, and one extra stale session reduced
 Sharpe to 0.66. The direct

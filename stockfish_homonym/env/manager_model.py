@@ -26,6 +26,7 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
         d_hidden: int = 128, d_ff: int = 128, dropout_p: float = 0.0,
         cross_attention: bool = False, target_cardinality: float = 8.0,
         momentum_prior_scale: float = 0.0,
+        return_reversal_prior_scale: float = 0.0,
         selection_persistence_prior: float = 0.0,
         cardinality_calibration: bool = True,
         use_identity: bool = True,
@@ -38,6 +39,7 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
         self.capacity = int(action_dim)
         self.target_cardinality = float(target_cardinality)
         self.momentum_prior_scale = float(momentum_prior_scale)
+        self.return_reversal_prior_scale = float(return_reversal_prior_scale)
         self.selection_persistence_prior = float(selection_persistence_prior)
         self.cardinality_calibration = bool(cardinality_calibration)
         self.entities = EntitySetEncoder(
@@ -72,6 +74,11 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
             # learns the per-security residual through its normal actor loss.
             momentum_120 = straight_from_obs["stock_features"][..., 4].clamp(-6.0, 6.0)
             scores = scores + self.momentum_prior_scale * momentum_120
+        if self.return_reversal_prior_scale:
+            # Feature 0 is the causal, training-normalized one-session close
+            # return. Positive scale biases selection toward prior losers.
+            return_1 = straight_from_obs["stock_features"][..., 0].clamp(-6.0, 6.0)
+            scores = scores - self.return_reversal_prior_scale * return_1
         if self.selection_persistence_prior:
             previously_selected = straight_from_obs["stock_features"][..., 11].clamp(0.0, 1.0)
             scores = scores + self.selection_persistence_prior * previously_selected
