@@ -1,8 +1,9 @@
 """Cooperative GPU job admission and utilization sharing for AMAGO runs.
 
 The scheduler starts at most one managed job per GPU. A managed job is paused
-when total GPU utilization rises above the configured ceiling (70% by default)
-and resumes after utilization falls to the lower hysteresis threshold (50%).
+when utilization on that GPU rises above the configured ceiling (80% by
+default) and resumes after utilization falls to the lower hysteresis threshold
+(50%).
 It is stopped cleanly if another workload leaves too little free VRAM.
 """
 from __future__ import annotations
@@ -99,7 +100,7 @@ def _load_jobs(path: Path) -> list[dict[str, Any]]:
         seen.add(job_id)
         item = dict(raw, id=job_id, command=command)
         item["min_free_memory_gib"] = float(item.get("min_free_memory_gib", 6.0))
-        item["max_gpu_utilization_pct"] = int(item.get("max_gpu_utilization_pct", 70))
+        item["max_gpu_utilization_pct"] = int(item.get("max_gpu_utilization_pct", 80))
         clean.append(item)
     return clean
 
@@ -276,20 +277,25 @@ def configure_torch_gpu_budget() -> None:
         torch.cuda.set_per_process_memory_fraction(fraction, device=0)
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("jobs", help="JSON queue: [{id, command, cwd?, env?, gpu?, min_free_memory_gib?}]")
     parser.add_argument("--log-dir", default="results/gpu_job_logs")
     parser.add_argument("--poll-seconds", type=float, default=1.0)
-    parser.add_argument("--max-gpu-utilization-pct", type=int, default=70)
+    parser.add_argument("--max-gpu-utilization-pct", type=int, default=80)
     parser.add_argument("--resume-gpu-utilization-pct", type=int, default=50)
-    parser.add_argument("--max-managed-jobs", type=int, default=1,
+    parser.add_argument("--max-managed-jobs", type=int, default=2,
                         help="Maximum number of this queue's jobs to run at once")
     parser.add_argument("--memory-fraction", type=float, default=0.25,
                         help="PyTorch per-process VRAM fraction passed to managed jobs")
     parser.add_argument("--memory-stop-grace-seconds", type=float, default=10.0,
                         help="Grace period before terminating a job after VRAM headroom gets too low")
     parser.add_argument("--shutdown-grace-seconds", type=float, default=30.0)
+    return parser
+
+
+def main() -> None:
+    parser = build_parser()
     args = parser.parse_args()
     if args.poll_seconds <= 0:
         parser.error("--poll-seconds must be positive")

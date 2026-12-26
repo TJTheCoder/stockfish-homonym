@@ -476,6 +476,9 @@ includes the frozen checkpoint's per-session returns, bootstrap interval,
 rolling Sharpe, turnover, and liquidity-screen configuration.
 The current seed-by-seed outcome and saved run artifacts are documented in the
 [AMAGO short-side results](results/daytrade_sp500_nasdaq_listed_5y/amago_short_seed_results.md).
+The evidence gate, relevant trading research, and prospective-validation
+protocol are in the
+[research validation protocol](results/daytrade_sp500_nasdaq_listed_5y/research_validation_protocol.md).
 
 ### Daily factor execution stress
 
@@ -618,11 +621,11 @@ Then run:
 
 ```bash
 stockfish-gpu-queue jobs.json --poll-seconds 1 --memory-fraction 0.25 \
-  --max-gpu-utilization-pct 70 --resume-gpu-utilization-pct 50 \
-  --max-managed-jobs 1
+  --max-gpu-utilization-pct 80 --resume-gpu-utilization-pct 50 \
+  --max-managed-jobs 2
 ```
 
-The queue admits at most one managed job by default, and allows sharing while total GPU utilization stays at or below 70%. It pauses a managed job above 70% and resumes after utilization falls to 50%. If another workload leaves less than the job's requested free VRAM, it sends a clean interrupt and stops that job after a grace period. Each job receives a PyTorch memory cap. If GPU telemetry is unavailable, it waits instead of launching jobs.
+The queue admits at most two managed jobs by default, with no more than one managed job on each GPU. It pauses a managed job above 80% utilization on that GPU and resumes after utilization falls to 50%. If another workload leaves less than the job's requested free VRAM, it sends a clean interrupt and stops that job after a grace period. Each job receives a PyTorch memory cap. If GPU telemetry is unavailable, it waits instead of launching jobs.
 
 `intraday_manager` exposes `--batch-size` and `--max-seq-len` to bound replay
 training memory for wider stock universes. Lower values reduce GPU activation
