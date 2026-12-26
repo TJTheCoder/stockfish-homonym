@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from stockfish_homonym.train.day_trade_factor_execution_stress import (
+    _maximum_eligible_price,
     _future_split_factors,
     _participation_summary,
     _returns_for_fills,
@@ -13,6 +14,11 @@ from stockfish_homonym.train.day_trade_factor_execution_stress import (
 
 
 class DailyFactorExecutionStressTests(unittest.TestCase):
+    def test_uncapped_price_screen_accepts_legacy_missing_or_null_limit(self):
+        self.assertTrue(np.isinf(_maximum_eligible_price({})))
+        self.assertTrue(np.isinf(_maximum_eligible_price({"max_price": None})))
+        self.assertEqual(_maximum_eligible_price({"max_price": 10_000}), 10_000.0)
+
     def test_delay_uses_older_signal_ranking(self):
         opens = np.full((4, 4), 10.0)
         closes = np.full((4, 4), 10.0)

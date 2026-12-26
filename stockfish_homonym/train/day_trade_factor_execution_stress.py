@@ -14,6 +14,12 @@ import numpy as np
 import pandas as pd
 
 
+def _maximum_eligible_price(liquidity: dict) -> float:
+    """Read an optional price ceiling; null/missing preserves the uncapped screen."""
+    value = liquidity.get("max_price")
+    return float("inf") if value is None else float(value)
+
+
 def _metrics(returns: np.ndarray) -> dict[str, float | int]:
     values = np.asarray(returns, dtype=np.float64)
     values = values[np.isfinite(values)]
@@ -285,6 +291,7 @@ def run(args: argparse.Namespace) -> dict:
         actions = pd.read_csv(actions_path, dtype={"symbol": "string"})
         split_factors = _future_split_factors(index, symbols, actions)
     eligibility_close = closes * split_factors
+    max_eligible_price = _maximum_eligible_price(baseline["liquidity"])
     dollar_volume = closes * volumes * split_factors
     adv = pd.DataFrame(dollar_volume, index=index).rolling(
         int(baseline["liquidity"]["adv_sessions"]),
@@ -293,7 +300,7 @@ def run(args: argparse.Namespace) -> dict:
     liquidity = (
         np.isfinite(eligibility_close)
         & (eligibility_close >= float(baseline["liquidity"]["min_price"]))
-        & (eligibility_close <= float(baseline["liquidity"]["max_price"]))
+        & (eligibility_close <= max_eligible_price)
         & np.isfinite(adv)
         & (adv >= float(baseline["liquidity"]["min_dollar_adv"]))
     )

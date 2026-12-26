@@ -14,7 +14,7 @@ and split diagnostics are recorded in
 The combinatorially symmetric cross-validation (CSCV) diagnostic gave PBO 0.0
 with 8, 12, and 16 contiguous blocks (70, 924, and 12,870 complementary
 half-sample partitions). In every configuration, the median Sharpe of the
-in-sample winner on its complementary blocks was between 3.75 and 3.89, and
+in-sample winner on its complementary blocks was between 3.75 and 3.88, and
 the in-sample winner ranked above the out-of-sample median in every partition.
 Within the same saved matrix, the first-half winner had Sharpe 5.03 on the
 first 251 sessions and 4.00 on the next 251; the second-half winner had Sharpe
@@ -49,6 +49,45 @@ adjusted daily bars and today's roster applied historically. The same report
 shows the selected 5 bp rule at Sharpe -0.67 under 50 bp per-side costs. The
 candidate-matrix PBO does not resolve any of these universe, corporate-action,
 or fill-model issues.
+
+### Exact matrix-winner split-proxy replay
+
+The matrix winner's original rules were then replayed with the saved partial
+reverse-split price/ADV proxy. They use `range_mean_20` reversal with 4 names
+per side in fold 1 and 8 in fold 2, selected at 10 bp per side with 5% annual
+borrow. The proxy replay uses the same 3,756-symbol current roster and daily
+Yahoo bars; it is retrospective and incomplete. Results are annualized
+Sharpe:
+
+| Rule selection | Extra stale sessions | 5 bp / side | 10 bp / side | 25 bp / side |
+|---|---:|---:|---:|---:|
+| Original uncorrected validation rules | 0 | 1.070 | 0.603 | -0.795 |
+| Original uncorrected validation rules | 1 | 1.509 | 1.022 | -0.438 |
+| Original uncorrected validation rules | 2 | 1.127 | 0.621 | -0.893 |
+| Re-selected on split proxy at 10 bp | 0 | 1.127 | 0.710 | -0.542 |
+| Re-selected on split proxy at 10 bp | 1 | -0.055 | -0.506 | -1.853 |
+| Re-selected on split proxy at 10 bp | 2 | -2.020 | -2.502 | -3.938 |
+
+For the proxy-reselected 5 bp row, the 5-session block-bootstrap Sharpe
+interval is [-0.22, 2.49] at zero extra delay, [-1.33, 1.18] at one stale
+session, and [-3.30, -0.81] at two. The one positive 1.509 result belongs to
+the original rules and exactly 5 bp modeled costs; it falls to 1.022 at 10 bp.
+These fixed-basis-point tests still omit quote spreads, impact, real short
+locates, and broker fills.
+
+The detailed fixed-rule and proxy-reselected outputs, with daily scenario
+returns and participation summaries, are saved in
+[`factor_long_short_10bp_splitproxy_fixed_stress.json`](factor_long_short_10bp_splitproxy_fixed_stress.json)
+and
+[`factor_long_short_10bp_splitproxy_reselected_stress.json`](factor_long_short_10bp_splitproxy_reselected_stress.json),
+with corresponding daily returns in
+[`fixed daily CSV`](factor_long_short_10bp_splitproxy_fixed_stress_daily.csv)
+and
+[`reselected daily CSV`](factor_long_short_10bp_splitproxy_reselected_stress_daily.csv).
+The older 10 bp baseline JSON was missing fold dates and represented its
+uncapped maximum price as an absent field; that metadata is now present, and
+the stress runner treats a missing or null ceiling as uncapped. The replay
+code and regression test cover this compatibility behavior.
 
 The current records therefore contain evidence that a common signal appears
 across many saved partitions of this historical panel, alongside evidence that

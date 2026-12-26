@@ -196,6 +196,18 @@ The action proxy is incomplete and retrospective, and current membership and
 adjusted daily bars still limit the simulation. The exploratory CSCV result
 does not override these checks or justify a real-money claim.
 
+The highest-Sharpe candidate in that matrix was also replayed under the same
+partial split proxy using its exact saved 10 bp-selected rules. Its Sharpe is
+1.07 at 5 bp and 0.60 at 10 bp per side; reselecting validation rules on the
+proxy gives 1.13 and 0.71. With one extra stale session, the proxy-reselected
+5 bp Sharpe is -0.06, with a 5-session block-bootstrap interval of [-1.33,
+1.18]. At two stale sessions it is -2.02. The original rules score 1.51 at 5
+bp with one extra stale session, but fall to 1.02 at 10 bp. Full details and
+daily returns are in the [fixed-rule stress output](factor_long_short_10bp_splitproxy_fixed_stress.json)
+and [proxy-reselected stress output](factor_long_short_10bp_splitproxy_reselected_stress.json).
+The proxy itself remains partial and retrospective, so these results are
+sensitivity evidence rather than a corrected investable backtest.
+
 A separate daily meta-selector over saved ridge-policy candidates has a
 5-bp-per-side test Sharpe of 1.554 on 251 sessions, but its PSR for Sharpe 1.5
 is 0.522, its 5-session bootstrap interval is [-0.44, 3.61], and dropping its

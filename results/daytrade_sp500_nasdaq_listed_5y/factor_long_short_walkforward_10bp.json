@@ -6,7 +6,8 @@
   "liquidity": {
     "min_price": 5.0,
     "min_dollar_adv": 10000000.0,
-    "adv_sessions": 20
+    "adv_sessions": 20,
+    "max_price": null
   },
   "folds": [
     {
@@ -44,7 +45,12 @@
         "fraction_at_or_above_target": 0.7777777777777778,
         "minimum": -1.469119807353122,
         "median": 3.53199534322559
-      }
+      },
+      "training_end": "2023-12-26 00:00:00",
+      "validation_start": "2023-12-26 00:00:00",
+      "validation_end": "2024-12-24 00:00:00",
+      "test_start": "2024-12-24 00:00:00",
+      "test_end": "2025-12-26 00:00:00"
     },
     {
       "selected_validation_rule": {
@@ -81,7 +87,12 @@
         "fraction_at_or_above_target": 1.0,
         "minimum": 2.4916655027322254,
         "median": 7.06698994229038
-      }
+      },
+      "training_end": "2024-12-24 00:00:00",
+      "validation_start": "2024-12-24 00:00:00",
+      "validation_end": "2025-12-26 00:00:00",
+      "test_start": "2025-12-26 00:00:00",
+      "test_end": "2026-12-24 00:00:00"
     }
   ],
   "combined_test": {
