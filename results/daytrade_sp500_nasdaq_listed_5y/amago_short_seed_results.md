@@ -29,8 +29,8 @@ common-stock roster.
 
 Validation selected the latest checkpoint at Sharpe 0.53, with a -21.0% maximum
 drawdown and 10.4% return. Its held-out result is materially worse. The fixed
-120-session momentum comparator on the same test dates scored 2.45 Sharpe, with
-fold Sharpes 1.86 and 3.19, a 5-session bootstrap interval of [1.18, 4.04], a
+60-session close-momentum comparator on the same test dates scored 2.45 Sharpe,
+with fold Sharpes 1.86 and 3.19, a 5-session bootstrap interval of [1.18, 4.04], a
 -43.3% max drawdown, and 375.7 annualized turnover. Its uncertainty interval
 crosses 1.5. That comparator is a useful reference, not independent
 confirmation of an edge: it shares the same current-roster and vendor-data
