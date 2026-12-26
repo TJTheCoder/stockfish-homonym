@@ -22,7 +22,11 @@ returned policy Sharpe 0.54 and split-proxy Sharpe -0.13. Its fixed
 split-proxy cash mask, 1.02 with one extra stale session and the mask, and
 0.47 at 25 bp per side with the mask. Details are in the
 [seed 86 report](amago_common_short_seed86_results.md). A short-side
-momentum-prior replication is now in progress.
+momentum-prior replication (seed 87) reached validation Sharpe 1.70 but test
+Sharpe 0.41 and split-proxy Sharpe -0.16. The prior therefore did not stabilize
+the short policy. Its [results and audit](amago_common_short_seed87_prior005_results.md)
+are saved; a market-filtered factor replay is the next candidate to evaluate
+because the current AMAGO runs have not passed.
 
 The `results/` tree contains hundreds of JSON and CSV/CSV.GZ files. They use
 several schemas and include configs, summaries, and derived artifacts, so the
