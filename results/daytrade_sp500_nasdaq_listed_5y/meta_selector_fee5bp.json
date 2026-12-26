@@ -1,0 +1,68 @@
+{
+  "protocol": "daily policy chosen from trailing candidate Sharpe through the prior session",
+  "candidate_config": "results/daytrade_sp500_nasdaq_listed_5y/meta_policy_candidates.json",
+  "source_fee_bps_per_side": 1.0,
+  "evaluated_fee_bps_per_side": 5.0,
+  "validation_start": "2024-12-25",
+  "test_start": "2025-12-26",
+  "validation_selection": {
+    "window": 126,
+    "threshold": -0.5,
+    "train": {
+      "sessions": 753,
+      "sharpe": -0.27623528178357964,
+      "total_return_pct": -54.06124683938894,
+      "annual_volatility_pct": 50.137814878087525,
+      "max_drawdown_pct": -62.624504994966166
+    },
+    "validation": {
+      "sessions": 250,
+      "sharpe": -0.23903390473392971,
+      "total_return_pct": -9.41759755184025,
+      "annual_volatility_pct": 26.860673056887613,
+      "max_drawdown_pct": -26.803043270197257
+    }
+  },
+  "grid": [
+    {
+      "window": 126,
+      "threshold": -0.5,
+      "train": {
+        "sessions": 753,
+        "sharpe": -0.27623528178357964,
+        "total_return_pct": -54.06124683938894,
+        "annual_volatility_pct": 50.137814878087525,
+        "max_drawdown_pct": -62.624504994966166
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -0.23903390473392971,
+        "total_return_pct": -9.41759755184025,
+        "annual_volatility_pct": 26.860673056887613,
+        "max_drawdown_pct": -26.803043270197257
+      }
+    }
+  ],
+  "test_evaluated_after_validation_selection": true,
+  "selected_test_stress_metrics": {
+    "sessions": 251,
+    "sharpe": 1.5544869981055625,
+    "total_return_pct": 107.34644175661181,
+    "annual_volatility_pct": 57.748892140731236,
+    "max_drawdown_pct": -34.280400547645925,
+    "sharpe_block_bootstrap_5session_95pct": [
+      -0.5062759267948455,
+      3.5696668930512385
+    ],
+    "rolling_63session_sharpe": {
+      "windows": 189,
+      "median": 1.836271244498627,
+      "minimum": -1.3026869936523997,
+      "fraction_at_or_above_1_5": 0.544973544973545
+    },
+    "positive_session_concentration": {
+      "top_5_positive_sessions_sum_pct": 64.45482918562534,
+      "sharpe_after_dropping_top_5_positive_sessions": 0.5044308800706632
+    }
+  }
+}

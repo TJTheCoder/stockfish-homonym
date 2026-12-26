@@ -1,0 +1,68 @@
+{
+  "protocol": "daily policy chosen from trailing candidate Sharpe through the prior session",
+  "candidate_config": "results/daytrade_sp500_nasdaq_listed_5y/meta_policy_candidates.json",
+  "source_fee_bps_per_side": 1.0,
+  "evaluated_fee_bps_per_side": 25.0,
+  "validation_start": "2024-12-25",
+  "test_start": "2025-12-26",
+  "validation_selection": {
+    "window": 126,
+    "threshold": -0.5,
+    "train": {
+      "sessions": 753,
+      "sharpe": -1.4843648029295422,
+      "total_return_pct": -85.98926008927835,
+      "annual_volatility_pct": 39.06972681951994,
+      "max_drawdown_pct": -86.86530173733172
+    },
+    "validation": {
+      "sessions": 250,
+      "sharpe": -1.018192156581384,
+      "total_return_pct": -26.85003700799359,
+      "annual_volatility_pct": 27.280447414359926,
+      "max_drawdown_pct": -33.983259495045424
+    }
+  },
+  "grid": [
+    {
+      "window": 126,
+      "threshold": -0.5,
+      "train": {
+        "sessions": 753,
+        "sharpe": -1.4843648029295422,
+        "total_return_pct": -85.98926008927835,
+        "annual_volatility_pct": 39.06972681951994,
+        "max_drawdown_pct": -86.86530173733172
+      },
+      "validation": {
+        "sessions": 250,
+        "sharpe": -1.018192156581384,
+        "total_return_pct": -26.85003700799359,
+        "annual_volatility_pct": 27.280447414359926,
+        "max_drawdown_pct": -33.983259495045424
+      }
+    }
+  ],
+  "test_evaluated_after_validation_selection": true,
+  "selected_test_stress_metrics": {
+    "sessions": 251,
+    "sharpe": 1.4626486757493946,
+    "total_return_pct": 128.5726543989293,
+    "annual_volatility_pct": 76.48201946730192,
+    "max_drawdown_pct": -35.21513587622741,
+    "sharpe_block_bootstrap_5session_95pct": [
+      -0.5861462452806555,
+      3.41420885256488
+    ],
+    "rolling_63session_sharpe": {
+      "windows": 189,
+      "median": 0.6580395035407312,
+      "minimum": -1.2403911584254526,
+      "fraction_at_or_above_1_5": 0.4126984126984127
+    },
+    "positive_session_concentration": {
+      "top_5_positive_sessions_sum_pct": 96.91095629522987,
+      "sharpe_after_dropping_top_5_positive_sessions": 0.2335326858402329
+    }
+  }
+}

@@ -1,0 +1,608 @@
+{
+  "protocol": "Daily trailing-126-session selector, validation-selected window/threshold, test period 2025-12-26 through 2026-12-24; all variants reuse candidate policies and market dates.",
+  "bootstrap_replicates": 10000,
+  "bootstrap_seed": 20261226,
+  "scenarios": {
+    "1bp_baseline": {
+      "source_json": "meta_selector_reproduction.json",
+      "evaluated_fee_bps_per_side": 1.0,
+      "extra_execution_lag_sessions": 0,
+      "validation_selected_window": 126,
+      "validation_selected_threshold": -0.5,
+      "validation_sharpe": 0.021172733670585944,
+      "test_start": "2025-12-26",
+      "test_sessions": 251,
+      "metrics": {
+        "seed": 1,
+        "observations": 251,
+        "annualized_sharpe": 1.9060797516596102,
+        "hac_lag20_annualized_sharpe": 1.7142330017282223,
+        "iid_psr_probability_sharpe_above_zero": 0.972792100513833,
+        "iid_psr_probability_sharpe_at_least_1_5": 0.6590213064954632,
+        "terminal_return_pct": 136.72101997104485,
+        "max_drawdown_pct": -29.396327711956772,
+        "annualized_volatility_pct": 52.6389343566718,
+        "sortino_ratio": 3.2206496655333785,
+        "profit_factor": 1.6055769497707562,
+        "positive_day_fraction": 0.3545816733067729,
+        "worst_day_return_pct": -16.93307139464126,
+        "best_day_return_pct": 15.10331175603034,
+        "skewness": 0.4635027562761662,
+        "pearson_kurtosis": 9.27263807536946,
+        "ruined": false,
+        "block_bootstrap": {
+          "1": {
+            "replicates": 10000,
+            "block_days": 1,
+            "sharpe_ci95": [
+              -0.08120000208433668,
+              3.7925939380722458
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.6679,
+            "bootstrap_probability_positive_terminal_return": 0.9491,
+            "terminal_return_ci95_pct": [
+              -15.929042451406216,
+              564.1277947570893
+            ]
+          },
+          "5": {
+            "replicates": 10000,
+            "block_days": 5,
+            "sharpe_ci95": [
+              -0.1406097343978891,
+              3.981478635453437
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.6482,
+            "bootstrap_probability_positive_terminal_return": 0.9407,
+            "terminal_return_ci95_pct": [
+              -17.8563131032482,
+              705.8432510901215
+            ]
+          },
+          "20": {
+            "replicates": 10000,
+            "block_days": 20,
+            "sharpe_ci95": [
+              0.13797983082136217,
+              4.05403561912926
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.6614,
+            "bootstrap_probability_positive_terminal_return": 0.965,
+            "terminal_return_ci95_pct": [
+              -5.902476868888262,
+              816.7745195040756
+            ]
+          }
+        }
+      },
+      "top_5_positive_session_return_contribution_pct": 61.073079865433776,
+      "sharpe_after_dropping_top_5_sessions": 0.8725446694139674
+    },
+    "0bp": {
+      "source_json": "meta_selector_fee0bp.json",
+      "evaluated_fee_bps_per_side": 0.0,
+      "extra_execution_lag_sessions": 0,
+      "validation_selected_window": 126,
+      "validation_selected_threshold": -0.5,
+      "validation_sharpe": -0.14094219020326015,
+      "test_start": "2025-12-26",
+      "test_sessions": 251,
+      "metrics": {
+        "seed": 1,
+        "observations": 251,
+        "annualized_sharpe": 1.9943699635079686,
+        "hac_lag20_annualized_sharpe": 1.7823011265733375,
+        "iid_psr_probability_sharpe_above_zero": 0.9780185889978401,
+        "iid_psr_probability_sharpe_at_least_1_5": 0.691232259989843,
+        "terminal_return_pct": 146.2803655647461,
+        "max_drawdown_pct": -27.798973035558973,
+        "annualized_volatility_pct": 52.18794564335767,
+        "sortino_ratio": 3.401709034192812,
+        "profit_factor": 1.6594296621468996,
+        "positive_day_fraction": 0.3705179282868526,
+        "worst_day_return_pct": -16.919763370913792,
+        "best_day_return_pct": 15.119823738351101,
+        "skewness": 0.489023518090562,
+        "pearson_kurtosis": 9.572534618420041,
+        "ruined": false,
+        "block_bootstrap": {
+          "1": {
+            "replicates": 10000,
+            "block_days": 1,
+            "sharpe_ci95": [
+              0.026360091219332655,
+              3.898106388719574
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.7014,
+            "bootstrap_probability_positive_terminal_return": 0.9583,
+            "terminal_return_ci95_pct": [
+              -11.334260169089358,
+              579.0660671819182
+            ]
+          },
+          "5": {
+            "replicates": 10000,
+            "block_days": 5,
+            "sharpe_ci95": [
+              -0.03065595123618339,
+              4.089601072476249
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.6788,
+            "bootstrap_probability_positive_terminal_return": 0.9521,
+            "terminal_return_ci95_pct": [
+              -12.68129396481961,
+              725.3009674401765
+            ]
+          },
+          "20": {
+            "replicates": 10000,
+            "block_days": 20,
+            "sharpe_ci95": [
+              0.23528665786356812,
+              4.154593660632604
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.6935,
+            "bootstrap_probability_positive_terminal_return": 0.974,
+            "terminal_return_ci95_pct": [
+              -0.8099909457861654,
+              853.7370586512347
+            ]
+          }
+        }
+      },
+      "top_5_positive_session_return_contribution_pct": 61.154195284989285,
+      "sharpe_after_dropping_top_5_sessions": 0.9658371933600245
+    },
+    "5bp": {
+      "source_json": "meta_selector_fee5bp.json",
+      "evaluated_fee_bps_per_side": 5.0,
+      "extra_execution_lag_sessions": 0,
+      "validation_selected_window": 126,
+      "validation_selected_threshold": -0.5,
+      "validation_sharpe": -0.23903390473392971,
+      "test_start": "2025-12-26",
+      "test_sessions": 251,
+      "metrics": {
+        "seed": 1,
+        "observations": 251,
+        "annualized_sharpe": 1.5544869981055636,
+        "hac_lag20_annualized_sharpe": 1.4457643188844662,
+        "iid_psr_probability_sharpe_above_zero": 0.9417916575538433,
+        "iid_psr_probability_sharpe_at_least_1_5": 0.521942923010064,
+        "terminal_return_pct": 107.34644175661163,
+        "max_drawdown_pct": -34.28040054764588,
+        "annualized_volatility_pct": 57.7488921407312,
+        "sortino_ratio": 2.5605218747264327,
+        "profit_factor": 1.4574055680493114,
+        "positive_day_fraction": 0.32669322709163345,
+        "worst_day_return_pct": -16.98630348955112,
+        "best_day_return_pct": 15.037263826747271,
+        "skewness": 0.45404141548935134,
+        "pearson_kurtosis": 8.101922657469,
+        "ruined": false,
+        "block_bootstrap": {
+          "1": {
+            "replicates": 10000,
+            "block_days": 1,
+            "sharpe_ci95": [
+              -0.44038678490498573,
+              3.488260371944678
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.5299,
+            "bootstrap_probability_positive_terminal_return": 0.897,
+            "terminal_return_ci95_pct": [
+              -33.330243884323046,
+              544.0075081484644
+            ]
+          },
+          "5": {
+            "replicates": 10000,
+            "block_days": 5,
+            "sharpe_ci95": [
+              -0.43906109071986077,
+              3.610704341549631
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.5198,
+            "bootstrap_probability_positive_terminal_return": 0.8908,
+            "terminal_return_ci95_pct": [
+              -32.171381813875406,
+              637.1988476915185
+            ]
+          },
+          "20": {
+            "replicates": 10000,
+            "block_days": 20,
+            "sharpe_ci95": [
+              -0.2004188766668234,
+              3.5664197184593154
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.5243,
+            "bootstrap_probability_positive_terminal_return": 0.9146,
+            "terminal_return_ci95_pct": [
+              -22.44792782007249,
+              776.6780337742186
+            ]
+          }
+        }
+      },
+      "top_5_positive_session_return_contribution_pct": 64.45482918562531,
+      "sharpe_after_dropping_top_5_sessions": 0.5044308800706642
+    },
+    "10bp": {
+      "source_json": "meta_selector_fee10bp.json",
+      "evaluated_fee_bps_per_side": 10.0,
+      "extra_execution_lag_sessions": 0,
+      "validation_selected_window": 126,
+      "validation_selected_threshold": -0.5,
+      "validation_sharpe": -1.362431775570936,
+      "test_start": "2025-12-26",
+      "test_sessions": 251,
+      "metrics": {
+        "seed": 1,
+        "observations": 251,
+        "annualized_sharpe": 1.5273712116165776,
+        "hac_lag20_annualized_sharpe": 1.28418533629623,
+        "iid_psr_probability_sharpe_above_zero": 0.9401227805888703,
+        "iid_psr_probability_sharpe_at_least_1_5": 0.5111213734157158,
+        "terminal_return_pct": 131.08469794636486,
+        "max_drawdown_pct": -42.81735569498649,
+        "annualized_volatility_pct": 71.65685228768497,
+        "sortino_ratio": 2.590919273832024,
+        "profit_factor": 1.4965681272853104,
+        "positive_day_fraction": 0.2788844621513944,
+        "worst_day_return_pct": -24.22300029666887,
+        "best_day_return_pct": 22.917452025794148,
+        "skewness": 0.7288307957325005,
+        "pearson_kurtosis": 12.345583195929091,
+        "ruined": false,
+        "block_bootstrap": {
+          "1": {
+            "replicates": 10000,
+            "block_days": 1,
+            "sharpe_ci95": [
+              -0.4551804360597836,
+              3.3997939353472963
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.521,
+            "bootstrap_probability_positive_terminal_return": 0.8834,
+            "terminal_return_ci95_pct": [
+              -43.529698737472955,
+              821.9254607446229
+            ]
+          },
+          "5": {
+            "replicates": 10000,
+            "block_days": 5,
+            "sharpe_ci95": [
+              -0.5732925639989931,
+              3.6033442430498446
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.5055,
+            "bootstrap_probability_positive_terminal_return": 0.8576,
+            "terminal_return_ci95_pct": [
+              -45.85965157398577,
+              1096.664545280274
+            ]
+          },
+          "20": {
+            "replicates": 10000,
+            "block_days": 20,
+            "sharpe_ci95": [
+              -0.5460302073156456,
+              3.4750444609689786
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.5237,
+            "bootstrap_probability_positive_terminal_return": 0.88,
+            "terminal_return_ci95_pct": [
+              -39.381608090243084,
+              1285.3073152186892
+            ]
+          }
+        }
+      },
+      "top_5_positive_session_return_contribution_pct": 92.26517649203313,
+      "sharpe_after_dropping_top_5_sessions": 0.29144242102486945
+    },
+    "25bp": {
+      "source_json": "meta_selector_fee25bp.json",
+      "evaluated_fee_bps_per_side": 25.0,
+      "extra_execution_lag_sessions": 0,
+      "validation_selected_window": 126,
+      "validation_selected_threshold": -0.5,
+      "validation_sharpe": -1.018192156581384,
+      "test_start": "2025-12-26",
+      "test_sessions": 251,
+      "metrics": {
+        "seed": 1,
+        "observations": 251,
+        "annualized_sharpe": 1.4626486757493962,
+        "hac_lag20_annualized_sharpe": 1.2922718749675324,
+        "iid_psr_probability_sharpe_above_zero": 0.9315029032296014,
+        "iid_psr_probability_sharpe_at_least_1_5": 0.4848537387998874,
+        "terminal_return_pct": 128.57265439892967,
+        "max_drawdown_pct": -35.215135876227336,
+        "annualized_volatility_pct": 76.48201946730188,
+        "sortino_ratio": 2.4441593446323227,
+        "profit_factor": 1.46623294855911,
+        "positive_day_fraction": 0.22709163346613545,
+        "worst_day_return_pct": -24.41185465127547,
+        "best_day_return_pct": 22.65781621361966,
+        "skewness": 0.6606688262394701,
+        "pearson_kurtosis": 10.710529327183893,
+        "ruined": false,
+        "block_bootstrap": {
+          "1": {
+            "replicates": 10000,
+            "block_days": 1,
+            "sharpe_ci95": [
+              -0.5251531721597086,
+              3.366948031465585
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.4957,
+            "bootstrap_probability_positive_terminal_return": 0.865,
+            "terminal_return_ci95_pct": [
+              -49.679687041240214,
+              918.0299199417117
+            ]
+          },
+          "5": {
+            "replicates": 10000,
+            "block_days": 5,
+            "sharpe_ci95": [
+              -0.5758347765383462,
+              3.438357075916931
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.4791,
+            "bootstrap_probability_positive_terminal_return": 0.8531,
+            "terminal_return_ci95_pct": [
+              -48.939518804554844,
+              1101.146587914268
+            ]
+          },
+          "20": {
+            "replicates": 10000,
+            "block_days": 20,
+            "sharpe_ci95": [
+              -0.3943185407227781,
+              3.365959712109204
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.4795,
+            "bootstrap_probability_positive_terminal_return": 0.8748,
+            "terminal_return_ci95_pct": [
+              -34.495920704162955,
+              1320.7812165107305
+            ]
+          }
+        }
+      },
+      "top_5_positive_session_return_contribution_pct": 96.91095629522984,
+      "sharpe_after_dropping_top_5_sessions": 0.23353268584023387
+    },
+    "5bp_plus_1_day_delay": {
+      "source_json": "meta_selector_fee5_lag1.json",
+      "evaluated_fee_bps_per_side": 5.0,
+      "extra_execution_lag_sessions": 1,
+      "validation_selected_window": 126,
+      "validation_selected_threshold": -0.5,
+      "validation_sharpe": -1.0529413375774286,
+      "test_start": "2025-12-26",
+      "test_sessions": 251,
+      "metrics": {
+        "seed": 1,
+        "observations": 251,
+        "annualized_sharpe": -1.759469315916876,
+        "hac_lag20_annualized_sharpe": -2.4017605535424242,
+        "iid_psr_probability_sharpe_above_zero": 0.033816353109546615,
+        "iid_psr_probability_sharpe_at_least_1_5": 0.0003553748897197617,
+        "terminal_return_pct": -67.1753439628367,
+        "max_drawdown_pct": -67.8322366812672,
+        "annualized_volatility_pct": 54.68692108397069,
+        "sortino_ratio": -2.164656991232806,
+        "profit_factor": 0.6423955851342542,
+        "positive_day_fraction": 0.21912350597609562,
+        "worst_day_return_pct": -19.276259698487628,
+        "best_day_return_pct": 12.33457048420114,
+        "skewness": -0.9661384666583672,
+        "pearson_kurtosis": 9.698391978081155,
+        "ruined": false,
+        "block_bootstrap": {
+          "1": {
+            "replicates": 10000,
+            "block_days": 1,
+            "sharpe_ci95": [
+              -3.607016541716659,
+              0.17646784509452013
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.0005,
+            "bootstrap_probability_positive_terminal_return": 0.0209,
+            "terminal_return_ci95_pct": [
+              -89.06187375707228,
+              -4.6064570275141765
+            ]
+          },
+          "5": {
+            "replicates": 10000,
+            "block_days": 5,
+            "sharpe_ci95": [
+              -3.4342959937950948,
+              0.0616087698672309
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+            "bootstrap_probability_positive_terminal_return": 0.0141,
+            "terminal_return_ci95_pct": [
+              -89.71309056959733,
+              -8.562227454586584
+            ]
+          },
+          "20": {
+            "replicates": 10000,
+            "block_days": 20,
+            "sharpe_ci95": [
+              -3.112996427500397,
+              -0.6442438934875436
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+            "bootstrap_probability_positive_terminal_return": 0.0005,
+            "terminal_return_ci95_pct": [
+              -88.38065566744513,
+              -32.602960466269806
+            ]
+          }
+        }
+      },
+      "top_5_positive_session_return_contribution_pct": 49.61054699212546,
+      "sharpe_after_dropping_top_5_sessions": -2.9913773701839026
+    },
+    "5bp_plus_2_day_delay": {
+      "source_json": "meta_selector_fee5_lag2.json",
+      "evaluated_fee_bps_per_side": 5.0,
+      "extra_execution_lag_sessions": 2,
+      "validation_selected_window": 126,
+      "validation_selected_threshold": -0.5,
+      "validation_sharpe": 1.8261057541772672,
+      "test_start": "2025-12-26",
+      "test_sessions": 251,
+      "metrics": {
+        "seed": 1,
+        "observations": 251,
+        "annualized_sharpe": 0.3732209774698243,
+        "hac_lag20_annualized_sharpe": 0.42333781251866165,
+        "iid_psr_probability_sharpe_above_zero": 0.6473025778398771,
+        "iid_psr_probability_sharpe_at_least_1_5": 0.1268616314181722,
+        "terminal_return_pct": 3.4826212220940844,
+        "max_drawdown_pct": -43.89213831599719,
+        "annualized_volatility_pct": 66.8055941575262,
+        "sortino_ratio": 0.6128849780638019,
+        "profit_factor": 1.0876464105923132,
+        "positive_day_fraction": 0.32669322709163345,
+        "worst_day_return_pct": -17.54932525830895,
+        "best_day_return_pct": 25.95557577858055,
+        "skewness": 1.4773781119889953,
+        "pearson_kurtosis": 12.758695989973372,
+        "ruined": false,
+        "block_bootstrap": {
+          "1": {
+            "replicates": 10000,
+            "block_days": 1,
+            "sharpe_ci95": [
+              -1.693229014082341,
+              2.220566846044426
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.119,
+            "bootstrap_probability_positive_terminal_return": 0.5143,
+            "terminal_return_ci95_pct": [
+              -70.18815093000222,
+              287.4271464863908
+            ]
+          },
+          "5": {
+            "replicates": 10000,
+            "block_days": 5,
+            "sharpe_ci95": [
+              -1.768539804626869,
+              2.213631334929908
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.1285,
+            "bootstrap_probability_positive_terminal_return": 0.5312,
+            "terminal_return_ci95_pct": [
+              -71.19284298293142,
+              290.08721754751303
+            ]
+          },
+          "20": {
+            "replicates": 10000,
+            "block_days": 20,
+            "sharpe_ci95": [
+              -1.4792839744198087,
+              2.0362463124284345
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.1045,
+            "bootstrap_probability_positive_terminal_return": 0.5339,
+            "terminal_return_ci95_pct": [
+              -65.36082063632576,
+              245.2467946225906
+            ]
+          }
+        }
+      },
+      "top_5_positive_session_return_contribution_pct": 86.07933680412492,
+      "sharpe_after_dropping_top_5_sessions": -1.181126126030503
+    },
+    "5bp_exclude_reverse_split_symbols": {
+      "source_json": "meta_selector_fee5_exclude_reverse_split.json",
+      "evaluated_fee_bps_per_side": 5.0,
+      "extra_execution_lag_sessions": 0,
+      "validation_selected_window": 126,
+      "validation_selected_threshold": -0.5,
+      "validation_sharpe": -1.814034849634529,
+      "test_start": "2025-12-26",
+      "test_sessions": 251,
+      "metrics": {
+        "seed": 1,
+        "observations": 251,
+        "annualized_sharpe": 1.5359086358083514,
+        "hac_lag20_annualized_sharpe": 2.0379399398563165,
+        "iid_psr_probability_sharpe_above_zero": 0.9407073071750027,
+        "iid_psr_probability_sharpe_at_least_1_5": 0.514553835421277,
+        "terminal_return_pct": 57.19954750012766,
+        "max_drawdown_pct": -17.371050147516065,
+        "annualized_volatility_pct": 33.12215692924983,
+        "sortino_ratio": 2.507220973694866,
+        "profit_factor": 1.443887652397921,
+        "positive_day_fraction": 0.30677290836653387,
+        "worst_day_return_pct": -9.62162432434903,
+        "best_day_return_pct": 10.32968463659055,
+        "skewness": 0.6013817144542137,
+        "pearson_kurtosis": 9.090516379734485,
+        "ruined": false,
+        "block_bootstrap": {
+          "1": {
+            "replicates": 10000,
+            "block_days": 1,
+            "sharpe_ci95": [
+              -0.45410924002300124,
+              3.443865270380445
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.5326,
+            "bootstrap_probability_positive_terminal_return": 0.914,
+            "terminal_return_ci95_pct": [
+              -17.62670341281054,
+              198.65811215977598
+            ]
+          },
+          "5": {
+            "replicates": 10000,
+            "block_days": 5,
+            "sharpe_ci95": [
+              -0.19129124761179964,
+              3.3208276737974716
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.5398,
+            "bootstrap_probability_positive_terminal_return": 0.9413,
+            "terminal_return_ci95_pct": [
+              -10.689423727162888,
+              190.35308837548374
+            ]
+          },
+          "20": {
+            "replicates": 10000,
+            "block_days": 20,
+            "sharpe_ci95": [
+              0.04439593048240534,
+              3.017164519752459
+            ],
+            "bootstrap_probability_sharpe_at_least_threshold": 0.5521,
+            "bootstrap_probability_positive_terminal_return": 0.9645,
+            "terminal_return_ci95_pct": [
+              -4.047530009158844,
+              165.4405480644526
+            ]
+          }
+        }
+      },
+      "top_5_positive_session_return_contribution_pct": 39.492622163455756,
+      "sharpe_after_dropping_top_5_sessions": 0.40735294592266313
+    }
+  },
+  "limitations": "The candidate family and test window were already inspected. The candidate returns are from daily adjusted bars, the selector is not an AMAGO policy, and extra delay is in addition to the underlying candidate position timing. Bootstrap and IID PSR results are conditional diagnostics, not future-profit probabilities. Reverse-split exclusion uses split events from the full history and is not point-in-time."
+}

@@ -50,6 +50,30 @@ Thus the 5 bp point estimate above 1.5 depends on carrying forward the
 1 bp-selected threshold; the 5 bp validation-only selector did not find a
 trading rule with positive validation Sharpe.
 
+## Supplemental statistical diagnostics
+
+The one-year selector test slice was recomputed with 10,000 moving-block
+bootstrap replicates and IID-moment PSR. These intervals and probabilities are
+conditional on this already inspected test window; the PSR does not adjust for
+serial dependence or strategy search.
+
+| Scenario | Validation Sharpe | Test Sharpe | IID PSR: Sharpe ≥ 1.5 | 5-session bootstrap 95% interval | Bootstrap fraction ≥ 1.5 | Bootstrap fraction positive return | Sharpe after dropping top 5 days |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 bp, no extra delay | 0.021 | 1.906 | 0.659 | [-0.14, 3.98] | 0.648 | 0.941 | 0.873 |
+| 0 bp, no extra delay | -0.141 | 1.994 | 0.691 | [-0.03, 4.09] | 0.679 | 0.952 | 0.966 |
+| 5 bp, no extra delay | -0.239 | 1.554 | 0.522 | [-0.44, 3.61] | 0.520 | 0.891 | 0.504 |
+| 5 bp, +1 session delay | -1.053 | -1.759 | 0.000 | [-3.43, 0.06] | 0.000 | 0.014 | -2.991 |
+| 5 bp, +2 session delay | 1.826 | 0.373 | 0.127 | [-1.77, 2.21] | 0.129 | 0.531 | -1.181 |
+| 10 bp, no extra delay | -1.362 | 1.527 | 0.511 | [-0.57, 3.60] | 0.505 | 0.858 | 0.291 |
+| 25 bp, no extra delay | -1.018 | 1.463 | 0.485 | [-0.58, 3.44] | 0.479 | 0.853 | 0.234 |
+| 5 bp, reverse-split names excluded | -1.814 | 1.536 | 0.515 | [-0.19, 3.32] | 0.540 | 0.941 | 0.407 |
+
+All eight bootstrap intervals include zero.
+The 5 bp no-extra-delay result's IID PSR is 0.522, and dropping its five best
+days reduces Sharpe from 1.554 to 0.504. The extra-delay paths are unstable:
+one day gives -1.759 Sharpe and two days give 0.373. The numeric output is
+`results/daytrade_sp500_nasdaq_listed_5y/meta_selector_statistical_evidence.json`.
+
 ## Reverse-split-history exclusion sensitivity
 
 The selected daily baskets were also replayed after removing all 889 symbols

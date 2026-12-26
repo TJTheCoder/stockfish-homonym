@@ -172,6 +172,15 @@ seed outcomes even though all fifteen runs use the same market dates. The
 DSR-style figures are explicitly trial-count sensitivity probes rather than a
 formal DSR because the full candidate return matrix is not recorded.
 
+A separate daily meta-selector over saved ridge-policy candidates has a
+5-bp-per-side test Sharpe of 1.554 on 251 sessions, but its PSR for Sharpe 1.5
+is 0.522, its 5-session bootstrap interval is [-0.44, 3.61], and dropping its
+five largest positive days reduces Sharpe to 0.504. Adding one daily session
+of latency drops that result to -1.759. The selector's validation Sharpe was
+-0.239 at 5 bp; this is a non-AMAGO comparator on an already inspected period,
+not independent confirmation. Details and per-cost/latency diagnostics are in
+the [meta-selector report](../daytrade_sp500_nasdaq_listed_5y_meta_selector_report.md).
+
 ## Work that remains before paper or live evaluation
 
 - Replace the present-day ticker roster applied backward in time with a
