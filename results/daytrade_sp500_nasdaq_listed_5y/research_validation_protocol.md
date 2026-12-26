@@ -69,14 +69,18 @@ skill:
 
 ## GPU replication policy
 
-The queue now allows two managed jobs at once, one job per physical GPU. Its
-per-GPU utilization ceiling is 80%; a managed process pauses above 80% and
-resumes once utilization is at or below 50%. Each training process has a 25%
-PyTorch VRAM fraction, and this project's jobs request at least 8 GiB of free
-VRAM. These controls allow independent seed replications on separate GPUs
-while yielding to other workloads. Seed replications on the already inspected
-2021–2026 panel estimate training-seed variation only; they do not create new
-market out-of-sample evidence and must not be used to choose a winning seed.
+The scheduler defaults to two managed jobs; this replication campaign runs
+eight seeds concurrently, one managed job per physical GPU 0–7. The first six
+run on GPUs 0–5; seeds 83 and 84 share GPUs 6 and 7 with the pre-existing
+workloads there. Its per-GPU
+utilization ceiling is 80%; a managed process pauses above 80% and resumes
+once utilization is at or below 50%. Each training process has a 25% PyTorch
+VRAM fraction, and this project's jobs request at least 8 GiB of free VRAM.
+These controls allow independent seed replications on separate GPUs while
+yielding to other workloads. The existing processes were left unmanaged.
+Seed replications on the already inspected 2021–2026 panel estimate
+training-seed variation only; they do not create new market out-of-sample
+evidence and must not be used to choose a winning seed.
 
 ## Operational and regulatory items
 
@@ -154,6 +158,18 @@ member-firm transition period through October 20, 2027; firms can apply their
 own implementation during that period. A brokerage-specific margin and locate
 check is therefore part of any later paper-trading protocol
 ([FINRA overview](https://syndication.finra.org/content/understanding-new-intraday-margin-requirements)).
+
+The additional PSR, moving-block bootstrap, HAC Sharpe, and multiple-testing
+sensitivity for seeds 70–76 are recorded in
+[`statistical_evidence.md`](statistical_evidence.md), with reproducible numeric
+output in [`statistical_evidence_70_76.json`](statistical_evidence_70_76.json).
+Those checks still show only 2/7 seeds at Sharpe 1.5, 3/7 profitable, and one
+ruined account. The IID PSR does not account for autocorrelation or selection;
+the block bootstrap is conditional on this reused sample; and the Wilson seed
+hit interval assumes independent seed outcomes even though all seven runs use
+the same market dates. The DSR-style figures are explicitly trial-count
+sensitivity probes rather than a formal DSR because the full candidate return
+matrix is not recorded.
 
 ## Work that remains before paper or live evaluation
 

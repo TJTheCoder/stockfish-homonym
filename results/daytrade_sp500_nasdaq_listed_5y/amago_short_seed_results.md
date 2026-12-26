@@ -80,6 +80,13 @@ seeds 70–76 only two of seven full-horizon outcomes reached 1.5 at the 5-bp
 cost, and seed 73 lost the account. These runs do not establish a consistent,
 executable 1.5+ edge.
 
+The additional IID probabilistic-Sharpe, moving-block-bootstrap, HAC Sharpe,
+Wilson seed-hit interval, and multiple-testing sensitivity are in
+[`statistical_evidence.md`](statistical_evidence.md). The tests still show
+only two of seven seeds at 1.5 and are conditional on the reused test block;
+their assumptions and seed-73 ruin caveat are documented alongside the
+machine-readable output.
+
 ## Order-capacity screen
 
 `amago_capacity.py` sizes each saved target leg as starting capital times the
@@ -149,6 +156,8 @@ policy, full metrics, daily returns, validation scores, and action audit. The
 validation scores, daily returns, and action audits. The compact
 `amago_common_seed_replications.json` records provenance, metrics, fee
 sensitivity, bootstrap intervals, and test-half summaries for seeds 70–76.
+`statistical_evidence_70_76.json` contains the added 10,000-replicate
+confidence diagnostics for those seeds.
 Directories `amago_common_seed73/` through `amago_common_seed76/` contain
 compressed daily returns, compact selected-order audits, and validation-score
 files. Checkpoint weights for seeds 73–76 were not included because each is
