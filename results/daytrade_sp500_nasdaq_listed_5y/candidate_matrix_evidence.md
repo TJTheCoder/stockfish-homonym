@@ -139,6 +139,15 @@ corrected point-in-time observations. The reverse-split action snapshot is
 incomplete and retrospective, and the block-bootstrap intervals do not
 account for choosing these seeds from the larger set of experiments.
 
+The exact seed-75 checkpoint's preserved 50 bp and 100 bp fee replays were
+also screened. At 50 bp per side, the raw Sharpe is 1.081 and the cash-mask
+Sharpe is -0.328 (bootstrap interval [-1.64, 0.95]); at 100 bp, raw Sharpe is
+-2.459 and the cash-mask Sharpe is -3.582 (interval [-4.83, -2.36]). The
+screen rejects 899/2,008 and 961/2,008 positions respectively. This combines
+the same retrospective split proxy with fixed flat costs, not observed live
+fills. Full results are in the `amago_seed75_fee{50,100}_splitproxy_action_audit`
+JSON and daily CSV files.
+
 The replay outputs, input SHA-256 hashes, scenario details, bootstrap
 intervals, and daily returns are saved per seed in the matching
 `amago_seed{73,74,75,76}_splitproxy_action_audit.json` and

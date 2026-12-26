@@ -144,6 +144,16 @@ saved in the matching `amago_seed73_splitproxy_action_audit.json` through
 reusable implementation and tests are documented in the
 [candidate-matrix report](candidate_matrix_evidence.md).
 
+The same seed-75 checkpoint's higher-cost replays were also screened. At 50
+bp per side, Sharpe falls from 1.081 unmasked to -0.328 with the cash mask;
+at 100 bp it falls from -2.459 to -3.582. The cash-mask 5-session bootstrap
+intervals are [-1.64, 0.95] and [-4.83, -2.36], respectively. The 100 bp
+interval stays below zero in this resampling diagnostic, but it is still a
+single reused historical path, not a forecast. Full scenario outputs and
+daily returns are in `amago_seed75_fee50_splitproxy_action_audit.json` and
+`amago_seed75_fee100_splitproxy_action_audit.json` and their `_daily.csv`
+files.
+
 ## Order-capacity screen
 
 `amago_capacity.py` sizes each saved target leg as starting capital times the

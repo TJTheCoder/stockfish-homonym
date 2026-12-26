@@ -227,6 +227,12 @@ report](candidate_matrix_evidence.md). This is an action mask on saved policy
 decisions, not policy inference on corrected point-in-time observations; the
 corporate-action snapshot is incomplete.
 
+The same seed-75 checkpoint was replayed at the saved 50 bp and 100 bp
+per-side costs under this screen. Cash-mask Sharpe is -0.328 at 50 bp
+(5-session block-bootstrap 95% interval [-1.64, 0.95]) and -3.582 at 100 bp
+(interval [-4.83, -2.36]); the unmasked 100 bp replay is already -2.459.
+These outputs are in the [candidate-matrix report](candidate_matrix_evidence.md).
+
 A separate daily meta-selector over saved ridge-policy candidates has a
 5-bp-per-side test Sharpe of 1.554 on 251 sessions, but its PSR for Sharpe 1.5
 is 0.522, its 5-session bootstrap interval is [-0.44, 3.61], and dropping its
@@ -252,6 +258,26 @@ the [meta-selector report](../daytrade_sp500_nasdaq_listed_5y_meta_selector_repo
   new forward paper data with a broker feed and independent execution ledger.
   Re-running seeds or costs on the already reused 2024–2026 block is not a
   substitute for that prospective evidence.
+
+### Point-in-time data availability
+
+The workspace contains a roster dated 2026-12-24 and a partial reverse-split
+snapshot, not a point-in-time membership and security-history feed. WRDS says
+its historical S&P 500 constituent tool can generate membership for any day
+since 1958 and requires a CRSP subscription
+([WRDS/CRSP S&P 500 tool](https://wrds-www.wharton.upenn.edu/pages/classroom/the-sp-500/)).
+Nasdaq describes its Daily List as including historical additions, delistings,
+symbol changes, and splits, with history dating to 1999
+([Nasdaq Daily List description](https://www.nasdaqtrader.com/Trader.aspx?id=DailyListPD)).
+Nasdaq announced a transition of Daily List delivery to Data Link and says
+historical information will be available through a historical table
+([Nasdaq transition notice](https://www.nasdaqtrader.com/TraderNews.aspx?id=DTN2026-26));
+the required full-history entitlement and current price have not been verified
+in this workspace. No such feed was downloaded, so the existing returns remain
+conditional on a current roster applied backward and the incomplete action
+snapshot. The next point-in-time replay must validate stable security IDs,
+announcement versus effective dates, delisted-name price histories, and
+universe membership before any model ranking is run.
 
 ## GPU run record
 
