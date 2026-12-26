@@ -114,30 +114,42 @@ uncapped maximum price as an absent field; that metadata is now present, and
 the stress runner treats a missing or null ceiling as uncapped. The replay
 code and regression test cover this compatibility behavior.
 
-### Saved AMAGO seeds 73–76 under the split proxy
+### Saved AMAGO seeds 70–84 under the split proxy
 
-I replayed the compact saved target-weight logs for seeds 73–76 against the
-daily bar panel and next-open fill timestamps. Each replay matches its logged
-daily returns within `1.2e-13`. Applying the available future-reverse-split
-price and 20-session dollar ADV proxy at each logged prior-close decision
-produces:
+I replayed the saved target-weight logs for all 15 common-stock seeds against
+the daily bar panel and logged next-open fills. Each reconstructed daily
+return series matches its saved log within `1.2e-13`. The split proxy applies
+the available future-reverse-split price adjustment and 20-session dollar ADV
+screen at each logged prior-close decision.
 
-| Seed | Sessions | Raw Sharpe | Raw result | Rejected positions | Mask to cash Sharpe | Rescale by side Sharpe | Exclude observed split names Sharpe | Mask 5-session bootstrap 95% interval |
-|---:|---:|---:|---|---:|---:|---:|---:|---:|
-| 73 | 346 | 0.971 | Ruined at -100% | 218 / 1,384 | 1.573 | 1.316 | 1.315 | [-0.15, 3.25] |
-| 74 | 502 | -0.206 | -36.6% | 476 / 2,008 | -0.933 | -1.131 | -1.085 | [-2.29, 0.39] |
-| 75 | 502 | 3.535 | +8,721.6% | 993 / 2,008 | 1.417 | 1.176 | 0.410 | [0.18, 2.74] |
-| 76 | 502 | 0.490 | +25.3% | 238 / 2,008 | -0.356 | -0.547 | -0.205 | [-1.45, 0.98] |
+| Seed | Sessions | Raw Sharpe | Mask to cash Sharpe | Rescale by side Sharpe | Exclude observed split names Sharpe | Rejected positions under cash mask |
+|---:|---:|---:|---:|---:|---:|---:|
+| 70 | 502 | 1.703 | 0.534 | -0.151 | 0.166 | 693 / 2,008 |
+| 71 | 502 | -1.115 | -1.115 | -1.115 | -1.115 | 0 / 2,008 |
+| 72 | 502 | 0.157 | -0.253 | -0.232 | -0.807 | 71 / 2,008 |
+| 73 | 346 | 0.971 | 1.573 | 1.316 | 1.315 | 218 / 1,384 |
+| 74 | 502 | -0.206 | -0.933 | -1.131 | -1.085 | 476 / 2,008 |
+| 75 | 502 | 3.535 | 1.417 | 1.176 | 0.410 | 993 / 2,008 |
+| 76 | 502 | 0.490 | -0.356 | -0.547 | -0.205 | 238 / 2,008 |
+| 77 | 502 | -0.477 | -1.271 | -1.181 | -1.729 | 277 / 2,008 |
+| 78 | 502 | 1.672 | 1.547 | 1.514 | 0.173 | 749 / 2,007 |
+| 79 | 502 | 0.903 | -0.274 | -0.049 | -0.610 | 320 / 2,008 |
+| 80 | 502 | 1.393 | -1.018 | -0.543 | -0.715 | 1,008 / 2,008 |
+| 81 | 502 | 0.832 | -0.001 | -0.180 | -0.643 | 448 / 2,008 |
+| 82 | 502 | 1.698 | 1.577 | 1.137 | 0.485 | 1,013 / 2,008 |
+| 83 | 502 | -0.275 | -0.750 | -0.817 | -1.353 | 30 / 2,008 |
+| 84 | 502 | 0.122 | -1.540 | -1.488 | -0.800 | 722 / 2,008 |
 
-Only one of four cash-mask replays reaches Sharpe 1.5; none of the four
-side-rescaled or observed-split-exclusion scenarios do. Seed 73 is a shorter
-ruined run: its mask avoids the recorded ruin event and therefore creates a
-counterfactual 346-session path. Seed 75's raw high-Sharpe path falls below
-1.5 under the cash mask, and the other full-length seeds remain negative or
-below target. These are post-hoc position screens, not policy reruns on
-corrected point-in-time observations. The reverse-split action snapshot is
-incomplete and retrospective, and the block-bootstrap intervals do not
-account for choosing these seeds from the larger set of experiments.
+Four of 15 raw runs and three of 15 cash-mask paths reach Sharpe 1.5; one of
+15 side-rescaled paths does, and none of the reverse-split-name exclusions do.
+The median cash-mask Sharpe is -0.274. The three cash-mask passes are seeds
+73, 78, and 82; their five-session bootstrap lower bounds are -0.15, 0.23,
+and 0.26, all below 1.5. Seed 73's raw path is ruined at session 346, so its
+screened 1.573 result is a counterfactual on a shorter path. Seed 75's raw
+Sharpe of 3.535 falls to 1.417 under the cash mask. These are post-hoc
+position screens, not policy reruns on corrected point-in-time observations;
+the split snapshot is incomplete and retrospective. The seeds share the same
+market block and do not provide independent market samples.
 
 The exact seed-75 checkpoint's preserved 50 bp and 100 bp fee replays were
 also screened. At 50 bp per side, the raw Sharpe is 1.081 and the cash-mask
@@ -150,10 +162,17 @@ JSON and daily CSV files.
 
 The replay outputs, input SHA-256 hashes, scenario details, bootstrap
 intervals, and daily returns are saved per seed in the matching
-`amago_seed{73,74,75,76}_splitproxy_action_audit.json` and
-`_daily.csv` files. The reusable accounting code and tests are in
+`amago_seed{70..84}_splitproxy_action_audit.json` and `_daily.csv` files.
+The cross-seed summary is in
+[`amago_seed70_84_splitproxy_summary.json`](amago_seed70_84_splitproxy_summary.json)
+and [`amago_seed70_84_splitproxy_summary.csv`](amago_seed70_84_splitproxy_summary.csv).
+The aggregation CLI is
+[`summarize_amago_action_replays.py`](../../stockfish_homonym/train/summarize_amago_action_replays.py).
+The reusable accounting code and tests are in
 [`amago_action_replay.py`](../../stockfish_homonym/train/amago_action_replay.py)
-and [`test_amago_action_replay.py`](../../tests/test_amago_action_replay.py).
+and [`test_amago_action_replay.py`](../../tests/test_amago_action_replay.py);
+the summary checks are in
+[`test_summarize_amago_action_replays.py`](../../tests/test_summarize_amago_action_replays.py).
 
 Reproduce it from the repository root with:
 
@@ -163,6 +182,16 @@ python -m stockfish_homonym.train.amago_action_replay \
   --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
   --reverse-split-actions results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv \
   --output results/daytrade_sp500_nasdaq_listed_5y/amago_seed75_splitproxy_action_audit.json
+```
+
+Aggregate the complete 70–84 seed range with:
+
+```bash
+python -m stockfish_homonym.train.summarize_amago_action_replays \
+  --results-dir results/daytrade_sp500_nasdaq_listed_5y \
+  --first-seed 70 --last-seed 84 \
+  --output-json results/daytrade_sp500_nasdaq_listed_5y/amago_seed70_84_splitproxy_summary.json \
+  --output-csv results/daytrade_sp500_nasdaq_listed_5y/amago_seed70_84_splitproxy_summary.csv
 ```
 
 The current records therefore contain evidence that a common signal appears

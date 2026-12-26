@@ -215,14 +215,15 @@ and [proxy-reselected stress output](factor_long_short_10bp_splitproxy_reselecte
 The proxy itself remains partial and retrospective, so these results are
 sensitivity evidence rather than a corrected investable backtest.
 
-An action-level audit covers AMAGO common-stock seeds 73–76. Replayed daily
-returns match their saved logs within `1.2e-13`. Only one of four
-split-proxy cash-mask paths reaches Sharpe 1.5; none reaches it after side
-reallocation or excluding all symbols with a reverse split in the supplied
-snapshot. Seed 73's raw path is ruined at session 346, while the post-hoc mask
-avoids that specific loss and yields 1.57 on the truncated path. Seed 75's
-raw Sharpe 3.535 falls to 1.417 under the mask and 1.176 with reallocation.
-The per-seed JSON outputs and daily returns are in the [candidate-matrix
+An action-level audit covers all AMAGO common-stock seeds 70–84. Replayed
+daily returns match their saved logs within `1.2e-13`. Four of 15 raw runs,
+three of 15 split-proxy cash masks, one of 15 side-rescaled paths, and none of
+the observed-reverse-split exclusions reach Sharpe 1.5; median cash-mask
+Sharpe is -0.274. The cash-mask hits are seeds 73, 78, and 82, whose
+five-session bootstrap lower bounds are -0.15, 0.23, and 0.26. Seed 73's raw
+path is ruined at session 346; its masked result is a counterfactual on that
+shorter period. Seed 75's raw Sharpe 3.535 falls to 1.417 under the mask.
+The per-seed outputs and summary are in the [candidate-matrix
 report](candidate_matrix_evidence.md). This is an action mask on saved policy
 decisions, not policy inference on corrected point-in-time observations; the
 corporate-action snapshot is incomplete.

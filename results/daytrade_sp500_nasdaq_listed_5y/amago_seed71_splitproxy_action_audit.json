@@ -1,0 +1,113 @@
+{
+  "protocol": "Replay saved AMAGO target weights at their logged next-open fills; apply split-proxy price/ADV eligibility on each logged decision date. The policy is not rerun under modified observations.",
+  "data": {
+    "actions_path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_seed71/test_intraday_actions.csv.gz",
+    "actions_sha256": "cbadbb10d3111cde88ad281bec57d33458564569e8dac22b9dd9312c1a1be9dd",
+    "bars_path": "data/intraday_sp500_nasdaq_listed_daytrade_5y.csv",
+    "bars_sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+    "reverse_split_actions_path": "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
+    "reverse_split_actions_sha256": "ee84dff3248efb05fe109b867e5589e58213f824c6318b69e1d5f5f6f7c84f5c",
+    "reverse_split_action_rows": 1646,
+    "reverse_split_symbols": 889,
+    "target_symbols": 4,
+    "start": "2024-12-24",
+    "end": "2026-12-24",
+    "sessions": 502
+  },
+  "eligibility": {
+    "min_price": 5.0,
+    "max_price": 10000.0,
+    "min_dollar_adv": 10000000.0,
+    "adv_sessions": 20,
+    "price_basis": "Yahoo adjusted daily close multiplied by known future reverse-split ratios",
+    "timing": "price/ADV evaluated at the logged prior-close decision date"
+  },
+  "reconciliation": {
+    "max_abs_daily_return_difference": 4.137315490204685e-16,
+    "tolerance": 1e-08
+  },
+  "scenarios": {
+    "logged_targets_reconciled": {
+      "counts": {
+        "proposed_positions": 2008,
+        "rejected_positions": 0,
+        "executed_positions": 2008
+      },
+      "sessions": 502,
+      "annualized_sharpe": -1.1152378606545084,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -2.3956148493410163,
+        0.049650243346017066
+      ],
+      "terminal_return_pct": -41.40480152719535,
+      "max_drawdown_pct": -43.61885282402014,
+      "positive_session_fraction": 0.46613545816733065,
+      "best_session_pct": 5.97968324260477,
+      "worst_session_pct": -8.97929743922084,
+      "ruined": false
+    },
+    "split_proxy_mask_rejected_positions_to_cash": {
+      "counts": {
+        "proposed_positions": 2008,
+        "rejected_positions": 0,
+        "executed_positions": 2008
+      },
+      "sessions": 502,
+      "annualized_sharpe": -1.1152378606545084,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -2.3956148493410163,
+        0.049650243346017066
+      ],
+      "terminal_return_pct": -41.40480152719535,
+      "max_drawdown_pct": -43.61885282402014,
+      "positive_session_fraction": 0.46613545816733065,
+      "best_session_pct": 5.97968324260477,
+      "worst_session_pct": -8.97929743922084,
+      "ruined": false
+    },
+    "split_proxy_mask_rescale_survivors_by_side": {
+      "counts": {
+        "proposed_positions": 2008,
+        "rejected_positions": 0,
+        "executed_positions": 2008
+      },
+      "sessions": 502,
+      "annualized_sharpe": -1.1152378606545084,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -2.3956148493410163,
+        0.049650243346017066
+      ],
+      "terminal_return_pct": -41.40480152719535,
+      "max_drawdown_pct": -43.61885282402014,
+      "positive_session_fraction": 0.46613545816733065,
+      "best_session_pct": 5.97968324260477,
+      "worst_session_pct": -8.97929743922084,
+      "ruined": false
+    },
+    "exclude_all_symbols_with_observed_reverse_split": {
+      "counts": {
+        "proposed_positions": 2008,
+        "rejected_positions": 0,
+        "executed_positions": 2008
+      },
+      "sessions": 502,
+      "annualized_sharpe": -1.1152378606545084,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -2.3956148493410163,
+        0.049650243346017066
+      ],
+      "terminal_return_pct": -41.40480152719535,
+      "max_drawdown_pct": -43.61885282402014,
+      "positive_session_fraction": 0.46613545816733065,
+      "best_session_pct": 5.97968324260477,
+      "worst_session_pct": -8.97929743922084,
+      "ruined": false
+    }
+  },
+  "limits": [
+    "This is a post-hoc action mask, not policy inference using corrected historical observations.",
+    "The reverse-split snapshot is incomplete and uses future-known actions retrospectively.",
+    "Current roster survivorship, quote spreads, market impact, live borrow, and broker fills remain unmodeled.",
+    "Reallocation changes the logged portfolio and is a sensitivity, not an observed policy result."
+  ]
+}

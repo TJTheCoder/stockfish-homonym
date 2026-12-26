@@ -121,27 +121,29 @@ test period, so they are execution-cost stress results, not independent
 validation. They still do not model quote spreads, market impact, borrow
 availability, or locate fees.
 
-## Split-proxy action audit for seeds 73–76
+## Split-proxy action audit for seeds 70–84
 
-The saved target-weight actions for seeds 73–76 were independently replayed
+The saved target-weight actions for all 15 common-stock seeds were replayed
 against their logged next-open fills. Reconstructed daily returns match the
-saved returns within `1.2e-13`. Applying the retrospective split-proxy price
-and 20-session dollar ADV screen rejects 218–993 positions per run. The
-counterfactual cash-mask Sharpe is 1.573 for seed 73, -0.933 for seed 74,
-1.417 for seed 75, and -0.356 for seed 76; only one of four reaches 1.5.
-Seed 73's unfiltered account is ruined on day 346, while the post-hoc screen
-avoids that observed event on its shortened path. Reallocating surviving
-positions back to each original side's gross exposure produces Sharpes 1.316,
--1.131, 1.176, and -0.547 respectively, so none reaches 1.5. Excluding all
-symbols with an observed reverse split also leaves all four below target.
+saved series within `1.2e-13`. Four of 15 raw runs, three of 15 cash-mask
+paths, one of 15 side-rescaled paths, and zero of 15 observed-split-name
+exclusions reach Sharpe 1.5; median cash-mask Sharpe is -0.274. The three
+cash-mask hits are seeds 73, 78, and 82, but their five-session bootstrap
+lower bounds are -0.15, 0.23, and 0.26. Seed 73's raw run is ruined at session
+346, making its masked 1.57 Sharpe a counterfactual on a shorter path. Seed
+75 falls from raw Sharpe 3.535 to 1.417 under the cash mask; seed 70 falls
+from 1.703 to 0.534.
 
-This test masks saved decisions rather than rerunning the policies with
-corrected historical observations. The split-action snapshot is incomplete,
-and these four seeds share the same already-inspected market block. The
-per-seed metrics, bootstrap intervals, input hashes, and daily returns are
-saved in the matching `amago_seed73_splitproxy_action_audit.json` through
-`amago_seed76_splitproxy_action_audit.json` and their `_daily.csv` files; the
-reusable implementation and tests are documented in the
+At 50 bp per side, seed 75 falls from raw Sharpe 1.081 to -0.328 under the
+cash mask; at 100 bp, it falls from -2.459 to -3.582. This test masks saved
+decisions instead of rerunning the policy with corrected historical
+observations. The split-action snapshot is incomplete, and all seeds share
+the same already-inspected market block. Per-seed metrics, bootstrap
+intervals, input hashes, and daily returns are saved in the matching
+`amago_seed70_splitproxy_action_audit.json` through
+`amago_seed84_splitproxy_action_audit.json` files and their `_daily.csv`
+files. The aggregate is in `amago_seed70_84_splitproxy_summary.json` and
+`.csv`; reproduction is documented in the
 [candidate-matrix report](candidate_matrix_evidence.md).
 
 The same seed-75 checkpoint's higher-cost replays were also screened. At 50
