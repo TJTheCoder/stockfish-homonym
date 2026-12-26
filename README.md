@@ -460,14 +460,14 @@ selection, and the final two years as test data:
 stockfish-intraday-manager \
   --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
   --symbols-file results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt \
-  --output results/daytrade_sp500_nasdaq_listed_5y_amago_short_seed67 \
+  --output results/daytrade_sp500_nasdaq_common_5y_amago_short_seed70 \
   --side short --borrow-apr 0.05 --fee-bps 5 \
   --min-price 5 --max-price 10000 --min-dollar-adv 10000000 \
   --adv-sessions 20 --train-fraction 0.4 --validation-fraction 0.2 \
   --top-k 4 --exposure 0.75 --epochs 30 --actors 1 \
   --steps-per-epoch 128 --batches-per-epoch 8 --batch-size 1 \
   --max-seq-len 32 --episode-bars 252 --replay-max-trajectories 3 \
-  --disable-identity-embeddings --seed 67
+  --disable-identity-embeddings --seed 70
 ```
 
 This remains a daily-bar simulation with current historical membership and no
