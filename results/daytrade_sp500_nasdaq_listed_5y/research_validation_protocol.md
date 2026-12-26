@@ -45,6 +45,19 @@ whose prior daily low crossed the 10% threshold because quote-level short-sale
 price tests are unavailable. Neither frozen factor variant passes the
 robustness gate.
 
+An expanded price screen (minimum historical price $1 with the same partial
+split proxy and $50M ADV floor) produced a 2.135 zero-delay Sharpe at 5 bp
+per-side cost and 5% borrow; both frozen test folds were positive. The result
+replayed at 1.864 under 10 bp, but fell to 1.05 at 25 bp, 0.96 after one extra
+stale session, and 0.45 after two. A daily-OHLC Rule 201 trigger proxy retained
+1.82 at 10 bp only with no extra delay; it fell to -0.45 after one stale
+session. Five-, twenty-, and sixty-three-session moving-block bootstrap
+intervals for the 10 bp replay all include Sharpe below 1.5. A 25 bp
+validation-selected run also scored 1.05 out of sample. This widens the
+historical positive region but does not establish a robust or deployable edge;
+details and artifacts are in the
+[price-floor and execution-stress report](price1_adv50m_execution_stress_report.md).
+
 The `results/` tree contains hundreds of JSON and CSV/CSV.GZ files. They use
 several schemas and include configs, summaries, and derived artifacts, so the
 artifact count is not the number of independent strategy trials. It does show

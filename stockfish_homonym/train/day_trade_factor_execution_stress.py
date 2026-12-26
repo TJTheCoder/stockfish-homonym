@@ -99,15 +99,18 @@ def _returns_for_fills(
     fee_bps_per_side: float,
     borrow_apr: float,
     lag_sessions: int,
+    portfolio_side: str = "long_short",
 ) -> np.ndarray:
     """Replay prior-close rankings at next open, with optional stale sessions."""
+    if portfolio_side not in {"long_short", "long_only", "short_only"}:
+        raise ValueError("portfolio_side must be long_short, long_only, or short_only")
     if lag_sessions < 0 or fee_bps_per_side < 0 or borrow_apr < 0:
         raise ValueError("latency, costs, and borrow must be non-negative")
     gate_mean = (pd.Series(spy_close).rolling(gate_window, min_periods=gate_window)
                  .mean().to_numpy() if gate_window else None)
     fee_rate = float(fee_bps_per_side) / 10_000.0
     borrow_daily = float(borrow_apr) / 252.0
-    side_weight = float(gross_exposure) / 2.0
+    side_weight = float(gross_exposure) / (2.0 if portfolio_side == "long_short" else 1.0)
     output = np.zeros(len(fill_indices), dtype=np.float64)
     for offset, fill_index in enumerate(fill_indices):
         signal_index = int(fill_index) - 1 - int(lag_sessions)
@@ -119,10 +122,14 @@ def _returns_for_fills(
         ):
             continue
         candidates = ranked_candidates[signal_index]
-        count = min(int(top_k), len(candidates) // 2)
+        max_count = len(candidates) // 2 if portfolio_side == "long_short" else len(candidates)
+        count = min(int(top_k), max_count)
         if count < 1:
             continue
-        shorts, longs = candidates[:count], candidates[-count:]
+        shorts = (candidates[:count] if portfolio_side in {"long_short", "short_only"}
+                  else np.empty(0, dtype=np.int64))
+        longs = (candidates[-count:] if portfolio_side in {"long_short", "long_only"}
+                 else np.empty(0, dtype=np.int64))
         fill_open, fill_close = opens[fill_index], closes[fill_index]
         short_ok = (np.isfinite(fill_open[shorts]) & (fill_open[shorts] > 0)
                     & np.isfinite(fill_close[shorts]) & (fill_close[shorts] > 0))
@@ -152,6 +159,7 @@ def _participation_summary(
     adv: np.ndarray,
     returns_by_fold: list[np.ndarray],
     lag_sessions: int,
+    portfolio_side: str = "long_short",
     capital_levels: tuple[float, ...] = (100_000.0, 1_000_000.0, 5_000_000.0),
 ) -> dict:
     """Estimate per-order size versus trailing 20-session dollar ADV."""
@@ -164,7 +172,12 @@ def _participation_summary(
         gate_window = int(rule["spy_sma_sessions"])
         gate_mean = (pd.Series(spy_close).rolling(gate_window, min_periods=gate_window)
                      .mean().to_numpy() if gate_window else None)
-        side_weight = float(rule["gross_exposure"]) / 2.0
+        rule_side = str(rule.get("portfolio_side", portfolio_side))
+        if rule_side not in {"long_short", "long_only", "short_only"}:
+            raise ValueError(f"unsupported rule portfolio side: {rule_side}")
+        side_weight = float(rule["gross_exposure"]) / (
+            2.0 if rule_side == "long_short" else 1.0
+        )
         top_k = int(rule["top_k_each_side"])
         for fill_index, daily_return in zip(fills, fold_returns):
             signal_index = int(fill_index) - 1 - int(lag_sessions)
@@ -175,9 +188,15 @@ def _participation_summary(
             )
             if gate_passes:
                 candidates = ranked[signal_index]
-                count = min(top_k, len(candidates) // 2)
+                max_count = len(candidates) // 2 if rule_side == "long_short" else len(candidates)
+                count = min(top_k, max_count)
                 if count > 0:
-                    selected = np.r_[candidates[:count], candidates[-count:]]
+                    selected = []
+                    if rule_side in {"long_short", "short_only"}:
+                        selected.append(candidates[:count])
+                    if rule_side in {"long_short", "long_only"}:
+                        selected.append(candidates[-count:])
+                    selected = np.concatenate(selected)
                     open_row, close_row = opens[fill_index], closes[fill_index]
                     valid = (np.isfinite(open_row[selected]) & (open_row[selected] > 0)
                              & np.isfinite(close_row[selected]) & (close_row[selected] > 0))
@@ -356,6 +375,9 @@ def run(args: argparse.Namespace) -> dict:
         test_masks.append(fills)
 
     selected_rules = [dict(fold["selected_validation_rule"]) for fold in baseline["folds"]]
+    baseline_side = str(baseline.get("portfolio_side", "long_short"))
+    if baseline_side not in {"long_short", "long_only", "short_only"}:
+        raise ValueError(f"unsupported baseline portfolio side: {baseline_side}")
     validation_grid = []
     selection_cost = float(baseline["fee_bps_per_side"])
     if args.reselect_validation:
@@ -384,11 +406,13 @@ def run(args: argparse.Namespace) -> dict:
                                 gross_exposure=gross_exposure,
                                 fee_bps_per_side=selection_cost,
                                 borrow_apr=selection_borrow, lag_sessions=0,
+                                portfolio_side=baseline_side,
                             )
                             validation_metrics = _metrics(validation_returns)
                             row = {
                                 "fold": fold_id + 1,
                                 "factor": factor_name,
+                                "portfolio_side": baseline_side,
                                 "direction": direction,
                                 "top_k_each_side": top_k,
                                 "spy_sma_sessions": gate,
@@ -404,6 +428,7 @@ def run(args: argparse.Namespace) -> dict:
                                 best_rule = {
                                     "fold": fold_id + 1,
                                     "factor": factor_name,
+                                    "portfolio_side": baseline_side,
                                     "direction": direction,
                                     "top_k_each_side": top_k,
                                     "spy_sma_sessions": gate,
@@ -440,12 +465,14 @@ def run(args: argparse.Namespace) -> dict:
                         gross_exposure=float(rule["gross_exposure"]),
                         fee_bps_per_side=fee, borrow_apr=borrow,
                         lag_sessions=lag,
+                        portfolio_side=str(rule.get("portfolio_side", baseline_side)),
                     )
                     fold_returns.append(returns)
                     fold_details.append({
                         "test_start": str(index[fills[0]].date()),
                         "test_end": str(index[fills[-1]].date()),
                         "selected_factor": str(rule["factor"]),
+                        "selected_portfolio_side": str(rule.get("portfolio_side", baseline_side)),
                         "selected_direction": str(rule["direction"]),
                         "selected_top_k_each_side": int(rule["top_k_each_side"]),
                         "selected_spy_sma_sessions": int(rule["spy_sma_sessions"]),
@@ -457,6 +484,7 @@ def run(args: argparse.Namespace) -> dict:
                     ranked_by_fold=ranked_by_fold, opens=opens, closes=closes,
                     spy_close=spy_close, adv=adv, returns_by_fold=fold_returns,
                     lag_sessions=lag,
+                    portfolio_side=baseline_side,
                 )
                 scenarios.append({
                     "scenario": f"lag{lag}_cost{fee:g}bp_borrow{borrow:g}apr",
@@ -501,6 +529,7 @@ def run(args: argparse.Namespace) -> dict:
         },
         "portfolio": {
             "gross_exposure": float(baseline["gross_exposure"]),
+            "portfolio_side": baseline_side,
             "liquidity": baseline["liquidity"],
             "participation_capital_levels_usd": [100_000.0, 1_000_000.0, 5_000_000.0],
             "participation_basis": "orders scaled on the compounded return path at the stated starting capital",
@@ -537,6 +566,7 @@ def run(args: argparse.Namespace) -> dict:
                         gross_exposure=float(rule["gross_exposure"]),
                         fee_bps_per_side=fee, borrow_apr=borrow,
                         lag_sessions=lag,
+                        portfolio_side=str(rule.get("portfolio_side", baseline_side)),
                     )
                     scenario_key = item["scenario"]
                     daily_rows.extend({

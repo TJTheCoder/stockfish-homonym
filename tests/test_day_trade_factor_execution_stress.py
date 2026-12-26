@@ -60,6 +60,30 @@ class DailyFactorExecutionStressTests(unittest.TestCase):
         )
         self.assertAlmostEqual(float(returns[0]), -0.000375, places=10)
 
+    def test_short_only_uses_full_exposure_and_short_returns(self):
+        opens = np.full((2, 2), 10.0)
+        closes = np.array([[10.0, 10.0], [9.0, 11.0]])
+        returns = _returns_for_fills(
+            fill_indices=np.array([1]), ranked_candidates=[np.array([0, 1])]*2,
+            opens=opens, closes=closes, spy_close=np.full(2, 10.0),
+            gate_window=0, top_k=1, gross_exposure=0.75,
+            fee_bps_per_side=5.0, borrow_apr=0.0, lag_sessions=0,
+            portfolio_side="short_only",
+        )
+        self.assertAlmostEqual(float(returns[0]), 0.0742875, places=10)
+
+    def test_long_only_uses_full_exposure_and_long_returns(self):
+        opens = np.full((2, 2), 10.0)
+        closes = np.array([[10.0, 10.0], [9.0, 11.0]])
+        returns = _returns_for_fills(
+            fill_indices=np.array([1]), ranked_candidates=[np.array([0, 1])]*2,
+            opens=opens, closes=closes, spy_close=np.full(2, 10.0),
+            gate_window=0, top_k=1, gross_exposure=0.75,
+            fee_bps_per_side=5.0, borrow_apr=0.0, lag_sessions=0,
+            portfolio_side="long_only",
+        )
+        self.assertAlmostEqual(float(returns[0]), 0.0742125, places=10)
+
     def test_participation_uses_position_notional_over_trailing_dollar_adv(self):
         fold = {"selected_validation_rule": {
             "spy_sma_sessions": 0, "gross_exposure": 0.75, "top_k_each_side": 1,
@@ -88,6 +112,23 @@ class DailyFactorExecutionStressTests(unittest.TestCase):
         factors = _future_split_factors(timestamps, ["AAA", "BBB"], actions)
         np.testing.assert_allclose(factors[:, 0], [0.1, 0.1, 1.0, 1.0])
         np.testing.assert_allclose(factors[:, 1], [2.0, 2.0, 2.0, 1.0])
+
+    def test_short_only_participation_counts_one_leg_at_full_exposure(self):
+        fold = {"selected_validation_rule": {
+            "portfolio_side": "short_only", "spy_sma_sessions": 0,
+            "gross_exposure": 0.75, "top_k_each_side": 1,
+        }}
+        summary = _participation_summary(
+            baseline_folds=[fold], fill_arrays=[np.array([1])],
+            ranked_by_fold=[[np.array([0, 1]), np.array([0, 1])]],
+            opens=np.full((2, 2), 10.0), closes=np.full((2, 2), 10.0),
+            spy_close=np.full(2, 10.0), adv=np.full((2, 2), 1_000.0),
+            returns_by_fold=[np.array([0.0])], lag_sessions=0,
+            capital_levels=(100_000.0,),
+        )
+        row = summary["100000"]
+        self.assertEqual(row["orders"], 1)
+        self.assertAlmostEqual(row["max_pct_of_trailing_20session_dollar_adv"], 7_500.0)
 
 
 if __name__ == "__main__":
