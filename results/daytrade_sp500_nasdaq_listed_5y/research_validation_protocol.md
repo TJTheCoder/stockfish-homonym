@@ -9,6 +9,13 @@ adjusted OHLCV. Existing test dates have been examined across many policies,
 factor grids, fees, delays, and universe screens; treat them as research data
 from this point forward, not as a fresh final holdout.
 
+The current workspace contains 381 JSON files and 231 daily-result CSV files
+under `results/`. They use several schemas and include configs, summaries, and
+derived artifacts, so those counts are not the number of independent strategy
+trials. They do show why an exact Deflated Sharpe Ratio or backtest-overfitting
+estimate cannot be honestly reported until the full candidate matrix and trial
+history are normalized.
+
 The highest-value next work is data and validation quality, not an open-ended
 search for a larger Sharpe on those same dates:
 
