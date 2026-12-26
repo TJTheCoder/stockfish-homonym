@@ -9,12 +9,12 @@ adjusted OHLCV. Existing test dates have been examined across many policies,
 factor grids, fees, delays, and universe screens; treat them as research data
 from this point forward, not as a fresh final holdout.
 
-The current workspace contains 381 JSON files and 231 daily-result CSV files
-under `results/`. They use several schemas and include configs, summaries, and
-derived artifacts, so those counts are not the number of independent strategy
-trials. They do show why an exact Deflated Sharpe Ratio or backtest-overfitting
-estimate cannot be honestly reported until the full candidate matrix and trial
-history are normalized.
+The `results/` tree contains hundreds of JSON and CSV/CSV.GZ files. They use
+several schemas and include configs, summaries, and derived artifacts, so the
+artifact count is not the number of independent strategy trials. It does show
+why an exact Deflated Sharpe Ratio or backtest-overfitting estimate cannot be
+honestly reported until the full candidate matrix and trial history are
+normalized.
 
 The highest-value next work is data and validation quality, not an open-ended
 search for a larger Sharpe on those same dates:
@@ -160,11 +160,11 @@ check is therefore part of any later paper-trading protocol
 ([FINRA overview](https://syndication.finra.org/content/understanding-new-intraday-margin-requirements)).
 
 The additional PSR, moving-block bootstrap, HAC Sharpe, and multiple-testing
-sensitivity for seeds 70–76 are recorded in
+sensitivity for seeds 70–82 are recorded in
 [`statistical_evidence.md`](statistical_evidence.md), with reproducible numeric
-output in [`statistical_evidence_70_76.json`](statistical_evidence_70_76.json).
-Those checks still show only 2/7 seeds at Sharpe 1.5, 3/7 profitable, and one
-ruined account. The IID PSR does not account for autocorrelation or selection;
+output in [`statistical_evidence_70_82.json`](statistical_evidence_70_82.json).
+Those checks show 4/13 seeds at Sharpe 1.5, 8/13 profitable, and one ruined
+account; three seed outcomes have drawdowns above 68%. The IID PSR does not account for autocorrelation or selection;
 the block bootstrap is conditional on this reused sample; and the Wilson seed
 hit interval assumes independent seed outcomes even though all seven runs use
 the same market dates. The DSR-style figures are explicitly trial-count

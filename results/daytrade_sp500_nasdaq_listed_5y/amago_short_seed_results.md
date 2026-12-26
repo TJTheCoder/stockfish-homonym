@@ -82,10 +82,22 @@ executable 1.5+ edge.
 
 The additional IID probabilistic-Sharpe, moving-block-bootstrap, HAC Sharpe,
 Wilson seed-hit interval, and multiple-testing sensitivity are in
-[`statistical_evidence.md`](statistical_evidence.md). The tests still show
-only two of seven seeds at 1.5 and are conditional on the reused test block;
-their assumptions and seed-73 ruin caveat are documented alongside the
-machine-readable output.
+[`statistical_evidence.md`](statistical_evidence.md). Six more training seeds
+were run with the same fixed settings and reused test block:
+
+| Seed | Test Sharpe | Return | Max drawdown | Ruin |
+|---:|---:|---:|---:|:---:|
+| 77 | -0.48 | -51.1% | -66.3% | No |
+| 78 | 1.67 | +452.9% | -45.6% | No |
+| 79 | 0.90 | +84.9% | -42.6% | No |
+| 80 | 1.39 | +384.0% | -80.0% | No |
+| 81 | 0.83 | +94.9% | -68.2% | No |
+| 82 | 1.70 | +615.7% | -73.9% | No |
+
+Across seeds 70–82, four of thirteen reach 1.5, eight finish profitable, and
+one loses the simulated account. All share the reused test period, so these
+additional seeds measure training-seed variation rather than provide new
+market out-of-sample evidence.
 
 ## Order-capacity screen
 
@@ -116,6 +128,21 @@ impact, intraday exit orders, short locates, or whether historical shares and
 dollar ADV are correct after corporate actions. They do not establish capacity
 or executable returns. Reproduce the calculation with
 `python -m stockfish_homonym.train.amago_capacity`.
+
+The extended 70–82 replay includes 25,479 short-entry order observations (seed
+73 ends early at ruin):
+
+| Starting capital | Pooled median participation | Pooled 95th percentile | Pooled 99th percentile | Maximum | Orders above 5% ADV |
+|---:|---:|---:|---:|---:|---:|
+| $100,000 | 0.070% | 0.646% | 2.317% | 16.618% | 102 / 25,479 |
+| $250,000 | 0.176% | 1.614% | 5.793% | 41.546% | 299 / 25,479 |
+| $500,000 | 0.352% | 3.228% | 11.587% | 83.092% | 685 / 25,479 |
+| $999,000 | 0.703% | 6.449% | 23.150% | 166.017% | 1,794 / 25,479 |
+
+The outlier remains seed 75: at $100,000, its p95 order is 5.28% of whole-day
+ADV and 102 of 2,008 order legs exceed 5%. The six new seeds each have p95
+below 1% at $100,000, but their pooled capacity does not resolve the outlier's
+execution risk or model opening-auction, spread, impact, exit, and locate costs.
 
 ## What the holdout can establish
 
@@ -158,9 +185,15 @@ validation scores, daily returns, and action audits. The compact
 sensitivity, bootstrap intervals, and test-half summaries for seeds 70–76.
 `statistical_evidence_70_76.json` contains the added 10,000-replicate
 confidence diagnostics for those seeds.
+`amago_common_seed77/` through `amago_common_seed82/` contain each added
+replication's metrics, config, compressed daily policy returns, compressed
+order audit, and selected validation score. Model checkpoints are omitted.
+`statistical_evidence_70_82.json` contains 10,000-replicate statistical
+diagnostics for all thirteen seeds.
 Directories `amago_common_seed73/` through `amago_common_seed76/` contain
 compressed daily returns, compact selected-order audits, and validation-score
 files. Checkpoint weights for seeds 73–76 were not included because each is
 about 11 MB; their settings, selected validation metrics, and outcomes are
-recorded so the training runs can be repeated. The complete seven-seed
-capacity output is in `amago_common_seed_capacity_70_76.json`.
+recorded so the training runs can be repeated. The seven-seed capacity output
+is in `amago_common_seed_capacity_70_76.json`; the extended 70–82 capacity
+output is in `amago_common_seed_capacity_70_82.json`.

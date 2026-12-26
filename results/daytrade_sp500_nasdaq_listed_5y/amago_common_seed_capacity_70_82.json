@@ -1,0 +1,700 @@
+{
+  "data": "Yahoo auto-adjusted daily OHLCV; 20-session mean close*volume ADV, lagged to decision-date close",
+  "order_size": "starting capital * prior-session strategy equity * absolute target weight; each target short entry leg; no intraday exit/impact/borrow/locate model",
+  "target_symbols": 1547,
+  "sessions_per_seed": 502,
+  "seeds": {
+    "70": {
+      "valid_sessions": 502,
+      "valid_order_observations": 2008,
+      "missing_adv_observations": 0,
+      "ending_equity_multiple": 5.6321717822487765,
+      "ruin_event_date": null,
+      "post_ruin_orders_ignored": 0,
+      "capital_scenarios": {
+        "100000": {
+          "order_adv_participation_pct_p50": 0.11285704667102892,
+          "order_adv_participation_pct_p95": 0.40335171720909513,
+          "order_adv_participation_pct_p99": 0.7689945375694976,
+          "order_adv_participation_pct_max": 0.993771765463629,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "250000": {
+          "order_adv_participation_pct_p50": 0.2821426166775723,
+          "order_adv_participation_pct_p95": 1.008379293022738,
+          "order_adv_participation_pct_p99": 1.9224863439237443,
+          "order_adv_participation_pct_max": 2.4844294136590723,
+          "orders_over_1pct_adv": 105,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "500000": {
+          "order_adv_participation_pct_p50": 0.5642852333551446,
+          "order_adv_participation_pct_p95": 2.016758586045476,
+          "order_adv_participation_pct_p99": 3.8449726878474886,
+          "order_adv_participation_pct_max": 4.968858827318145,
+          "orders_over_1pct_adv": 485,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "999000": {
+          "order_adv_participation_pct_p50": 1.1274418962435788,
+          "order_adv_participation_pct_p95": 4.0294836549188595,
+          "order_adv_participation_pct_p99": 7.682255430319282,
+          "order_adv_participation_pct_max": 9.927779936981656,
+          "orders_over_1pct_adv": 1112,
+          "orders_over_5pct_adv": 37,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.018426294820717132
+        }
+      }
+    },
+    "71": {
+      "valid_sessions": 502,
+      "valid_order_observations": 2008,
+      "missing_adv_observations": 0,
+      "ending_equity_multiple": 0.5859519847280458,
+      "ruin_event_date": null,
+      "post_ruin_orders_ignored": 0,
+      "capital_scenarios": {
+        "100000": {
+          "order_adv_participation_pct_p50": 0.002767986085932354,
+          "order_adv_participation_pct_p95": 0.00994860753527172,
+          "order_adv_participation_pct_p99": 0.050305226080066594,
+          "order_adv_participation_pct_max": 0.06139164254187453,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "250000": {
+          "order_adv_participation_pct_p50": 0.006919965214830885,
+          "order_adv_participation_pct_p95": 0.024871518838179296,
+          "order_adv_participation_pct_p99": 0.12576306520016647,
+          "order_adv_participation_pct_max": 0.15347910635468634,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "500000": {
+          "order_adv_participation_pct_p50": 0.01383993042966177,
+          "order_adv_participation_pct_p95": 0.04974303767635859,
+          "order_adv_participation_pct_p99": 0.25152613040033295,
+          "order_adv_participation_pct_max": 0.3069582127093727,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "999000": {
+          "order_adv_participation_pct_p50": 0.02765218099846422,
+          "order_adv_participation_pct_p95": 0.09938658927736445,
+          "order_adv_participation_pct_p99": 0.5025492085398652,
+          "order_adv_participation_pct_max": 0.6133025089933265,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        }
+      }
+    },
+    "72": {
+      "valid_sessions": 502,
+      "valid_order_observations": 2008,
+      "missing_adv_observations": 0,
+      "ending_equity_multiple": 0.9752457020927349,
+      "ruin_event_date": null,
+      "post_ruin_orders_ignored": 0,
+      "capital_scenarios": {
+        "100000": {
+          "order_adv_participation_pct_p50": 0.021256624211639482,
+          "order_adv_participation_pct_p95": 0.1524438239256606,
+          "order_adv_participation_pct_p99": 0.19945890393788268,
+          "order_adv_participation_pct_max": 0.25029661798432307,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "250000": {
+          "order_adv_participation_pct_p50": 0.0531415605290987,
+          "order_adv_participation_pct_p95": 0.38110955981415146,
+          "order_adv_participation_pct_p99": 0.49864725984470665,
+          "order_adv_participation_pct_max": 0.6257415449608078,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "500000": {
+          "order_adv_participation_pct_p50": 0.1062831210581974,
+          "order_adv_participation_pct_p95": 0.7622191196283029,
+          "order_adv_participation_pct_p99": 0.9972945196894133,
+          "order_adv_participation_pct_max": 1.2514830899216156,
+          "orders_over_1pct_adv": 19,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "999000": {
+          "order_adv_participation_pct_p50": 0.21235367587427845,
+          "order_adv_participation_pct_p95": 1.5229138010173493,
+          "order_adv_participation_pct_p99": 1.992594450339448,
+          "order_adv_participation_pct_max": 2.500463213663388,
+          "orders_over_1pct_adv": 207,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        }
+      }
+    },
+    "73": {
+      "valid_sessions": 346,
+      "valid_order_observations": 1384,
+      "missing_adv_observations": 0,
+      "ending_equity_multiple": 1e-12,
+      "ruin_event_date": "2026-05-13",
+      "post_ruin_orders_ignored": 0,
+      "capital_scenarios": {
+        "100000": {
+          "order_adv_participation_pct_p50": 0.18058789449362164,
+          "order_adv_participation_pct_p95": 0.9813516811600725,
+          "order_adv_participation_pct_p99": 1.4436823927307016,
+          "order_adv_participation_pct_max": 1.7200168586563085,
+          "orders_over_1pct_adv": 64,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "250000": {
+          "order_adv_participation_pct_p50": 0.4514697362340541,
+          "order_adv_participation_pct_p95": 2.4533792029001815,
+          "order_adv_participation_pct_p99": 3.609205981826754,
+          "order_adv_participation_pct_max": 4.300042146640772,
+          "orders_over_1pct_adv": 370,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "500000": {
+          "order_adv_participation_pct_p50": 0.9029394724681082,
+          "order_adv_participation_pct_p95": 4.906758405800363,
+          "order_adv_participation_pct_p99": 7.218411963653508,
+          "order_adv_participation_pct_max": 8.600084293281544,
+          "orders_over_1pct_adv": 651,
+          "orders_over_5pct_adv": 64,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.046242774566473986
+        },
+        "999000": {
+          "order_adv_participation_pct_p50": 1.8040730659912803,
+          "order_adv_participation_pct_p95": 9.803703294789125,
+          "order_adv_participation_pct_p99": 14.422387103379709,
+          "order_adv_participation_pct_max": 17.182968417976525,
+          "orders_over_1pct_adv": 937,
+          "orders_over_5pct_adv": 270,
+          "orders_over_10pct_adv": 64,
+          "fraction_orders_over_5pct_adv": 0.19508670520231214
+        }
+      }
+    },
+    "74": {
+      "valid_sessions": 502,
+      "valid_order_observations": 2008,
+      "missing_adv_observations": 0,
+      "ending_equity_multiple": 0.6335651393489818,
+      "ruin_event_date": null,
+      "post_ruin_orders_ignored": 0,
+      "capital_scenarios": {
+        "100000": {
+          "order_adv_participation_pct_p50": 0.058707849713153244,
+          "order_adv_participation_pct_p95": 0.17084676371021443,
+          "order_adv_participation_pct_p99": 0.19982270839476127,
+          "order_adv_participation_pct_max": 0.2355410945293705,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "250000": {
+          "order_adv_participation_pct_p50": 0.14676962428288312,
+          "order_adv_participation_pct_p95": 0.42711690927553614,
+          "order_adv_participation_pct_p99": 0.4995567709869032,
+          "order_adv_participation_pct_max": 0.5888527363234263,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "500000": {
+          "order_adv_participation_pct_p50": 0.29353924856576624,
+          "order_adv_participation_pct_p95": 0.8542338185510723,
+          "order_adv_participation_pct_p99": 0.9991135419738064,
+          "order_adv_participation_pct_max": 1.1777054726468525,
+          "orders_over_1pct_adv": 20,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "999000": {
+          "order_adv_participation_pct_p50": 0.5864914186344008,
+          "order_adv_participation_pct_p95": 1.7067591694650424,
+          "order_adv_participation_pct_p99": 1.996228856863665,
+          "order_adv_participation_pct_max": 2.3530555343484116,
+          "orders_over_1pct_adv": 549,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        }
+      }
+    },
+    "75": {
+      "valid_sessions": 502,
+      "valid_order_observations": 2008,
+      "missing_adv_observations": 0,
+      "ending_equity_multiple": 88.21617059369044,
+      "ruin_event_date": null,
+      "post_ruin_orders_ignored": 0,
+      "capital_scenarios": {
+        "100000": {
+          "order_adv_participation_pct_p50": 0.2888712892901408,
+          "order_adv_participation_pct_p95": 5.275083645306484,
+          "order_adv_participation_pct_p99": 11.929447767187042,
+          "order_adv_participation_pct_max": 16.618366062949246,
+          "orders_over_1pct_adv": 500,
+          "orders_over_5pct_adv": 102,
+          "orders_over_10pct_adv": 33,
+          "fraction_orders_over_5pct_adv": 0.05079681274900399
+        },
+        "250000": {
+          "order_adv_participation_pct_p50": 0.722178223225352,
+          "order_adv_participation_pct_p95": 13.18770911326621,
+          "order_adv_participation_pct_p99": 29.823619417967606,
+          "order_adv_participation_pct_max": 41.54591515737312,
+          "orders_over_1pct_adv": 852,
+          "orders_over_5pct_adv": 298,
+          "orders_over_10pct_adv": 144,
+          "fraction_orders_over_5pct_adv": 0.14840637450199204
+        },
+        "500000": {
+          "order_adv_participation_pct_p50": 1.444356446450704,
+          "order_adv_participation_pct_p95": 26.37541822653242,
+          "order_adv_participation_pct_p99": 59.64723883593521,
+          "order_adv_participation_pct_max": 83.09183031474625,
+          "orders_over_1pct_adv": 1199,
+          "orders_over_5pct_adv": 500,
+          "orders_over_10pct_adv": 298,
+          "fraction_orders_over_5pct_adv": 0.24900398406374502
+        },
+        "999000": {
+          "order_adv_participation_pct_p50": 2.8858241800085067,
+          "order_adv_participation_pct_p95": 52.69808561661178,
+          "order_adv_participation_pct_p99": 119.17518319419855,
+          "order_adv_participation_pct_max": 166.01747696886295,
+          "orders_over_1pct_adv": 1533,
+          "orders_over_5pct_adv": 759,
+          "orders_over_10pct_adv": 500,
+          "fraction_orders_over_5pct_adv": 0.37798804780876494
+        }
+      }
+    },
+    "76": {
+      "valid_sessions": 502,
+      "valid_order_observations": 2008,
+      "missing_adv_observations": 0,
+      "ending_equity_multiple": 1.2527213808866935,
+      "ruin_event_date": null,
+      "post_ruin_orders_ignored": 0,
+      "capital_scenarios": {
+        "100000": {
+          "order_adv_participation_pct_p50": 0.05077933684832594,
+          "order_adv_participation_pct_p95": 0.23794037227719222,
+          "order_adv_participation_pct_p99": 0.325819720793004,
+          "order_adv_participation_pct_max": 0.39306206722999953,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "250000": {
+          "order_adv_participation_pct_p50": 0.12694834212081488,
+          "order_adv_participation_pct_p95": 0.5948509306929806,
+          "order_adv_participation_pct_p99": 0.81454930198251,
+          "order_adv_participation_pct_max": 0.9826551680749989,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "500000": {
+          "order_adv_participation_pct_p50": 0.25389668424162976,
+          "order_adv_participation_pct_p95": 1.1897018613859611,
+          "order_adv_participation_pct_p99": 1.62909860396502,
+          "order_adv_participation_pct_max": 1.9653103361499977,
+          "orders_over_1pct_adv": 173,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "999000": {
+          "order_adv_participation_pct_p50": 0.5072855751147761,
+          "order_adv_participation_pct_p95": 2.37702431904915,
+          "order_adv_participation_pct_p99": 3.2549390107221097,
+          "order_adv_participation_pct_max": 3.9266900516276957,
+          "orders_over_1pct_adv": 576,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        }
+      }
+    },
+    "77": {
+      "valid_sessions": 502,
+      "valid_order_observations": 2008,
+      "missing_adv_observations": 0,
+      "ending_equity_multiple": 0.4894233473097289,
+      "ruin_event_date": null,
+      "post_ruin_orders_ignored": 0,
+      "capital_scenarios": {
+        "100000": {
+          "order_adv_participation_pct_p50": 0.03387619252428659,
+          "order_adv_participation_pct_p95": 0.10233465423008614,
+          "order_adv_participation_pct_p99": 0.1397898314096467,
+          "order_adv_participation_pct_max": 0.17549292746021508,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "250000": {
+          "order_adv_participation_pct_p50": 0.08469048131071646,
+          "order_adv_participation_pct_p95": 0.25583663557521535,
+          "order_adv_participation_pct_p99": 0.3494745785241168,
+          "order_adv_participation_pct_max": 0.43873231865053774,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "500000": {
+          "order_adv_participation_pct_p50": 0.16938096262143293,
+          "order_adv_participation_pct_p95": 0.5116732711504307,
+          "order_adv_participation_pct_p99": 0.6989491570482336,
+          "order_adv_participation_pct_max": 0.8774646373010755,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "999000": {
+          "order_adv_participation_pct_p50": 0.338423163317623,
+          "order_adv_participation_pct_p95": 1.0223231957585606,
+          "order_adv_participation_pct_p99": 1.3965004157823706,
+          "order_adv_participation_pct_max": 1.7531743453275486,
+          "orders_over_1pct_adv": 121,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        }
+      }
+    },
+    "78": {
+      "valid_sessions": 502,
+      "valid_order_observations": 2007,
+      "missing_adv_observations": 0,
+      "ending_equity_multiple": 5.528822718361048,
+      "ruin_event_date": null,
+      "post_ruin_orders_ignored": 0,
+      "capital_scenarios": {
+        "100000": {
+          "order_adv_participation_pct_p50": 0.12571775374685765,
+          "order_adv_participation_pct_p95": 0.4976472432737997,
+          "order_adv_participation_pct_p99": 0.7640599166687584,
+          "order_adv_participation_pct_max": 1.050871782010526,
+          "orders_over_1pct_adv": 3,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "250000": {
+          "order_adv_participation_pct_p50": 0.3142943843671441,
+          "order_adv_participation_pct_p95": 1.2441181081844994,
+          "order_adv_participation_pct_p99": 1.910149791671896,
+          "order_adv_participation_pct_max": 2.6271794550263152,
+          "orders_over_1pct_adv": 176,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "500000": {
+          "order_adv_participation_pct_p50": 0.6285887687342882,
+          "order_adv_participation_pct_p95": 2.488236216368999,
+          "order_adv_participation_pct_p99": 3.820299583343792,
+          "order_adv_participation_pct_max": 5.2543589100526304,
+          "orders_over_1pct_adv": 663,
+          "orders_over_5pct_adv": 3,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0014947683109118087
+        },
+        "999000": {
+          "order_adv_participation_pct_p50": 1.2559203599311077,
+          "order_adv_participation_pct_p95": 4.971495960305259,
+          "order_adv_participation_pct_p99": 7.632958567520896,
+          "order_adv_participation_pct_max": 10.498209102285154,
+          "orders_over_1pct_adv": 1198,
+          "orders_over_5pct_adv": 100,
+          "orders_over_10pct_adv": 3,
+          "fraction_orders_over_5pct_adv": 0.04982561036372696
+        }
+      }
+    },
+    "79": {
+      "valid_sessions": 502,
+      "valid_order_observations": 2008,
+      "missing_adv_observations": 0,
+      "ending_equity_multiple": 1.8485426793523314,
+      "ruin_event_date": null,
+      "post_ruin_orders_ignored": 0,
+      "capital_scenarios": {
+        "100000": {
+          "order_adv_participation_pct_p50": 0.054057030027462066,
+          "order_adv_participation_pct_p95": 0.23485366318335243,
+          "order_adv_participation_pct_p99": 0.2826058164174321,
+          "order_adv_participation_pct_max": 0.35934119550773025,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "250000": {
+          "order_adv_participation_pct_p50": 0.13514257506865518,
+          "order_adv_participation_pct_p95": 0.587134157958381,
+          "order_adv_participation_pct_p99": 0.7065145410435802,
+          "order_adv_participation_pct_max": 0.8983529887693258,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "500000": {
+          "order_adv_participation_pct_p50": 0.27028515013731036,
+          "order_adv_participation_pct_p95": 1.174268315916762,
+          "order_adv_participation_pct_p99": 1.4130290820871605,
+          "order_adv_participation_pct_max": 1.7967059775386516,
+          "orders_over_1pct_adv": 200,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "999000": {
+          "order_adv_participation_pct_p50": 0.5400297299743461,
+          "order_adv_participation_pct_p95": 2.3461880952016907,
+          "order_adv_participation_pct_p99": 2.823232106010147,
+          "order_adv_participation_pct_max": 3.589818543122226,
+          "orders_over_1pct_adv": 659,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        }
+      }
+    },
+    "80": {
+      "valid_sessions": 502,
+      "valid_order_observations": 2008,
+      "missing_adv_observations": 0,
+      "ending_equity_multiple": 4.840326831040026,
+      "ruin_event_date": null,
+      "post_ruin_orders_ignored": 0,
+      "capital_scenarios": {
+        "100000": {
+          "order_adv_participation_pct_p50": 0.23685258202682669,
+          "order_adv_participation_pct_p95": 0.941276053985016,
+          "order_adv_participation_pct_p99": 1.3286754039246045,
+          "order_adv_participation_pct_max": 1.5808330734794016,
+          "orders_over_1pct_adv": 82,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "250000": {
+          "order_adv_participation_pct_p50": 0.5921314550670668,
+          "order_adv_participation_pct_p95": 2.35319013496254,
+          "order_adv_participation_pct_p99": 3.3216885098115116,
+          "order_adv_participation_pct_max": 3.952082683698504,
+          "orders_over_1pct_adv": 569,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "500000": {
+          "order_adv_participation_pct_p50": 1.1842629101341335,
+          "order_adv_participation_pct_p95": 4.70638026992508,
+          "order_adv_participation_pct_p99": 6.643377019623023,
+          "order_adv_participation_pct_max": 7.904165367397008,
+          "orders_over_1pct_adv": 1150,
+          "orders_over_5pct_adv": 82,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.04083665338645418
+        },
+        "999000": {
+          "order_adv_participation_pct_p50": 2.3661572944479987,
+          "order_adv_participation_pct_p95": 9.40334777931031,
+          "order_adv_participation_pct_p99": 13.2734672852068,
+          "order_adv_participation_pct_max": 15.792522404059223,
+          "orders_over_1pct_adv": 1587,
+          "orders_over_5pct_adv": 447,
+          "orders_over_10pct_adv": 82,
+          "fraction_orders_over_5pct_adv": 0.22260956175298804
+        }
+      }
+    },
+    "81": {
+      "valid_sessions": 502,
+      "valid_order_observations": 2008,
+      "missing_adv_observations": 0,
+      "ending_equity_multiple": 1.9491233821004479,
+      "ruin_event_date": null,
+      "post_ruin_orders_ignored": 0,
+      "capital_scenarios": {
+        "100000": {
+          "order_adv_participation_pct_p50": 0.06741945054605551,
+          "order_adv_participation_pct_p95": 0.2386820977689171,
+          "order_adv_participation_pct_p99": 0.3093206486668506,
+          "order_adv_participation_pct_max": 0.3926141744171897,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "250000": {
+          "order_adv_participation_pct_p50": 0.16854862636513876,
+          "order_adv_participation_pct_p95": 0.5967052444222927,
+          "order_adv_participation_pct_p99": 0.7733016216671265,
+          "order_adv_participation_pct_max": 0.9815354360429742,
+          "orders_over_1pct_adv": 0,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "500000": {
+          "order_adv_participation_pct_p50": 0.3370972527302775,
+          "order_adv_participation_pct_p95": 1.1934104888445853,
+          "order_adv_participation_pct_p99": 1.546603243334253,
+          "order_adv_participation_pct_max": 1.9630708720859484,
+          "orders_over_1pct_adv": 215,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "999000": {
+          "order_adv_participation_pct_p50": 0.6735203109550945,
+          "order_adv_participation_pct_p95": 2.3844341567114817,
+          "order_adv_participation_pct_p99": 3.090113280181838,
+          "order_adv_participation_pct_max": 3.9222156024277255,
+          "orders_over_1pct_adv": 714,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        }
+      }
+    },
+    "82": {
+      "valid_sessions": 502,
+      "valid_order_observations": 2008,
+      "missing_adv_observations": 0,
+      "ending_equity_multiple": 7.156584306332222,
+      "ruin_event_date": null,
+      "post_ruin_orders_ignored": 0,
+      "capital_scenarios": {
+        "100000": {
+          "order_adv_participation_pct_p50": 0.12538554529070586,
+          "order_adv_participation_pct_p95": 0.6849643539376169,
+          "order_adv_participation_pct_p99": 1.1987332592437152,
+          "order_adv_participation_pct_max": 2.09187469368088,
+          "orders_over_1pct_adv": 36,
+          "orders_over_5pct_adv": 0,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.0
+        },
+        "250000": {
+          "order_adv_participation_pct_p50": 0.31346386322676467,
+          "order_adv_participation_pct_p95": 1.7124108848440425,
+          "order_adv_participation_pct_p99": 2.996833148109288,
+          "order_adv_participation_pct_max": 5.229686734202201,
+          "orders_over_1pct_adv": 238,
+          "orders_over_5pct_adv": 1,
+          "orders_over_10pct_adv": 0,
+          "fraction_orders_over_5pct_adv": 0.00049800796812749
+        },
+        "500000": {
+          "order_adv_participation_pct_p50": 0.6269277264535293,
+          "order_adv_participation_pct_p95": 3.424821769688085,
+          "order_adv_participation_pct_p99": 5.993666296218576,
+          "order_adv_participation_pct_max": 10.459373468404403,
+          "orders_over_1pct_adv": 639,
+          "orders_over_5pct_adv": 36,
+          "orders_over_10pct_adv": 1,
+          "fraction_orders_over_5pct_adv": 0.017928286852589643
+        },
+        "999000": {
+          "order_adv_participation_pct_p50": 1.2526015974541516,
+          "order_adv_participation_pct_p95": 6.8427938958367935,
+          "order_adv_participation_pct_p99": 11.975345259844715,
+          "order_adv_participation_pct_max": 20.897828189871994,
+          "orders_over_1pct_adv": 1191,
+          "orders_over_5pct_adv": 181,
+          "orders_over_10pct_adv": 36,
+          "fraction_orders_over_5pct_adv": 0.0901394422310757
+        }
+      }
+    }
+  },
+  "pooled_across_seeds": {
+    "100000": {
+      "order_adv_participation_pct_p50": 0.07039678278907589,
+      "order_adv_participation_pct_p95": 0.6455693539789759,
+      "order_adv_participation_pct_p99": 2.317331110197187,
+      "order_adv_participation_pct_max": 16.618366062949246,
+      "orders_over_1pct_adv": 685,
+      "orders_over_5pct_adv": 102,
+      "orders_over_10pct_adv": 33,
+      "fraction_orders_over_5pct_adv": 0.0040032968326857415
+    },
+    "250000": {
+      "order_adv_participation_pct_p50": 0.17599195697268974,
+      "order_adv_participation_pct_p95": 1.61392338494744,
+      "order_adv_participation_pct_p99": 5.793327775492969,
+      "order_adv_participation_pct_max": 41.54591515737312,
+      "orders_over_1pct_adv": 2310,
+      "orders_over_5pct_adv": 299,
+      "orders_over_10pct_adv": 144,
+      "fraction_orders_over_5pct_adv": 0.011735154440912124
+    },
+    "500000": {
+      "order_adv_participation_pct_p50": 0.3519839139453795,
+      "order_adv_participation_pct_p95": 3.22784676989488,
+      "order_adv_participation_pct_p99": 11.586655550985938,
+      "order_adv_participation_pct_max": 83.09183031474625,
+      "orders_over_1pct_adv": 5414,
+      "orders_over_5pct_adv": 685,
+      "orders_over_10pct_adv": 299,
+      "fraction_orders_over_5pct_adv": 0.026884885592056203
+    },
+    "999000": {
+      "order_adv_participation_pct_p50": 0.7032638600628681,
+      "order_adv_participation_pct_p95": 6.449237846249971,
+      "order_adv_participation_pct_p99": 23.150137790869902,
+      "order_adv_participation_pct_max": 166.01747696886295,
+      "orders_over_1pct_adv": 10384,
+      "orders_over_5pct_adv": 1794,
+      "orders_over_10pct_adv": 685,
+      "fraction_orders_over_5pct_adv": 0.07041092664547274
+    }
+  }
+}
