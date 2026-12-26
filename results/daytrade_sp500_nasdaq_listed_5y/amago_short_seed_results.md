@@ -14,8 +14,12 @@ on the short notional, with a $5–$10,000 adjusted-price screen and a $10M
 The source file spans 2021-12-27 through 2026-12-24 and contains 5,035,907
 daily rows. Its SHA256 is
 `65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f`. The
-historical universe is the current Nasdaq-listed common-stock roster plus
-current S&P 500 members, so it has survivorship bias.
+historical universe used for seed 67 was the full current Nasdaq-listed
+directory plus current S&P 500 members, so it included ETFs, warrants, units,
+and other non-common securities as well as stocks. It also has survivorship
+bias. Seed 67 is exploratory and does not qualify as the requested
+common-stock-only universe; subsequent runs will use the saved 3,757-name
+common-stock roster.
 
 ## Held-out results
 
@@ -39,9 +43,8 @@ limitations.
 | 25 bp | -3.18 | -87.9% | -88.0% |
 
 Only 6.1% of the 440 rolling 63-session windows reached Sharpe 1.5. These
-results do not meet the requested target for seed 67. Additional independent
-seeds are being run with the same protocol; this report will be updated as
-their held-out results finish.
+results do not meet the requested target for seed 67. This report will be
+updated with held-out results from the common-stock-only AMAGO runs.
 
 ## Limits of the simulation
 

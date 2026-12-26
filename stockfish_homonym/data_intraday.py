@@ -96,6 +96,33 @@ def load_intraday_bars(path: str | Path, *, symbols: list[str] | None = None,
     return frame, payload
 
 
+def load_symbol_list(path: str | Path, *, benchmark: str | None = None
+                     ) -> tuple[list[str], dict]:
+    """Read an explicit ticker roster and return a reproducible filter manifest."""
+    path = Path(path)
+    raw = path.read_bytes()
+    symbols = {
+        line.strip().upper()
+        for line in raw.decode("utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    }
+    if not symbols:
+        raise ValueError(f"Symbol filter file has no tickers: {path}")
+    file_symbol_count = len(symbols)
+    benchmark_symbol = str(benchmark).strip().upper() if benchmark else None
+    benchmark_added = bool(benchmark_symbol and benchmark_symbol not in symbols)
+    if benchmark:
+        symbols.add(benchmark_symbol)
+    manifest = {
+        "path": str(path.resolve()),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "file_symbol_count": file_symbol_count,
+        "requested_symbol_count_including_benchmark": len(symbols),
+        "benchmark_added": benchmark_added,
+    }
+    return sorted(symbols), manifest
+
+
 def download_yfinance_intraday(symbols: list[str], *, interval: str = "60m",
                                period: str = "2y", batch_size: int = 40,
                                timezone_name: str = "America/New_York") -> pd.DataFrame:

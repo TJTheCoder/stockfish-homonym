@@ -459,6 +459,7 @@ selection, and the final two years as test data:
 ```bash
 stockfish-intraday-manager \
   --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
+  --symbols-file results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt \
   --output results/daytrade_sp500_nasdaq_listed_5y_amago_short_seed67 \
   --side short --borrow-apr 0.05 --fee-bps 5 \
   --min-price 5 --max-price 10000 --min-dollar-adv 10000000 \

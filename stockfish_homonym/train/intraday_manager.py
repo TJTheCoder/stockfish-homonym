@@ -24,7 +24,11 @@ from amago.loading import DiskTrajDataset
 from amago.nets.transformer import VanillaAttention
 
 from stockfish_homonym.backtest import performance_metrics
-from stockfish_homonym.data_intraday import intraday_panels, load_intraday_bars
+from stockfish_homonym.data_intraday import (
+    intraday_panels,
+    load_intraday_bars,
+    load_symbol_list,
+)
 from stockfish_homonym.env.hierarchy import AMAGOBinaryExploration, ManagerCycleEnv, equal_weight_action
 from stockfish_homonym.env.intraday_env import IntradayPortfolioEnv, make_static_membership
 from stockfish_homonym.env.day_trade_env import DayTradePortfolioEnv
@@ -273,7 +277,20 @@ def train(args):
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
 
-    frame, source_manifest = load_intraday_bars(args.bars, regular_hours_only=True)
+    symbol_filter_manifest = None
+    requested_symbols = None
+    if args.symbols_file:
+        requested_symbols, symbol_filter_manifest = load_symbol_list(
+            args.symbols_file, benchmark=args.benchmark
+        )
+    frame, source_manifest = load_intraday_bars(
+        args.bars, symbols=requested_symbols, regular_hours_only=True
+    )
+    if symbol_filter_manifest is not None:
+        symbol_filter_manifest["matched_symbols_in_bars"] = int(
+            len(set(frame.symbol) - {args.benchmark.upper()})
+        )
+        source_manifest["symbol_filter"] = symbol_filter_manifest
     if (args.side == "short"
             and source_manifest.get("fetch_manifest", {}).get("interval") != "1d"):
         raise ValueError("Short-side AMAGO training currently requires daily OHLCV bars")
@@ -592,6 +609,8 @@ def train(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bars", required=True, help="Long-form OHLCV CSV")
+    parser.add_argument("--symbols-file",
+                        help="Optional one-ticker-per-line roster; the benchmark is added automatically")
     parser.add_argument("--output", default="results/intraday_manager")
     parser.add_argument("--benchmark", default="SPY")
     parser.add_argument("--capacity", type=int, default=0,
