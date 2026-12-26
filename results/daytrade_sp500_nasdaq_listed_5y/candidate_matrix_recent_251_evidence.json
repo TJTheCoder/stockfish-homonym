@@ -1,0 +1,1243 @@
+{
+  "source_directory": "results",
+  "tail_sessions": 251,
+  "raw_candidate_file_count": 154,
+  "common_date_candidate_file_count": 110,
+  "unique_candidate_stream_count": 102,
+  "duplicate_file_count_collapsed": 8,
+  "excluded_other_date_panel_file_count": 44,
+  "rejected_file_count": 1,
+  "rejected_reasons": {
+    "schema_or_value_error": 1
+  },
+  "rejected_candidates": [
+    {
+      "path": "intraday_sp500_nasdaq100_60m_execution_stress_test_daily.csv",
+      "reason": "candidate must have at least two unique dated returns"
+    }
+  ],
+  "date_panels_top_10": [
+    {
+      "file_count": 110,
+      "sessions": 251,
+      "start": "2025-12-26",
+      "end": "2026-12-24"
+    },
+    {
+      "file_count": 18,
+      "sessions": 101,
+      "start": "2026-08-04",
+      "end": "2026-12-24"
+    },
+    {
+      "file_count": 14,
+      "sessions": 251,
+      "start": "2025-12-12",
+      "end": "2026-12-11"
+    },
+    {
+      "file_count": 11,
+      "sessions": 251,
+      "start": "2012-11-02",
+      "end": "2013-10-18"
+    },
+    {
+      "file_count": 1,
+      "sessions": 251,
+      "start": "2025-05-14",
+      "end": "2026-05-13"
+    }
+  ],
+  "common_panel": {
+    "sessions": 251,
+    "start": "2025-12-26",
+    "end": "2026-12-24",
+    "first_half_sessions": 125,
+    "second_half_sessions": 126,
+    "first_half_best_candidate": "daytrade_sp500_nasdaq_listed_5y/factor_long_short_walkforward_10bp_test_daily.csv",
+    "first_half_best_sharpe": 7.128355998662629,
+    "that_candidate_second_half_sharpe": 5.770812980315642,
+    "second_half_best_candidate": "daytrade_sp500_nasdaq_listed_5y/factor_long_short_walkforward_10bp_test_daily.csv",
+    "second_half_best_sharpe": 5.770812980315642,
+    "that_candidate_first_half_sharpe": 7.128355998662629
+  },
+  "candidate_family_counts": {
+    "other": 9,
+    "factor": 21,
+    "amago": 31,
+    "ridge_or_mlp": 24,
+    "side": 17
+  },
+  "cscv": [
+    {
+      "contiguous_blocks": 8,
+      "partitions": 70,
+      "pbo_selected_is_winner_below_oos_median": 0.05714285714285714,
+      "fraction_selected_is_winner_with_negative_oos_sharpe": 0.04285714285714286,
+      "median_selected_oos_annualized_sharpe": 6.075802632746325,
+      "median_selected_oos_relative_rank_best_is_one": 0.9950980392156863,
+      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5"
+    },
+    {
+      "contiguous_blocks": 12,
+      "partitions": 924,
+      "pbo_selected_is_winner_below_oos_median": 0.05411255411255411,
+      "fraction_selected_is_winner_with_negative_oos_sharpe": 0.046536796536796536,
+      "median_selected_oos_annualized_sharpe": 4.733748817781736,
+      "median_selected_oos_relative_rank_best_is_one": 0.9754901960784313,
+      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5"
+    },
+    {
+      "contiguous_blocks": 16,
+      "partitions": 12870,
+      "pbo_selected_is_winner_below_oos_median": 0.025485625485625486,
+      "fraction_selected_is_winner_with_negative_oos_sharpe": 0.022999222999223,
+      "median_selected_oos_annualized_sharpe": 5.764791672717754,
+      "median_selected_oos_relative_rank_best_is_one": 0.9950980392156863,
+      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5"
+    }
+  ],
+  "candidates_sorted_by_full_sample_sharpe": [
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_long_short_walkforward_10bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "9a1344d1e4ec0abbf2932ceeb5e60edde329dc19f8748278896d47cdd429e86c",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 6.365880817488322,
+      "annualized_sharpe_first_half": 7.128355998662629,
+      "annualized_sharpe_second_half": 5.770812980315642,
+      "terminal_return_pct": 834.2595944475521,
+      "max_drawdown_pct": -14.032581564438695
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_long_short_walkforward_25bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "f47626626281ea313bae1286608fe2fbcb526681ce1f80221f6dc0dbdc481435",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 4.81407754107966,
+      "annualized_sharpe_first_half": 5.407230350640545,
+      "annualized_sharpe_second_half": 4.350509699644522,
+      "terminal_return_pct": 435.5069709664301,
+      "max_drawdown_pct": -16.184229532660368
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_common_stock_walkforward_25bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "affbd6415c802f1edeff7677ff6db2e46433bc8b1973977709d2b11d93fd7630",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 4.6169153495012445,
+      "annualized_sharpe_first_half": 5.469893468174663,
+      "annualized_sharpe_second_half": 3.9488486506458176,
+      "terminal_return_pct": 404.33616980456566,
+      "max_drawdown_pct": -16.596947603959233
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_common_stock_walkforward_5bp_strict_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "0421060e1e94f88afd8a77059ff8c77778604c36b1c078ab892ec632a2432507",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 4.511827819656287,
+      "annualized_sharpe_first_half": 4.5331279001220155,
+      "annualized_sharpe_second_half": 4.474613002431902,
+      "terminal_return_pct": 555.9930856973419,
+      "max_drawdown_pct": -14.986092005333685
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_price10_adv50m_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "3d0c6bac986b5c7a037ae1a2a9fecb87ef7d53f56f92bdb1cc618dc03e465de0",
+      "family": "side",
+      "annualized_sharpe_full_panel": 4.485633307002434,
+      "annualized_sharpe_first_half": 4.211059755192602,
+      "annualized_sharpe_second_half": 4.7296308355417604,
+      "terminal_return_pct": 3000.901171828058,
+      "max_drawdown_pct": -23.385868421352242
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_long_short_walkforward_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "dc3ef98460d5352fb5fd447fff6cdcd4193d70bfe495b0472c191915681de0c7",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 4.351068390330789,
+      "annualized_sharpe_first_half": 3.5766844515945455,
+      "annualized_sharpe_second_half": 5.219119060247236,
+      "terminal_return_pct": 140.51194362113364,
+      "max_drawdown_pct": -8.4264614743084
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed75/test_daily_policy.csv.gz",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "c1e9115b0c88badc4fa3b98fdde9d9ef74be3a532d9ce80b8f8d1672b2350df2",
+      "family": "amago",
+      "annualized_sharpe_full_panel": 4.222115081525163,
+      "annualized_sharpe_first_half": 3.3712217437722463,
+      "annualized_sharpe_second_half": 5.010203454251835,
+      "terminal_return_pct": 1302.728555744281,
+      "max_drawdown_pct": -21.86113893412076
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_common_stock_max10k_25bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "6f0403c57b8eda108ab8d9525eb6adadb62ccb64302ed7ddc87a767aeb35b0fc",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 4.086398372240049,
+      "annualized_sharpe_first_half": 4.646971241620298,
+      "annualized_sharpe_second_half": 3.683237039181422,
+      "terminal_return_pct": 295.89544209271236,
+      "max_drawdown_pct": -16.35138628146684
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_common_stock_walkforward_5bp_audit_test_daily.csv",
+      "aliases_collapsed": [
+        "daytrade_sp500_nasdaq_listed_5y/factor_common_stock_walkforward_5bp_test_daily.csv"
+      ],
+      "sha256_date_return_stream": "cdf3aaba2d0fb1f4248b146481d3892e7408c09ac5fb31546e7a8713f11c9e2d",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 3.9998130958717746,
+      "annualized_sharpe_first_half": 2.896449083266292,
+      "annualized_sharpe_second_half": 5.584683932619645,
+      "terminal_return_pct": 123.73250506937339,
+      "max_drawdown_pct": -8.269988423022024
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_long_short_walkforward_5bp_strict_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "9fd78d128930f5e1f358dc96d6a66e3ba95d05bb2170a6352e7077ad8a844eae",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 3.9794399870737207,
+      "annualized_sharpe_first_half": 4.085073401216409,
+      "annualized_sharpe_second_half": 3.882702755665184,
+      "terminal_return_pct": 449.4946934973111,
+      "max_drawdown_pct": -12.574711477805678
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_common_stock_max1k_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "254f407c078dfc737f2323e93a45cbf54e31dbd06b5a0b9c3247759045d57620",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 3.723317911140502,
+      "annualized_sharpe_first_half": 2.267133024982042,
+      "annualized_sharpe_second_half": 5.551921964868359,
+      "terminal_return_pct": 200.4560195550103,
+      "max_drawdown_pct": -15.701687791710805
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_common_stock_max10k_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "0f462f3a7c3680aa06075b2e29724856c7b663cba363ff1fb0684f595c833781",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 3.674337323874579,
+      "annualized_sharpe_first_half": 2.3972845674503094,
+      "annualized_sharpe_second_half": 5.391842323044231,
+      "terminal_return_pct": 106.51379971957215,
+      "max_drawdown_pct": -8.269988423022035
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_common_stock_walkforward_25bp_borrow100pct_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "9321238706e7fc578b8ae90faf8e154d7ab5d75578b0703f4e681443247b0a7c",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 3.648281855369945,
+      "annualized_sharpe_first_half": 4.390402032020974,
+      "annualized_sharpe_second_half": 3.064964345721545,
+      "terminal_return_pct": 254.4343228318882,
+      "max_drawdown_pct": -17.93981427532898
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_common_stock_walkforward_10bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "34db2f230e13af98b990f71ff2088f3ca6e858c8bdf9cb13babdc3f140d8bfe6",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 3.3193642169966497,
+      "annualized_sharpe_first_half": 2.2566071991285384,
+      "annualized_sharpe_second_half": 4.843944299393463,
+      "terminal_return_pct": 94.07293097346374,
+      "max_drawdown_pct": -8.417753858563781
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/daily_ridge_price1_adv1m_fee1bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "240fdf6618e7c834ebf6e72b2f02150846641a7f3749d940f0a71fa01a8cb29c",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 2.8478084552715184,
+      "annualized_sharpe_first_half": 4.517303937674072,
+      "annualized_sharpe_second_half": 0.6623785593976771,
+      "terminal_return_pct": 295.5906682494719,
+      "max_drawdown_pct": -21.293838341325145
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/daily_ridge_residual_alpha001_top4_sma50_price1_adv1m_fee1bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "6ee95bed63b6a23a864c6f6090ea066001014fb1d8c0232a7d8cfc59dab23bbb",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 2.796146130845892,
+      "annualized_sharpe_first_half": 4.248422341426986,
+      "annualized_sharpe_second_half": 0.7542469781959167,
+      "terminal_return_pct": 727.5006371040286,
+      "max_drawdown_pct": -32.087774412510996
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/daily_ridge_price1_adv1m_fee5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "42746f2ec3721c90acd42b8dc861336a30a7443de07ab6f49164c24dffd72613",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 2.667075814104315,
+      "annualized_sharpe_first_half": 4.345026628641067,
+      "annualized_sharpe_second_half": 0.45983145892234234,
+      "terminal_return_pct": 258.8083476648336,
+      "max_drawdown_pct": -21.72171079843369
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/daily_ridge_transfer_raw_alpha1_top8_sma50_fee1bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "d5aa01d1a3a70fd2e7d1375fd466c6b71e79b2f69373e5ec42d29fcd30deea99",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 2.5975096432371565,
+      "annualized_sharpe_first_half": 2.980138081765328,
+      "annualized_sharpe_second_half": 2.1662524282890456,
+      "terminal_return_pct": 339.67773135938995,
+      "max_drawdown_pct": -21.338837255955344
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/daily_ridge_price1_adv1m_fee10bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "c72148f0116da2bde586c1c8595151b45a7a2b15cb70f86d25c12241bf31a2d6",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 2.440154328515952,
+      "annualized_sharpe_first_half": 4.128612246965894,
+      "annualized_sharpe_second_half": 0.206196256032246,
+      "terminal_return_pct": 217.57583391399464,
+      "max_drawdown_pct": -22.2536430892498
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_common_stock_walkforward_25bp_borrow500pct_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "2c2014760c47ffee3db3d9356a40192b9984ae2d02eea80aa488d840b473cbad",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 2.1404746545308346,
+      "annualized_sharpe_first_half": 2.270872740513695,
+      "annualized_sharpe_second_half": 1.9969773870316336,
+      "terminal_return_pct": 101.04182836322408,
+      "max_drawdown_pct": -17.938014967698102
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed70/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "9668192bf32882d29ef31e9bc1a48fbab8e5ebf5e2beee79c4c7b1c089556a2b",
+      "family": "amago",
+      "annualized_sharpe_full_panel": 1.9997490303077587,
+      "annualized_sharpe_first_half": 0.5134246326931126,
+      "annualized_sharpe_second_half": 3.4979364973085763,
+      "terminal_return_pct": 126.13377800652432,
+      "max_drawdown_pct": -28.912199500326054
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed82/test_daily_policy.csv.gz",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "da9b6109e3b2aeaed5dd041eacfdd6b8c3424655f3d3c76a3f9387338e94ab11",
+      "family": "amago",
+      "annualized_sharpe_full_panel": 1.916489940202835,
+      "annualized_sharpe_first_half": 0.17558754239067517,
+      "annualized_sharpe_second_half": 4.021442650491846,
+      "terminal_return_pct": 229.50704369375586,
+      "max_drawdown_pct": -73.90965784158372
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_split_proxy_price5_adv50m_frozen_fold1_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "df8e68835c50d40a7a6bd4bea0d51f1738c5ae0a8433d072b7ea355e3fe2168f",
+      "family": "side",
+      "annualized_sharpe_full_panel": 1.8826417970551474,
+      "annualized_sharpe_first_half": 0.9480795698658937,
+      "annualized_sharpe_second_half": 3.087299475499925,
+      "terminal_return_pct": 117.70571827219061,
+      "max_drawdown_pct": -27.01324607722315
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_split_proxy_price5_adv10m_frozen_fold1_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "2bee919b1f3565d448bee32e727aebf5f7b1d23040e96f272e0b5649f6776f23",
+      "family": "side",
+      "annualized_sharpe_full_panel": 1.8391770030409536,
+      "annualized_sharpe_first_half": 0.2937789051503415,
+      "annualized_sharpe_second_half": 4.284591345041377,
+      "terminal_return_pct": 158.1292773301892,
+      "max_drawdown_pct": -39.34816975736189
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y/ridge_liquid_corrected_5bp_test_daily.csv",
+      "aliases_collapsed": [
+        "daytrade_sp500_nasdaq100_5y/walkforward_2fold_liquid_5bp_test_daily.csv",
+        "daytrade_sp500_nasdaq100_5y/walkforward_stops_liquid_5bp_test_daily.csv",
+        "daytrade_sp500_nasdaq100_5y/walkforward_vol_gate_5bp_test_daily.csv"
+      ],
+      "sha256_date_return_stream": "84cd8d56539f486126d7e9db40b46649c9303c8d8d7d50ff82f1c68c4ceb668e",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 1.832846634448444,
+      "annualized_sharpe_first_half": 2.2933264521192607,
+      "annualized_sharpe_second_half": 1.3525934249569709,
+      "terminal_return_pct": 58.30550626933943,
+      "max_drawdown_pct": -13.602117113701551
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed75_fee50/test_daily_policy.csv.gz",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "de29252a466613548c1554f997f51b7fd1236dcb72155d34afea06d9d4f254c9",
+      "family": "amago",
+      "annualized_sharpe_full_panel": 1.803340341032929,
+      "annualized_sharpe_first_half": 1.3878071329963888,
+      "annualized_sharpe_second_half": 2.1887757892162214,
+      "terminal_return_pct": 170.0107361301732,
+      "max_drawdown_pct": -29.441573810707755
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_split_proxy_price5_adv50m_frozen_fold1_lag1_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "68e0d5c54af35f81d0c317d8667b70cdcc8a3dbf849971af6cf8a3040d677773",
+      "family": "side",
+      "annualized_sharpe_full_panel": 1.7470196772422066,
+      "annualized_sharpe_first_half": -0.39975745277606295,
+      "annualized_sharpe_second_half": 4.256777893127189,
+      "terminal_return_pct": 89.06199833035429,
+      "max_drawdown_pct": -28.24424421223526
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y/daily_ridge_exact_raw_alpha1_top8_sma50_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "857f63848253290deae94ab591949e46128edc12a701269520f0380f0bb32f35",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 1.7222715539759241,
+      "annualized_sharpe_first_half": 1.9694853836318351,
+      "annualized_sharpe_second_half": 1.4413880259611198,
+      "terminal_return_pct": 39.34352275745847,
+      "max_drawdown_pct": -10.322265533247121
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed78/test_daily_policy.csv.gz",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "a610016b9558ff79c4a87ccfcae872944eba348750e21762e0ae5efa02de74db",
+      "family": "amago",
+      "annualized_sharpe_full_panel": 1.4956049826298454,
+      "annualized_sharpe_first_half": 0.5008844595789784,
+      "annualized_sharpe_second_half": 2.6167368758682668,
+      "terminal_return_pct": 111.61863522054097,
+      "max_drawdown_pct": -37.911155522689654
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/ridge_stop_sweep_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "f3d5a63e678d7fa9edf51469488e775d5495204510afaf587f7b5c12918afdb7",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 1.306721090678532,
+      "annualized_sharpe_first_half": 2.115761676591695,
+      "annualized_sharpe_second_half": -0.07509487196667891,
+      "terminal_return_pct": 18.01994553695627,
+      "max_drawdown_pct": -6.422787956229681
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_split_proxy_price10_adv50m_5bp_lag2_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "d4e0df81b95da4997e4426ab2bf8707c9df918910cb19c5688fcbe5707ccb561",
+      "family": "side",
+      "annualized_sharpe_full_panel": 1.2995100936481854,
+      "annualized_sharpe_first_half": -0.3581996758126979,
+      "annualized_sharpe_second_half": 3.5702337808936213,
+      "terminal_return_pct": 76.12112746481063,
+      "max_drawdown_pct": -46.45567395104578
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/ridge_clip1_validation_policy_sweep_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "1854aa0aa7d3061aad0bec2c4762588c1b5ff9e711702242001bbbad819d3937",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 1.257679410760184,
+      "annualized_sharpe_first_half": 1.6594068096997956,
+      "annualized_sharpe_second_half": 0.6466148004013759,
+      "terminal_return_pct": 41.28916393606594,
+      "max_drawdown_pct": -27.100321764786393
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y/daily_ridge_raw_alpha1_top8_sma50_fee5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "1b59411e26085b218a584af79e9be916c4ea547ee533873b43774eee6e8359e7",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 1.246560191960282,
+      "annualized_sharpe_first_half": 1.478396446947122,
+      "annualized_sharpe_second_half": 0.9820286943609164,
+      "terminal_return_pct": 26.363837595853724,
+      "max_drawdown_pct": -10.96785396444303
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed84/test_daily_policy.csv.gz",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "5426ab85982a0ca5b7019badd02d9797dd3443d42cd3e9527f88e2d790764370",
+      "family": "amago",
+      "annualized_sharpe_full_panel": 1.2278185145956542,
+      "annualized_sharpe_first_half": -0.5453822819076237,
+      "annualized_sharpe_second_half": 3.392484830256241,
+      "terminal_return_pct": 89.75822851579352,
+      "max_drawdown_pct": -59.20013349406186
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_split_proxy_price10_adv50m_5bp_lag1_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "bc7af8924ffb993a29d1f7e9c26bf39dea518b1351ce91393c05f2c034a6fd51",
+      "family": "side",
+      "annualized_sharpe_full_panel": 1.2054558332336829,
+      "annualized_sharpe_first_half": 0.5627715019841629,
+      "annualized_sharpe_second_half": 2.1083390583377706,
+      "terminal_return_pct": 40.35968640019658,
+      "max_drawdown_pct": -24.82762601040517
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_max1_reverse_split_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "7df9845ed798bc864d180aab319b3978547fdaad816819844bee1912f48c190f",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 1.1439056325669745,
+      "annualized_sharpe_first_half": -0.038762351903682025,
+      "annualized_sharpe_second_half": 2.845300795877459,
+      "terminal_return_pct": 50.98416272112261,
+      "max_drawdown_pct": -35.126369565382895
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/ridge_volume_validation_grid_test_daily.csv",
+      "aliases_collapsed": [
+        "daytrade_sp500_nasdaq_listed_5y/ridge_weight_validation_grid_test_daily.csv"
+      ],
+      "sha256_date_return_stream": "7f1d1e45e131ccfcd2b70bc3852d232c9f70a4115dea12a1bb5e98f6e96ca5d4",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 1.0566642637844876,
+      "annualized_sharpe_first_half": 1.1017817368009306,
+      "annualized_sharpe_second_half": 1.3098077789912952,
+      "terminal_return_pct": 10.781359721153727,
+      "max_drawdown_pct": -5.807555173126988
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y/daily_ridge_validation_winner_resid_alpha001_top4_sma50_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "2c5eb30d9622bfcff682dac16a8b8c354fd227d7e3e236cf0c26be21ab5b6ebd",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 1.0471723634228065,
+      "annualized_sharpe_first_half": 1.309650498369655,
+      "annualized_sharpe_second_half": 0.7550908679167498,
+      "terminal_return_pct": 25.62501690464769,
+      "max_drawdown_pct": -13.345747877649107
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/daily_ridge_raw_clip1pct_alpha1_top8_sma50_price1_adv1m_fee1bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "e560ca6ec2c88f47fa8bfa441da52362c5cc96f819a60cf4a6b7d2f23cd58a44",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 0.9123690077701574,
+      "annualized_sharpe_first_half": 1.199882263569206,
+      "annualized_sharpe_second_half": 0.4760520522551355,
+      "terminal_return_pct": 15.172903687698437,
+      "max_drawdown_pct": -13.696088683237805
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y/long_short_nested_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "80ef796f88a05b2a904b8a709a533df439cb2b8872b541d774de032b7d9c89c4",
+      "family": "other",
+      "annualized_sharpe_full_panel": 0.8482106262257865,
+      "annualized_sharpe_first_half": 1.5995226915469143,
+      "annualized_sharpe_second_half": 0.1021109561896969,
+      "terminal_return_pct": 11.99341011619266,
+      "max_drawdown_pct": -8.794319774292003
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed81/test_daily_policy.csv.gz",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "00b6300a75845db09d45b0408d54b386ee3fbb778f5df06c9761fc0b4aff6398",
+      "family": "amago",
+      "annualized_sharpe_full_panel": 0.7448100743166759,
+      "annualized_sharpe_first_half": -1.2049907001961058,
+      "annualized_sharpe_second_half": 3.155795413314525,
+      "terminal_return_pct": 31.116454918213243,
+      "max_drawdown_pct": -68.20857871047818
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/ridge_rank_volume_validation_grid_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "81f6ca89cfc0009dbaa5808fef6136bfbb0f93cfde0e01ee55c674e4af9511a2",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 0.6989153673371317,
+      "annualized_sharpe_first_half": 0.6503990100921828,
+      "annualized_sharpe_second_half": 1.2202658164693103,
+      "terminal_return_pct": 16.071165313760428,
+      "max_drawdown_pct": -20.37102772070407
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed79/test_daily_policy.csv.gz",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "6b46b237c84a3e962b5c41b3e5fc1bd7ab302a003a369a2960f48da0237b818e",
+      "family": "amago",
+      "annualized_sharpe_full_panel": 0.6975681755738657,
+      "annualized_sharpe_first_half": -0.3279453928605585,
+      "annualized_sharpe_second_half": 2.0711562610942638,
+      "terminal_return_pct": 22.555753810703138,
+      "max_drawdown_pct": -38.08919867123143
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y/validation_selected_factor_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "c12c10de936afd3cf88d77e75bd73f518e1973c1638439ef90f9c0e76f0f0756",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 0.6758162076247457,
+      "annualized_sharpe_first_half": 1.9665572607582285,
+      "annualized_sharpe_second_half": -0.789452903201841,
+      "terminal_return_pct": 12.09619785496625,
+      "max_drawdown_pct": -12.789104022319808
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_split_proxy_price5_adv10m_frozen_fold1_lag1_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "19539edd8e5182d88d96aef7c2ff648d6f26cfa56b6b7aa2bd5d5ada7d24045a",
+      "family": "side",
+      "annualized_sharpe_full_panel": 0.6572174833472929,
+      "annualized_sharpe_first_half": -1.1829958337981148,
+      "annualized_sharpe_second_half": 3.2101100052037843,
+      "terminal_return_pct": 19.21339460232996,
+      "max_drawdown_pct": -31.856664216307408
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y/daily_ridge_raw_alpha1_top8_sma50_fee10bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "51d2782d597a9874805b6ddcd5250409e2b49bc0ede6c868039e16eb5499ab72",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 0.6488856704375289,
+      "annualized_sharpe_first_half": 0.8616883720813254,
+      "annualized_sharpe_second_half": 0.40485294362883534,
+      "terminal_return_pct": 11.816781173811375,
+      "max_drawdown_pct": -12.765133018345832
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/ridge_causal_range_gate2_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "bf56805a7d642f94ed082d650f9a6c107e8f90204dac9380096087808c2b96cb",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 0.6253587739376005,
+      "annualized_sharpe_first_half": 1.0828447783534472,
+      "annualized_sharpe_second_half": -0.14653564187163892,
+      "terminal_return_pct": 11.038923689851622,
+      "max_drawdown_pct": -11.227181651230433
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/ridge_causal_range_gate_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "c1f0f906b041ea2d17f8d47a645d6a1a64f6ec0be674e6af6fb65053ac9eef8e",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 0.5805097745096478,
+      "annualized_sharpe_first_half": 0.969103050594567,
+      "annualized_sharpe_second_half": 0.07460915073763408,
+      "terminal_return_pct": 15.198075779762178,
+      "max_drawdown_pct": -24.51722313896707
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_split_proxy_price5_adv50m_frozen_fold1_lag1_25bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "bb8b2cdb35baa56de4f779b426651875053f68bca22e1e90f6cea2de3fed98bd",
+      "family": "side",
+      "annualized_sharpe_full_panel": 0.5641172083535694,
+      "annualized_sharpe_first_half": -1.6237386225670074,
+      "annualized_sharpe_second_half": 3.133079247356892,
+      "terminal_return_pct": 15.86028303511715,
+      "max_drawdown_pct": -38.44449806815315
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/daily_ridge_residual_clip1pct_alpha0p1_top4_sma50_price1_adv1m_fee1bp_exact_test_daily.csv",
+      "aliases_collapsed": [
+        "daytrade_sp500_nasdaq_listed_5y/ridge_validation_grid_exact_replay_test_daily.csv",
+        "daytrade_sp500_nasdaq_listed_5y/ridge_validation_grid_test_daily.csv"
+      ],
+      "sha256_date_return_stream": "e2d290f1e567b650549d6e1afe61295f3593a3a987c177f81975865b5879c1ca",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 0.5461029974000281,
+      "annualized_sharpe_first_half": 0.7044843953453994,
+      "annualized_sharpe_second_half": 0.3224126146539106,
+      "terminal_return_pct": 14.23022638860516,
+      "max_drawdown_pct": -32.68098828211477
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/ridge_weight_validation_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "77a23589c106b8f327d3891e4333f5d9b65dcc45a8dad14d12a1c0ab64ff8d3f",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 0.441956120510968,
+      "annualized_sharpe_first_half": 0.7553829708955246,
+      "annualized_sharpe_second_half": -0.17811646561502184,
+      "terminal_return_pct": 4.373040624628355,
+      "max_drawdown_pct": -7.401545587411085
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y/walkforward_abstain_liquid_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "244b080f1eee7cded61ce3192fb19e92f135ea070f9c9f854d822a4339a9e6ed",
+      "family": "other",
+      "annualized_sharpe_full_panel": 0.3698011473652488,
+      "annualized_sharpe_first_half": -0.018281579953147404,
+      "annualized_sharpe_second_half": 0.7612240713615691,
+      "terminal_return_pct": 4.871089552350716,
+      "max_drawdown_pct": -14.41280072291894
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/daily_ridge_raw_clip1pct_alpha10_top8_sma50_price1_adv1m_fee1bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "e7484a90d6ee6d6221e5e50d4fb330f5db81b6566405ec48e6a6946e5521064a",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": 0.33170889856085656,
+      "annualized_sharpe_first_half": 0.6107534131715686,
+      "annualized_sharpe_second_half": 0.0024022993640081124,
+      "terminal_return_pct": 5.268456043684044,
+      "max_drawdown_pct": -17.210896845443603
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_split_proxy_price10_adv50m_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "d6bc3ec3906c94044b2f4108e04c109e64b2d6e9007b6ad2484d4a1f15ff50f7",
+      "family": "side",
+      "annualized_sharpe_full_panel": 0.3276349621556921,
+      "annualized_sharpe_first_half": -0.2334254745411735,
+      "annualized_sharpe_second_half": 0.8312665911499639,
+      "terminal_return_pct": 5.244600859028692,
+      "max_drawdown_pct": -34.54386579862606
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed80/test_daily_policy.csv.gz",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "d7af8cc1447936222a6170d48a54458700ba0cfe2b939cbaa9c70021dd25a67d",
+      "family": "amago",
+      "annualized_sharpe_full_panel": 0.3027699248647019,
+      "annualized_sharpe_first_half": -1.0152920355854658,
+      "annualized_sharpe_second_half": 1.9302709831274538,
+      "terminal_return_pct": -19.475488810974706,
+      "max_drawdown_pct": -79.95108092387424
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_short_seed67/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "d2cba27c6ff3f7d9b03acb8a5b7f006e14bffe18f33130fc83d4233ee415ea67",
+      "family": "amago",
+      "annualized_sharpe_full_panel": 0.302515978069211,
+      "annualized_sharpe_first_half": 0.04206658334696914,
+      "annualized_sharpe_second_half": 0.5732338709192705,
+      "terminal_return_pct": 4.539588415276574,
+      "max_drawdown_pct": -22.41713188187684
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y_seed31/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "dc5ba9d125252deee5d43f09b19e18cc6f5cff838bf7164a95645eb0b44b962c",
+      "family": "other",
+      "annualized_sharpe_full_panel": 0.29046305911236275,
+      "annualized_sharpe_first_half": 1.3826451595614153,
+      "annualized_sharpe_second_half": -0.669193572051137,
+      "terminal_return_pct": 3.0420162185252897,
+      "max_drawdown_pct": -12.159162884307662
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/daily_factor_volume_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "b776fa70fae9a841b2af84779425bde617286f61e27b49813e0e10ca9b97f4c7",
+      "family": "factor",
+      "annualized_sharpe_full_panel": 0.20682173726721512,
+      "annualized_sharpe_first_half": 1.471190361896434,
+      "annualized_sharpe_second_half": -2.47648359658258,
+      "terminal_return_pct": -17.064478723062358,
+      "max_drawdown_pct": -61.90402567114268
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_split_proxy_price5_adv10m_invvol20_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "e89e3eba82a2dfcd1e82e9940da51671244b5d1e8ad86ca02e5b93e32b52af0c",
+      "family": "side",
+      "annualized_sharpe_full_panel": 0.15813099264791028,
+      "annualized_sharpe_first_half": -1.870450122722577,
+      "annualized_sharpe_second_half": 2.6171675510638384,
+      "terminal_return_pct": -37.190499736083446,
+      "max_drawdown_pct": -80.56049032078081
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed77/test_daily_policy.csv.gz",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "4a05f47435b95036bcaa3a90033ef66f923ac23693612379bf00b2c3bee27ece",
+      "family": "amago",
+      "annualized_sharpe_full_panel": 0.12251012841463757,
+      "annualized_sharpe_first_half": -1.18948923684661,
+      "annualized_sharpe_second_half": 1.7301346162186764,
+      "terminal_return_pct": -4.128444895636552,
+      "max_drawdown_pct": -43.60374746514422
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_split_proxy_price10_adv50m_5bp_borrow100_lag1_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "ba9aec7f83efea000b057dfe4c86900c4fb65a744d9f9daf6ae3c77b5c05d343",
+      "family": "side",
+      "annualized_sharpe_full_panel": 0.11552105799763658,
+      "annualized_sharpe_first_half": -2.546319742574229,
+      "annualized_sharpe_second_half": 3.1361013525276475,
+      "terminal_return_pct": -19.86951788403175,
+      "max_drawdown_pct": -78.60024615498213
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_split_proxy_price10_adv50m_25bp_lag1_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "558ba0334be9b55a0df51b45dfbeec94e3212f64b65c9a6f2a9d3e8cce81a62c",
+      "family": "side",
+      "annualized_sharpe_full_panel": 0.06317414337359306,
+      "annualized_sharpe_first_half": -2.596174069768733,
+      "annualized_sharpe_second_half": 3.0791496689112723,
+      "terminal_return_pct": -23.21320393181221,
+      "max_drawdown_pct": -79.0591533509726
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_no_reverse_split_price10_adv50m_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "9220bb56878e8027ecb1e769654dc06c54e445921c9fc52de1750230a28c4e7d",
+      "family": "side",
+      "annualized_sharpe_full_panel": 0.04951069471340116,
+      "annualized_sharpe_first_half": -0.6491209823035697,
+      "annualized_sharpe_second_half": 0.7921165827678293,
+      "terminal_return_pct": -3.609356115676854,
+      "max_drawdown_pct": -27.199050993272255
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed83/test_daily_policy.csv.gz",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "27cec26da9bfe1302963f110d2cdfb1e032c4abb3c883eb4455bb2687025a0fa",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -0.026920833220717328,
+      "annualized_sharpe_first_half": -0.5314623342176564,
+      "annualized_sharpe_second_half": 0.7166154900029984,
+      "terminal_return_pct": -3.9676458152285043,
+      "max_drawdown_pct": -24.407847555071903
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y/long_short_spread_gate_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "466c520e741b1bb69d36000c02009065ae9cb0f0a4e03e0502fd052a6e4e3073",
+      "family": "other",
+      "annualized_sharpe_full_panel": -0.05973559166767845,
+      "annualized_sharpe_first_half": 0.019838665885138617,
+      "annualized_sharpe_second_half": -0.11256672514242837,
+      "terminal_return_pct": -0.29883201560532147,
+      "max_drawdown_pct": -3.0105091541870466
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/daily_mlp_volume_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "a0263d78382dbc0e7d81a92f8cfba19e067a6745925ca90e2fa55fc2225c2acb",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": -0.06738544436049508,
+      "annualized_sharpe_first_half": -1.1184036668988429,
+      "annualized_sharpe_second_half": 0.8298724186756591,
+      "terminal_return_pct": -8.543477763928742,
+      "max_drawdown_pct": -34.87316096581873
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_max1_reverse_split_25bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "d2f5c2c7e9d8d42fe7cc960a8cb7b2ff5768bac1cc65ab9b1b239c7749f1c486",
+      "family": "factor",
+      "annualized_sharpe_full_panel": -0.127062943492481,
+      "annualized_sharpe_first_half": -1.2096686951986886,
+      "annualized_sharpe_second_half": 1.3952157105054037,
+      "terminal_return_pct": -14.717233020785436,
+      "max_drawdown_pct": -43.10982172675695
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/daily_ridge_raw_clip5pct_alpha1_top8_sma50_price1_adv1m_fee1bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "beb455cf98b5837390b0cc4faca07e12b553c8c6b758023db564cc7ba0dc2715",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": -0.19561821146608713,
+      "annualized_sharpe_first_half": -0.9647626303040397,
+      "annualized_sharpe_second_half": 2.6931291026345536,
+      "terminal_return_pct": -2.6633256816518958,
+      "max_drawdown_pct": -13.14457619551932
+    },
+    {
+      "path": "daytrade_sp500_5y_seed19/validation_selected_factor_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "1ab42ad82d098ef7c584305c29b65cedc6344b6eabbad3d6ffcb9c841ca65c55",
+      "family": "factor",
+      "annualized_sharpe_full_panel": -0.20248207636184362,
+      "annualized_sharpe_first_half": 0.7502504800571007,
+      "annualized_sharpe_second_half": -1.5730892887271894,
+      "terminal_return_pct": -6.001806654064012,
+      "max_drawdown_pct": -20.549398910039773
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_long_only_sp500_split_proxy_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "463601678f2fd9943c5b2ef71284b47d2c1d2685cc8b823ef73b11ba9aae1f9f",
+      "family": "side",
+      "annualized_sharpe_full_panel": -0.2094292756530422,
+      "annualized_sharpe_first_half": 0.7180543496072914,
+      "annualized_sharpe_second_half": -1.3399247722210115,
+      "terminal_return_pct": -12.185069841662576,
+      "max_drawdown_pct": -32.93304775883066
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed72/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "b3af4ae1e8dfc32f3db9f9e835ab2f1caaa6fafdda61cc0659195c780d925dd6",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -0.25358127044177675,
+      "annualized_sharpe_first_half": -1.7071179632997848,
+      "annualized_sharpe_second_half": 1.3489274321593945,
+      "terminal_return_pct": -11.536153753025037,
+      "max_drawdown_pct": -35.62071373951896
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_no_reverse_split_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "fc68fa066ae6bd693cffa46e5612d735efc42db32bfcb6cca4d3028bf7ef73b7",
+      "family": "factor",
+      "annualized_sharpe_full_panel": -0.4695944402469441,
+      "annualized_sharpe_first_half": -0.8052926457380158,
+      "annualized_sharpe_second_half": 0.07276011860807556,
+      "terminal_return_pct": -16.88296083508084,
+      "max_drawdown_pct": -27.555247478436982
+    },
+    {
+      "path": "daytrade_sp500_5y_seed19/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "846abe7c6ea5ad63ca905337aa4593962a8f200da5db8f4ef9c249eba67cc0bf",
+      "family": "other",
+      "annualized_sharpe_full_panel": -0.4708978845517694,
+      "annualized_sharpe_first_half": 0.6105817230730786,
+      "annualized_sharpe_second_half": -1.3811384090984735,
+      "terminal_return_pct": -5.739541431636663,
+      "max_drawdown_pct": -13.638478973730539
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y_amago_seed61_persistence005_top4_prior0025/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "7b26ca3476e742d4670810dc5bd5131ac838f3cd50ae09d757c066d7e3105ed8",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -0.582080670335913,
+      "annualized_sharpe_first_half": 0.15784020395215484,
+      "annualized_sharpe_second_half": -1.2774247041110292,
+      "terminal_return_pct": -8.69948895457171,
+      "max_drawdown_pct": -14.734790833418144
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed76/test_daily_policy.csv.gz",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "0286e233512667bc959db5ec743996d9b59053ee0d564265a2ea244b28d83751",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -0.5837359125657032,
+      "annualized_sharpe_first_half": -0.356964741516701,
+      "annualized_sharpe_second_half": -0.789050938366609,
+      "terminal_return_pct": -38.16900843396641,
+      "max_drawdown_pct": -59.326039784060434
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_split_proxy_price5_adv10m_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "a7af68da41354bba4e648b17ad9442f4b3b53b8ee7087ae6342e00b71d70fc3c",
+      "family": "side",
+      "annualized_sharpe_full_panel": -0.680322947013462,
+      "annualized_sharpe_first_half": -1.967199570574688,
+      "annualized_sharpe_second_half": 0.5347512641534542,
+      "terminal_return_pct": -56.79571732496515,
+      "max_drawdown_pct": -81.09536643228272
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y/amago_volume_seed19_5bp/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "1c01593f1c4c8396084c70390bff54ad27d1c76bb3f3bb4862a0fae53a078152",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -0.6951046206477661,
+      "annualized_sharpe_first_half": -1.3039815696824824,
+      "annualized_sharpe_second_half": -0.19730302691053256,
+      "terminal_return_pct": -9.026061609594272,
+      "max_drawdown_pct": -12.378865600884115
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/ridge_strict_liquidity_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "a2da7da9e8d55e4b285855a2f1da6b4c60058461869493417de9a2e99d6bd6a8",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": -0.7197873667693658,
+      "annualized_sharpe_first_half": 0.7640420792405372,
+      "annualized_sharpe_second_half": -2.2254422715429194,
+      "terminal_return_pct": -78.30053361086856,
+      "max_drawdown_pct": -89.26154005045332
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_short_seed69/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "5c19be4b8b70ea35984b6e38cd7ac5a94cbf29ded48834f3179a4ac4c3128429",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -0.7976952810376936,
+      "annualized_sharpe_first_half": -1.8355636971369484,
+      "annualized_sharpe_second_half": 0.10029291651454038,
+      "terminal_return_pct": -22.21656179006387,
+      "max_drawdown_pct": -26.34610999799688
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_short_seed68/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "22a93f568c69dfd0e7512821be134e9cd3d7b7c0d458c808f4ce29b9a760aede",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -0.8031071029630473,
+      "annualized_sharpe_first_half": -0.4673710520323249,
+      "annualized_sharpe_second_half": -1.129941185979881,
+      "terminal_return_pct": -23.3228438557608,
+      "max_drawdown_pct": -27.83457650688108
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y/factor_long_short_walkforward_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "a529df29cf75dba9208d92aaf570ecbab82fe42a9d771419f3b4792aa929e40a",
+      "family": "factor",
+      "annualized_sharpe_full_panel": -0.8117586683648719,
+      "annualized_sharpe_first_half": 0.7194491022965255,
+      "annualized_sharpe_second_half": -2.9425944142105145,
+      "terminal_return_pct": -13.589074372778098,
+      "max_drawdown_pct": -21.65291038583741
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed74/test_daily_policy.csv.gz",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "5060719718171560826b82674c0cfd478fbf0e8671b1f2c985edf3d022022cfe",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -0.8735432564383655,
+      "annualized_sharpe_first_half": -1.3131109090512971,
+      "annualized_sharpe_second_half": -0.3950537362489434,
+      "terminal_return_pct": -45.09291330524965,
+      "max_drawdown_pct": -56.137276497270314
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed71/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "fa1bf5a20e9a05887b220082a7e30431590e153fc75994dd9cc77af1f9e99e32",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -0.9113640267873921,
+      "annualized_sharpe_first_half": -1.164532148561272,
+      "annualized_sharpe_second_half": -0.6165151471605747,
+      "terminal_return_pct": -18.182548693884016,
+      "max_drawdown_pct": -18.421618612944958
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y_amago_seed61_persistence005/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "aaecaa1ac0d1aa4a8542b3805b03fd499dc5148631f846e9cb4a6b2ca0e702fc",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -0.9914253560559263,
+      "annualized_sharpe_first_half": -0.331198906387027,
+      "annualized_sharpe_second_half": -1.5992461074128785,
+      "terminal_return_pct": -12.671173506720379,
+      "max_drawdown_pct": -21.883681174371706
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_momentum1_batch1_seq32/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "99e1346dc00cb4d1f6dc4efede2a5a04ee74a3467516b6bf0bcddeb31b3cf398",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -1.1575531157582515,
+      "annualized_sharpe_first_half": -0.9951887954431397,
+      "annualized_sharpe_second_half": -1.3230173570710482,
+      "terminal_return_pct": -52.305770631117774,
+      "max_drawdown_pct": -63.627465241378836
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_short_only_sp500_split_proxy_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "43082b98020bd8aa724f9790970f1d86bb7019823bdfec7e2150475bb359a243",
+      "family": "side",
+      "annualized_sharpe_full_panel": -1.1836376865804188,
+      "annualized_sharpe_first_half": -1.3106546899828058,
+      "annualized_sharpe_second_half": -1.0563120148194967,
+      "terminal_return_pct": -28.83029812160163,
+      "max_drawdown_pct": -32.63582816570696
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y_seed7/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "122b59fa531f3b8bf16a28bf3983fffefaa9f0d94449ced05070cd998633b8a1",
+      "family": "other",
+      "annualized_sharpe_full_panel": -1.2969977235275834,
+      "annualized_sharpe_first_half": -1.2075777024075462,
+      "annualized_sharpe_second_half": -1.3791156400266975,
+      "terminal_return_pct": -12.864376096113572,
+      "max_drawdown_pct": -18.269290657656367
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005_top4/test_daily_policy.csv",
+      "aliases_collapsed": [
+        "daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005_top4_prior0025/test_daily_policy.csv"
+      ],
+      "sha256_date_return_stream": "f61f3b22bfb2aecc43a68f912dd9f0bb4772b42bf89ce181757681eff17b18f3",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -1.319759549585083,
+      "annualized_sharpe_first_half": -1.152476220584616,
+      "annualized_sharpe_second_half": -1.4696456394010362,
+      "terminal_return_pct": -16.95366081964981,
+      "max_drawdown_pct": -22.612932631083492
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y_seed19/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "4f22b2cd71287aac81fbc9ff5e524f67144f3adef5df04a43767a5688377017d",
+      "family": "other",
+      "annualized_sharpe_full_panel": -1.4439362714528834,
+      "annualized_sharpe_first_half": -1.2917891420314112,
+      "annualized_sharpe_second_half": -1.5912975561102884,
+      "terminal_return_pct": -15.257646994489049,
+      "max_drawdown_pct": -18.1999521662912
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y/long_short_monthly_refit_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "0822723455c187a85a952578172b712b0dfc0783370c98a830e66d40f70f759f",
+      "family": "other",
+      "annualized_sharpe_full_panel": -1.4978929229580877,
+      "annualized_sharpe_first_half": -0.842240870847086,
+      "annualized_sharpe_second_half": -2.122011762406546,
+      "terminal_return_pct": -9.255179050243633,
+      "max_drawdown_pct": -10.95020954531638
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y_amago_seed60_persistence005_top4_prior0025/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "2cec587724942501dc64b131b97b6016329131e7c39cfbadbb4650bf3cc88d7c",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -1.5701412413266589,
+      "annualized_sharpe_first_half": -0.955970829889826,
+      "annualized_sharpe_second_half": -2.11754593895554,
+      "terminal_return_pct": -15.240140529437973,
+      "max_drawdown_pct": -20.965239955595806
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y_seed43/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "31075b68cc450aca747461998d42d0b977b5280c4f414147e5603fb66b070047",
+      "family": "other",
+      "annualized_sharpe_full_panel": -1.5765739210743044,
+      "annualized_sharpe_first_half": -0.12396773590695263,
+      "annualized_sharpe_second_half": -3.0310387085507826,
+      "terminal_return_pct": -18.158526057140577,
+      "max_drawdown_pct": -23.674123701516393
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "6f453a404407067c16ff4a8752c306c24d6d41889352be6268729766c6cceef4",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -1.6345867135072538,
+      "annualized_sharpe_first_half": -0.9539222907606073,
+      "annualized_sharpe_second_half": -2.305602479083448,
+      "terminal_return_pct": -18.004991271971626,
+      "max_drawdown_pct": -22.016941009314696
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y_amago_seed59_persistence005_batch1_seq32/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "a0698e39137c1fa18367dedd454aa3920d7f37a53715590bf267f981f81eef83",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -1.6493777583775615,
+      "annualized_sharpe_first_half": 0.5958697440983699,
+      "annualized_sharpe_second_half": -3.374828722083849,
+      "terminal_return_pct": -30.996225461608397,
+      "max_drawdown_pct": -42.073940950717535
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/daily_ridge_liquid_price5_adv10m_fee5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "d68b762411598ef5f8df25a5595669393747ee742dc52bf808d553ca6b9a532e",
+      "family": "ridge_or_mlp",
+      "annualized_sharpe_full_panel": -1.844189758393395,
+      "annualized_sharpe_first_half": -3.4546209962892127,
+      "annualized_sharpe_second_half": 0.7287814670159523,
+      "terminal_return_pct": -33.84777690221272,
+      "max_drawdown_pct": -40.510815402457936
+    },
+    {
+      "path": "daytrade_sp500_nasdaq100_5y_amago_seed60_persistence005/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "dbcf4177e823389c13f83666ad7130d51ac1a9e4bf87e657b29a125352abd11a",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -1.8471829874984718,
+      "annualized_sharpe_first_half": -0.8117664867870563,
+      "annualized_sharpe_second_half": -2.7836658218543677,
+      "terminal_return_pct": -15.575799498348697,
+      "max_drawdown_pct": -22.559733650083558
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/side_long_only_price10_adv50m_5bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "3558a468329cebf43f0da532770ab282be7b686f947e7f184eb71f6f459a5eec",
+      "family": "side",
+      "annualized_sharpe_full_panel": -1.9761768561837372,
+      "annualized_sharpe_first_half": -2.2468104617979563,
+      "annualized_sharpe_second_half": -1.6585871348688093,
+      "terminal_return_pct": -58.946648153818536,
+      "max_drawdown_pct": -62.26391450700704
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/factor_no_reverse_split_25bp_test_daily.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "9a56ec592f0fd8e723243c99beeead5d89873013885e4617d03b89446c4646a9",
+      "family": "factor",
+      "annualized_sharpe_full_panel": -2.0993568476629316,
+      "annualized_sharpe_first_half": -2.2714021061644467,
+      "annualized_sharpe_second_half": -2.0098999065685494,
+      "terminal_return_pct": -49.10611383745446,
+      "max_drawdown_pct": -52.862657158707385
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y/amago_common_seed75_fee100/test_daily_policy.csv.gz",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "8dafb7c24632730ee36aa626ef2140e8365f1c877c34fdde44875d8226d19088",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -2.2546403478216788,
+      "annualized_sharpe_first_half": -1.9855845223147974,
+      "annualized_sharpe_second_half": -2.493540274692386,
+      "terminal_return_pct": -87.60449771867793,
+      "max_drawdown_pct": -88.28740528981311
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y_amago_seed60_persistence005_batch1_seq32/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "a56ea5c59e433b48d748cd4ec7709251852ed6514afe7a75563238d2f7857ae8",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -2.477982972137624,
+      "annualized_sharpe_first_half": -1.1878010727033461,
+      "annualized_sharpe_second_half": -3.821164911992879,
+      "terminal_return_pct": -46.10001207330765,
+      "max_drawdown_pct": -50.44750286918447
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y_amago_seed61_persistence005_batch1_seq32/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "9d56b03ffe47c2cf3861f6e005690d04daf2b70f2c867ec664da8fc79a2219f1",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -2.671667367454023,
+      "annualized_sharpe_first_half": -3.0570312215180553,
+      "annualized_sharpe_second_half": -2.2885690450894907,
+      "terminal_return_pct": -57.245260379174645,
+      "max_drawdown_pct": -63.53801889077988
+    },
+    {
+      "path": "daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_batch1_seq32/test_daily_policy.csv",
+      "aliases_collapsed": [],
+      "sha256_date_return_stream": "d163ba1a235c87b64a3b27524ad0708cd4212c80203169b12e923910bf6d0ecf",
+      "family": "amago",
+      "annualized_sharpe_full_panel": -6.302611537306227,
+      "annualized_sharpe_first_half": -5.06718199827096,
+      "annualized_sharpe_second_half": -7.462176794032207,
+      "terminal_return_pct": -94.06049772292653,
+      "max_drawdown_pct": -94.26948493030432
+    }
+  ],
+  "method_limits": [
+    "This is the largest exact-date panel found under the selected results directory, not the complete experiment ledger.",
+    "Exact duplicate date/return streams are collapsed; cost, universe, timing, and strategy families remain mixed.",
+    "CSCV ranks a saved candidate set on contiguous block partitions of an already reused test window; it is not a fresh holdout or a future-success probability.",
+    "Files on other date panels, including incomplete streams, do not enter this CSCV calculation."
+  ]
+}

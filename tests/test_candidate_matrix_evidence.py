@@ -1,4 +1,5 @@
 import csv
+import gzip
 import tempfile
 import unittest
 from pathlib import Path
@@ -24,7 +25,6 @@ class CandidateMatrixEvidenceTests(unittest.TestCase):
             dates = [f"2025-01-{day:02d}" for day in range(1, 9)]
             streams = {
                 "run_a_test_daily.csv": [0.010, 0.009, 0.011, 0.010] * 2,
-                "run_a_clone_test_daily.csv": [0.010, 0.009, 0.011, 0.010] * 2,
                 "run_b_test_daily.csv": [-0.010, -0.009, -0.011, -0.010] * 2,
             }
             for name, values in streams.items():
@@ -32,15 +32,32 @@ class CandidateMatrixEvidenceTests(unittest.TestCase):
                     writer = csv.writer(handle)
                     writer.writerow(["session", "daily_return"])
                     writer.writerows(zip(dates, values))
+            with gzip.open(results / "run_a_clone_test_daily.csv.gz", "wt", newline="",
+                           encoding="utf-8") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["session", "daily_return"])
+                writer.writerows(zip(dates, streams["run_a_test_daily.csv"]))
+            with (results / "short_test_daily.csv").open(
+                    "w", newline="", encoding="utf-8") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["session", "daily_return"])
+                writer.writerows(zip(dates[-2:], [0.01, -0.01]))
+            with (results / "multi_scenario_test_daily.csv").open(
+                    "w", newline="", encoding="utf-8") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["session", "daily_return"])
+                writer.writerows([(dates[-1], 0.01), (dates[-1], -0.01)])
 
-            report = analyze_candidate_files(results, block_counts=(4,))
+            report = analyze_candidate_files(results, block_counts=(4,), tail_sessions=4)
 
-        self.assertEqual(report["raw_candidate_file_count"], 3)
+        self.assertEqual(report["raw_candidate_file_count"], 4)
         self.assertEqual(report["common_date_candidate_file_count"], 3)
         self.assertEqual(report["unique_candidate_stream_count"], 2)
         self.assertEqual(report["duplicate_file_count_collapsed"], 1)
-        self.assertEqual(report["common_panel"]["sessions"], 8)
+        self.assertEqual(report["common_panel"]["sessions"], 4)
         self.assertEqual(report["cscv"][0]["partitions"], 6)
+        self.assertEqual(report["rejected_file_count"], 1)
+        self.assertEqual(report["rejected_candidates"][0]["path"], "multi_scenario_test_daily.csv")
 
 
 if __name__ == "__main__":

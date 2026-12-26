@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import hashlib
 import json
 import math
@@ -34,7 +35,8 @@ def _family(path: str) -> str:
 
 
 def _read_candidate(path: Path) -> tuple[list[str], list[float]]:
-    with path.open(newline="", encoding="utf-8") as handle:
+    opener = gzip.open if path.name.endswith(".gz") else open
+    with opener(path, "rt", newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
         fields = {str(name).lower(): name for name in (reader.fieldnames or [])}
         date_column = next(
@@ -156,19 +158,32 @@ def cscv_pbo(candidate_returns: list[list[float]], block_count: int) -> dict:
     }
 
 
-def analyze_candidate_files(results_dir: Path, block_counts: tuple[int, ...] = (8, 12, 16)) -> dict:
+def analyze_candidate_files(
+    results_dir: Path,
+    block_counts: tuple[int, ...] = (8, 12, 16),
+    *,
+    tail_sessions: int | None = None,
+) -> dict:
+    if tail_sessions is not None and tail_sessions < 2:
+        raise ValueError("tail_sessions must be at least two")
     raw_candidates: list[tuple[str, list[str], list[float]]] = []
     rejected = Counter()
-    for path in sorted(results_dir.rglob("*.csv")):
+    rejected_candidates = []
+    paths = [*results_dir.rglob("*.csv"), *results_dir.rglob("*.csv.gz")]
+    for path in sorted(paths):
         name = path.name.lower()
         if "test_daily" not in name or any(marker in name for marker in CONTROL_MARKERS):
             continue
         relative = path.relative_to(results_dir).as_posix()
         try:
             dates, returns = _read_candidate(path)
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError) as error:
             rejected["schema_or_value_error"] += 1
+            rejected_candidates.append({"path": relative, "reason": str(error)})
             continue
+        if tail_sessions is not None and len(dates) >= tail_sessions:
+            dates = dates[-tail_sessions:]
+            returns = returns[-tail_sessions:]
         raw_candidates.append((relative, dates, returns))
 
     if not raw_candidates:
@@ -215,6 +230,7 @@ def analyze_candidate_files(results_dir: Path, block_counts: tuple[int, ...] = (
     usable_counts = Counter(_family(item["path"]) for item in candidates)
     return {
         "source_directory": str(results_dir),
+        "tail_sessions": tail_sessions,
         "raw_candidate_file_count": len(raw_candidates),
         "common_date_candidate_file_count": len(common_panel),
         "unique_candidate_stream_count": len(candidates),
@@ -222,6 +238,7 @@ def analyze_candidate_files(results_dir: Path, block_counts: tuple[int, ...] = (
         "excluded_other_date_panel_file_count": len(raw_candidates) - len(common_panel),
         "rejected_file_count": sum(rejected.values()),
         "rejected_reasons": dict(rejected),
+        "rejected_candidates": rejected_candidates,
         "date_panels_top_10": [
             {"file_count": count, "sessions": sessions, "start": start, "end": end}
             for count, sessions, start, end in panel_groups[:10]
@@ -259,13 +276,21 @@ def main() -> None:
     )
     parser.add_argument("--block-counts", type=int, nargs="+", default=(8, 12, 16))
     parser.add_argument(
+        "--tail-sessions", type=int, default=None,
+        help="align each candidate on its trailing N sessions before building the common-date panel",
+    )
+    parser.add_argument(
         "--output", type=Path,
         default=Path("results/daytrade_sp500_nasdaq_listed_5y/candidate_matrix_evidence.json"),
     )
     args = parser.parse_args()
     if any(value < 2 or value % 2 for value in args.block_counts):
         parser.error("each --block-counts value must be even and at least two")
-    report = analyze_candidate_files(args.results_dir, tuple(args.block_counts))
+    if args.tail_sessions is not None and args.tail_sessions < 2:
+        parser.error("--tail-sessions must be at least two")
+    report = analyze_candidate_files(
+        args.results_dir, tuple(args.block_counts), tail_sessions=args.tail_sessions,
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps({

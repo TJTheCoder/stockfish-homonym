@@ -170,22 +170,22 @@ account for autocorrelation or selection; the block bootstrap is conditional
 on this reused sample; and the Wilson seed-hit interval assumes independent
 seed outcomes even though all fifteen runs use the same market dates. The
 DSR-style figures are explicitly trial-count sensitivity probes rather than a
-formal DSR because the full project-wide candidate return matrix is not
-recorded.
+formal DSR because the saved candidate return matrix is still incomplete.
 
-A first saved candidate matrix has now been reconstructed for the largest
-common-date panel in this directory. It deduplicates 41 candidate CSVs on the
-same 502 sessions to 40 unique return streams (6 AMAGO, 17 factor, 17
-side-only), and excludes 23 files on a different 251-session panel. The
-exploratory CSCV PBO is 0.0 across 8, 12, and 16 contiguous blocks; the
-selected in-sample winner ranks above the complementary-sample median in all
-tested partitions. This is evidence of persistence within those saved
-streams, but it is not a complete search matrix or fresh holdout: the columns
-mix strategies, universes, fees, and execution settings, and the dates have
-already been inspected. The strongest full-panel result is a factor run at
-Sharpe 4.69, not an AMAGO run. Details, hashes, scope, and the reproducible
-calculation are in the [candidate-matrix report](candidate_matrix_evidence.md)
-and [JSON output](candidate_matrix_evidence.json).
+The candidate-matrix loader now includes plain and compressed daily-return
+files. The canonical 502-session panel contains 53 unique streams after
+deduplication; exploratory CSCV PBO is 0.000, 0.0076, and 0.0108 across 8, 12,
+and 16 blocks. A wider repository search aligns 102 unique streams on the
+trailing 251 sessions; its CSCV PBO is 0.0571, 0.0541, and 0.0255, and
+2.3%–4.7% of selected in-sample winners have negative complementary-block
+Sharpe. Both panels mix strategy families, universes, fees, and execution
+settings, and reuse dates already examined during development. These are
+exploratory selection diagnostics, not a full search ledger, an untouched
+holdout, or future-failure probabilities. The top trailing-year result is a
+factor strategy at Sharpe 6.37; details, hashes, and the reproducible
+calculations are in the [candidate-matrix report](candidate_matrix_evidence.md),
+the [two-year JSON](candidate_matrix_evidence.json), and the
+[repository-wide trailing-year JSON](candidate_matrix_recent_251_evidence.json).
 
 This apparent persistence does not address the leading factor family's data
 fragility. The existing split-aware stress report shows Sharpe 0.41 after
