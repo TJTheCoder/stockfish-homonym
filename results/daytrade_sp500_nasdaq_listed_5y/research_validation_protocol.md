@@ -58,6 +58,15 @@ historical positive region but does not establish a robust or deployable edge;
 details and artifacts are in the
 [price-floor and execution-stress report](price1_adv50m_execution_stress_report.md).
 
+A causal 25% volatility target using a trailing 20-session estimate reduced
+annualized volatility from 44.4% to 26.1% and max drawdown from -31.9% to
+-19.9% on the Rule 201-proxy 10 bp stream, with combined Sharpe 1.85 and fold
+Sharpes 1.59 and 2.15. Across the wider cost, borrow, and latency checks,
+however, Sharpe remained below 1.5 in several cases and the dependence-aware
+bootstrap still covered values below 1.5. This is a risk reduction in a
+reused backtest, not a robustness pass; see the
+[volatility-control study](volatility_control_research_report.md).
+
 The `results/` tree contains hundreds of JSON and CSV/CSV.GZ files. They use
 several schemas and include configs, summaries, and derived artifacts, so the
 artifact count is not the number of independent strategy trials. It does show

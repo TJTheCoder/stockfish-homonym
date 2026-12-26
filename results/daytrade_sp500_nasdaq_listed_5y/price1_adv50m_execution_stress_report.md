@@ -135,4 +135,5 @@ The side-aware execution replay is implemented in
 tests cover short-only and long-only returns, existing long/short arithmetic,
 borrow, delay alignment, and one-sided participation. This evidence remains
 research-only; it does not establish a real-money-ready strategy or a
-guaranteed positive return.
+guaranteed positive return. The causal volatility-sizing follow-up is in the
+[volatility-control study](volatility_control_research_report.md).

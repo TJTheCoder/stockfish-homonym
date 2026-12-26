@@ -1,0 +1,629 @@
+{
+  "protocol": "Causal portfolio scaling from prior-window realized volatility. At session t, the multiplier uses only the previous lookback completed daily returns; exposure never exceeds the frozen base position size. The multiplier scales gross PnL, transaction cost, and borrow linearly.",
+  "input_daily_csv": "results/daytrade_sp500_nasdaq_listed_5y/frozen_short_factor_price1_adv50m_rule201_proxy_stress_daily.csv",
+  "filters": {
+    "lag_sessions": "0",
+    "fee_bps_per_side": "10",
+    "borrow_apr": "0.05"
+  },
+  "date_column": "date",
+  "return_column": "daily_return",
+  "fold_column": "fold",
+  "sessions": 502,
+  "start": "2024-12-24",
+  "end": "2026-12-24",
+  "base_metrics": {
+    "sessions": 502,
+    "annualized_volatility_pct": 44.379938632679284,
+    "sharpe": 1.8223870059549354,
+    "total_return_pct": 310.88149204840477,
+    "max_drawdown_pct": -31.928737796712603,
+    "positive_session_fraction": 0.39243027888446214
+  },
+  "variants": [
+    {
+      "variant": "vol20pct_lb20",
+      "lookback_days": 20,
+      "target_annual_volatility_pct": 20.0,
+      "base": {
+        "sessions": 502,
+        "annualized_volatility_pct": 44.379938632679284,
+        "sharpe": 1.8223870059549354,
+        "total_return_pct": 310.88149204840477,
+        "max_drawdown_pct": -31.928737796712603,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "risk_targeted": {
+        "sessions": 502,
+        "annualized_volatility_pct": 22.048553808470434,
+        "sharpe": 1.8228174179276628,
+        "total_return_pct": 112.06735754606613,
+        "max_drawdown_pct": -17.361743629617244,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "multiplier": {
+        "mean": 0.568207993823052,
+        "median": 0.47551636698223004,
+        "maximum": 1.0,
+        "minimum": 0.26670673679859586,
+        "fifth_percentile": 0.3003485603047724,
+        "fraction_below_one": 0.798804780876494
+      },
+      "estimated_annual_volatility_pct": {
+        "available_estimates": 482,
+        "median": 42.693316570313655,
+        "ninety_fifth_percentile": 66.60646605542712
+      },
+      "folds": {
+        "1": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.49203587746178,
+            "sharpe": 1.9787724641689077,
+            "total_return_pct": 117.57874894494553,
+            "max_drawdown_pct": -24.93922232529483,
+            "positive_session_fraction": 0.4342629482071713
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 24.272564675161814,
+            "sharpe": 1.5443350453686822,
+            "total_return_pct": 41.02244880143979,
+            "max_drawdown_pct": -17.361743629617244,
+            "positive_session_fraction": 0.4342629482071713
+          }
+        },
+        "2": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.351845710138385,
+            "sharpe": 1.6620555543770135,
+            "total_return_pct": 88.84265767718476,
+            "max_drawdown_pct": -31.928737796712593,
+            "positive_session_fraction": 0.350597609561753
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 19.6215769737239,
+            "sharpe": 2.1861649363353433,
+            "total_return_pct": 50.37843928285328,
+            "max_drawdown_pct": -12.613975748530448,
+            "positive_session_fraction": 0.350597609561753
+          }
+        }
+      }
+    },
+    {
+      "variant": "vol25pct_lb20",
+      "lookback_days": 20,
+      "target_annual_volatility_pct": 25.0,
+      "base": {
+        "sessions": 502,
+        "annualized_volatility_pct": 44.379938632679284,
+        "sharpe": 1.8223870059549354,
+        "total_return_pct": 310.88149204840477,
+        "max_drawdown_pct": -31.928737796712603,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "risk_targeted": {
+        "sessions": 502,
+        "annualized_volatility_pct": 26.077477792018566,
+        "sharpe": 1.8462465335790728,
+        "total_return_pct": 143.6860410707613,
+        "max_drawdown_pct": -19.91485337362091,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "multiplier": {
+        "mean": 0.657978369314608,
+        "median": 0.5943954587277875,
+        "maximum": 1.0,
+        "minimum": 0.3333834209982448,
+        "fifth_percentile": 0.3754357003809656,
+        "fraction_below_one": 0.7788844621513944
+      },
+      "estimated_annual_volatility_pct": {
+        "available_estimates": 482,
+        "median": 42.693316570313655,
+        "ninety_fifth_percentile": 66.60646605542712
+      },
+      "folds": {
+        "1": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.49203587746178,
+            "sharpe": 1.9787724641689077,
+            "total_return_pct": 117.57874894494553,
+            "max_drawdown_pct": -24.93922232529483,
+            "positive_session_fraction": 0.4342629482071713
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 28.119619080232113,
+            "sharpe": 1.5936671926470802,
+            "total_return_pct": 50.1705197114936,
+            "max_drawdown_pct": -19.91485337362091,
+            "positive_session_fraction": 0.4342629482071713
+          }
+        },
+        "2": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.351845710138385,
+            "sharpe": 1.6620555543770135,
+            "total_return_pct": 88.84265767718476,
+            "max_drawdown_pct": -31.928737796712593,
+            "positive_session_fraction": 0.350597609561753
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 23.916278670850943,
+            "sharpe": 2.1524080843246285,
+            "total_return_pct": 62.272889205503915,
+            "max_drawdown_pct": -15.571945418087873,
+            "positive_session_fraction": 0.350597609561753
+          }
+        }
+      }
+    },
+    {
+      "variant": "vol30pct_lb20",
+      "lookback_days": 20,
+      "target_annual_volatility_pct": 30.0,
+      "base": {
+        "sessions": 502,
+        "annualized_volatility_pct": 44.379938632679284,
+        "sharpe": 1.8223870059549354,
+        "total_return_pct": 310.88149204840477,
+        "max_drawdown_pct": -31.928737796712603,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "risk_targeted": {
+        "sessions": 502,
+        "annualized_volatility_pct": 29.868090643915778,
+        "sharpe": 1.887291267486321,
+        "total_return_pct": 181.0194879125306,
+        "max_drawdown_pct": -21.82353412842134,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "multiplier": {
+        "mean": 0.7410955263963012,
+        "median": 0.713274550473345,
+        "maximum": 1.0,
+        "minimum": 0.40006010519789376,
+        "fifth_percentile": 0.4505228404571586,
+        "fraction_below_one": 0.7151394422310757
+      },
+      "estimated_annual_volatility_pct": {
+        "available_estimates": 482,
+        "median": 42.693316570313655,
+        "ninety_fifth_percentile": 66.60646605542712
+      },
+      "folds": {
+        "1": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.49203587746178,
+            "sharpe": 1.9787724641689077,
+            "total_return_pct": 117.57874894494553,
+            "max_drawdown_pct": -24.93922232529483,
+            "positive_session_fraction": 0.4342629482071713
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 31.84860209886847,
+            "sharpe": 1.6964323173808664,
+            "total_return_pct": 62.769713766245495,
+            "max_drawdown_pct": -21.82353412842134,
+            "positive_session_fraction": 0.4342629482071713
+          }
+        },
+        "2": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.351845710138385,
+            "sharpe": 1.6620555543770135,
+            "total_return_pct": 88.84265767718476,
+            "max_drawdown_pct": -31.928737796712593,
+            "positive_session_fraction": 0.350597609561753
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 27.810015691075087,
+            "sharpe": 2.111130611566729,
+            "total_return_pct": 72.64851145226207,
+            "max_drawdown_pct": -18.454164657887617,
+            "positive_session_fraction": 0.350597609561753
+          }
+        }
+      }
+    },
+    {
+      "variant": "vol35pct_lb20",
+      "lookback_days": 20,
+      "target_annual_volatility_pct": 35.0,
+      "base": {
+        "sessions": 502,
+        "annualized_volatility_pct": 44.379938632679284,
+        "sharpe": 1.8223870059549354,
+        "total_return_pct": 310.88149204840477,
+        "max_drawdown_pct": -31.928737796712603,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "risk_targeted": {
+        "sessions": 502,
+        "annualized_volatility_pct": 33.377345035259964,
+        "sharpe": 1.919232860738985,
+        "total_return_pct": 220.32100176459366,
+        "max_drawdown_pct": -23.67283662043038,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "multiplier": {
+        "mean": 0.8078909256502631,
+        "median": 0.8321536422189024,
+        "maximum": 1.0,
+        "minimum": 0.46673678939754265,
+        "fifth_percentile": 0.5256099805333517,
+        "fraction_below_one": 0.6235059760956175
+      },
+      "estimated_annual_volatility_pct": {
+        "available_estimates": 482,
+        "median": 42.693316570313655,
+        "ninety_fifth_percentile": 66.60646605542712
+      },
+      "folds": {
+        "1": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.49203587746178,
+            "sharpe": 1.9787724641689077,
+            "total_return_pct": 117.57874894494553,
+            "max_drawdown_pct": -24.93922232529483,
+            "positive_session_fraction": 0.4342629482071713
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 35.40146466458769,
+            "sharpe": 1.8005365053375122,
+            "total_return_pct": 77.16478866834736,
+            "max_drawdown_pct": -23.67283662043038,
+            "positive_session_fraction": 0.4342629482071713
+          }
+        },
+        "2": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.351845710138385,
+            "sharpe": 1.6620555543770135,
+            "total_return_pct": 88.84265767718476,
+            "max_drawdown_pct": -31.928737796712593,
+            "positive_session_fraction": 0.350597609561753
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 31.293545810246226,
+            "sharpe": 2.0571706929965057,
+            "total_return_pct": 80.803987164873,
+            "max_drawdown_pct": -21.261861202357935,
+            "positive_session_fraction": 0.350597609561753
+          }
+        }
+      }
+    },
+    {
+      "variant": "vol20pct_lb63",
+      "lookback_days": 63,
+      "target_annual_volatility_pct": 20.0,
+      "base": {
+        "sessions": 502,
+        "annualized_volatility_pct": 44.379938632679284,
+        "sharpe": 1.8223870059549354,
+        "total_return_pct": 310.88149204840477,
+        "max_drawdown_pct": -31.928737796712603,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "risk_targeted": {
+        "sessions": 502,
+        "annualized_volatility_pct": 22.839490493277985,
+        "sharpe": 1.8990879247643802,
+        "total_return_pct": 125.13724604113699,
+        "max_drawdown_pct": -16.0843945632941,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "multiplier": {
+        "mean": 0.5547567185842545,
+        "median": 0.43888129592540615,
+        "maximum": 1.0,
+        "minimum": 0.29874847365889434,
+        "fifth_percentile": 0.33219213669026126,
+        "fraction_below_one": 0.8705179282868526
+      },
+      "estimated_annual_volatility_pct": {
+        "available_estimates": 439,
+        "median": 47.55328245390207,
+        "ninety_fifth_percentile": 60.59644337809961
+      },
+      "folds": {
+        "1": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.49203587746178,
+            "sharpe": 1.9787724641689077,
+            "total_return_pct": 117.57874894494553,
+            "max_drawdown_pct": -24.93922232529483,
+            "positive_session_fraction": 0.4342629482071713
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 26.483608962331623,
+            "sharpe": 2.151243834825132,
+            "total_return_pct": 70.25104861084834,
+            "max_drawdown_pct": -12.094239267675079,
+            "positive_session_fraction": 0.4342629482071713
+          }
+        },
+        "2": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.351845710138385,
+            "sharpe": 1.6620555543770135,
+            "total_return_pct": 88.84265767718476,
+            "max_drawdown_pct": -31.928737796712593,
+            "positive_session_fraction": 0.350597609561753
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 18.507193046860458,
+            "sharpe": 1.6088717844776452,
+            "total_return_pct": 32.2383902349672,
+            "max_drawdown_pct": -16.084394563294047,
+            "positive_session_fraction": 0.350597609561753
+          }
+        }
+      }
+    },
+    {
+      "variant": "vol25pct_lb63",
+      "lookback_days": 63,
+      "target_annual_volatility_pct": 25.0,
+      "base": {
+        "sessions": 502,
+        "annualized_volatility_pct": 44.379938632679284,
+        "sharpe": 1.8223870059549354,
+        "total_return_pct": 310.88149204840477,
+        "max_drawdown_pct": -31.928737796712603,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "risk_targeted": {
+        "sessions": 502,
+        "annualized_volatility_pct": 26.84347169500369,
+        "sharpe": 1.9224491678664615,
+        "total_return_pct": 160.00434540045183,
+        "max_drawdown_pct": -19.79007712876183,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "multiplier": {
+        "mean": 0.6547105193774035,
+        "median": 0.5486016199067576,
+        "maximum": 1.0,
+        "minimum": 0.3734355920736179,
+        "fifth_percentile": 0.41524017086282655,
+        "fraction_below_one": 0.7948207171314741
+      },
+      "estimated_annual_volatility_pct": {
+        "available_estimates": 439,
+        "median": 47.55328245390207,
+        "ninety_fifth_percentile": 60.59644337809961
+      },
+      "folds": {
+        "1": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.49203587746178,
+            "sharpe": 1.9787724641689077,
+            "total_return_pct": 117.57874894494553,
+            "max_drawdown_pct": -24.93922232529483,
+            "positive_session_fraction": 0.4342629482071713
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 30.11968938728138,
+            "sharpe": 2.190952002133232,
+            "total_return_pct": 84.33469921295334,
+            "max_drawdown_pct": -13.795553314393427,
+            "positive_session_fraction": 0.4342629482071713
+          }
+        },
+        "2": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.351845710138385,
+            "sharpe": 1.6620555543770135,
+            "total_return_pct": 88.84265767718476,
+            "max_drawdown_pct": -31.928737796712593,
+            "positive_session_fraction": 0.350597609561753
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 23.133991308575574,
+            "sharpe": 1.6088717844776448,
+            "total_return_pct": 41.05013679496172,
+            "max_drawdown_pct": -19.79007712876185,
+            "positive_session_fraction": 0.350597609561753
+          }
+        }
+      }
+    },
+    {
+      "variant": "vol30pct_lb63",
+      "lookback_days": 63,
+      "target_annual_volatility_pct": 30.0,
+      "base": {
+        "sessions": 502,
+        "annualized_volatility_pct": 44.379938632679284,
+        "sharpe": 1.8223870059549354,
+        "total_return_pct": 310.88149204840477,
+        "max_drawdown_pct": -31.928737796712603,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "risk_targeted": {
+        "sessions": 502,
+        "annualized_volatility_pct": 30.59192380492218,
+        "sharpe": 1.906124419334839,
+        "total_return_pct": 190.8066087305906,
+        "max_drawdown_pct": -23.374131817819222,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "multiplier": {
+        "mean": 0.7364733329172937,
+        "median": 0.6583219438881092,
+        "maximum": 1.0,
+        "minimum": 0.44812271048834146,
+        "fifth_percentile": 0.49828820503539184,
+        "fraction_below_one": 0.7171314741035857
+      },
+      "estimated_annual_volatility_pct": {
+        "available_estimates": 439,
+        "median": 47.55328245390207,
+        "ninety_fifth_percentile": 60.59644337809961
+      },
+      "folds": {
+        "1": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.49203587746178,
+            "sharpe": 1.9787724641689077,
+            "total_return_pct": 117.57874894494553,
+            "max_drawdown_pct": -24.93922232529483,
+            "positive_session_fraction": 0.4342629482071713
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 33.21640105993117,
+            "sharpe": 2.1664139595884637,
+            "total_return_pct": 93.70636227984686,
+            "max_drawdown_pct": -16.36311076510526,
+            "positive_session_fraction": 0.4342629482071713
+          }
+        },
+        "2": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.351845710138385,
+            "sharpe": 1.6620555543770135,
+            "total_return_pct": 88.84265767718476,
+            "max_drawdown_pct": -31.928737796712593,
+            "positive_session_fraction": 0.350597609561753
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 27.76078957029069,
+            "sharpe": 1.608871784477645,
+            "total_return_pct": 50.12754630664284,
+            "max_drawdown_pct": -23.374131817819222,
+            "positive_session_fraction": 0.350597609561753
+          }
+        }
+      }
+    },
+    {
+      "variant": "vol35pct_lb63",
+      "lookback_days": 63,
+      "target_annual_volatility_pct": 35.0,
+      "base": {
+        "sessions": 502,
+        "annualized_volatility_pct": 44.379938632679284,
+        "sharpe": 1.8223870059549354,
+        "total_return_pct": 310.88149204840477,
+        "max_drawdown_pct": -31.928737796712603,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "risk_targeted": {
+        "sessions": 502,
+        "annualized_volatility_pct": 34.29175380227396,
+        "sharpe": 1.8717086705934327,
+        "total_return_pct": 219.10381665789583,
+        "max_drawdown_pct": -26.83886303643499,
+        "positive_session_fraction": 0.39243027888446214
+      },
+      "multiplier": {
+        "mean": 0.8086302698299924,
+        "median": 0.7680422678694607,
+        "maximum": 1.0,
+        "minimum": 0.522809828903065,
+        "fifth_percentile": 0.5813362392079571,
+        "fraction_below_one": 0.6673306772908366
+      },
+      "estimated_annual_volatility_pct": {
+        "available_estimates": 439,
+        "median": 47.55328245390207,
+        "ninety_fifth_percentile": 60.59644337809961
+      },
+      "folds": {
+        "1": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.49203587746178,
+            "sharpe": 1.9787724641689077,
+            "total_return_pct": 117.57874894494553,
+            "max_drawdown_pct": -24.93922232529483,
+            "positive_session_fraction": 0.4342629482071713
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 36.170051829713515,
+            "sharpe": 2.1145237566107142,
+            "total_return_pct": 100.55430503924283,
+            "max_drawdown_pct": -18.869526942107328,
+            "positive_session_fraction": 0.4342629482071713
+          }
+        },
+        "2": {
+          "base": {
+            "sessions": 251,
+            "annualized_volatility_pct": 44.351845710138385,
+            "sharpe": 1.6620555543770135,
+            "total_return_pct": 88.84265767718476,
+            "max_drawdown_pct": -31.928737796712593,
+            "positive_session_fraction": 0.350597609561753
+          },
+          "risk_targeted": {
+            "sessions": 251,
+            "annualized_volatility_pct": 32.358532561639024,
+            "sharpe": 1.6034692510402508,
+            "total_return_pct": 59.11092838194416,
+            "max_drawdown_pct": -26.838863036435022,
+            "positive_session_fraction": 0.350597609561753
+          }
+        }
+      }
+    }
+  ],
+  "intraday_adverse_excursion": {
+    "protocol": "Sum of each accepted short's weight times max(0, high/open - 1) by day; per-name highs are treated as simultaneous. This is an upper stress proxy, not an observed portfolio path or a stop execution model.",
+    "rule201_trigger_drop_pct": 10.0,
+    "position_rows": 1400,
+    "accepted_positions": 1297,
+    "rule201_proxy_rejected_positions": 103,
+    "missing_price_positions": 0,
+    "missing_rule201_history_positions": 0,
+    "sessions": 502,
+    "base_size": {
+      "median_pct": 2.3292942308542197,
+      "p95_pct": 9.528429479837015,
+      "p99_pct": 15.498378329825005,
+      "maximum_pct": 29.87506540584304
+    },
+    "risk_targeted_size": {
+      "median_pct": 1.1893958518539223,
+      "p95_pct": 5.4904402409473025,
+      "p99_pct": 9.427562305179308,
+      "maximum_pct": 13.992492142376896
+    }
+  },
+  "limitations": [
+    "daily return sizing does not cap intraday adverse excursion or short-squeeze margin needs",
+    "size-dependent spread and market impact are not modeled; all existing returns scale linearly",
+    "the source market history and base rule were reused in previous strategy research",
+    "this is a historical risk-sizing diagnostic, not evidence of prospective performance"
+  ]
+}
