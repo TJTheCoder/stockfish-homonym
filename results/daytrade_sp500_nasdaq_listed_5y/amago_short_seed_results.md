@@ -63,6 +63,47 @@ common-stock seeds, the test Sharpes were 1.70, -1.12, and 0.16 (mean 0.25);
 one of three cleared 1.5 at the base 5-bp cost. The results do not show a
 consistent, cost-robust 1.5+ edge.
 
+## Order-capacity screen
+
+`amago_capacity.py` sizes each saved target leg as starting capital times the
+strategy's prior-session equity times the absolute target weight, then divides
+by that symbol's trailing 20-session mean adjusted close times volume as of the
+decision-date close. This uses all 502 test sessions for each seed and 6,024
+target orders total. The account is compounded at the simulated return path;
+these are not estimates for a fixed, capped net asset value.
+
+| Starting capital | Pooled median participation | Pooled 95th percentile | Pooled 99th percentile | Maximum | Orders above 5% ADV |
+|---:|---:|---:|---:|---:|---:|
+| $100,000 | 0.018% | 0.280% | 0.456% | 0.994% | 0 / 6,024 |
+| $250,000 | 0.045% | 0.700% | 1.141% | 2.484% | 0 / 6,024 |
+| $500,000 | 0.090% | 1.399% | 2.282% | 4.969% | 0 / 6,024 |
+| $999,000 | 0.181% | 2.796% | 4.560% | 9.928% | 37 / 6,024 |
+
+At $999,000, seed 70 alone has 1.13% median, 4.03% 95th-percentile, and 9.93%
+maximum participation; it has 37 orders above 5% of ADV. Seed 71 ends at 0.586x
+capital and seed 72 at 0.975x, so their order sizes shrink on their realized
+paths. These ratios compare a single order with a whole day's volume. They do
+not model the volume available at the opening auction, spread, queue position,
+impact, intraday exit orders, short locates, or whether the historical shares
+and dollar ADV are correct after corporate actions. They therefore do not
+establish capacity or executable returns. Reproduce the calculation with
+`python -m stockfish_homonym.train.amago_capacity`.
+
+## What the holdout can establish
+
+No finite backtest can give 100% confidence about future Sharpe without
+additional assumptions about the future market distribution. To see why, take
+any finite observed price history and the resulting policy. Two market
+processes can produce exactly that same history: one can continue with a
+favorable return process, while another changes after the last observed day to
+a process that makes this policy lose with positive variance and negative
+mean. Every statistic computed from the shared history is identical under the
+two processes, but the latter has negative future Sharpe. The data cannot
+distinguish those worlds; a confidence claim requires assumptions that this
+backtest does not verify. The measured seed dispersion, weak fee sensitivity,
+large drawdowns, and missing execution data are concrete additional reasons
+this policy is not validated for real-money deployment.
+
 ## Limits of the simulation
 
 The daily OHLC replay has no quote-level spread or market-impact model, live
