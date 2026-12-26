@@ -11,10 +11,13 @@ from this point forward, not as a fresh final holdout.
 
 The subsequent AMAGO long-side seed 85 run used 5,910 current listing symbols,
 including funds and warrants, and returned test Sharpe -1.44 with -69.4%
-maximum drawdown. Its cash-mask reverse-split proxy Sharpe was -0.70. This
-negative run is recorded in the [seed 85 report](amago_long_seed85_results.md);
-it does not qualify as a candidate. The next comparable run uses the saved
-common-stock roster and the same chronological split.
+maximum drawdown. Its cash-mask reverse-split proxy Sharpe was -0.70. The
+common-stock-roster repeat returned Sharpe -2.28, with a five-session
+block-bootstrap interval [-3.82, -0.83]; the split-proxy cash-mask Sharpe was
+-2.59. Neither long-side run qualifies as a candidate. Both are documented in
+the [seed 85 reports](amago_long_seed85_results.md) and
+[common-stock report](amago_common_long_seed85_results.md). A short-side
+common-roster replication is now in progress.
 
 The `results/` tree contains hundreds of JSON and CSV/CSV.GZ files. They use
 several schemas and include configs, summaries, and derived artifacts, so the

@@ -1,0 +1,6 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+results/daytrade_sp500_nasdaq_listed_5y/amago_common_long_seed85_top8_fee5/intraday_manager/ckpts/policy_weights/policy_epoch_6.pt,-0.8288620011755116,-19.237499329561615,-28.054730661629712
+results/daytrade_sp500_nasdaq_listed_5y/amago_common_long_seed85_top8_fee5/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt,-0.21211238520597225,-7.058355134017402,-24.06844837135299
+results/daytrade_sp500_nasdaq_listed_5y/amago_common_long_seed85_top8_fee5/intraday_manager/ckpts/policy_weights/policy_epoch_18.pt,-0.4231701455053883,-16.574368317998946,-28.80882127519716
+results/daytrade_sp500_nasdaq_listed_5y/amago_common_long_seed85_top8_fee5/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt,-0.4910132441105296,-13.755008541514435,-23.129093884909167
+results/daytrade_sp500_nasdaq_listed_5y/amago_common_long_seed85_top8_fee5/intraday_manager/ckpts/latest/policy.pt,-2.071114327172133,-41.59293604097506,-44.266217104464175
