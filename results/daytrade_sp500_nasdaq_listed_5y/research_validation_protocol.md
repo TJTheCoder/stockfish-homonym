@@ -9,6 +9,13 @@ adjusted OHLCV. Existing test dates have been examined across many policies,
 factor grids, fees, delays, and universe screens; treat them as research data
 from this point forward, not as a fresh final holdout.
 
+The subsequent AMAGO long-side seed 85 run used 5,910 current listing symbols,
+including funds and warrants, and returned test Sharpe -1.44 with -69.4%
+maximum drawdown. Its cash-mask reverse-split proxy Sharpe was -0.70. This
+negative run is recorded in the [seed 85 report](amago_long_seed85_results.md);
+it does not qualify as a candidate. The next comparable run uses the saved
+common-stock roster and the same chronological split.
+
 The `results/` tree contains hundreds of JSON and CSV/CSV.GZ files. They use
 several schemas and include configs, summaries, and derived artifacts, so the
 artifact count is not the number of independent strategy trials. It does show

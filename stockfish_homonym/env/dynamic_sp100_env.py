@@ -118,6 +118,12 @@ class DynamicSP100Env(gym.Env):
         if max_active > self.capacity:
             raise ValueError(f"Universe capacity {self.capacity} exceeded by {max_active} active securities")
         self._build_features(train_end)
+        # Membership is stable within a session. Cache the sorted slot layout
+        # so observation construction does not repeatedly sort thousands of
+        # security IDs while wrappers ask for the same observation several
+        # times during one transition.
+        self._slot_cache_index = -1
+        self._slot_cache = None
 
         self.action_space = spaces.Box(0.0, 1.0, shape=(self.capacity + 1,), dtype=np.float32)
         id_high = max(self.security_token_ids.values(), default=1) + 1
@@ -192,29 +198,45 @@ class DynamicSP100Env(gym.Env):
         self._active_matrix = active_raw
 
     def _ordered_slots(self, index: int):
-        active = sorted(self._active_by_index[index])
-        if len(active) > self.capacity:
-            raise ValueError(f"Universe capacity {self.capacity} exceeded by {len(active)} active securities on {self.dates[index].date()}")
-        ids = active + [""] * (self.capacity - len(active))
-        return ids
+        return self._slot_layout(index)[0]
+
+    def _slot_layout(self, index: int):
+        if self._slot_cache_index != index:
+            active = sorted(self._active_by_index[index])
+            if len(active) > self.capacity:
+                raise ValueError(f"Universe capacity {self.capacity} exceeded by {len(active)} active securities on {self.dates[index].date()}")
+            count = len(active)
+            ids = active + [""] * (self.capacity - count)
+            columns = np.fromiter(
+                (self._active_columns[sid] for sid in active), dtype=np.int64, count=count,
+            )
+            token_ids = np.fromiter(
+                (self.security_token_ids.get(sid, self.unknown_token_id) for sid in active),
+                dtype=np.int64, count=count,
+            )
+            self._slot_cache_index = index
+            self._slot_cache = (ids, count, columns, token_ids)
+        return self._slot_cache
 
     def _obs(self):
-        ids = self._ordered_slots(self._index)
+        ids, count, columns, token_ids = self._slot_layout(self._index)
         features = np.zeros((self.capacity, 11), dtype=np.float32)
         security_ids = np.zeros(self.capacity, dtype=np.int64)
         active = np.zeros(self.capacity, dtype=np.int8)
         price_valid = np.zeros(self.capacity, dtype=np.int8)
         eligible = np.zeros(self.capacity, dtype=np.int8)
-        for slot, sid in enumerate(ids):
-            if not sid:
-                continue
-            col = self._active_columns[sid]
-            active[slot] = 1
-            price_valid[slot] = int(self._price_valid[self._index, col])
-            eligible[slot] = int(self._eligible[self._index, col])
-            security_ids[slot] = self.security_token_ids.get(sid, self.unknown_token_id)
-            features[slot, :10] = self._stock_market_features[self._index, col]
-            features[slot, 10] = np.float32(self._asset_values.get(sid, 0.0) / max(self._equity, 1e-12))
+        if count:
+            active[:count] = 1
+            price_valid[:count] = self._price_valid[self._index, columns]
+            eligible[:count] = self._eligible[self._index, columns]
+            security_ids[:count] = token_ids
+            features[:count, :10] = self._stock_market_features[self._index, columns]
+            if self._asset_values:
+                asset_values = np.fromiter(
+                    (self._asset_values.get(sid, 0.0) for sid in ids[:count]),
+                    dtype=np.float64, count=count,
+                )
+                features[:count, 10] = asset_values / max(self._equity, 1e-12)
         cash_weight = self._cash / max(self._equity, 1e-12)
         exposure = sum(self._asset_values.values()) / max(self._equity, 1e-12)
         market_state = np.asarray([
