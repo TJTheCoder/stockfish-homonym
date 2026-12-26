@@ -27,6 +27,7 @@ common-stock roster.
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 67 | 502 | -0.80 | -2.21 | 0.30 | -45.2% | -57.0% | [-2.01, 0.54] |
 | 68 | 502 | 0.03 | 0.37 | -0.80 | -27.2% | -62.6% | [-0.93, 1.58] |
+| 69 | 502 | 0.22 | 0.97 | -0.80 | 3.8% | -33.3% | [-1.08, 1.56] |
 
 Validation selected the latest checkpoint at Sharpe 0.53, with a -21.0% maximum
 drawdown and 10.4% return. Its held-out result is materially worse. The fixed
@@ -47,7 +48,10 @@ Only 6.1% of the 440 rolling 63-session windows reached Sharpe 1.5. These
 results do not meet the requested target for seed 67. Seed 68's validation
 winner scored 1.06, but its test Sharpe was 0.03 and the two test folds had
 Sharpes 0.37 and -0.80; its 25-bp fee result was -1.51. Neither exploratory
-broad-list AMAGO seed clears the 1.5 target. This report will be updated with
+broad-list AMAGO seed clears the 1.5 target. Seed 69's best validation
+checkpoint scored 0.15; test Sharpe was 0.22, with a -33.3% drawdown and only
+19.1% of rolling 63-session windows at or above 1.5. At 10 and 25 bp per-side
+fees its Sharpes were -0.36 and -2.11. This report will be updated with
 held-out results from the common-stock-only AMAGO runs.
 
 ## Limits of the simulation
@@ -66,6 +70,7 @@ effecting a short sale; the model has no borrow feed or broker integration
 The `amago_short_seed67/` directory contains the selected policy, run
 configuration, validation checkpoint scores, daily policy and baseline returns,
 selection audits, and intraday action records. The `amago_short_seed68/`
-directory contains its run configuration, validation scores, daily returns,
-selection audit, and intraday action records. Each `metrics.json` contains the
-full test metrics, bootstrap summary, fee sensitivity, and data manifest.
+and `amago_short_seed69/` directories contain their run configurations,
+validation scores, daily returns, selection audits, and intraday action records.
+Each `metrics.json` contains the full test metrics, bootstrap summary, fee
+sensitivity, and data manifest.
