@@ -31,7 +31,9 @@ was 0.60, its maximum drawdown was 41.5%, and one extra stale session reduced
 Sharpe to 0.66. The direct
 [position-level cost and delay replay](frozen_short_factor_position_cost_stress_report.md)
 also fell below 1.5 at 25 bp per-side costs or 100% annual borrow; it does not
-pass the robustness gate.
+pass the robustness gate. A wider $50M ADV screen scored 1.65 at 5 bp, but
+its first fold scored 1.40 and its one-session stale-signal replay scored
+0.41. Neither frozen factor variant passes the robustness gate.
 
 The `results/` tree contains hundreds of JSON and CSV/CSV.GZ files. They use
 several schemas and include configs, summaries, and derived artifacts, so the

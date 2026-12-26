@@ -64,3 +64,27 @@ incur variable loan fees or forced close-outs; the [SEC Regulation SHO
 overview](https://www.sec.gov/investor/pubs/regsho.htm) describes the locate
 and delivery rules. The modeled borrow rates do not establish that a broker
 would lend these names at those rates. No result here is prospective evidence.
+
+## Wider $50M ADV screen
+
+The same replay was run on the frozen rule with a $50M minimum ADV screen.
+This baseline is less concentrated than the $10M screen, but its first test
+fold was below 1.5. The stress grid also shows that its point estimate does
+not survive modest changes in execution assumptions.
+
+| Extra stale sessions | Fee / side | Borrow APR | Sharpe | Return | Max drawdown | 95% five-session bootstrap interval | Fold Sharpes |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 5 bp | 5% | 1.65 | +273.0% | -31.8% | [0.27, 3.01] | 1.40, 1.88 |
+| 0 | 10 bp | 5% | 1.37 | +187.3% | -33.5% | [-0.01, 2.72] | 1.10, 1.63 |
+| 0 | 25 bp | 5% | 0.52 | +31.1% | -48.0% | [-0.87, 1.88] | 0.18, 0.85 |
+| 0 | 5 bp | 100% | 0.59 | +38.9% | -47.0% | [-0.81, 1.94] | 0.25, 0.91 |
+| 1 | 5 bp | 5% | 0.41 | +16.3% | -46.5% | [-1.01, 1.84] | 0.25, 0.57 |
+| 2 | 5 bp | 5% | 1.05 | +111.8% | -34.9% | [-0.34, 2.41] | 0.86, 1.26 |
+
+The $50M ADV screen therefore does not produce a candidate that clears 1.5
+across both folds and the cost/lag stresses. Its full 36-scenario grid and
+daily returns are in
+[`frozen_short_factor_adv50m_position_cost_stress.json`](frozen_short_factor_adv50m_position_cost_stress.json)
+and [`frozen_short_factor_adv50m_position_cost_stress_daily.csv`](frozen_short_factor_adv50m_position_cost_stress_daily.csv).
+Reproduce it by passing the $50M frozen-rule JSON and position log to the
+same command shown above.

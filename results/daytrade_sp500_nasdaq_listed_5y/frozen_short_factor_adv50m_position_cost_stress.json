@@ -1,0 +1,2363 @@
+{
+  "protocol": "Position-level replay of a frozen short-only factor rule. Saved picks are held fixed; lag, per-side transaction fees, and annual borrow are varied. Orders fill at daily open and exit at daily close.",
+  "baseline_json": "results/daytrade_sp500_nasdaq_listed_5y/side_short_only_split_proxy_price5_adv50m_frozen_fold1_5bp.json",
+  "positions_file": "results/daytrade_sp500_nasdaq_listed_5y/side_short_only_split_proxy_price5_adv50m_frozen_fold1_5bp_test_positions.csv",
+  "positions_sha256": "62ad15e9bebc626773e5de8f2dac74a0a08ec658acbe8a17250ac61e376cff14",
+  "bars_file": "data/intraday_sp500_nasdaq_listed_daytrade_5y.csv",
+  "bars_sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+  "sessions": 502,
+  "position_rows": 1400,
+  "unique_symbols": 491,
+  "max_abs_reconciliation_error_at_baseline": 9.8879238130678e-17,
+  "scenario_count": 36,
+  "bootstrap_replicates": 10000,
+  "scenarios": [
+    {
+      "lag_sessions": 0,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 0.05,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 1.6466758255058962,
+        "total_return_pct": 272.96928165308276,
+        "max_drawdown_pct": -31.797305954841526,
+        "positive_session_fraction": 0.3904382470119522,
+        "bootstrap_5session_sharpe_95pct": [
+          0.27276829272044745,
+          3.0085689245980296
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.9786,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 1.8859981199380393,
+          "fraction_at_or_above_1_5": 0.5863636363636363
+        },
+        "sharpe_after_dropping_top_5_sessions": 1.160961097175473,
+        "top_5_session_return_sum_pct": 52.78231895923176
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": 1.4010089088853868,
+          "total_return_pct": 71.31809151047221,
+          "max_drawdown_pct": -31.797305954841526,
+          "positive_session_fraction": 0.4302788844621514,
+          "bootstrap_5session_sharpe_95pct": [
+            -0.6823659352904393,
+            3.4602003817549423
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.8697,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 2.126272202603824,
+            "fraction_at_or_above_1_5": 0.7037037037037037
+          },
+          "sharpe_after_dropping_top_5_sessions": 0.41457639199367646,
+          "top_5_session_return_sum_pct": 47.73343550264596
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": 1.8826417970551454,
+          "total_return_pct": 117.70571827219061,
+          "max_drawdown_pct": -27.01324607722313,
+          "positive_session_fraction": 0.350597609561753,
+          "bootstrap_5session_sharpe_95pct": [
+            0.052962619460355825,
+            3.706882616357308
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.9624,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 2.271023700355555,
+            "fraction_at_or_above_1_5": 0.6613756613756614
+          },
+          "sharpe_after_dropping_top_5_sessions": 1.04236329370155,
+          "top_5_session_return_sum_pct": 44.53775922956965
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 0,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 1.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 0.5857646750270609,
+        "total_return_pct": 38.88241175273643,
+        "max_drawdown_pct": -46.99293022678408,
+        "positive_session_fraction": 0.3545816733067729,
+        "bootstrap_5session_sharpe_95pct": [
+          -0.8083782389451734,
+          1.9374564932477063
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.6906,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 0.8050683586422966,
+          "fraction_at_or_above_1_5": 0.3159090909090909
+        },
+        "sharpe_after_dropping_top_5_sessions": 0.03575773363060993,
+        "top_5_session_return_sum_pct": 51.36862848304129
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": 0.24991234276445734,
+          "total_return_pct": 1.0164964992409597,
+          "max_drawdown_pct": -37.066361347064245,
+          "positive_session_fraction": 0.38247011952191234,
+          "bootstrap_5session_sharpe_95pct": [
+            -1.906092997544832,
+            2.341772499160115
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.5002,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 0.9641083780074536,
+            "fraction_at_or_above_1_5": 0.26455026455026454
+          },
+          "sharpe_after_dropping_top_5_sessions": -0.870256350791104,
+          "top_5_session_return_sum_pct": 46.31974502645549
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": 0.9114207966650484,
+          "total_return_pct": 37.48488273277211,
+          "max_drawdown_pct": -29.516511408494793,
+          "positive_session_fraction": 0.32669322709163345,
+          "bootstrap_5session_sharpe_95pct": [
+            -0.9202069759083306,
+            2.6983488027004006
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.7694,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 1.3986207052431316,
+            "fraction_at_or_above_1_5": 0.4708994708994709
+          },
+          "sharpe_after_dropping_top_5_sessions": -0.002815298154635165,
+          "top_5_session_return_sum_pct": 43.12406875337918
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 0,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 5.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -3.846514674917779,
+        "total_return_pct": -97.89717171156104,
+        "max_drawdown_pct": -97.96412378041602,
+        "positive_session_fraction": 0.23705179282868527,
+        "bootstrap_5session_sharpe_95pct": [
+          -5.357776940295447,
+          -2.4197757922197267
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -3.748946213780698,
+          "fraction_at_or_above_1_5": 0.0
+        },
+        "sharpe_after_dropping_top_5_sessions": -4.618909221933219,
+        "top_5_session_return_sum_pct": 45.41624753066033
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -4.539510538295766,
+          "total_return_pct": -89.25339975274869,
+          "max_drawdown_pct": -89.25339975274869,
+          "positive_session_fraction": 0.24302788844621515,
+          "bootstrap_5session_sharpe_95pct": [
+            -6.969440686426509,
+            -2.137683439585382
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -4.057654860457582,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -6.11585177208978,
+          "top_5_session_return_sum_pct": 40.36736407407454
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -3.169271948649784,
+          "total_return_pct": -80.43261831594779,
+          "max_drawdown_pct": -81.4479017538177,
+          "positive_session_fraction": 0.23107569721115537,
+          "bootstrap_5session_sharpe_95pct": [
+            -5.018381097080232,
+            -1.4551901252911046
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0001,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -3.2631453150396426,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -4.316745700460956,
+          "top_5_session_return_sum_pct": 37.17168780099822
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 0,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 0.05,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 1.3662465693747787,
+        "total_return_pct": 187.27200470301142,
+        "max_drawdown_pct": -33.46815667976178,
+        "positive_session_fraction": 0.38645418326693226,
+        "bootstrap_5session_sharpe_95pct": [
+          -0.012160668430656154,
+          2.7245270302186366
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.9457,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 1.5974777060095555,
+          "fraction_at_or_above_1_5": 0.5295454545454545
+        },
+        "sharpe_after_dropping_top_5_sessions": 0.8632590607320084,
+        "top_5_session_return_sum_pct": 52.43392151981203
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": 1.0964844739472335,
+          "total_return_pct": 48.98511733589827,
+          "max_drawdown_pct": -33.24741748869283,
+          "positive_session_fraction": 0.42231075697211157,
+          "bootstrap_5session_sharpe_95pct": [
+            -1.0026601657684866,
+            3.1672787019630295
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.795,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 1.85440784889164,
+            "fraction_at_or_above_1_5": 0.6455026455026455
+          },
+          "sharpe_after_dropping_top_5_sessions": 0.07404582776975968,
+          "top_5_session_return_sum_pct": 47.382514883088014
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": 1.6261720634481724,
+          "total_return_pct": 92.81926264845272,
+          "max_drawdown_pct": -27.696460583051564,
+          "positive_session_fraction": 0.350597609561753,
+          "bootstrap_5session_sharpe_95pct": [
+            -0.20570020274177106,
+            3.4413429059565774
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.9335,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 2.0413323333049607,
+            "fraction_at_or_above_1_5": 0.5873015873015873
+          },
+          "sharpe_after_dropping_top_5_sessions": 0.7658468287491296,
+          "top_5_session_return_sum_pct": 44.18524157039498
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 0,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 1.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 0.30435500760931045,
+        "total_return_pct": 6.892256195108359,
+        "max_drawdown_pct": -51.26161486756949,
+        "positive_session_fraction": 0.34063745019920316,
+        "bootstrap_5session_sharpe_95pct": [
+          -1.0990889716960075,
+          1.6629721267007096
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.5375,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 0.5178952298458095,
+          "fraction_at_or_above_1_5": 0.23863636363636365
+        },
+        "sharpe_after_dropping_top_5_sessions": -0.26217476758649305,
+        "top_5_session_return_sum_pct": 51.020231043621564
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -0.055004164558899234,
+          "total_return_pct": -12.186763497732777,
+          "max_drawdown_pct": -38.40825635794878,
+          "positive_session_fraction": 0.36254980079681276,
+          "bootstrap_5session_sharpe_95pct": [
+            -2.234376225040659,
+            2.0634597665558085
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.3896,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 0.6393869592387993,
+            "fraction_at_or_above_1_5": 0.1111111111111111
+          },
+          "sharpe_after_dropping_top_5_sessions": -1.2094154261533911,
+          "top_5_session_return_sum_pct": 45.968824406897554
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": 0.6533816001100564,
+          "total_return_pct": 21.726815287520584,
+          "max_drawdown_pct": -30.178209941438716,
+          "positive_session_fraction": 0.3187250996015936,
+          "bootstrap_5session_sharpe_95pct": [
+            -1.1743381993959716,
+            2.440832418103139
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.6747,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 1.0918963990557098,
+            "fraction_at_or_above_1_5": 0.4444444444444444
+          },
+          "sharpe_after_dropping_top_5_sessions": -0.2795448716454168,
+          "top_5_session_return_sum_pct": 42.771551094204504
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 0,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 5.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -4.114445292310729,
+        "total_return_pct": -98.38664495569908,
+        "max_drawdown_pct": -98.43575367540627,
+        "positive_session_fraction": 0.23107569721115537,
+        "bootstrap_5session_sharpe_95pct": [
+          -5.6325552543888655,
+          -2.683115348375109
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -4.026859678946671,
+          "fraction_at_or_above_1_5": 0.0
+        },
+        "sharpe_after_dropping_top_5_sessions": -4.897074046425233,
+        "top_5_session_return_sum_pct": 45.0678500912406
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -4.828535393111056,
+          "total_return_pct": -90.67381938561908,
+          "max_drawdown_pct": -90.67381938561908,
+          "positive_session_fraction": 0.24302788844621515,
+          "bootstrap_5session_sharpe_95pct": [
+            -7.275456338335264,
+            -2.408209153539247
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -4.346209691764644,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -6.425597068327967,
+          "top_5_session_return_sum_pct": 40.01644345451659
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -3.416843712765319,
+          "total_return_pct": -82.70079563103106,
+          "max_drawdown_pct": -83.56289411292613,
+          "positive_session_fraction": 0.21912350597609562,
+          "bootstrap_5session_sharpe_95pct": [
+            -5.270551819097445,
+            -1.7155770708283797
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -3.5880977606233984,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -4.573433962953823,
+          "top_5_session_return_sum_pct": 36.81917014182355
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 0,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 0.05,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 0.5237459354252196,
+        "total_return_pct": 31.112460413442978,
+        "max_drawdown_pct": -48.035670027805644,
+        "positive_session_fraction": 0.35258964143426297,
+        "bootstrap_5session_sharpe_95pct": [
+          -0.8717268961364685,
+          1.8778816353125842
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.6585,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 0.7468484187757103,
+          "fraction_at_or_above_1_5": 0.3
+        },
+        "sharpe_after_dropping_top_5_sessions": -0.029923425121914267,
+        "top_5_session_return_sum_pct": 51.38872920155286
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": 0.1826991334012865,
+          "total_return_pct": -2.0761009038469114,
+          "max_drawdown_pct": -37.4215868595731,
+          "positive_session_fraction": 0.38247011952191234,
+          "bootstrap_5session_sharpe_95pct": [
+            -1.9791721020675386,
+            2.281516753223927
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.4745,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 0.8804597629125838,
+            "fraction_at_or_above_1_5": 0.2275132275132275
+          },
+          "sharpe_after_dropping_top_5_sessions": -0.94506423711912,
+          "top_5_session_return_sum_pct": 46.329753024414174
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": 0.854567151060733,
+          "total_return_pct": 33.892197536682424,
+          "max_drawdown_pct": -29.711093445264858,
+          "positive_session_fraction": 0.32270916334661354,
+          "bootstrap_5session_sharpe_95pct": [
+            -0.9777263478622508,
+            2.64570300555874
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.7507,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 1.3473464952882055,
+            "fraction_at_or_above_1_5": 0.4708994708994709
+          },
+          "sharpe_after_dropping_top_5_sessions": -0.06382400760051775,
+          "top_5_session_return_sum_pct": 43.12768859287095
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 0,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 1.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -0.5384774457112824,
+        "total_return_pct": -51.32227611240355,
+        "max_drawdown_pct": -63.0855908783295,
+        "positive_session_fraction": 0.31673306772908366,
+        "bootstrap_5session_sharpe_95pct": [
+          -1.9668079245149448,
+          0.8314332758896287
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.1333,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -0.3623826344710836,
+          "fraction_at_or_above_1_5": 0.05909090909090909
+        },
+        "sharpe_after_dropping_top_5_sessions": -1.15290764777795,
+        "top_5_session_return_sum_pct": 49.975038725362396
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -0.9673433350594528,
+          "total_return_pct": -42.35146085722622,
+          "max_drawdown_pct": -43.72996411680028,
+          "positive_session_fraction": 0.3346613545816733,
+          "bootstrap_5session_sharpe_95pct": [
+            -3.202418413498232,
+            1.2149932203078602
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.1386,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.34424583686994437,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -2.2207242274046153,
+          "top_5_session_return_sum_pct": 44.91606254822372
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -0.12043190118441433,
+          "total_return_pct": -15.561218703148805,
+          "max_drawdown_pct": -38.83247684538165,
+          "positive_session_fraction": 0.29880478087649404,
+          "bootstrap_5session_sharpe_95pct": [
+            -1.9432169763268976,
+            1.65871205801463
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.3504,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 0.21884025040644522,
+            "fraction_at_or_above_1_5": 0.13756613756613756
+          },
+          "sharpe_after_dropping_top_5_sessions": -1.1066672201003724,
+          "top_5_session_return_sum_pct": 41.71399811668047
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 0,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 5.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -4.906918021712692,
+        "total_return_pct": -99.27224883529466,
+        "max_drawdown_pct": -99.2913305238646,
+        "positive_session_fraction": 0.22310756972111553,
+        "bootstrap_5session_sharpe_95pct": [
+          -6.443598447357555,
+          -3.463475719760422
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -4.859229493906296,
+          "fraction_at_or_above_1_5": 0.0
+        },
+        "sharpe_after_dropping_top_5_sessions": -5.717197052372927,
+        "top_5_session_return_sum_pct": 44.02265777298144
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -5.683410437496106,
+          "total_return_pct": -93.90855139697419,
+          "max_drawdown_pct": -93.90855139697419,
+          "positive_session_fraction": 0.2350597609561753,
+          "bootstrap_5session_sharpe_95pct": [
+            -8.179380516250639,
+            -3.2079051887078984
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -5.206654491594845,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -7.336303012649959,
+          "top_5_session_return_sum_pct": 38.96368159584275
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -4.1494887372560765,
+          "total_return_pct": -88.05290478288134,
+          "max_drawdown_pct": -88.57431282283166,
+          "positive_session_fraction": 0.21115537848605578,
+          "bootstrap_5session_sharpe_95pct": [
+            -5.995971311811149,
+            -2.4377958837209133
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -4.448135621178093,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -5.329126313244365,
+          "top_5_session_return_sum_pct": 35.76161716429952
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 0,
+      "fee_bps_per_side": 50.0,
+      "borrow_apr": 0.05,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -0.8775829477767068,
+        "total_return_pct": -64.6664585967839,
+        "max_drawdown_pct": -71.00223276273674,
+        "positive_session_fraction": 0.300796812749004,
+        "bootstrap_5session_sharpe_95pct": [
+          -2.3093585796135896,
+          0.5034009355594402
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0599,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -0.7317060002706702,
+          "fraction_at_or_above_1_5": 0.015909090909090907
+        },
+        "sharpe_after_dropping_top_5_sessions": -1.5105442579937312,
+        "top_5_session_return_sum_pct": 49.64674200445426
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -1.3340758915562383,
+          "total_return_pct": -51.446892949288745,
+          "max_drawdown_pct": -52.26638232315699,
+          "positive_session_fraction": 0.3187250996015936,
+          "bootstrap_5session_sharpe_95pct": [
+            -3.589646984048713,
+            0.8778606164871879
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0799,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.7593266752036465,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -2.6256223297095356,
+          "top_5_session_return_sum_pct": 44.575149926624455
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -0.4321586235164839,
+          "total_return_pct": -27.22702304857234,
+          "max_drawdown_pct": -42.75095664747211,
+          "positive_session_fraction": 0.28286852589641437,
+          "bootstrap_5session_sharpe_95pct": [
+            -2.2595158646086766,
+            1.333561337031497
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.2322,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.1169896085184625,
+            "fraction_at_or_above_1_5": 0.037037037037037035
+          },
+          "sharpe_after_dropping_top_5_sessions": -1.4386189430698189,
+          "top_5_session_return_sum_pct": 41.36510029699757
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 0,
+      "fee_bps_per_side": 50.0,
+      "borrow_apr": 1.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -1.9317522325456697,
+        "total_return_pct": -86.9306903211507,
+        "max_drawdown_pct": -87.47771342866845,
+        "positive_session_fraction": 0.2788844621513944,
+        "bootstrap_5session_sharpe_95pct": [
+          -3.400437848851204,
+          -0.5389480795308139
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0013,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -1.8335055642513645,
+          "fraction_at_or_above_1_5": 0.0
+        },
+        "sharpe_after_dropping_top_5_sessions": -2.6192217898727814,
+        "top_5_session_return_sum_pct": 48.233051528263786
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -2.4731218214750044,
+          "total_return_pct": -71.47347073249588,
+          "max_drawdown_pct": -71.47347073249588,
+          "positive_session_fraction": 0.2948207171314741,
+          "bootstrap_5session_sharpe_95pct": [
+            -4.781949080225323,
+            -0.20541213568857025
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.009,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -1.9470789604633763,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -3.87651860035817,
+          "top_5_session_return_sum_pct": 43.16145945043398
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -1.4025148339817097,
+          "total_return_pct": -54.185419627135836,
+          "max_drawdown_pct": -57.44775269287305,
+          "positive_session_fraction": 0.26294820717131473,
+          "bootstrap_5session_sharpe_95pct": [
+            -3.2346336025253284,
+            0.3390758358639775
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0337,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -1.25736365833669,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -2.4668584410797165,
+          "top_5_session_return_sum_pct": 39.95140982080709
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 0,
+      "fee_bps_per_side": 50.0,
+      "borrow_apr": 5.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -6.18544562207605,
+        "total_return_pct": -99.80770046221043,
+        "max_drawdown_pct": -99.8116108262835,
+        "positive_session_fraction": 0.19322709163346613,
+        "bootstrap_5session_sharpe_95pct": [
+          -7.77901338736035,
+          -4.6974671327712
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -6.206963629885317,
+          "fraction_at_or_above_1_5": 0.0
+        },
+        "sharpe_after_dropping_top_5_sessions": -7.031499630300425,
+        "top_5_session_return_sum_pct": 42.28067057588284
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -7.063122579153129,
+          "total_return_pct": -97.01136551409728,
+          "max_drawdown_pct": -97.01136551409728,
+          "positive_session_fraction": 0.20318725099601595,
+          "bootstrap_5session_sharpe_95pct": [
+            -9.668395312822904,
+            -4.480642026418399
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -6.593366118618769,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -8.787861723074302,
+          "top_5_session_return_sum_pct": 37.209078498053024
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -5.33241694872068,
+          "total_return_pct": -93.5656387993703,
+          "max_drawdown_pct": -93.7869420519905,
+          "positive_session_fraction": 0.18326693227091634,
+          "bootstrap_5session_sharpe_95pct": [
+            -7.2011213391562165,
+            -3.6100256048294272
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -5.704600684796341,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -6.536232977843151,
+          "top_5_session_return_sum_pct": 33.99902886842614
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 1,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 0.05,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 0.41192378242946565,
+        "total_return_pct": 16.28607204214687,
+        "max_drawdown_pct": -46.47839068595543,
+        "positive_session_fraction": 0.37250996015936255,
+        "bootstrap_5session_sharpe_95pct": [
+          -1.0126345284552727,
+          1.838595985077983
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.581,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 0.11732580440290764,
+          "fraction_at_or_above_1_5": 0.21363636363636362
+        },
+        "sharpe_after_dropping_top_5_sessions": -0.14941546702271477,
+        "top_5_session_return_sum_pct": 58.73343167660633
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": 0.24843930856270474,
+          "total_return_pct": -1.1478822711344483,
+          "max_drawdown_pct": -34.96897430156589,
+          "positive_session_fraction": 0.38645418326693226,
+          "bootstrap_5session_sharpe_95pct": [
+            -1.657983400052555,
+            2.180951262969996
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.494,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 0.16911204652014442,
+            "fraction_at_or_above_1_5": 0.12698412698412698
+          },
+          "sharpe_after_dropping_top_5_sessions": -0.8866548124109536,
+          "top_5_session_return_sum_pct": 54.43643342885696
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": 0.574613356614524,
+          "total_return_pct": 17.636399415437644,
+          "max_drawdown_pct": -40.67964278187382,
+          "positive_session_fraction": 0.35856573705179284,
+          "bootstrap_5session_sharpe_95pct": [
+            -1.3967198590306893,
+            2.7003231572716024
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.6162,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 0.24971569063033155,
+            "fraction_at_or_above_1_5": 0.3333333333333333
+          },
+          "sharpe_after_dropping_top_5_sessions": -0.33589933384533793,
+          "top_5_session_return_sum_pct": 46.96436142443547
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 1,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 1.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -0.5162863481353435,
+        "total_return_pct": -56.85083759385199,
+        "max_drawdown_pct": -72.2612913000692,
+        "positive_session_fraction": 0.3386454183266932,
+        "bootstrap_5session_sharpe_95pct": [
+          -1.9453765757719748,
+          0.8924918116304815
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.1397,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -0.8920828710525244,
+          "fraction_at_or_above_1_5": 0.14772727272727273
+        },
+        "sharpe_after_dropping_top_5_sessions": -1.1316485252099027,
+        "top_5_session_return_sum_pct": 57.31974120041586
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -0.7370293542956318,
+          "total_return_pct": -41.6454373232459,
+          "max_drawdown_pct": -53.00371600107032,
+          "positive_session_fraction": 0.3386454183266932,
+          "bootstrap_5session_sharpe_95pct": [
+            -2.664351591814779,
+            1.1858041103931933
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.1548,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.9036952498833158,
+            "fraction_at_or_above_1_5": 0.026455026455026454
+          },
+          "sharpe_after_dropping_top_5_sessions": -1.9839856054140668,
+          "top_5_session_return_sum_pct": 53.02274295266649
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -0.29450349155487165,
+          "total_return_pct": -26.056917528170043,
+          "max_drawdown_pct": -53.845305767999186,
+          "positive_session_fraction": 0.3386454183266932,
+          "bootstrap_5session_sharpe_95pct": [
+            -2.2406086855092235,
+            1.7845052891351116
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.291,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.7605994514464953,
+            "fraction_at_or_above_1_5": 0.31746031746031744
+          },
+          "sharpe_after_dropping_top_5_sessions": -1.2599957122485732,
+          "top_5_session_return_sum_pct": 45.550670948245006
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 1,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 5.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -4.3524295613785124,
+        "total_return_pct": -99.35644451630709,
+        "max_drawdown_pct": -99.42562621597754,
+        "positive_session_fraction": 0.2350597609561753,
+        "bootstrap_5session_sharpe_95pct": [
+          -5.801463057566738,
+          -2.960650892310128
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -4.619228732525254,
+          "fraction_at_or_above_1_5": 0.004545454545454545
+        },
+        "sharpe_after_dropping_top_5_sessions": -5.149998496389676,
+        "top_5_session_return_sum_pct": 51.3673602480349
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -4.808547901064577,
+          "total_return_pct": -93.76197982102344,
+          "max_drawdown_pct": -93.78642525836656,
+          "positive_session_fraction": 0.24701195219123506,
+          "bootstrap_5session_sharpe_95pct": [
+            -6.968148023997803,
+            -2.800772641833636
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -4.648859787279077,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -6.432175309466143,
+          "top_5_session_return_sum_pct": 47.07036200028553
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -3.891133209279008,
+          "total_return_pct": -89.68333757781323,
+          "max_drawdown_pct": -91.07214918785648,
+          "positive_session_fraction": 0.22310756972111553,
+          "bootstrap_5session_sharpe_95pct": [
+            -5.820693813805828,
+            -1.971907569082314
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -4.304615616597633,
+            "fraction_at_or_above_1_5": 0.010582010582010581
+          },
+          "sharpe_after_dropping_top_5_sessions": -5.018426349681689,
+          "top_5_session_return_sum_pct": 39.598289995864036
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 1,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 0.05,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 0.16598313253454883,
+        "total_return_pct": -10.571985233928894,
+        "max_drawdown_pct": -51.07842912571945,
+        "positive_session_fraction": 0.35856573705179284,
+        "bootstrap_5session_sharpe_95pct": [
+          -1.2576772182558438,
+          1.5912479872751408
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.446,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -0.1400695942343797,
+          "fraction_at_or_above_1_5": 0.18636363636363637
+        },
+        "sharpe_after_dropping_top_5_sessions": -0.40995830644191056,
+        "top_5_session_return_sum_pct": 58.38800830651063
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -0.01274821092485368,
+          "total_return_pct": -14.033451758864924,
+          "max_drawdown_pct": -38.387054944993295,
+          "positive_session_fraction": 0.3665338645418327,
+          "bootstrap_5session_sharpe_95pct": [
+            -1.9290410464064862,
+            1.9216928451684359
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.3892,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.12888005245285614,
+            "fraction_at_or_above_1_5": 0.07936507936507936
+          },
+          "sharpe_after_dropping_top_5_sessions": -1.1780986234447526,
+          "top_5_session_return_sum_pct": 54.0888626333501
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": 0.3444189500847425,
+          "total_return_pct": 4.02652728969255,
+          "max_drawdown_pct": -44.51140956698264,
+          "positive_session_fraction": 0.350597609561753,
+          "bootstrap_5session_sharpe_95pct": [
+            -1.622493987910135,
+            2.460191274795645
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.5269,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.028101263947619224,
+            "fraction_at_or_above_1_5": 0.328042328042328
+          },
+          "sharpe_after_dropping_top_5_sessions": -0.5811544628147519,
+          "top_5_session_return_sum_pct": 46.61305646001086
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 1,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 1.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -0.7615569073210869,
+        "total_return_pct": -66.84159057262148,
+        "max_drawdown_pct": -77.41850444791702,
+        "positive_session_fraction": 0.3346613545816733,
+        "bootstrap_5session_sharpe_95pct": [
+          -2.1870322231481922,
+          0.6403669502695968
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0783,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -1.1587763969595222,
+          "fraction_at_or_above_1_5": 0.12045454545454545
+        },
+        "sharpe_after_dropping_top_5_sessions": -1.3906672990951812,
+        "top_5_session_return_sum_pct": 56.97431783032017
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -0.9973227428316166,
+          "total_return_pct": -49.272241951928045,
+          "max_drawdown_pct": -57.62917698482018,
+          "positive_session_fraction": 0.3346613545816733,
+          "bootstrap_5session_sharpe_95pct": [
+            -2.9329346147424973,
+            0.9226039892603785
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.097,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -1.1746049858401093,
+            "fraction_at_or_above_1_5": 0.010582010582010581
+          },
+          "sharpe_after_dropping_top_5_sessions": -2.272716547595357,
+          "top_5_session_return_sum_pct": 52.675172157159636
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -0.524295704837125,
+          "total_return_pct": -34.63458527783531,
+          "max_drawdown_pct": -56.84389502747968,
+          "positive_session_fraction": 0.3346613545816733,
+          "bootstrap_5session_sharpe_95pct": [
+            -2.4741779904889323,
+            1.5498224821130102
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.2223,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.9748420338133933,
+            "fraction_at_or_above_1_5": 0.2698412698412698
+          },
+          "sharpe_after_dropping_top_5_sessions": -1.5034291023150435,
+          "top_5_session_return_sum_pct": 45.199365983820385
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 1,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 5.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -4.583521303502496,
+        "total_return_pct": -99.50703037353946,
+        "max_drawdown_pct": -99.55283698008793,
+        "positive_session_fraction": 0.2250996015936255,
+        "bootstrap_5session_sharpe_95pct": [
+          -6.040423895976562,
+          -3.1933656057940802
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -4.850355785187055,
+          "fraction_at_or_above_1_5": 0.004545454545454545
+        },
+        "sharpe_after_dropping_top_5_sessions": -5.3894359022323055,
+        "top_5_session_return_sum_pct": 51.02193687793921
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -5.05415388953598,
+          "total_return_pct": -94.5864806004747,
+          "max_drawdown_pct": -94.5864806004747,
+          "positive_session_fraction": 0.23904382470119523,
+          "bootstrap_5session_sharpe_95pct": [
+            -7.2330878586610226,
+            -3.0377686166436315
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -4.889806616162358,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -6.695088626392969,
+          "top_5_session_return_sum_pct": 46.722791204778666
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -4.107750935953259,
+          "total_return_pct": -90.89373122956272,
+          "max_drawdown_pct": -91.98522526145852,
+          "positive_session_fraction": 0.21115537848605578,
+          "bootstrap_5session_sharpe_95pct": [
+            -6.030485414547154,
+            -2.195957446509137
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -4.502898112459103,
+            "fraction_at_or_above_1_5": 0.010582010582010581
+          },
+          "sharpe_after_dropping_top_5_sessions": -5.240830475154019,
+          "top_5_session_return_sum_pct": 39.24698503143943
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 1,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 0.05,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -0.5703715296407997,
+        "total_return_pct": -59.374901330729315,
+        "max_drawdown_pct": -73.56814569564393,
+        "positive_session_fraction": 0.3386454183266932,
+        "bootstrap_5session_sharpe_95pct": [
+          -1.998291552458385,
+          0.836015413588011
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.1231,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -0.9459450010813444,
+          "fraction_at_or_above_1_5": 0.13863636363636364
+        },
+        "sharpe_after_dropping_top_5_sessions": -1.1887855134941445,
+        "top_5_session_return_sum_pct": 57.351738196223536
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -0.7944302542463516,
+          "total_return_pct": -43.495239963251365,
+          "max_drawdown_pct": -54.140869089936906,
+          "positive_session_fraction": 0.3386454183266932,
+          "bootstrap_5session_sharpe_95pct": [
+            -2.721729190463774,
+            1.1271976278430842
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.1399,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.9746999127927549,
+            "fraction_at_or_above_1_5": 0.021164021164021163
+          },
+          "sharpe_after_dropping_top_5_sessions": -2.0476999629949217,
+          "top_5_session_return_sum_pct": 53.04615024682949
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -0.34517120537503776,
+          "total_return_pct": -28.103227687632682,
+          "max_drawdown_pct": -54.59848708064459,
+          "positive_session_fraction": 0.3386454183266932,
+          "bootstrap_5session_sharpe_95pct": [
+            -2.295267419097192,
+            1.733659974628556
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.2734,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.8009412957805613,
+            "fraction_at_or_above_1_5": 0.30158730158730157
+          },
+          "sharpe_after_dropping_top_5_sessions": -1.3137048519923318,
+          "top_5_session_return_sum_pct": 45.559141566737004
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 1,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 1.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -1.4941804696738976,
+        "total_return_pct": -84.97073075521858,
+        "max_drawdown_pct": -89.04618990474947,
+        "positive_session_fraction": 0.300796812749004,
+        "bootstrap_5session_sharpe_95pct": [
+          -2.916178405185954,
+          -0.0994904197406817
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0058,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -1.8585564779427108,
+          "fraction_at_or_above_1_5": 0.056818181818181816
+        },
+        "sharpe_after_dropping_top_5_sessions": -2.1628818383432606,
+        "top_5_session_return_sum_pct": 55.93804772003307
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -1.7746673486030156,
+          "total_return_pct": -66.69713040175468,
+          "max_drawdown_pct": -69.15494970054374,
+          "positive_session_fraction": 0.30677290836653387,
+          "bootstrap_5session_sharpe_95pct": [
+            -3.72631412810312,
+            0.15469810381818633
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0197,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -1.9077281883885713,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -3.1319011951112397,
+          "top_5_session_return_sum_pct": 51.63245977063903
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -1.2109438835886932,
+          "total_return_pct": -54.87094828136585,
+          "max_drawdown_pct": -68.3340255104661,
+          "positive_session_fraction": 0.2948207171314741,
+          "bootstrap_5session_sharpe_95pct": [
+            -3.1523345110930245,
+            0.8330684724943392
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0777,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -1.7470833879452137,
+            "fraction_at_or_above_1_5": 0.13227513227513227
+          },
+          "sharpe_after_dropping_top_5_sessions": -2.228415080788168,
+          "top_5_session_return_sum_pct": 44.14545109054654
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 1,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 5.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -5.267374415420132,
+        "total_return_pct": -99.77869555263837,
+        "max_drawdown_pct": -99.78924475488175,
+        "positive_session_fraction": 0.2151394422310757,
+        "bootstrap_5session_sharpe_95pct": [
+          -6.752862812724881,
+          -3.878165243327036
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -5.500252725038045,
+          "fraction_at_or_above_1_5": 0.0
+        },
+        "sharpe_after_dropping_top_5_sessions": -6.0959309197095415,
+        "top_5_session_return_sum_pct": 49.98566676765212
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -5.781438708454785,
+          "total_return_pct": -96.464139478724,
+          "max_drawdown_pct": -96.464139478724,
+          "positive_session_fraction": 0.22709163346613545,
+          "bootstrap_5session_sharpe_95pct": [
+            -8.012178047676722,
+            -3.75095524677995
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -5.61427342301565,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -7.46943646760068,
+          "top_5_session_return_sum_pct": 45.680078818258075
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -4.748555611247627,
+          "total_return_pct": -93.74114318056407,
+          "max_drawdown_pct": -94.2042740453941,
+          "positive_session_fraction": 0.20318725099601595,
+          "bootstrap_5session_sharpe_95pct": [
+            -6.672512855457181,
+            -2.8514075138991246
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -5.216127892539898,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -5.895799982567525,
+          "top_5_session_return_sum_pct": 38.193070138165574
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 1,
+      "fee_bps_per_side": 50.0,
+      "borrow_apr": 0.05,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -1.7882199227099937,
+        "total_return_pct": -89.1374481281871,
+        "max_drawdown_pct": -91.91193172541466,
+        "positive_session_fraction": 0.28884462151394424,
+        "bootstrap_5session_sharpe_95pct": [
+          -3.2096413959034167,
+          -0.397118741747115
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0022,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -2.1535754035699077,
+          "fraction_at_or_above_1_5": 0.045454545454545456
+        },
+        "sharpe_after_dropping_top_5_sessions": -2.4721447928821916,
+        "top_5_session_return_sum_pct": 55.62462134574506
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -2.086623885515414,
+          "total_return_pct": -71.98288191977964,
+          "max_drawdown_pct": -73.8269848337298,
+          "positive_session_fraction": 0.30278884462151395,
+          "bootstrap_5session_sharpe_95pct": [
+            -4.065457024871643,
+            -0.1514341584664608
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0088,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -2.2399538498662825,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -3.4753115030685247,
+          "top_5_session_return_sum_pct": 51.30829626929517
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -1.4866168680241614,
+          "total_return_pct": -61.22887500166658,
+          "max_drawdown_pct": -72.22949055521241,
+          "positive_session_fraction": 0.2749003984063745,
+          "bootstrap_5session_sharpe_95pct": [
+            -3.43431832677021,
+            0.5338997911800387
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0455,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -2.0276738784752553,
+            "fraction_at_or_above_1_5": 0.10582010582010581
+          },
+          "sharpe_after_dropping_top_5_sessions": -2.518405958035211,
+          "top_5_session_return_sum_pct": 43.80261674461392
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 1,
+      "fee_bps_per_side": 50.0,
+      "borrow_apr": 1.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -2.7002487850038035,
+        "total_return_pct": -95.9965205760076,
+        "max_drawdown_pct": -96.8210633371906,
+        "positive_session_fraction": 0.27091633466135456,
+        "bootstrap_5session_sharpe_95pct": [
+          -4.118045735277639,
+          -1.3160397182559176
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -3.0702226778888617,
+          "fraction_at_or_above_1_5": 0.03409090909090909
+        },
+        "sharpe_after_dropping_top_5_sessions": -3.4287216757026777,
+        "top_5_session_return_sum_pct": 54.21093086955459
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -3.0542913376420846,
+          "total_return_pct": -83.5203163223101,
+          "max_drawdown_pct": -84.25519593191389,
+          "positive_session_fraction": 0.28286852589641437,
+          "bootstrap_5session_sharpe_95pct": [
+            -5.094096693304701,
+            -1.1011628692904334
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0001,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -3.1112100114946397,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -4.5350049953457665,
+          "top_5_session_return_sum_pct": 49.894605793104695
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -2.341861193664886,
+          "total_return_pct": -75.70657603451275,
+          "max_drawdown_pct": -81.39291537653631,
+          "positive_session_fraction": 0.2589641434262948,
+          "bootstrap_5session_sharpe_95pct": [
+            -4.255941195143574,
+            -0.36102304443478467
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0053,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -2.883210981980382,
+            "fraction_at_or_above_1_5": 0.07936507936507936
+          },
+          "sharpe_after_dropping_top_5_sessions": -3.41387820106964,
+          "top_5_session_return_sum_pct": 42.38892626842345
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 1,
+      "fee_bps_per_side": 50.0,
+      "borrow_apr": 5.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -6.372950967170809,
+        "total_return_pct": -99.94199169949974,
+        "max_drawdown_pct": -99.94378661720201,
+        "positive_session_fraction": 0.19322709163346613,
+        "bootstrap_5session_sharpe_95pct": [
+          -7.882913000418329,
+          -4.96484444652483
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -6.6406906053713595,
+          "fraction_at_or_above_1_5": 0.0
+        },
+        "sharpe_after_dropping_top_5_sessions": -7.231243626172609,
+        "top_5_session_return_sum_pct": 48.25854991717363
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -6.959105239060029,
+          "total_return_pct": -98.26524295450885,
+          "max_drawdown_pct": -98.26524295450885,
+          "positive_session_fraction": 0.20318725099601595,
+          "bootstrap_5session_sharpe_95pct": [
+            -9.34424365654756,
+            -4.861327990496491
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -6.823733607530788,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -8.709359435255692,
+          "top_5_session_return_sum_pct": 43.94222484072374
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -5.783596521208788,
+          "total_return_pct": -96.656113854616,
+          "max_drawdown_pct": -96.8379963167367,
+          "positive_session_fraction": 0.18326693227091634,
+          "bootstrap_5session_sharpe_95pct": [
+            -7.719355578689679,
+            -3.913281680251688
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -6.475606981637919,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -6.944035775450304,
+          "top_5_session_return_sum_pct": 36.43654531604249
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 2,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 0.05,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 1.0511858601051727,
+        "total_return_pct": 111.8475796845602,
+        "max_drawdown_pct": -34.87775037415185,
+        "positive_session_fraction": 0.3645418326693227,
+        "bootstrap_5session_sharpe_95pct": [
+          -0.3359593410485976,
+          2.406187804785692
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.8844,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 0.3363628534424379,
+          "fraction_at_or_above_1_5": 0.27954545454545454
+        },
+        "sharpe_after_dropping_top_5_sessions": 0.4183307331043069,
+        "top_5_session_return_sum_pct": 61.514946211027265
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": 0.8649611455765168,
+          "total_return_pct": 35.13423553494908,
+          "max_drawdown_pct": -30.841497201083236,
+          "positive_session_fraction": 0.398406374501992,
+          "bootstrap_5session_sharpe_95pct": [
+            -0.9612684530631622,
+            2.63768129566509
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.7507,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 0.36415669666123174,
+            "fraction_at_or_above_1_5": 0.21164021164021163
+          },
+          "sharpe_after_dropping_top_5_sessions": -0.2992952115892026,
+          "top_5_session_return_sum_pct": 53.562048887864265
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": 1.260301870355206,
+          "total_return_pct": 56.768252579318414,
+          "max_drawdown_pct": -30.902811184394718,
+          "positive_session_fraction": 0.33067729083665337,
+          "bootstrap_5session_sharpe_95pct": [
+            -0.8521173306875278,
+            3.284927898647929
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.8366,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 0.9005228763125784,
+            "fraction_at_or_above_1_5": 0.43915343915343913
+          },
+          "sharpe_after_dropping_top_5_sessions": 0.15179026404550724,
+          "top_5_session_return_sum_pct": 48.58407449893088
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 2,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 1.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -0.03772608532538026,
+        "total_return_pct": -21.237579763305124,
+        "max_drawdown_pct": -62.448179491226185,
+        "positive_session_fraction": 0.33266932270916333,
+        "bootstrap_5session_sharpe_95pct": [
+          -1.448768907006175,
+          1.3266773461850903
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.35,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -0.9268910451794221,
+          "fraction_at_or_above_1_5": 0.2340909090909091
+        },
+        "sharpe_after_dropping_top_5_sessions": -0.7809084363367002,
+        "top_5_session_return_sum_pct": 60.10125573483681
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -0.22685500787362387,
+          "total_return_pct": -19.922264686430402,
+          "max_drawdown_pct": -49.57539389348546,
+          "positive_session_fraction": 0.35856573705179284,
+          "bootstrap_5session_sharpe_95pct": [
+            -2.1036121658031397,
+            1.537279699693594
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.3122,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.8319174899389825,
+            "fraction_at_or_above_1_5": 0.19047619047619047
+          },
+          "sharpe_after_dropping_top_5_sessions": -1.5534813857697958,
+          "top_5_session_return_sum_pct": 52.1483584116738
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": 0.17359880857489718,
+          "total_return_pct": -1.6425477964933544,
+          "max_drawdown_pct": -38.718193812266456,
+          "positive_session_fraction": 0.30677290836653387,
+          "bootstrap_5session_sharpe_95pct": [
+            -2.0109666702681155,
+            2.2123227852070477
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.4828,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.31792923218862645,
+            "fraction_at_or_above_1_5": 0.3544973544973545
+          },
+          "sharpe_after_dropping_top_5_sessions": -1.0939052596684802,
+          "top_5_session_return_sum_pct": 47.17038402274042
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 2,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 5.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -4.543627953272379,
+        "total_return_pct": -98.81538646412382,
+        "max_drawdown_pct": -98.90476597289351,
+        "positive_session_fraction": 0.22111553784860558,
+        "bootstrap_5session_sharpe_95pct": [
+          -6.1614538305078215,
+          -3.0866528468254346
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -5.623704345021417,
+          "fraction_at_or_above_1_5": 0.0
+        },
+        "sharpe_after_dropping_top_5_sessions": -5.666366289496169,
+        "top_5_session_return_sum_pct": 54.14887478245585
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -4.748009134702195,
+          "total_return_pct": -91.29975519495311,
+          "max_drawdown_pct": -92.24890988352377,
+          "positive_session_fraction": 0.23904382470119523,
+          "bootstrap_5session_sharpe_95pct": [
+            -7.003005824866023,
+            -2.8244095871782617
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -5.7110160267427705,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -6.625262918233679,
+          "top_5_session_return_sum_pct": 46.19597745929285
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -4.324254948412788,
+          "total_return_pct": -86.38413559134563,
+          "max_drawdown_pct": -86.92318839696269,
+          "positive_session_fraction": 0.20318725099601595,
+          "bootstrap_5session_sharpe_95pct": [
+            -6.75181280817033,
+            -2.127220857548376
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0001,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -4.240673863824135,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -6.089095946427217,
+          "top_5_session_return_sum_pct": 41.21800307035946
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 2,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 0.05,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 0.7630091953895782,
+        "total_return_pct": 63.05889520981805,
+        "max_drawdown_pct": -43.56331433588336,
+        "positive_session_fraction": 0.3545816733067729,
+        "bootstrap_5session_sharpe_95pct": [
+          -0.629426710593843,
+          2.1215105871691935
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.7788,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -0.04041045175776254,
+          "fraction_at_or_above_1_5": 0.2636363636363636
+        },
+        "sharpe_after_dropping_top_5_sessions": 0.10050172717307677,
+        "top_5_session_return_sum_pct": 61.170912903167675
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": 0.575860926405121,
+          "total_return_pct": 17.658468539687068,
+          "max_drawdown_pct": -32.86736148299719,
+          "positive_session_fraction": 0.38645418326693226,
+          "bootstrap_5session_sharpe_95pct": [
+            -1.261594992212193,
+            2.3419732774677913
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.6472,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 0.07878299740680506,
+            "fraction_at_or_above_1_5": 0.19576719576719576
+          },
+          "sharpe_after_dropping_top_5_sessions": -0.6321766042550881,
+          "top_5_session_return_sum_pct": 53.214041118573796
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": 0.9729314359162062,
+          "total_return_pct": 38.58662043932457,
+          "max_drawdown_pct": -33.07781995486202,
+          "positive_session_fraction": 0.32270916334661354,
+          "bootstrap_5session_sharpe_95pct": [
+            -1.1556040125410911,
+            3.0025759086052926
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.7622,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 0.6007915884290639,
+            "fraction_at_or_above_1_5": 0.41798941798941797
+          },
+          "sharpe_after_dropping_top_5_sessions": -0.17864727759486848,
+          "top_5_session_return_sum_pct": 48.23357898631762
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 2,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 1.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -0.3259489778170545,
+        "total_return_pct": -39.42164391766829,
+        "max_drawdown_pct": -68.05343311466588,
+        "positive_session_fraction": 0.3247011952191235,
+        "bootstrap_5session_sharpe_95pct": [
+          -1.7529869139376848,
+          1.045322965543383
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.2129,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -1.2870722002970152,
+          "fraction_at_or_above_1_5": 0.225
+        },
+        "sharpe_after_dropping_top_5_sessions": -1.0974592576566815,
+        "top_5_session_return_sum_pct": 59.75722242697721
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -0.5156449681265205,
+          "total_return_pct": -30.305448866443395,
+          "max_drawdown_pct": -54.83861644014966,
+          "positive_session_fraction": 0.3466135458167331,
+          "bootstrap_5session_sharpe_95pct": [
+            -2.41379141827532,
+            1.2535029436064342
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.2096,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -1.1674057949837748,
+            "fraction_at_or_above_1_5": 0.19047619047619047
+          },
+          "sharpe_after_dropping_top_5_sessions": -1.8837439174024775,
+          "top_5_session_return_sum_pct": 51.80035064238333
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -0.11434676258038245,
+          "total_return_pct": -13.080212015076176,
+          "max_drawdown_pct": -41.36634430931457,
+          "positive_session_fraction": 0.30278884462151395,
+          "bootstrap_5session_sharpe_95pct": [
+            -2.305344413625354,
+            1.9385426762672762
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.3776,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.6636717075046724,
+            "fraction_at_or_above_1_5": 0.3333333333333333
+          },
+          "sharpe_after_dropping_top_5_sessions": -1.4220447543138581,
+          "top_5_session_return_sum_pct": 46.819888510127136
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 2,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 5.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -4.813524256683052,
+        "total_return_pct": -99.09176833990423,
+        "max_drawdown_pct": -99.15849862211397,
+        "positive_session_fraction": 0.21713147410358566,
+        "bootstrap_5session_sharpe_95pct": [
+          -6.438178461957144,
+          -3.346206182640372
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -5.86523464936918,
+          "fraction_at_or_above_1_5": 0.0
+        },
+        "sharpe_after_dropping_top_5_sessions": -5.953624546260472,
+        "top_5_session_return_sum_pct": 53.80484147459625
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -5.020135873714753,
+          "total_return_pct": -92.44057518478945,
+          "max_drawdown_pct": -93.20591284734246,
+          "positive_session_fraction": 0.2350597609561753,
+          "bootstrap_5session_sharpe_95pct": [
+            -7.308350622950244,
+            -3.080472661960741
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -5.937771951705716,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -6.922432756990389,
+          "top_5_session_return_sum_pct": 45.84796969000238
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -4.592408747209403,
+          "total_return_pct": -87.98543960291423,
+          "max_drawdown_pct": -88.45309445977433,
+          "positive_session_fraction": 0.199203187250996,
+          "bootstrap_5session_sharpe_95pct": [
+            -7.024526071369071,
+            -2.3912467605177925
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -4.428050286982134,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -6.376316334084749,
+          "top_5_session_return_sum_pct": 40.86750755774619
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 2,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 0.05,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -0.10126911543374789,
+        "total_return_pct": -25.733179823337938,
+        "max_drawdown_pct": -63.742803761101484,
+        "positive_session_fraction": 0.33067729083665337,
+        "bootstrap_5session_sharpe_95pct": [
+          -1.5167282223488248,
+          1.264050607024158
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.3172,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -0.998719676470526,
+          "fraction_at_or_above_1_5": 0.2318181818181818
+        },
+        "sharpe_after_dropping_top_5_sessions": -0.8507317228974071,
+        "top_5_session_return_sum_pct": 60.13881297958886
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -0.2905278386445291,
+          "total_return_pct": -22.388674626846814,
+          "max_drawdown_pct": -50.85944716700146,
+          "positive_session_fraction": 0.3545816733067729,
+          "bootstrap_5session_sharpe_95pct": [
+            -2.169125632293087,
+            1.4716332706020254
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.2857,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.9058742129455811,
+            "fraction_at_or_above_1_5": 0.19047619047619047
+          },
+          "sharpe_after_dropping_top_5_sessions": -1.626355768990296,
+          "top_5_session_return_sum_pct": 52.1700178107024
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": 0.1101251498504364,
+          "total_return_pct": -4.309300453781639,
+          "max_drawdown_pct": -39.20953962773508,
+          "positive_session_fraction": 0.30677290836653387,
+          "bootstrap_5session_sharpe_95pct": [
+            -2.0790970112964793,
+            2.153644869061942
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.4607,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -0.3610657069109999,
+            "fraction_at_or_above_1_5": 0.3492063492063492
+          },
+          "sharpe_after_dropping_top_5_sessions": -1.166315211143854,
+          "top_5_session_return_sum_pct": 47.18209244847779
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 2,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 1.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -1.187563236439278,
+        "total_return_pct": -72.47056980514233,
+        "max_drawdown_pct": -81.03283526978447,
+        "positive_session_fraction": 0.28884462151394424,
+        "bootstrap_5session_sharpe_95pct": [
+          -2.654637922995524,
+          0.18910599379267706
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0212,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -2.179093557913964,
+          "fraction_at_or_above_1_5": 0.18863636363636363
+        },
+        "sharpe_after_dropping_top_5_sessions": -2.04110937122007,
+        "top_5_session_return_sum_pct": 58.72512250339839
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -1.3787842905368568,
+          "total_return_pct": -54.08158290179965,
+          "max_drawdown_pct": -67.57175717812629,
+          "positive_session_fraction": 0.32270916334661354,
+          "bootstrap_5session_sharpe_95pct": [
+            -3.3402387432246754,
+            0.41702499458608405
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0376,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -2.1183544902532923,
+            "fraction_at_or_above_1_5": 0.15873015873015872
+          },
+          "sharpe_after_dropping_top_5_sessions": -2.8665493479556376,
+          "top_5_session_return_sum_pct": 50.75632733451192
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -0.9755172654175713,
+          "total_return_pct": -40.04708364405567,
+          "max_drawdown_pct": -50.452292293645314,
+          "positive_session_fraction": 0.2549800796812749,
+          "bootstrap_5session_sharpe_95pct": [
+            -3.233026663527564,
+            1.09231660179903
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.1349,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -1.4790926975203011,
+            "fraction_at_or_above_1_5": 0.2804232804232804
+          },
+          "sharpe_after_dropping_top_5_sessions": -2.397734626468479,
+          "top_5_session_return_sum_pct": 45.76840197228731
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 2,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 5.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -5.61002649961899,
+        "total_return_pct": -99.59118356884484,
+        "max_drawdown_pct": -99.61878110688365,
+        "positive_session_fraction": 0.1952191235059761,
+        "bootstrap_5session_sharpe_95pct": [
+          -7.267652859681744,
+          -4.107570637107077
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -6.570788597774392,
+          "fraction_at_or_above_1_5": 0.0
+        },
+        "sharpe_after_dropping_top_5_sessions": -6.797011673982796,
+        "top_5_session_return_sum_pct": 52.77274155101743
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -5.82482534002778,
+          "total_return_pct": -95.04457535310638,
+          "max_drawdown_pct": -95.43541867837271,
+          "positive_session_fraction": 0.21115537848605578,
+          "bootstrap_5session_sharpe_95pct": [
+            -8.16917934843688,
+            -3.8507986465986046
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -6.7807728584612335,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -7.794780849456737,
+          "top_5_session_return_sum_pct": 44.803946382130974
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -5.382115678759098,
+          "total_return_pct": -91.75012314209167,
+          "max_drawdown_pct": -92.05471123486704,
+          "positive_session_fraction": 0.17928286852589642,
+          "bootstrap_5session_sharpe_95pct": [
+            -7.844630233743013,
+            -3.150256524377907
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -4.9754561861401765,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -7.214031782986892,
+          "top_5_session_return_sum_pct": 39.81602101990636
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 2,
+      "fee_bps_per_side": 50.0,
+      "borrow_apr": 0.05,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -1.5335161069127667,
+        "total_return_pct": -80.05523811470438,
+        "max_drawdown_pct": -84.69608113347404,
+        "positive_session_fraction": 0.28087649402390436,
+        "bootstrap_5session_sharpe_95pct": [
+          -3.0179922210880594,
+          -0.15466571244561392
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0071,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -2.585923642451582,
+          "fraction_at_or_above_1_5": 0.1409090909090909
+        },
+        "sharpe_after_dropping_top_5_sessions": -2.4187571822876826,
+        "top_5_session_return_sum_pct": 58.418646440290836
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -1.7253717761218323,
+          "total_return_pct": -61.28738483724035,
+          "max_drawdown_pct": -71.70845513181655,
+          "positive_session_fraction": 0.3147410358565737,
+          "bootstrap_5session_sharpe_95pct": [
+            -3.7067420149566974,
+            0.07364729846380368
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0161,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -2.4875652389422376,
+            "fraction_at_or_above_1_5": 0.07936507936507936
+          },
+          "sharpe_after_dropping_top_5_sessions": -3.259214540397729,
+          "top_5_session_return_sum_pct": 50.42997896425003
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -1.3213460639145587,
+          "total_return_pct": -48.47994174136324,
+          "max_drawdown_pct": -53.78458858526618,
+          "positive_session_fraction": 0.24701195219123506,
+          "bootstrap_5session_sharpe_95pct": [
+            -3.598464928006256,
+            0.7664842566063818
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0749,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -1.7077293978003891,
+            "fraction_at_or_above_1_5": 0.24867724867724866
+          },
+          "sharpe_after_dropping_top_5_sessions": -2.7869235033580315,
+          "top_5_session_return_sum_pct": 45.429614885411404
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 2,
+      "fee_bps_per_side": 50.0,
+      "borrow_apr": 1.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -2.606254751547611,
+        "total_return_pct": -92.63447368392647,
+        "max_drawdown_pct": -93.48129969835617,
+        "positive_session_fraction": 0.2589641434262948,
+        "bootstrap_5session_sharpe_95pct": [
+          -4.1307978893117685,
+          -1.213878154277027
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0001,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -3.623870437630412,
+          "fraction_at_or_above_1_5": 0.00909090909090909
+        },
+        "sharpe_after_dropping_top_5_sessions": -3.5845592879660715,
+        "top_5_session_return_sum_pct": 57.00495596410037
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -2.8006834598273387,
+          "total_return_pct": -77.14123584635865,
+          "max_drawdown_pct": -81.3983146470589,
+          "positive_session_fraction": 0.28286852589641437,
+          "bootstrap_5session_sharpe_95pct": [
+            -4.888967773662933,
+            -0.9718964373226844
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0005,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -3.6351775603247436,
+            "fraction_at_or_above_1_5": 0.010582010582010581
+          },
+          "sharpe_after_dropping_top_5_sessions": -4.469407324065558,
+          "top_5_session_return_sum_pct": 49.01628848805958
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -2.3932925183137597,
+          "total_return_pct": -67.77810792146339,
+          "max_drawdown_pct": -69.21374809161651,
+          "positive_session_fraction": 0.2350597609561753,
+          "bootstrap_5session_sharpe_95pct": [
+            -4.7190929885037125,
+            -0.2602202298290078
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0072,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -2.8703541138090687,
+            "fraction_at_or_above_1_5": 0.010582010582010581
+          },
+          "sharpe_after_dropping_top_5_sessions": -3.9825046405378566,
+          "top_5_session_return_sum_pct": 44.015924409220936
+        }
+      },
+      "missing_price_rows": 0
+    },
+    {
+      "lag_sessions": 2,
+      "fee_bps_per_side": 50.0,
+      "borrow_apr": 5.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": -6.8893011696557425,
+        "total_return_pct": -99.89235860964389,
+        "max_drawdown_pct": -99.89854224374618,
+        "positive_session_fraction": 0.16533864541832669,
+        "bootstrap_5session_sharpe_95pct": [
+          -8.61180553166486,
+          -5.336942680861718
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": -7.890713057172984,
+          "fraction_at_or_above_1_5": 0.0
+        },
+        "sharpe_after_dropping_top_5_sessions": -8.137041880283785,
+        "top_5_session_return_sum_pct": 51.05257501171941
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": -7.1232719830244635,
+          "total_return_pct": -97.55395519833175,
+          "max_drawdown_pct": -97.69447220578853,
+          "positive_session_fraction": 0.17928286852589642,
+          "bootstrap_5session_sharpe_95pct": [
+            -9.59247009384065,
+            -5.0496806982228915
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -8.169258619102203,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -9.181110015420977,
+          "top_5_session_return_sum_pct": 43.06390753567862
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": -6.644243795778175,
+          "total_return_pct": -95.59936963204048,
+          "max_drawdown_pct": -95.74706450060823,
+          "positive_session_fraction": 0.15139442231075698,
+          "bootstrap_5session_sharpe_95pct": [
+            -9.160347886098368,
+            -4.3890947067562625
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": -5.992780638223587,
+            "fraction_at_or_above_1_5": 0.0
+          },
+          "sharpe_after_dropping_top_5_sessions": -8.52643241061057,
+          "top_5_session_return_sum_pct": 38.06354345683999
+        }
+      },
+      "missing_price_rows": 0
+    }
+  ],
+  "limitations": [
+    "The source universe is current-membership survivorship biased.",
+    "Daily vendor open/close bars do not establish executable quote-level fills.",
+    "The saved eligibility proxy uses an incomplete retrospective reverse-split snapshot.",
+    "No borrow locate, recall, halt, spread, market impact, or broker-specific execution records are available.",
+    "All scenarios reuse historical dates previously searched by this project."
+  ]
+}
