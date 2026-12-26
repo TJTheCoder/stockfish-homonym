@@ -43,6 +43,7 @@ on the full holdout. Seed 68's 25-bp fee result was -1.51 Sharpe. Seed 69's
 | Seed | Test sessions | Test Sharpe | Fold 1 Sharpe | Fold 2 Sharpe | Return | Max drawdown | 5-session bootstrap 95% interval |
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 70 | 502 | 1.70 | 1.62 | 2.00 | 463.2% | -53.9% | [0.32, 3.50] |
+| 71 | 502 | -1.12 | -1.29 | -0.91 | -41.4% | -43.6% | [-2.27, 0.04] |
 
 Seed 70 is the first run using only the saved common-stock roster. Its
 validation-selected checkpoint scored 1.09 Sharpe, with 53.7% return and
@@ -50,9 +51,13 @@ validation-selected checkpoint scored 1.09 Sharpe, with 53.7% return and
 reached 1.5. This is a positive point estimate, but its bootstrap lower bound
 is 0.32, its test drawdown is -53.9%, and its Sharpe falls to 0.91 at 10 bp and
 0.38 at 25 bp per side. The fixed 60-session close-momentum comparator scored
-2.25 with a -42.9% drawdown and bootstrap interval [1.00, 3.84]. Seed 70 alone
-does not establish a consistent, cost-robust 1.5+ result; additional
-common-stock seeds are being run with the same frozen protocol.
+2.25 with a -42.9% drawdown and bootstrap interval [1.00, 3.84]. Seed 71's
+validation winner scored 1.35, but its test Sharpe was -1.12; both test folds
+were negative, and its 10-bp and 25-bp fee Sharpes were -1.98 and -4.56. Only
+0.2% of its rolling 63-session windows reached 1.5. The first two common-stock
+seeds therefore disagree sharply: seed 70 reached 1.70 while seed 71 reached
+-1.12. Seed 70 alone does not establish a consistent, cost-robust 1.5+ result;
+seed 72 is being run with the same frozen protocol.
 
 ## Limits of the simulation
 
@@ -73,6 +78,7 @@ effecting a short sale; the model has no borrow feed or broker integration
 the full-listed run metrics, configs, validation scores, daily returns,
 selection audits, and intraday action records. Seed 67 also has its selected
 policy weights. `amago_common_seed70/` contains the common-stock run's selected
-policy, full metrics, daily returns, validation scores, and action audit. Each
-`metrics.json` records the source-data hash, filter manifest (where used), fee
-sensitivity, and bootstrap summary.
+policy, full metrics, daily returns, validation scores, and action audit. The
+`amago_common_seed71/` directory contains its metrics, config, validation
+scores, daily returns, and action audit. Each `metrics.json` records the
+source-data hash, filter manifest, fee sensitivity, and bootstrap summary.
