@@ -75,6 +75,11 @@ the original rules and exactly 5 bp modeled costs; it falls to 1.022 at 10 bp.
 These fixed-basis-point tests still omit quote spreads, impact, real short
 locates, and broker fills.
 
+For the proxy-reselected zero-delay 5 bp scenario, the 95th-percentile order
+size is 0.115% of trailing 20-session dollar ADV at $100k starting capital
+and 1.15% at $1m; maximums are 0.189% and 1.89%. This is only a daily-ADV
+participation screen, not a market-impact or fill estimate.
+
 The detailed fixed-rule and proxy-reselected outputs, with daily scenario
 returns and participation summaries, are saved in
 [`factor_long_short_10bp_splitproxy_fixed_stress.json`](factor_long_short_10bp_splitproxy_fixed_stress.json)
