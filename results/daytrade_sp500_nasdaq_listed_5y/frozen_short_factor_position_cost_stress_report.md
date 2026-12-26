@@ -88,3 +88,39 @@ daily returns are in
 and [`frozen_short_factor_adv50m_position_cost_stress_daily.csv`](frozen_short_factor_adv50m_position_cost_stress_daily.csv).
 Reproduce it by passing the $50M frozen-rule JSON and position log to the
 same command shown above.
+
+## Rule 201 trigger-day proxy
+
+Rule 201 does not ban every short sale after a circuit breaker. It restricts
+short-sale executions at or below the current national best bid for the rest
+of the trigger day and the following day, subject to exceptions. The project
+has no NBBO quotes or order records, so this check conservatively skips a
+candidate short if the prior session's daily low is at least 10% below the
+preceding close. It is an OHLC availability stress, not a reconstruction of
+whether an order above the bid could have filled.
+
+| ADV screen | Fee / side | Borrow APR | Extra stale sessions | Sharpe | Return | Max drawdown | Fold Sharpes | Skipped positions |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $10M | 5 bp | 5% | 0 | 1.70 | +375.6% | -38.3% | 1.98, 1.44 | 141 |
+| $10M | 10 bp | 5% | 0 | 1.49 | +276.2% | -42.4% | 1.74, 1.25 | 141 |
+| $10M | 5 bp | 100% | 0 | 0.89 | +95.7% | -53.2% | 1.07, 0.72 | 141 |
+| $10M | 5 bp | 5% | 1 | -0.50 | -42.3% | -51.8% | -0.61, -0.37 | 447 |
+| $50M | 5 bp | 5% | 0 | 1.48 | +198.3% | -28.3% | 1.66, 1.32 | 92 |
+| $50M | 10 bp | 5% | 0 | 1.20 | +133.7% | -32.8% | 1.34, 1.07 | 92 |
+| $50M | 5 bp | 100% | 0 | 0.41 | +18.5% | -44.1% | 0.47, 0.36 | 92 |
+| $50M | 5 bp | 5% | 1 | -0.97 | -60.0% | -72.2% | -1.39, -0.54 | 271 |
+
+The screened zero-lag $10M baseline still reaches 1.5 in the first fold but
+not the second; the $50M result falls below 1.5 overall. The stale-signal
+cases are negative for both screens. Since the OHLC proxy skips every
+triggered candidate, these values are a conservative fill sensitivity and do
+not prove that a real order would have been rejected.
+
+The full grids and daily returns are saved in
+[`frozen_short_factor_adv10m_rule201_proxy_stress.json`](frozen_short_factor_adv10m_rule201_proxy_stress.json),
+[`frozen_short_factor_adv10m_rule201_proxy_stress_daily.csv`](frozen_short_factor_adv10m_rule201_proxy_stress_daily.csv),
+[`frozen_short_factor_adv50m_rule201_proxy_stress.json`](frozen_short_factor_adv50m_rule201_proxy_stress.json),
+and [`frozen_short_factor_adv50m_rule201_proxy_stress_daily.csv`](frozen_short_factor_adv50m_rule201_proxy_stress_daily.csv).
+Reproduce the $10M case by adding
+`--skip-rule201-trigger-proxy` to the command above; substitute the $50M
+baseline and position-log paths to reproduce the wider screen.

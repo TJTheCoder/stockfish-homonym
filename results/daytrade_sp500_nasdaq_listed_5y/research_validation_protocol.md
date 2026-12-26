@@ -33,7 +33,12 @@ Sharpe to 0.66. The direct
 also fell below 1.5 at 25 bp per-side costs or 100% annual borrow; it does not
 pass the robustness gate. A wider $50M ADV screen scored 1.65 at 5 bp, but
 its first fold scored 1.40 and its one-session stale-signal replay scored
-0.41. Neither frozen factor variant passes the robustness gate.
+0.41. A daily-OHLC Rule 201 trigger proxy reduced the $50M baseline to 1.48
+and the $10M baseline to 1.70 (with second-fold Sharpe 1.44); an extra stale
+session made both negative. The proxy conservatively skips all positions
+whose prior daily low crossed the 10% threshold because quote-level short-sale
+price tests are unavailable. Neither frozen factor variant passes the
+robustness gate.
 
 The `results/` tree contains hundreds of JSON and CSV/CSV.GZ files. They use
 several schemas and include configs, summaries, and derived artifacts, so the

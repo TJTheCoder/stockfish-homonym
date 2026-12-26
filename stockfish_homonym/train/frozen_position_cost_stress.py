@@ -87,10 +87,10 @@ def _position_map(frame: pd.DataFrame) -> dict[pd.Timestamp, list[tuple[str, flo
     return result
 
 
-def _load_prices(bars_path: Path, needed_keys: set[str]) -> dict[str, tuple[float, float]]:
-    prices: dict[str, tuple[float, float]] = {}
+def _load_prices(bars_path: Path, needed_keys: set[str]) -> dict[str, tuple[float, float, float]]:
+    prices: dict[str, tuple[float, float, float]] = {}
     for chunk in pd.read_csv(
-        bars_path, usecols=["timestamp", "symbol", "open", "close"],
+        bars_path, usecols=["timestamp", "symbol", "open", "low", "close"],
         chunksize=400_000, dtype={"timestamp": "string", "symbol": "string"},
     ):
         keys = chunk["timestamp"].str.slice(0, 10) + "|" + chunk["symbol"]
@@ -98,15 +98,15 @@ def _load_prices(bars_path: Path, needed_keys: set[str]) -> dict[str, tuple[floa
         if keep.any():
             for key, row in zip(
                 keys.loc[keep].tolist(),
-                chunk.loc[keep, ["open", "close"]].itertuples(index=False, name=None),
+                chunk.loc[keep, ["open", "low", "close"]].itertuples(index=False, name=None),
             ):
-                prices[str(key)] = (float(row[0]), float(row[1]))
+                prices[str(key)] = (float(row[0]), float(row[1]), float(row[2]))
     return prices
 
 
 def _required_price_keys(
     dates: list[pd.Timestamp], selected: dict[pd.Timestamp, list[tuple[str, float]]],
-    lags: Iterable[int],
+    lags: Iterable[int], *, include_rule201_history: bool = False,
 ) -> set[str]:
     keys = set()
     for lag in lags:
@@ -116,19 +116,25 @@ def _required_price_keys(
                 continue
             for symbol, _ in selected.get(dates[source_index], []):
                 keys.add(f"{fill_date:%Y-%m-%d}|{symbol}")
+                if include_rule201_history and index >= 2:
+                    keys.add(f"{dates[index - 1]:%Y-%m-%d}|{symbol}")
+                    keys.add(f"{dates[index - 2]:%Y-%m-%d}|{symbol}")
     return keys
 
 
 def _replay(
     dates: list[pd.Timestamp], selected: dict[pd.Timestamp, list[tuple[str, float]]],
-    prices: dict[str, tuple[float, float]], *, lag: int, fee_bps: float,
-    borrow_apr: float,
-) -> tuple[np.ndarray, np.ndarray, int]:
-    if lag < 0 or fee_bps < 0 or borrow_apr < 0:
-        raise ValueError("lag, fee, and borrow assumptions must be non-negative")
+    prices: dict[str, tuple[float, float, float]], *, lag: int, fee_bps: float,
+    borrow_apr: float, skip_rule201_trigger: bool = False,
+    trigger_drop_pct: float = 10.0,
+) -> tuple[np.ndarray, np.ndarray, int, int, int]:
+    if lag < 0 or fee_bps < 0 or borrow_apr < 0 or trigger_drop_pct <= 0:
+        raise ValueError("lag, fee, borrow, and trigger assumptions must be valid")
     returns = np.zeros(len(dates), dtype=np.float64)
     turnover = np.zeros(len(dates), dtype=np.float64)
     missing = 0
+    rule201_rejected = 0
+    rule201_history_missing = 0
     fee_rate = fee_bps / 10_000.0
     daily_borrow = borrow_apr / 252.0
     for index, fill_date in enumerate(dates):
@@ -137,23 +143,35 @@ def _replay(
             continue
         source_date = dates[source_index]
         for symbol, weight in selected.get(source_date, []):
+            if skip_rule201_trigger and index >= 2:
+                previous = prices.get(f"{dates[index - 1]:%Y-%m-%d}|{symbol}")
+                before_previous = prices.get(f"{dates[index - 2]:%Y-%m-%d}|{symbol}")
+                if (previous is None or before_previous is None
+                        or not np.isfinite(previous).all()
+                        or not np.isfinite(before_previous).all()
+                        or before_previous[2] <= 0):
+                    rule201_history_missing += 1
+                elif previous[1] <= before_previous[2] * (1.0 - trigger_drop_pct / 100.0):
+                    rule201_rejected += 1
+                    continue
             price = prices.get(f"{fill_date:%Y-%m-%d}|{symbol}")
             if price is None or not np.isfinite(price).all() or min(price) <= 0:
                 missing += 1
                 continue
-            open_price, close_price = price
+            open_price, _, close_price = price
             close_ratio = close_price / open_price
             returns[index] += weight * (1.0 - close_ratio)
             turnover[index] += weight * (1.0 + close_ratio)
             returns[index] -= fee_rate * weight * (1.0 + close_ratio)
             returns[index] -= daily_borrow * weight
-    return returns, turnover, missing
+    return returns, turnover, missing, rule201_rejected, rule201_history_missing
 
 
 def run(
     *, baseline_path: Path, positions_path: Path, bars_path: Path,
     output_path: Path, daily_output_path: Path, lags: list[int],
     fees: list[float], borrow_rates: list[float], replicates: int,
+    skip_rule201_trigger: bool = False, trigger_drop_pct: float = 10.0,
 ) -> dict:
     baseline = json.loads(baseline_path.read_text())
     positions = pd.read_csv(positions_path, parse_dates=["fill_timestamp"])
@@ -166,7 +184,9 @@ def run(
     dates = [pd.Timestamp(date).normalize() for date in base_daily.index]
     if not dates or dates != sorted(dates) or len(set(dates)) != len(dates):
         raise ValueError("saved daily return dates must be unique and sorted")
-    needed = _required_price_keys(dates, selected, lags)
+    needed = _required_price_keys(
+        dates, selected, lags, include_rule201_history=skip_rule201_trigger,
+    )
     prices = _load_prices(bars_path, needed)
 
     fold_ids = np.zeros(len(dates), dtype=np.int64)
@@ -184,18 +204,22 @@ def run(
     for lag in lags:
         for fee in fees:
             for borrow in borrow_rates:
-                returns, turnover, missing = _replay(
+                returns, turnover, missing, rejected, history_missing = _replay(
                     dates, selected, prices, lag=lag, fee_bps=fee, borrow_apr=borrow,
+                    skip_rule201_trigger=skip_rule201_trigger,
+                    trigger_drop_pct=trigger_drop_pct,
                 )
-                if lag == 0 and np.isclose(fee, baseline["fee_bps_per_side"]) and np.isclose(
-                    borrow, baseline["borrow_apr"],
-                ):
+                if (not skip_rule201_trigger and lag == 0
+                        and np.isclose(fee, baseline["fee_bps_per_side"])
+                        and np.isclose(borrow, baseline["borrow_apr"])):
                     reconciliation_error = float(np.max(np.abs(
                         returns - base_daily["daily_return"].to_numpy(dtype=np.float64)
                     )))
                 scenarios.append({
                     "lag_sessions": int(lag), "fee_bps_per_side": float(fee),
                     "borrow_apr": float(borrow),
+                    "rule201_trigger_proxy_skipped": bool(skip_rule201_trigger),
+                    "rule201_trigger_drop_pct": float(trigger_drop_pct),
                     "metrics": _metrics(returns, seed=20261226, replicates=replicates),
                     "fold_metrics": {
                         str(fold_id): _metrics(
@@ -204,6 +228,8 @@ def run(
                         ) for fold_id in sorted(set(fold_ids))
                     },
                     "missing_price_rows": int(missing),
+                    "rule201_proxy_rejected_positions": int(rejected),
+                    "rule201_proxy_missing_history_positions": int(history_missing),
                 })
                 for date, ret, amount, fold_id in zip(dates, returns, turnover, fold_ids):
                     daily_rows.append({
@@ -218,6 +244,9 @@ def run(
             "Position-level replay of a frozen short-only factor rule. Saved picks are held fixed; "
             "lag, per-side transaction fees, and annual borrow are varied. Orders fill at daily "
             "open and exit at daily close."
+            + (" A conservative screen skips positions whose prior-session low was at least "
+               f"{trigger_drop_pct:g}% below the preceding close; this is an OHLC proxy, not "
+               "an order-level Rule 201 determination." if skip_rule201_trigger else "")
         ),
         "baseline_json": str(baseline_path),
         "positions_file": str(positions_path),
@@ -228,6 +257,8 @@ def run(
         "position_rows": int(len(positions)),
         "unique_symbols": int(positions["symbol"].nunique()),
         "max_abs_reconciliation_error_at_baseline": reconciliation_error,
+        "rule201_trigger_proxy_skipped": bool(skip_rule201_trigger),
+        "rule201_trigger_drop_pct": float(trigger_drop_pct),
         "scenario_count": int(len(scenarios)),
         "bootstrap_replicates": int(replicates),
         "scenarios": scenarios,
@@ -263,6 +294,11 @@ def main() -> None:
     parser.add_argument("--fees-bps-per-side", type=lambda value: _csv_numbers(value, float), default=[5., 10., 25., 50.])
     parser.add_argument("--borrow-apr", type=lambda value: _csv_numbers(value, float), default=[.05, 1., 5.])
     parser.add_argument("--bootstrap-replicates", type=int, default=10_000)
+    parser.add_argument(
+        "--skip-rule201-trigger-proxy", action="store_true",
+        help="skip shorts if the prior session low was at least 10%% below the preceding close",
+    )
+    parser.add_argument("--trigger-drop-pct", type=float, default=10.0)
     args = parser.parse_args()
     if args.bootstrap_replicates < 100:
         parser.error("bootstrap replicates must be at least 100")
@@ -271,6 +307,8 @@ def main() -> None:
         output_path=args.output, daily_output_path=args.daily_output,
         lags=args.lags, fees=args.fees_bps_per_side, borrow_rates=args.borrow_apr,
         replicates=args.bootstrap_replicates,
+        skip_rule201_trigger=args.skip_rule201_trigger_proxy,
+        trigger_drop_pct=args.trigger_drop_pct,
     )
     print(json.dumps({
         "output": str(args.output), "daily_output": str(args.daily_output),

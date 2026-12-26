@@ -8,11 +8,11 @@ def test_replay_accounts_for_short_return_fee_and_borrow():
     dates = [pd.Timestamp("2024-01-02"), pd.Timestamp("2024-01-03")]
     selected = {dates[0]: [("AAA", 0.75)], dates[1]: []}
     prices = {
-        "2024-01-02|AAA": (100.0, 90.0),
-        "2024-01-03|AAA": (100.0, 110.0),
+        "2024-01-02|AAA": (100.0, 95.0, 90.0),
+        "2024-01-03|AAA": (100.0, 95.0, 110.0),
     }
 
-    returns, turnover, missing = _replay(
+    returns, turnover, missing, rejected, history_missing = _replay(
         dates, selected, prices, lag=0, fee_bps=5.0, borrow_apr=0.05,
     )
 
@@ -22,14 +22,16 @@ def test_replay_accounts_for_short_return_fee_and_borrow():
     assert np.isclose(turnover[0], expected_turnover)
     assert returns[1] == 0.0
     assert missing == 0
+    assert rejected == 0
+    assert history_missing == 0
 
 
 def test_replay_lag_uses_previous_session_selection_and_current_prices():
     dates = [pd.Timestamp("2024-01-02"), pd.Timestamp("2024-01-03")]
     selected = {dates[0]: [("AAA", 0.75)], dates[1]: []}
-    prices = {"2024-01-03|AAA": (100.0, 110.0)}
+    prices = {"2024-01-03|AAA": (100.0, 95.0, 110.0)}
 
-    returns, _, missing = _replay(
+    returns, _, missing, rejected, history_missing = _replay(
         dates, selected, prices, lag=1, fee_bps=5.0, borrow_apr=0.05,
     )
 
@@ -38,11 +40,13 @@ def test_replay_lag_uses_previous_session_selection_and_current_prices():
     assert returns[0] == 0.0
     assert np.isclose(returns[1], expected_return)
     assert missing == 0
+    assert rejected == 0
+    assert history_missing == 0
 
 
 def test_replay_missing_price_is_cash_and_counted():
     date = pd.Timestamp("2024-01-02")
-    returns, turnover, missing = _replay(
+    returns, turnover, missing, rejected, history_missing = _replay(
         [date], {date: [("AAA", 0.75)]}, {}, lag=0,
         fee_bps=5.0, borrow_apr=0.05,
     )
@@ -50,6 +54,29 @@ def test_replay_missing_price_is_cash_and_counted():
     assert returns.tolist() == [0.0]
     assert turnover.tolist() == [0.0]
     assert missing == 1
+    assert rejected == 0
+    assert history_missing == 0
+
+
+def test_rule201_proxy_skips_short_after_prior_session_ten_percent_low():
+    dates = [pd.Timestamp("2024-01-02"), pd.Timestamp("2024-01-03"), pd.Timestamp("2024-01-04")]
+    selected = {dates[2]: [("AAA", 0.75)]}
+    prices = {
+        "2024-01-02|AAA": (100.0, 99.0, 100.0),
+        "2024-01-03|AAA": (100.0, 89.0, 95.0),
+        "2024-01-04|AAA": (95.0, 94.0, 90.0),
+    }
+
+    returns, turnover, missing, rejected, history_missing = _replay(
+        dates, selected, prices, lag=0, fee_bps=5.0, borrow_apr=0.05,
+        skip_rule201_trigger=True,
+    )
+
+    assert returns.tolist() == [0.0, 0.0, 0.0]
+    assert turnover.tolist() == [0.0, 0.0, 0.0]
+    assert missing == 0
+    assert rejected == 1
+    assert history_missing == 0
 
 
 def test_metrics_are_deterministic_and_report_block_interval():
