@@ -1,0 +1,171 @@
+{
+  "source_daily_returns": "results/daytrade_sp500_nasdaq_listed_5y/factor_price1_adv50m_execution_stress_daily.csv",
+  "scenario": "lag0_cost10bp_borrow0.05apr",
+  "target_sharpe": 1.5,
+  "bootstrap_seed_by_series": {
+    "combined": 700,
+    "fold_1": 701,
+    "fold_2": 702
+  },
+  "method": "strategy_evidence.block_bootstrap_sharpe; moving non-circular blocks; 10000 replicates per block length",
+  "limitations": [
+    "conditional on the reused 502-session historical sample",
+    "does not correct the undocumented strategy-search trial matrix",
+    "not a probability guarantee for future profits or Sharpe"
+  ],
+  "series": {
+    "combined": {
+      "observations": 502,
+      "annualized_sharpe": 1.8643284578607435,
+      "hac20_annualized_sharpe": 2.114684903029202,
+      "iid_psr_probability_sharpe_at_least_1_5": 0.6946216745171938,
+      "max_drawdown_pct": -33.13376880376359,
+      "moving_block_bootstrap": {
+        "5": {
+          "replicates": 10000,
+          "block_days": 5,
+          "sharpe_ci95": [
+            0.5267984009319379,
+            3.290751837598842
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.7068,
+          "bootstrap_probability_positive_terminal_return": 0.9909,
+          "terminal_return_ci95_pct": [
+            31.60583393643419,
+            1767.4643048200505
+          ]
+        },
+        "20": {
+          "replicates": 10000,
+          "block_days": 20,
+          "sharpe_ci95": [
+            0.6357611380249303,
+            3.0915670539212305
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.7308,
+          "bootstrap_probability_positive_terminal_return": 0.9933,
+          "terminal_return_ci95_pct": [
+            45.51692821534129,
+            1463.5142064858676
+          ]
+        },
+        "63": {
+          "replicates": 10000,
+          "block_days": 63,
+          "sharpe_ci95": [
+            0.821284244802954,
+            2.9478744236600325
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.7462,
+          "bootstrap_probability_positive_terminal_return": 0.9994,
+          "terminal_return_ci95_pct": [
+            78.63824158352443,
+            1187.3526113464127
+          ]
+        }
+      }
+    },
+    "fold_1": {
+      "observations": 251,
+      "annualized_sharpe": 1.5804288255586965,
+      "hac20_annualized_sharpe": 1.4573453651541057,
+      "iid_psr_probability_sharpe_at_least_1_5": 0.5316168714432626,
+      "max_drawdown_pct": -33.13376880376359,
+      "moving_block_bootstrap": {
+        "5": {
+          "replicates": 10000,
+          "block_days": 5,
+          "sharpe_ci95": [
+            -0.3366191519286228,
+            3.8094909908828574
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.5759,
+          "bootstrap_probability_positive_terminal_return": 0.9187,
+          "terminal_return_ci95_pct": [
+            -23.04064269820005,
+            449.8512445229908
+          ]
+        },
+        "20": {
+          "replicates": 10000,
+          "block_days": 20,
+          "sharpe_ci95": [
+            -0.17687619364816098,
+            3.918644776424302
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.66,
+          "bootstrap_probability_positive_terminal_return": 0.9463,
+          "terminal_return_ci95_pct": [
+            -17.34898605099407,
+            482.1378186742886
+          ]
+        },
+        "63": {
+          "replicates": 10000,
+          "block_days": 63,
+          "sharpe_ci95": [
+            1.1185481138212623,
+            3.48180064473592
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.8949,
+          "bootstrap_probability_positive_terminal_return": 1.0,
+          "terminal_return_ci95_pct": [
+            46.29578156753863,
+            355.24704119333296
+          ]
+        }
+      }
+    },
+    "fold_2": {
+      "observations": 251,
+      "annualized_sharpe": 2.140934783203413,
+      "hac20_annualized_sharpe": 3.0685219817376623,
+      "iid_psr_probability_sharpe_at_least_1_5": 0.7365986453590823,
+      "max_drawdown_pct": -27.92984342378544,
+      "moving_block_bootstrap": {
+        "5": {
+          "replicates": 10000,
+          "block_days": 5,
+          "sharpe_ci95": [
+            0.24657559836184242,
+            3.7707120612348786
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.7229,
+          "bootstrap_probability_positive_terminal_return": 0.9754,
+          "terminal_return_ci95_pct": [
+            0.44225140568402754,
+            437.44322357919145
+          ]
+        },
+        "20": {
+          "replicates": 10000,
+          "block_days": 20,
+          "sharpe_ci95": [
+            0.5881080997596754,
+            3.487492214934482
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.7892,
+          "bootstrap_probability_positive_terminal_return": 0.9913,
+          "terminal_return_ci95_pct": [
+            18.278404453774222,
+            366.53854675771436
+          ]
+        },
+        "63": {
+          "replicates": 10000,
+          "block_days": 63,
+          "sharpe_ci95": [
+            0.9168839306837772,
+            3.7768191287682398
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.8266,
+          "bootstrap_probability_positive_terminal_return": 0.9993,
+          "terminal_return_ci95_pct": [
+            42.33028315582747,
+            378.51356109375575
+          ]
+        }
+      }
+    }
+  }
+}

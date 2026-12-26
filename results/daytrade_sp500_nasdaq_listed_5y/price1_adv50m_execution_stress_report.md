@@ -102,6 +102,7 @@ fill uncertainty.
 - Frozen 5 bp baseline: [`side_short_only_split_proxy_price1_adv50m_frozen_fold1_5bp.json`](side_short_only_split_proxy_price1_adv50m_frozen_fold1_5bp.json), its fold grid, daily return series, and position audit.
 - 25 bp validation-selected comparison: [`side_short_only_split_proxy_price1_adv50m_frozen_fold1_25bp.json`](side_short_only_split_proxy_price1_adv50m_frozen_fold1_25bp.json), its fold grid, daily return series, and position audit.
 - Side-aware cost and latency replay: [`factor_price1_adv50m_execution_stress.json`](factor_price1_adv50m_execution_stress.json) and matching `_daily.csv`.
+- Dependence-aware bootstrap and HAC statistics for the 10 bp series: [`factor_price1_adv50m_statistical_evidence.json`](factor_price1_adv50m_statistical_evidence.json).
 - Position-level Rule 201 and direct cost replays: [`frozen_short_factor_price1_adv50m_rule201_proxy_stress.json`](frozen_short_factor_price1_adv50m_rule201_proxy_stress.json), matching daily returns, and [`frozen_short_factor_price1_adv50m_position_cost_stress.json`](frozen_short_factor_price1_adv50m_position_cost_stress.json).
 
 Regenerate the 25 bp validation-selected comparison with:
