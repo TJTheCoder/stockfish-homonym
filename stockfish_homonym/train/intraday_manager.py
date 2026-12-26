@@ -534,6 +534,9 @@ def train(args):
         )
         fee_sensitivity[str(fee)] = fee_metrics_for_run
     test_raw.to_csv(output / "test_intraday_actions.csv.gz", index=False, compression="gzip")
+    momentum_raw.to_csv(
+        output / "test_momentum_actions.csv.gz", index=False, compression="gzip",
+    )
     selections.to_csv(output / "test_manager_selections.csv", index=False)
     policy_daily.to_csv(output / "test_daily_policy.csv")
     momentum_daily.to_csv(output / "test_daily_momentum.csv")

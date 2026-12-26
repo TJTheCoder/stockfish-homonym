@@ -4,10 +4,28 @@ import unittest
 
 import numpy as np
 
-from stockfish_homonym.train.amago_action_replay import replay_target_weights
+from stockfish_homonym.train.amago_action_replay import _delay_targets, replay_target_weights
 
 
 class AmagoActionReplayTests(unittest.TestCase):
+    def test_delay_shifts_targets_and_decision_dates_but_keeps_fill_rows(self):
+        targets = [{"AAA": -0.5}, {"BBB": -0.5}, {"CCC": -0.5}]
+        decisions = np.array([10, 11, 12])
+        delayed, delayed_decisions = _delay_targets(targets, decisions, 1)
+        self.assertEqual(delayed, [{}, {"AAA": -0.5}, {"BBB": -0.5}])
+        np.testing.assert_array_equal(delayed_decisions, np.array([10, 10, 11]))
+
+    def test_zero_delay_preserves_targets(self):
+        targets = [{"AAA": -0.5}, {"BBB": -0.5}]
+        decisions = np.array([10, 11])
+        delayed, delayed_decisions = _delay_targets(targets, decisions, 0)
+        self.assertIs(delayed, targets)
+        np.testing.assert_array_equal(delayed_decisions, decisions)
+
+    def test_negative_delay_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "non-negative"):
+            _delay_targets([], np.array([], dtype=np.int64), -1)
+
     def test_replays_signed_long_short_returns_and_costs(self):
         targets = [{"AAA": 0.5, "BBB": -0.25}]
         returns, counts = replay_target_weights(

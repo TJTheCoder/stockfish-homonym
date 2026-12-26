@@ -16,8 +16,13 @@ common-stock-roster repeat returned Sharpe -2.28, with a five-session
 block-bootstrap interval [-3.82, -0.83]; the split-proxy cash-mask Sharpe was
 -2.59. Neither long-side run qualifies as a candidate. Both are documented in
 the [seed 85 reports](amago_long_seed85_results.md) and
-[common-stock report](amago_common_long_seed85_results.md). A short-side
-common-roster replication is now in progress.
+[common-stock report](amago_common_long_seed85_results.md). Short-side seed 86
+returned policy Sharpe 0.54 and split-proxy Sharpe -0.13. Its fixed
+60-session-momentum control returned 2.25 raw, but only 1.27 with the
+split-proxy cash mask, 1.02 with one extra stale session and the mask, and
+0.47 at 25 bp per side with the mask. Details are in the
+[seed 86 report](amago_common_short_seed86_results.md). A short-side
+momentum-prior replication is now in progress.
 
 The `results/` tree contains hundreds of JSON and CSV/CSV.GZ files. They use
 several schemas and include configs, summaries, and derived artifacts, so the

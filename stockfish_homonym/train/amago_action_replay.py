@@ -142,6 +142,22 @@ def replay_target_weights(
     return returns, counts
 
 
+def _delay_targets(
+    target_weights: list[dict[str, float]], decision_indices: np.ndarray, lag_sessions: int,
+) -> tuple[list[dict[str, float]], np.ndarray]:
+    """Apply an additional whole-session delay while keeping fill dates fixed."""
+    if lag_sessions < 0:
+        raise ValueError("signal lag must be non-negative")
+    if not lag_sessions:
+        return target_weights, decision_indices.copy()
+    delayed = [{} for _ in target_weights]
+    delayed_decisions = decision_indices.copy()
+    if lag_sessions < len(target_weights):
+        delayed[lag_sessions:] = target_weights[:-lag_sessions]
+        delayed_decisions[lag_sessions:] = decision_indices[:-lag_sessions]
+    return delayed, delayed_decisions
+
+
 def run(args: argparse.Namespace) -> dict:
     action_path = Path(args.actions)
     actions = pd.read_csv(action_path, compression="infer")
@@ -152,8 +168,9 @@ def run(args: argparse.Namespace) -> dict:
     actions["date"] = pd.to_datetime(actions.date)
     actions["decision_date"] = pd.to_datetime(actions.decision_date)
     actions["fill_timestamp"] = pd.to_datetime(actions.fill_timestamp)
-    targets = [json.loads(value) for value in actions.target_weights_json]
-    symbols = sorted({str(symbol).upper().replace(".", "-") for target in targets for symbol in target})
+    logged_targets = [json.loads(value) for value in actions.target_weights_json]
+    symbols = sorted({str(symbol).upper().replace(".", "-")
+                      for target in logged_targets for symbol in target})
     if not symbols:
         raise ValueError("action log contains no target symbols")
     bars_path = Path(args.bars)
@@ -197,9 +214,13 @@ def run(args: argparse.Namespace) -> dict:
         & np.isfinite(adv)
         & (adv >= args.min_dollar_adv)
     )
+    reconciliation_fee = (
+        args.fee_bps_per_side if args.reconciliation_fee_bps_per_side is None
+        else args.reconciliation_fee_bps_per_side
+    )
     base, base_counts = replay_target_weights(
-        targets, decision_indices, fill_indices, symbols, opens, closes,
-        fee_bps_per_side=args.fee_bps_per_side, borrow_apr=args.borrow_apr,
+        logged_targets, decision_indices, fill_indices, symbols, opens, closes,
+        fee_bps_per_side=reconciliation_fee, borrow_apr=args.borrow_apr,
     )
     logged = actions.daily_return.to_numpy(dtype=np.float64)
     max_abs_diff = float(np.max(np.abs(base - logged)))
@@ -207,13 +228,20 @@ def run(args: argparse.Namespace) -> dict:
         raise ValueError(
             f"logged actions failed reconciliation: max abs daily-return difference {max_abs_diff:g}"
         )
+    targets, replay_decision_indices = _delay_targets(
+        logged_targets, decision_indices, args.lag_sessions,
+    )
+    latency, latency_counts = replay_target_weights(
+        targets, replay_decision_indices, fill_indices, symbols, opens, closes,
+        fee_bps_per_side=args.fee_bps_per_side, borrow_apr=args.borrow_apr,
+    )
     masked, mask_counts = replay_target_weights(
-        targets, decision_indices, fill_indices, symbols, opens, closes,
+        targets, replay_decision_indices, fill_indices, symbols, opens, closes,
         eligibility=eligibility,
         fee_bps_per_side=args.fee_bps_per_side, borrow_apr=args.borrow_apr,
     )
     reallocated, reallocated_counts = replay_target_weights(
-        targets, decision_indices, fill_indices, symbols, opens, closes,
+        targets, replay_decision_indices, fill_indices, symbols, opens, closes,
         eligibility=eligibility, reallocate_by_side=True,
         fee_bps_per_side=args.fee_bps_per_side, borrow_apr=args.borrow_apr,
     )
@@ -221,12 +249,14 @@ def run(args: argparse.Namespace) -> dict:
         str(symbol).upper().replace(".", "-") for symbol in split_actions.symbol
     )
     no_split_names, no_split_counts = replay_target_weights(
-        targets, decision_indices, fill_indices, symbols, opens, closes,
+        targets, replay_decision_indices, fill_indices, symbols, opens, closes,
         banned_symbols=split_symbols,
         fee_bps_per_side=args.fee_bps_per_side, borrow_apr=args.borrow_apr,
     )
     scenarios = {
         "logged_targets_reconciled": {"counts": base_counts, **_metrics(base)},
+        "signal_delay": {"lag_sessions": int(args.lag_sessions),
+                         "counts": latency_counts, **_metrics(latency)},
         "split_proxy_mask_rejected_positions_to_cash": {"counts": mask_counts, **_metrics(masked)},
         "split_proxy_mask_rescale_survivors_by_side": {
             "counts": reallocated_counts, **_metrics(reallocated),
@@ -238,7 +268,8 @@ def run(args: argparse.Namespace) -> dict:
     result = {
         "protocol": (
             "Replay saved AMAGO target weights at their logged next-open fills; "
-            "apply split-proxy price/ADV eligibility on each logged decision date. "
+            f"apply an additional {args.lag_sessions}-session signal delay when requested "
+            "and split-proxy price/ADV eligibility on each signal date. "
             "The policy is not rerun under modified observations."
         ),
         "data": {
@@ -251,6 +282,9 @@ def run(args: argparse.Namespace) -> dict:
             "reverse_split_action_rows": int(len(split_actions)),
             "reverse_split_symbols": int(len(split_symbols)),
             "target_symbols": int(len(symbols)),
+            "signal_lag_sessions": int(args.lag_sessions),
+            "fee_bps_per_side": float(args.fee_bps_per_side),
+            "reconciliation_fee_bps_per_side": float(reconciliation_fee),
             "start": str(actions.date.min().date()),
             "end": str(actions.date.max().date()),
             "sessions": int(len(actions)),
@@ -261,7 +295,7 @@ def run(args: argparse.Namespace) -> dict:
             "min_dollar_adv": float(args.min_dollar_adv),
             "adv_sessions": int(args.adv_sessions),
             "price_basis": "Yahoo adjusted daily close multiplied by known future reverse-split ratios",
-            "timing": "price/ADV evaluated at the logged prior-close decision date",
+            "timing": "price/ADV evaluated at the delayed signal's prior-close date",
         },
         "reconciliation": {
             "max_abs_daily_return_difference": max_abs_diff,
@@ -281,6 +315,7 @@ def run(args: argparse.Namespace) -> dict:
     daily = pd.DataFrame({
         "date": actions.date.dt.strftime("%Y-%m-%d"),
         "logged_daily_return": logged,
+        "signal_delay_daily_return": latency,
         "split_proxy_mask_cash_daily_return": masked,
         "split_proxy_mask_rescaled_daily_return": reallocated,
         "future_split_names_excluded_daily_return": no_split_names,
@@ -301,14 +336,20 @@ def main() -> None:
     parser.add_argument("--min-dollar-adv", type=float, default=10_000_000.0)
     parser.add_argument("--adv-sessions", type=int, default=20)
     parser.add_argument("--fee-bps-per-side", type=float, default=5.0)
+    parser.add_argument("--reconciliation-fee-bps-per-side", type=float, default=None,
+                        help="fee used to verify the original action-log returns")
     parser.add_argument("--borrow-apr", type=float, default=0.05)
+    parser.add_argument("--lag-sessions", type=int, default=0,
+                        help="use targets from this many prior fill sessions")
     parser.add_argument("--reconciliation-tolerance", type=float, default=1e-8)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if (
         args.min_price < 0 or args.max_price < args.min_price
         or args.min_dollar_adv < 0 or args.adv_sessions < 1
-        or args.fee_bps_per_side < 0 or args.borrow_apr < 0
+        or args.fee_bps_per_side < 0 or args.borrow_apr < 0 or args.lag_sessions < 0
+        or (args.reconciliation_fee_bps_per_side is not None
+            and args.reconciliation_fee_bps_per_side < 0)
         or args.reconciliation_tolerance < 0
     ):
         parser.error("eligibility, costs, borrow, and reconciliation tolerance must be non-negative")
