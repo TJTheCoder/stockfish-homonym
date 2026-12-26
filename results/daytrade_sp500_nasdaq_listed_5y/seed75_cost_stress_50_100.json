@@ -1,0 +1,142 @@
+{
+  "fixed_policy": "seed 75 selected checkpoint, replayed with the same train/validation/test split and common-stock roster",
+  "fee_model": "flat proportional cost per dollar of one-way traded notional; 5% annual borrow unchanged",
+  "replicates": 10000,
+  "block_days": [
+    1,
+    5,
+    20
+  ],
+  "bootstrap_seed": 7,
+  "fees": {
+    "50": {
+      "seed": 50,
+      "observations": 502,
+      "annualized_sharpe": 1.0807778410888698,
+      "hac_lag20_annualized_sharpe": 1.1778000290967043,
+      "iid_psr_probability_sharpe_above_zero": 0.9324574878502554,
+      "iid_psr_probability_sharpe_at_least_1_5": 0.28107833720637443,
+      "terminal_return_pct": 172.71159807657307,
+      "max_drawdown_pct": -53.44873740011637,
+      "annualized_volatility_pct": 69.03656002858716,
+      "sortino_ratio": 1.5483557577775429,
+      "profit_factor": 1.2039913445670851,
+      "positive_day_fraction": 0.5278884462151394,
+      "worst_day_return_pct": -25.493633358004953,
+      "best_day_return_pct": 18.185096125801987,
+      "skewness": -0.49422832999109373,
+      "pearson_kurtosis": 6.427391615536212,
+      "ruined": false,
+      "block_bootstrap": {
+        "1": {
+          "replicates": 10000,
+          "block_days": 1,
+          "sharpe_ci95": [
+            -0.2995054739826202,
+            2.558163997326699
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.2875,
+          "bootstrap_probability_positive_terminal_return": 0.8441,
+          "terminal_return_ci95_pct": [
+            -60.68301079165334,
+            1803.012859096576
+          ]
+        },
+        "5": {
+          "replicates": 10000,
+          "block_days": 5,
+          "sharpe_ci95": [
+            -0.11095653839132406,
+            2.533082048060456
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.3198,
+          "bootstrap_probability_positive_terminal_return": 0.8897,
+          "terminal_return_ci95_pct": [
+            -47.67438552955472,
+            1825.8621661976065
+          ]
+        },
+        "20": {
+          "replicates": 10000,
+          "block_days": 20,
+          "sharpe_ci95": [
+            -0.10436853666521759,
+            2.5669822369226845
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.3206,
+          "bootstrap_probability_positive_terminal_return": 0.8869,
+          "terminal_return_ci95_pct": [
+            -48.296865880307834,
+            1812.401790973901
+          ]
+        }
+      },
+      "fee_bps_per_side": 50
+    },
+    "100": {
+      "seed": 100,
+      "observations": 502,
+      "annualized_sharpe": -2.4591506601589397,
+      "hac_lag20_annualized_sharpe": -3.1278148111582755,
+      "iid_psr_probability_sharpe_above_zero": 9.178772466528207e-05,
+      "iid_psr_probability_sharpe_at_least_1_5": 8.600195555708012e-10,
+      "terminal_return_pct": -98.6200369613876,
+      "max_drawdown_pct": -98.71474079831899,
+      "annualized_volatility_pct": 74.93228735997639,
+      "sortino_ratio": -2.916271323109898,
+      "profit_factor": 0.6397135266830144,
+      "positive_day_fraction": 0.42828685258964144,
+      "worst_day_return_pct": -33.80561669106171,
+      "best_day_return_pct": 16.94894656316681,
+      "skewness": -1.305127413681099,
+      "pearson_kurtosis": 11.240420651027145,
+      "ruined": false,
+      "block_bootstrap": {
+        "1": {
+          "replicates": 10000,
+          "block_days": 1,
+          "sharpe_ci95": [
+            -3.699803265280843,
+            -1.1715758150583548
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "terminal_return_ci95_pct": [
+            -99.84447560432356,
+            -88.60258210384877
+          ]
+        },
+        "5": {
+          "replicates": 10000,
+          "block_days": 5,
+          "sharpe_ci95": [
+            -3.560690798994231,
+            -1.1875447992477954
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "terminal_return_ci95_pct": [
+            -99.77595268057345,
+            -89.5927417045952
+          ]
+        },
+        "20": {
+          "replicates": 10000,
+          "block_days": 20,
+          "sharpe_ci95": [
+            -3.4532443723425774,
+            -1.3526498951269679
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "terminal_return_ci95_pct": [
+            -99.71421894080638,
+            -91.6421753478023
+          ]
+        }
+      },
+      "fee_bps_per_side": 100
+    }
+  },
+  "interpretation": "The seed-75 checkpoint and test window were selected/inspected already; fee stresses are not independent evidence. Daily OHLC replay still omits quote spreads, market impact, opening-auction liquidity, borrow availability, and locates."
+}

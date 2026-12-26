@@ -1,14 +1,14 @@
-# Statistical evidence for common-stock AMAGO seeds 70–82
+# Statistical evidence for common-stock AMAGO seeds 70–84
 
 This report adds dependence-aware resampling, non-normality diagnostics, and
-selection-bias sensitivity to thirteen fixed AMAGO training seeds. All seeds
+selection-bias sensitivity to fifteen fixed AMAGO training seeds. All seeds
 use the same repeatedly inspected two-year test window (502 sessions, ending
 2026-12-24), current common-stock membership applied historically, daily
 adjusted OHLCV, 5 bp per-side modeled fees, and 5% annualized short borrow.
 Seed 73 terminates at session 346 because the simulated account reaches zero.
 The return streams and reproducible calculations are in
-`statistical_evidence_70_82.json`; regenerate them with
-`python -m stockfish_homonym.train.strategy_evidence --seeds 70 71 72 73 74 75 76 77 78 79 80 81 82`.
+`statistical_evidence_70_84.json`; regenerate them with
+`python -m stockfish_homonym.train.strategy_evidence --seeds 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84`.
 
 ## Results
 
@@ -39,13 +39,20 @@ seeds share the same market dates and extensive strategy search history.
 | 81 | 0.83 | +94.9% | -68.2% | 0.178 | [-0.54, 2.42] | 0.216 | 0.76 | No |
 | 82 | 1.70 | +615.7% | -73.9% | 0.592 | [0.02, 3.96] | 0.591 | 1.30 | No |
 
-Across all thirteen seeds, 4/13 reach Sharpe 1.5, 8/13 are profitable, and
-one is ruined. Mean Sharpe is 0.889; median is 0.903. The naive Wilson 95%
-interval for the hit fraction is 12.7%–57.6%, but it assumes independent seed
-outcomes despite the shared market path. The three new point estimates above
-1.5 include seed 82's 73.9% maximum drawdown; seed 80 is below the 1.5
-threshold with an 80.0% drawdown. They add seed-level outcomes, not independent
-market regimes or a new holdout.
+## Final replications 83–84
+
+| Seed | Annual Sharpe | Terminal return | Max drawdown | IID PSR: Sharpe ≥ 1.5 | 5-session block-bootstrap Sharpe 95% interval | Bootstrap fraction ≥ 1.5 | HAC lag-20 Sharpe | Ruin |
+|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
+| 83 | -0.28 | -29.5% | -52.5% | 0.005 | [-1.57, 1.18] | 0.005 | -0.25 | No |
+| 84 | 0.12 | -39.8% | -81.9% | 0.027 | [-1.21, 1.64] | 0.038 | 0.11 | No |
+
+Across all fifteen seeds, 4/15 reach Sharpe 1.5, 8/15 are profitable, and
+one is ruined. Mean Sharpe is 0.760; median is 0.832. The naive Wilson 95%
+interval for the hit fraction is 10.9%–52.0%, but it assumes independent seed
+outcomes despite the shared market path. Among the additional seeds, seeds 78
+and 82 exceed 1.5; seed 82 has a 73.9% maximum drawdown. Seed 80 is below the
+1.5 threshold with an 80.0% drawdown, and seed 84 has an 81.9% drawdown. They
+add seed-level outcomes, not independent market regimes or a new holdout.
 
 Seed 75 is a large positive outlier: 88.2x terminal equity, 71.2% annualized
 volatility, -36.7% maximum drawdown, a -25.8% worst day, and Pearson kurtosis
@@ -73,14 +80,26 @@ though the observed replay loses the entire account.
   estimate, not a confidence interval, and can move either direction.
 - **Selection sensitivity:** The machine-readable output includes Bonferroni
   PSR p-value and a DSR-style expected-null-maximum scenario under assumed
-  trial counts 13, 100, and the current JSON artifact count. For seed 75, the
-  scenario PSR against the expected null maximum is 0.974, 0.750, and 0.494;
-  Bonferroni-adjusted PSR p-values for Sharpe 1.5 are 0.059, 0.453, and 1.000.
-  These use 13 seeds, 100 hypothetical trials, and 396 JSON artifacts as the
+  trial counts 15, 100, and the current JSON artifact count. For seed 75, the
+  scenario PSR against the expected null maximum is 0.972, 0.784, and 0.541;
+  Bonferroni-adjusted PSR p-values for Sharpe 1.5 are 0.068, 0.453, and 1.000.
+  These use 15 seeds, 100 hypothetical trials, and 409 JSON artifacts as the
   three assumed counts. The 100 and artifact-count assumptions are sensitivity
   probes, not measured independent trial counts; these values are not a formal
   DSR or PBO estimate.
   The complete candidate return matrix and search ledger are unavailable.
+
+## Higher-cost stress for seed 75
+
+The selected seed-75 checkpoint was replayed on the same test period at 50 and
+100 bp per side. At 50 bp its Sharpe is 1.081, return +172.7%, and maximum
+drawdown -53.4%; its 5-session block-bootstrap Sharpe interval is [-0.11,
+2.53], with 32.0% of resamples at or above 1.5. At 100 bp its Sharpe is
+-2.459, return -98.6%, and drawdown -98.7%; the 5-session interval is [-3.56,
+-1.19], with 0% of resamples at or above 1.5. These fees are flat modeled
+notional costs, not quote-based fills, and the 50/100 bp checks use a
+previously selected checkpoint and reused test block. Numeric results are in
+`seed75_cost_stress_50_100.json`.
 
 The strategy was selected and evaluated on a market window inspected across
 hundreds of experiments, so none of these seed replications is a fresh market

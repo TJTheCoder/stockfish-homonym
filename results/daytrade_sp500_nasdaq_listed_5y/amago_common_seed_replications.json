@@ -32,7 +32,7 @@
     "selection": "validation Sharpe; test block not used to select within a run"
   },
   "interpretation": "Seeds 70-72 had no ruin event in their saved audits, so the floor-termination code does not alter those paths. Seeds 73-75 were re-evaluated with corrected code. Seed 76 was trained and evaluated with corrected code. The shared test block has already been reused across this project and is not independent confirmation.",
-  "model_weights": "New weights for seeds 73–76 are not included; existing seed 70–72 artifacts are unchanged. Compact daily returns, action weights, validation scores, and run summaries are preserved for seeds 73–76.",
+  "model_weights": "The exact seed 75 selected checkpoint is preserved at amago_common_seed75/policy.pt (SHA256 eee656b541dc6908ad417afd5d9dfae56a01e270446aeb808542cea35fe7f0a6) for the 50/100 bp fee replays. Weights for seeds 73, 74, and 76 are not included. Compact daily returns, action weights, validation scores, and run summaries are preserved for seeds 73–76.",
   "seeds": [
     {
       "seed": 70,

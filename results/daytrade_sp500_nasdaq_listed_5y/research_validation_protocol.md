@@ -150,8 +150,9 @@ Novy-Marx and Velikov show that accounting for trading costs substantially
 reduces the set of apparent anomaly returns that remain statistically and
 economically attractive ([study](https://academic.oup.com/rfs/article/29/1/104/1844518)).
 The strategy here turns over roughly 375 times per year and the data does not
-include executable quotes, short locates, or market impact, so its modeled
-5–25 bp per-side cost sweeps do not settle actual deployability.
+include executable quotes, short locates, or market impact. Seed 75 drops from
+Sharpe 2.36 at 25 bp per side to 1.08 at 50 bp and -2.46 at 100 bp; these are
+fixed flat-fee stresses, not a fill model.
 
 FINRA's amended intraday margin standard became effective June 4, 2026, with a
 member-firm transition period through October 20, 2027; firms can apply their
@@ -160,16 +161,16 @@ check is therefore part of any later paper-trading protocol
 ([FINRA overview](https://syndication.finra.org/content/understanding-new-intraday-margin-requirements)).
 
 The additional PSR, moving-block bootstrap, HAC Sharpe, and multiple-testing
-sensitivity for seeds 70–82 are recorded in
+sensitivity for seeds 70–84 are recorded in
 [`statistical_evidence.md`](statistical_evidence.md), with reproducible numeric
-output in [`statistical_evidence_70_82.json`](statistical_evidence_70_82.json).
-Those checks show 4/13 seeds at Sharpe 1.5, 8/13 profitable, and one ruined
-account; three seed outcomes have drawdowns above 68%. The IID PSR does not account for autocorrelation or selection;
-the block bootstrap is conditional on this reused sample; and the Wilson seed
-hit interval assumes independent seed outcomes even though all seven runs use
-the same market dates. The DSR-style figures are explicitly trial-count
-sensitivity probes rather than a formal DSR because the full candidate return
-matrix is not recorded.
+output in [`statistical_evidence_70_84.json`](statistical_evidence_70_84.json).
+Those checks show 4/15 seeds at Sharpe 1.5, 8/15 profitable, and one ruined
+account; several seed outcomes have drawdowns above 68%. The IID PSR does not
+account for autocorrelation or selection; the block bootstrap is conditional
+on this reused sample; and the Wilson seed-hit interval assumes independent
+seed outcomes even though all fifteen runs use the same market dates. The
+DSR-style figures are explicitly trial-count sensitivity probes rather than a
+formal DSR because the full candidate return matrix is not recorded.
 
 ## Work that remains before paper or live evaluation
 
@@ -190,9 +191,10 @@ matrix is not recorded.
 
 ## GPU run record
 
-The ruin-aware seed 76 training ran on GPU 0 while the corrected seed 75
-checkpoint replay ran on GPU 4, each through the cooperative scheduler with an
-80% per-GPU utilization ceiling, a 50% resume threshold, and a 25% VRAM
-fraction. Observed utilization remained below 3%; the workloads already
-occupying other GPUs were not managed or stopped. The scheduler's defaults
-allow up to two managed jobs on separate GPUs.
+Seeds 77–82 ran on GPUs 0–5, and seeds 83–84 shared GPUs 6–7 with the existing
+workloads; seed-75 50/100 bp replays later used GPUs 0–1. Every job ran through
+the cooperative scheduler with an 80% per-GPU utilization ceiling, a 50%
+resume threshold, a 25% PyTorch VRAM fraction, and an 8 GiB free-memory floor.
+The scheduler paused and resumed a managed run when one GPU crossed the 80%
+threshold. All eight seed replications and both cost replays exited successfully;
+the existing workloads were left unmanaged.

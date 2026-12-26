@@ -1,0 +1,6 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/dev/shm/amago_common_seed84_stat_replication/intraday_manager/ckpts/policy_weights/policy_epoch_6.pt,-0.3986436240008598,-17.065263042641355,-34.98722235580979
+/dev/shm/amago_common_seed84_stat_replication/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt,-0.5845869130389375,-29.088054510377237,-50.432784550831734
+/dev/shm/amago_common_seed84_stat_replication/intraday_manager/ckpts/policy_weights/policy_epoch_18.pt,-0.4039431289357128,-25.565880850568977,-42.68068347382863
+/dev/shm/amago_common_seed84_stat_replication/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt,0.17635933026521716,-4.644441225913165,-39.97997924234924
+/dev/shm/amago_common_seed84_stat_replication/intraday_manager/ckpts/latest/policy.pt,0.7324371614545975,29.19245849191585,-38.29206522590977

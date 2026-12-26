@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/dev/shm/amago_common_seed75_corrected_eval/policy.pt,-1.0756789740590442,-62.7073974030127,-73.90826806807459
