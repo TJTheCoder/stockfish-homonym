@@ -56,6 +56,7 @@ class CandidateMatrixEvidenceTests(unittest.TestCase):
         self.assertEqual(report["duplicate_file_count_collapsed"], 1)
         self.assertEqual(report["common_panel"]["sessions"], 4)
         self.assertEqual(report["cscv"][0]["partitions"], 6)
+        self.assertEqual(report["candidate_family_summaries"]["other"]["candidate_count"], 2)
         self.assertEqual(report["rejected_file_count"], 1)
         self.assertEqual(report["rejected_candidates"][0]["path"], "multi_scenario_test_daily.csv")
 

@@ -47,6 +47,32 @@
     "factor": 17,
     "side": 17
   },
+  "candidate_family_summaries": {
+    "amago": {
+      "candidate_count": 19,
+      "at_or_above_target_sharpe_1_5": 4,
+      "positive_terminal_return_count": 10,
+      "median_annualized_sharpe": 0.21977199203641395,
+      "median_terminal_return_pct": 3.8269604208666097,
+      "worst_max_drawdown_pct": -98.714740798319
+    },
+    "factor": {
+      "candidate_count": 17,
+      "at_or_above_target_sharpe_1_5": 13,
+      "positive_terminal_return_count": 16,
+      "median_annualized_sharpe": 3.37421950546483,
+      "median_terminal_return_pct": 577.0138921847634,
+      "worst_max_drawdown_pct": -64.49714140468683
+    },
+    "side": {
+      "candidate_count": 17,
+      "at_or_above_target_sharpe_1_5": 4,
+      "positive_terminal_return_count": 10,
+      "median_annualized_sharpe": 0.3832715426017746,
+      "median_terminal_return_pct": 15.725064822946822,
+      "worst_max_drawdown_pct": -94.67038301713292
+    }
+  },
   "cscv": [
     {
       "contiguous_blocks": 8,

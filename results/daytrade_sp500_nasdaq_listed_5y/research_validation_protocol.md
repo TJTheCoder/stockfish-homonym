@@ -187,6 +187,13 @@ calculations are in the [candidate-matrix report](candidate_matrix_evidence.md),
 the [two-year JSON](candidate_matrix_evidence.json), and the
 [repository-wide trailing-year JSON](candidate_matrix_recent_251_evidence.json).
 
+The trailing-year panel contains 31 AMAGO streams: 4/31 reach Sharpe 1.5, 9/31
+finish positive, and the median Sharpe is -0.70. Among the common-stock fixed
+seed runs 70–84, 14 have complete data for this trailing year; 3/14 reach 1.5
+and 7/14 finish positive. Seed 73 is ruined after 346 sessions and is not in
+the complete-window CSCV matrix. This is descriptive because the runs share
+market dates and include more than one model configuration.
+
 This apparent persistence does not address the leading factor family's data
 fragility. The existing split-aware stress report shows Sharpe 0.41 after
 excluding reverse-split-history names, 0.70 with the available partial

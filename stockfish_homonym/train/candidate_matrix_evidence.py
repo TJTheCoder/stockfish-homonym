@@ -228,6 +228,21 @@ def analyze_candidate_files(
         reverse=True,
     )
     usable_counts = Counter(_family(item["path"]) for item in candidates)
+    family_summaries = {}
+    for family in sorted(usable_counts):
+        family_candidates = [item for item in candidate_reports if item["family"] == family]
+        family_sharpes = [item["annualized_sharpe_full_panel"] for item in family_candidates]
+        family_returns = [item["terminal_return_pct"] for item in family_candidates]
+        family_summaries[family] = {
+            "candidate_count": len(family_candidates),
+            "at_or_above_target_sharpe_1_5": sum(value >= 1.5 for value in family_sharpes),
+            "positive_terminal_return_count": sum(value > 0 for value in family_returns),
+            "median_annualized_sharpe": median(family_sharpes),
+            "median_terminal_return_pct": median(family_returns),
+            "worst_max_drawdown_pct": min(
+                item["max_drawdown_pct"] for item in family_candidates
+            ),
+        }
     return {
         "source_directory": str(results_dir),
         "tail_sessions": tail_sessions,
@@ -257,6 +272,7 @@ def analyze_candidate_files(
             "that_candidate_first_half_sharpe": second_half_winner["annualized_sharpe_first_half"],
         },
         "candidate_family_counts": dict(usable_counts),
+        "candidate_family_summaries": family_summaries,
         "cscv": [cscv_pbo(returns_matrix, blocks) for blocks in block_counts],
         "candidates_sorted_by_full_sample_sharpe": candidate_reports,
         "method_limits": [

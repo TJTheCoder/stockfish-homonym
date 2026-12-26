@@ -29,6 +29,15 @@ had negative complementary-block Sharpe. These are low exploratory CSCV
 overfit rates within saved candidate subsets, not a complete search ledger or
 probabilities of future success.
 
+The RL subset is weaker than the cross-family winner: among 31 AMAGO streams
+on the trailing-year panel, 4 reach Sharpe 1.5 and 9 finish positive; median
+Sharpe is -0.70. Within the fixed common-stock seed series 70–84, 14 have a
+complete trailing-year return stream: 3 reach 1.5 and 7 finish positive.
+Seed 73 is absent from that complete-window count because its account is
+ruined on session 346. These runs share the same dates and include differing
+model configurations, so this is a descriptive consistency check rather than
+an independent-seed success probability.
+
 On the trailing-year panel the same factor candidate is the best on both
 halves: Sharpe 7.13 on the first 125 sessions and 5.77 on the final 126. The
 full two-year result is Sharpe 4.69, terminal return +4,134%, and maximum
