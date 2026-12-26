@@ -121,6 +121,29 @@ test period, so they are execution-cost stress results, not independent
 validation. They still do not model quote spreads, market impact, borrow
 availability, or locate fees.
 
+## Split-proxy action audit for seeds 73–76
+
+The saved target-weight actions for seeds 73–76 were independently replayed
+against their logged next-open fills. Reconstructed daily returns match the
+saved returns within `1.2e-13`. Applying the retrospective split-proxy price
+and 20-session dollar ADV screen rejects 218–993 positions per run. The
+counterfactual cash-mask Sharpe is 1.573 for seed 73, -0.933 for seed 74,
+1.417 for seed 75, and -0.356 for seed 76; only one of four reaches 1.5.
+Seed 73's unfiltered account is ruined on day 346, while the post-hoc screen
+avoids that observed event on its shortened path. Reallocating surviving
+positions back to each original side's gross exposure produces Sharpes 1.316,
+-1.131, 1.176, and -0.547 respectively, so none reaches 1.5. Excluding all
+symbols with an observed reverse split also leaves all four below target.
+
+This test masks saved decisions rather than rerunning the policies with
+corrected historical observations. The split-action snapshot is incomplete,
+and these four seeds share the same already-inspected market block. The
+per-seed metrics, bootstrap intervals, input hashes, and daily returns are
+saved in the matching `amago_seed73_splitproxy_action_audit.json` through
+`amago_seed76_splitproxy_action_audit.json` and their `_daily.csv` files; the
+reusable implementation and tests are documented in the
+[candidate-matrix report](candidate_matrix_evidence.md).
+
 ## Order-capacity screen
 
 `amago_capacity.py` sizes each saved target leg as starting capital times the

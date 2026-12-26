@@ -114,39 +114,35 @@ uncapped maximum price as an absent field; that metadata is now present, and
 the stress runner treats a missing or null ceiling as uncapped. The replay
 code and regression test cover this compatibility behavior.
 
-### Saved AMAGO seed 75 action replay under the split proxy
+### Saved AMAGO seeds 73–76 under the split proxy
 
-I replayed the 2,008 target-weight decisions from common-stock AMAGO seed 75
-over 502 sessions, from the saved daily bars and next-open fill timestamps.
-The replay reproduces the logged daily returns to a maximum absolute
-difference of `4.1e-16`; this checks the accounting implementation against
-the original artifact. The raw run has Sharpe 3.535, terminal return +8,722%,
-and maximum drawdown -36.7%.
+I replayed the compact saved target-weight logs for seeds 73–76 against the
+daily bar panel and next-open fill timestamps. Each replay matches its logged
+daily returns within `1.2e-13`. Applying the available future-reverse-split
+price and 20-session dollar ADV proxy at each logged prior-close decision
+produces:
 
-Then I applied the available future-reverse-split price and 20-session dollar
-ADV proxy at each logged prior-close decision. It rejects 993 of 2,008
-positions (49.5%). Rejected positions left in cash produce Sharpe 1.417,
-terminal return +186.5%, and drawdown -32.5%; scaling the surviving names back
-to the original gross on each side produces Sharpe 1.176, +255.0%, and
-drawdown -59.3%. Excluding every name with a reverse split in the supplied
-snapshot, without reallocation, produces Sharpe 0.410, +14.3%, and drawdown
--29.0%.
+| Seed | Sessions | Raw Sharpe | Raw result | Rejected positions | Mask to cash Sharpe | Rescale by side Sharpe | Exclude observed split names Sharpe | Mask 5-session bootstrap 95% interval |
+|---:|---:|---:|---|---:|---:|---:|---:|---:|
+| 73 | 346 | 0.971 | Ruined at -100% | 218 / 1,384 | 1.573 | 1.316 | 1.315 | [-0.15, 3.25] |
+| 74 | 502 | -0.206 | -36.6% | 476 / 2,008 | -0.933 | -1.131 | -1.085 | [-2.29, 0.39] |
+| 75 | 502 | 3.535 | +8,721.6% | 993 / 2,008 | 1.417 | 1.176 | 0.410 | [0.18, 2.74] |
+| 76 | 502 | 0.490 | +25.3% | 238 / 2,008 | -0.356 | -0.547 | -0.205 | [-1.45, 0.98] |
 
-Five-session circular block-bootstrap 95% Sharpe intervals are [2.24, 4.96]
-for the raw replay, [0.18, 2.74] for the split-proxy cash mask, [-0.14, 2.54]
-for side reallocation, and [-1.01, 2.06] after excluding observed reverse-
-split names. These intervals describe block resampling of this one already
-examined period; they do not account for choosing this seed from many runs or
-for an incomplete split snapshot. The screen is a post-hoc action mask, not a
-policy rerun with corrected point-in-time observations, and none of these
-results validates live trading.
+Only one of four cash-mask replays reaches Sharpe 1.5; none of the four
+side-rescaled or observed-split-exclusion scenarios do. Seed 73 is a shorter
+ruined run: its mask avoids the recorded ruin event and therefore creates a
+counterfactual 346-session path. Seed 75's raw high-Sharpe path falls below
+1.5 under the cash mask, and the other full-length seeds remain negative or
+below target. These are post-hoc position screens, not policy reruns on
+corrected point-in-time observations. The reverse-split action snapshot is
+incomplete and retrospective, and the block-bootstrap intervals do not
+account for choosing these seeds from the larger set of experiments.
 
-The replay, inputs' SHA-256 hashes, scenario counts, bootstrap intervals, and
-daily returns are saved in
-[`amago_seed75_splitproxy_action_audit.json`](amago_seed75_splitproxy_action_audit.json)
-and
-[`amago_seed75_splitproxy_action_audit_daily.csv`](amago_seed75_splitproxy_action_audit_daily.csv).
-The reusable accounting code and its tests are in
+The replay outputs, input SHA-256 hashes, scenario details, bootstrap
+intervals, and daily returns are saved per seed in the matching
+`amago_seed{73,74,75,76}_splitproxy_action_audit.json` and
+`_daily.csv` files. The reusable accounting code and tests are in
 [`amago_action_replay.py`](../../stockfish_homonym/train/amago_action_replay.py)
 and [`test_amago_action_replay.py`](../../tests/test_amago_action_replay.py).
 
