@@ -215,6 +215,22 @@ and [proxy-reselected stress output](factor_long_short_10bp_splitproxy_reselecte
 The proxy itself remains partial and retrospective, so these results are
 sensitivity evidence rather than a corrected investable backtest.
 
+A second audit uses the exact saved actions from AMAGO common-stock seed 75.
+Replaying its 2,008 position decisions over 502 sessions matches the saved
+daily return series within `4.1e-16`. The raw Sharpe is 3.535, but applying the
+available prior-close split-proxy price/ADV screen rejects 993 positions and
+reduces Sharpe to 1.417 when rejected exposure stays in cash; reallocation by
+side reduces it to 1.176 and increases maximum drawdown to 59.3%. Excluding
+every symbol with an observed reverse split in the supplied snapshot gives
+Sharpe 0.410. Five-session circular block-bootstrap 95% Sharpe intervals are
+[2.24, 4.96] raw, [0.18, 2.74] masked to cash, [-0.14, 2.54] after
+reallocation, and [-1.01, 2.06] after excluding observed reverse-split names.
+The full replay has scenario counts, hashes, and daily returns in the
+[AMAGO split-proxy audit](amago_seed75_splitproxy_action_audit.json) and
+[daily CSV](amago_seed75_splitproxy_action_audit_daily.csv). This is a
+post-hoc action mask on one already examined seed, not policy inference on
+corrected data; the supplied corporate-action snapshot is incomplete.
+
 A separate daily meta-selector over saved ridge-policy candidates has a
 5-bp-per-side test Sharpe of 1.554 on 251 sessions, but its PSR for Sharpe 1.5
 is 0.522, its 5-session bootstrap interval is [-0.44, 3.61], and dropping its

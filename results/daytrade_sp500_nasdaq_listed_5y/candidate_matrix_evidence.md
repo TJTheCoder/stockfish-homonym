@@ -114,6 +114,52 @@ uncapped maximum price as an absent field; that metadata is now present, and
 the stress runner treats a missing or null ceiling as uncapped. The replay
 code and regression test cover this compatibility behavior.
 
+### Saved AMAGO seed 75 action replay under the split proxy
+
+I replayed the 2,008 target-weight decisions from common-stock AMAGO seed 75
+over 502 sessions, from the saved daily bars and next-open fill timestamps.
+The replay reproduces the logged daily returns to a maximum absolute
+difference of `4.1e-16`; this checks the accounting implementation against
+the original artifact. The raw run has Sharpe 3.535, terminal return +8,722%,
+and maximum drawdown -36.7%.
+
+Then I applied the available future-reverse-split price and 20-session dollar
+ADV proxy at each logged prior-close decision. It rejects 993 of 2,008
+positions (49.5%). Rejected positions left in cash produce Sharpe 1.417,
+terminal return +186.5%, and drawdown -32.5%; scaling the surviving names back
+to the original gross on each side produces Sharpe 1.176, +255.0%, and
+drawdown -59.3%. Excluding every name with a reverse split in the supplied
+snapshot, without reallocation, produces Sharpe 0.410, +14.3%, and drawdown
+-29.0%.
+
+Five-session circular block-bootstrap 95% Sharpe intervals are [2.24, 4.96]
+for the raw replay, [0.18, 2.74] for the split-proxy cash mask, [-0.14, 2.54]
+for side reallocation, and [-1.01, 2.06] after excluding observed reverse-
+split names. These intervals describe block resampling of this one already
+examined period; they do not account for choosing this seed from many runs or
+for an incomplete split snapshot. The screen is a post-hoc action mask, not a
+policy rerun with corrected point-in-time observations, and none of these
+results validates live trading.
+
+The replay, inputs' SHA-256 hashes, scenario counts, bootstrap intervals, and
+daily returns are saved in
+[`amago_seed75_splitproxy_action_audit.json`](amago_seed75_splitproxy_action_audit.json)
+and
+[`amago_seed75_splitproxy_action_audit_daily.csv`](amago_seed75_splitproxy_action_audit_daily.csv).
+The reusable accounting code and its tests are in
+[`amago_action_replay.py`](../../stockfish_homonym/train/amago_action_replay.py)
+and [`test_amago_action_replay.py`](../../tests/test_amago_action_replay.py).
+
+Reproduce it from the repository root with:
+
+```bash
+python -m stockfish_homonym.train.amago_action_replay \
+  --actions results/daytrade_sp500_nasdaq_listed_5y/amago_common_seed75/test_intraday_actions.csv.gz \
+  --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
+  --reverse-split-actions results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv \
+  --output results/daytrade_sp500_nasdaq_listed_5y/amago_seed75_splitproxy_action_audit.json
+```
+
 The current records therefore contain evidence that a common signal appears
 across many saved partitions of this historical panel, alongside evidence that
 the headline edge is fragile to investable-universe and execution assumptions.

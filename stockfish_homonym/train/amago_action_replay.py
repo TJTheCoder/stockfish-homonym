@@ -1,0 +1,319 @@
+"""Audit saved AMAGO target weights under historical price/ADV eligibility.
+
+This is a replay of logged decisions, not a rerun of the policy under changed
+observations. A supplied reverse-split snapshot is retrospective and incomplete.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from stockfish_homonym.train.day_trade_factor_execution_stress import (
+    _bootstrap_sharpe,
+    _future_split_factors,
+)
+
+
+def _metrics(returns: np.ndarray) -> dict[str, float | int | bool]:
+    values = np.asarray(returns, dtype=np.float64)
+    if values.size < 2 or not np.isfinite(values).all():
+        raise ValueError("daily replay returns must be finite and contain at least two sessions")
+    deviation = float(np.std(values, ddof=1))
+    sharpe = float(np.mean(values) / deviation * np.sqrt(252.0)) if deviation > 0 else 0.0
+    equity = np.cumprod(1.0 + values)
+    peaks = np.maximum.accumulate(np.r_[1.0, equity])[1:]
+    return {
+        "sessions": int(values.size),
+        "annualized_sharpe": sharpe,
+        "sharpe_block_bootstrap_5session_95pct": _bootstrap_sharpe(values),
+        "terminal_return_pct": float((equity[-1] - 1.0) * 100.0),
+        "max_drawdown_pct": float(np.min(equity / peaks - 1.0) * 100.0),
+        "positive_session_fraction": float(np.mean(values > 0.0)),
+        "best_session_pct": float(np.max(values) * 100.0),
+        "worst_session_pct": float(np.min(values) * 100.0),
+        "ruined": bool(np.any(values <= -1.0)),
+    }
+
+
+def replay_target_weights(
+    target_weights: list[dict[str, float]],
+    decision_indices: np.ndarray,
+    fill_indices: np.ndarray,
+    symbols: list[str],
+    opens: np.ndarray,
+    closes: np.ndarray,
+    *,
+    eligibility: np.ndarray | None = None,
+    banned_symbols: frozenset[str] = frozenset(),
+    fee_bps_per_side: float = 5.0,
+    borrow_apr: float = 0.05,
+    reallocate_by_side: bool = False,
+) -> tuple[np.ndarray, dict[str, int]]:
+    """Replay one-session open-to-close signed target weights.
+
+    When reallocation is enabled, each surviving side is scaled back to its
+    originally requested gross weight. Without it, rejected positions become
+    cash. Trading stops after an account ruin and subsequent returns stay zero.
+    """
+    if fee_bps_per_side < 0 or borrow_apr < 0:
+        raise ValueError("fees and borrow APR must be non-negative")
+    if not (len(target_weights) == len(decision_indices) == len(fill_indices)):
+        raise ValueError("weights, decision indices, and fill indices must align")
+    if opens.shape != closes.shape or opens.ndim != 2 or opens.shape[1] != len(symbols):
+        raise ValueError("open/close panels must align with the symbol list")
+    if eligibility is not None and eligibility.shape != opens.shape:
+        raise ValueError("eligibility panel must match the price panels")
+    symbol_index = {symbol: index for index, symbol in enumerate(symbols)}
+    fee_rate = float(fee_bps_per_side) / 10_000.0
+    daily_borrow = float(borrow_apr) / 252.0
+    returns = np.zeros(len(target_weights), dtype=np.float64)
+    counts = {"proposed_positions": 0, "rejected_positions": 0, "executed_positions": 0}
+    ruined = False
+    for row_index, (targets, decision, fill) in enumerate(
+        zip(target_weights, decision_indices, fill_indices)
+    ):
+        if ruined:
+            continue
+        proposed = []
+        for symbol, signed_weight in targets.items():
+            symbol = str(symbol).upper().replace(".", "-")
+            weight = float(signed_weight)
+            if not np.isfinite(weight) or weight == 0.0:
+                continue
+            if symbol not in symbol_index:
+                raise ValueError(f"target symbol has no price column: {symbol}")
+            proposed.append((symbol, symbol_index[symbol], weight))
+        counts["proposed_positions"] += len(proposed)
+        kept = []
+        for symbol, column, weight in proposed:
+            executable = (
+                symbol not in banned_symbols
+                and (eligibility is None or bool(eligibility[int(decision), column]))
+                and np.isfinite(opens[int(fill), column])
+                and opens[int(fill), column] > 0.0
+                and np.isfinite(closes[int(fill), column])
+                and closes[int(fill), column] > 0.0
+            )
+            if executable:
+                kept.append((symbol, column, weight))
+            else:
+                counts["rejected_positions"] += 1
+        if reallocate_by_side and kept:
+            original_side_weight: dict[int, float] = {}
+            kept_side_weight: dict[int, float] = {}
+            for _, _, weight in proposed:
+                sign = 1 if weight > 0.0 else -1
+                original_side_weight[sign] = original_side_weight.get(sign, 0.0) + abs(weight)
+            for _, _, weight in kept:
+                sign = 1 if weight > 0.0 else -1
+                kept_side_weight[sign] = kept_side_weight.get(sign, 0.0) + abs(weight)
+            scaled = []
+            for symbol, column, weight in kept:
+                sign = 1 if weight > 0.0 else -1
+                total = kept_side_weight[sign]
+                new_weight = abs(weight) * original_side_weight[sign] / total
+                scaled.append((symbol, column, sign * new_weight))
+            kept = scaled
+        counts["executed_positions"] += len(kept)
+        if not kept:
+            continue
+        signed_weights = np.asarray([weight for _, _, weight in kept], dtype=np.float64)
+        ratios = np.asarray([
+            closes[int(fill), column] / opens[int(fill), column]
+            for _, column, _ in kept
+        ], dtype=np.float64)
+        entry_turnover = float(np.sum(np.abs(signed_weights)))
+        exit_turnover = float(np.sum(np.abs(signed_weights) * ratios))
+        gross_pnl = float(np.sum(signed_weights * (ratios - 1.0)))
+        short_weight = float(np.sum(np.abs(signed_weights[signed_weights < 0.0])))
+        daily_return = (
+            gross_pnl - fee_rate * (entry_turnover + exit_turnover) - daily_borrow * short_weight
+        )
+        if daily_return <= -1.0:
+            returns[row_index] = -1.0
+            ruined = True
+        else:
+            returns[row_index] = daily_return
+    return returns, counts
+
+
+def run(args: argparse.Namespace) -> dict:
+    action_path = Path(args.actions)
+    actions = pd.read_csv(action_path, compression="infer")
+    required = {"date", "decision_date", "fill_timestamp", "daily_return", "target_weights_json"}
+    missing = required - set(actions.columns)
+    if missing:
+        raise ValueError(f"action log is missing columns: {sorted(missing)}")
+    actions["date"] = pd.to_datetime(actions.date)
+    actions["decision_date"] = pd.to_datetime(actions.decision_date)
+    actions["fill_timestamp"] = pd.to_datetime(actions.fill_timestamp)
+    targets = [json.loads(value) for value in actions.target_weights_json]
+    symbols = sorted({str(symbol).upper().replace(".", "-") for target in targets for symbol in target})
+    if not symbols:
+        raise ValueError("action log contains no target symbols")
+    bars_path = Path(args.bars)
+    bars = pd.read_csv(
+        bars_path,
+        usecols=["timestamp", "symbol", "open", "close", "volume"],
+        dtype={"symbol": "string", "open": "float64", "close": "float64", "volume": "float64"},
+        parse_dates=["timestamp"],
+    )
+    bars["symbol"] = bars.symbol.str.upper().str.replace(".", "-", regex=False)
+    bars = bars.loc[bars.symbol.isin(symbols)].copy()
+    if bars.duplicated(["timestamp", "symbol"]).any():
+        raise ValueError("bar input contains duplicate timestamp/symbol rows")
+    timestamps = pd.DatetimeIndex(sorted(bars.timestamp.unique()))
+    opens = bars.pivot(index="timestamp", columns="symbol", values="open").reindex(
+        index=timestamps, columns=symbols,
+    ).to_numpy(dtype=np.float64)
+    closes = bars.pivot(index="timestamp", columns="symbol", values="close").reindex(
+        index=timestamps, columns=symbols,
+    ).to_numpy(dtype=np.float64)
+    volumes = bars.pivot(index="timestamp", columns="symbol", values="volume").reindex(
+        index=timestamps, columns=symbols,
+    ).to_numpy(dtype=np.float64)
+    decision_indices = timestamps.get_indexer(pd.DatetimeIndex(actions.decision_date))
+    fill_indices = timestamps.get_indexer(pd.DatetimeIndex(actions.fill_timestamp))
+    if np.any(decision_indices < 0) or np.any(fill_indices < 0):
+        raise ValueError("one or more logged decision/fill timestamps are absent from the bar panel")
+
+    split_path = Path(args.reverse_split_actions)
+    split_actions = pd.read_csv(split_path, dtype={"symbol": "string"})
+    split_factors = _future_split_factors(timestamps, symbols, split_actions)
+    adjusted_close = closes * split_factors
+    adjusted_dollar_volume = closes * volumes * split_factors
+    adv = pd.DataFrame(adjusted_dollar_volume, index=timestamps).rolling(
+        args.adv_sessions, min_periods=args.adv_sessions,
+    ).mean().to_numpy(dtype=np.float64)
+    eligibility = (
+        np.isfinite(adjusted_close)
+        & (adjusted_close >= args.min_price)
+        & (adjusted_close <= args.max_price)
+        & np.isfinite(adv)
+        & (adv >= args.min_dollar_adv)
+    )
+    base, base_counts = replay_target_weights(
+        targets, decision_indices, fill_indices, symbols, opens, closes,
+        fee_bps_per_side=args.fee_bps_per_side, borrow_apr=args.borrow_apr,
+    )
+    logged = actions.daily_return.to_numpy(dtype=np.float64)
+    max_abs_diff = float(np.max(np.abs(base - logged)))
+    if max_abs_diff > args.reconciliation_tolerance:
+        raise ValueError(
+            f"logged actions failed reconciliation: max abs daily-return difference {max_abs_diff:g}"
+        )
+    masked, mask_counts = replay_target_weights(
+        targets, decision_indices, fill_indices, symbols, opens, closes,
+        eligibility=eligibility,
+        fee_bps_per_side=args.fee_bps_per_side, borrow_apr=args.borrow_apr,
+    )
+    reallocated, reallocated_counts = replay_target_weights(
+        targets, decision_indices, fill_indices, symbols, opens, closes,
+        eligibility=eligibility, reallocate_by_side=True,
+        fee_bps_per_side=args.fee_bps_per_side, borrow_apr=args.borrow_apr,
+    )
+    split_symbols = frozenset(
+        str(symbol).upper().replace(".", "-") for symbol in split_actions.symbol
+    )
+    no_split_names, no_split_counts = replay_target_weights(
+        targets, decision_indices, fill_indices, symbols, opens, closes,
+        banned_symbols=split_symbols,
+        fee_bps_per_side=args.fee_bps_per_side, borrow_apr=args.borrow_apr,
+    )
+    scenarios = {
+        "logged_targets_reconciled": {"counts": base_counts, **_metrics(base)},
+        "split_proxy_mask_rejected_positions_to_cash": {"counts": mask_counts, **_metrics(masked)},
+        "split_proxy_mask_rescale_survivors_by_side": {
+            "counts": reallocated_counts, **_metrics(reallocated),
+        },
+        "exclude_all_symbols_with_observed_reverse_split": {
+            "counts": no_split_counts, **_metrics(no_split_names),
+        },
+    }
+    result = {
+        "protocol": (
+            "Replay saved AMAGO target weights at their logged next-open fills; "
+            "apply split-proxy price/ADV eligibility on each logged decision date. "
+            "The policy is not rerun under modified observations."
+        ),
+        "data": {
+            "actions_path": str(action_path),
+            "actions_sha256": hashlib.sha256(action_path.read_bytes()).hexdigest(),
+            "bars_path": str(bars_path),
+            "bars_sha256": hashlib.sha256(bars_path.read_bytes()).hexdigest(),
+            "reverse_split_actions_path": str(split_path),
+            "reverse_split_actions_sha256": hashlib.sha256(split_path.read_bytes()).hexdigest(),
+            "reverse_split_action_rows": int(len(split_actions)),
+            "reverse_split_symbols": int(len(split_symbols)),
+            "target_symbols": int(len(symbols)),
+            "start": str(actions.date.min().date()),
+            "end": str(actions.date.max().date()),
+            "sessions": int(len(actions)),
+        },
+        "eligibility": {
+            "min_price": float(args.min_price),
+            "max_price": float(args.max_price),
+            "min_dollar_adv": float(args.min_dollar_adv),
+            "adv_sessions": int(args.adv_sessions),
+            "price_basis": "Yahoo adjusted daily close multiplied by known future reverse-split ratios",
+            "timing": "price/ADV evaluated at the logged prior-close decision date",
+        },
+        "reconciliation": {
+            "max_abs_daily_return_difference": max_abs_diff,
+            "tolerance": float(args.reconciliation_tolerance),
+        },
+        "scenarios": scenarios,
+        "limits": [
+            "This is a post-hoc action mask, not policy inference using corrected historical observations.",
+            "The reverse-split snapshot is incomplete and uses future-known actions retrospectively.",
+            "Current roster survivorship, quote spreads, market impact, live borrow, and broker fills remain unmodeled.",
+            "Reallocation changes the logged portfolio and is a sensitivity, not an observed policy result.",
+        ],
+    }
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    daily = pd.DataFrame({
+        "date": actions.date.dt.strftime("%Y-%m-%d"),
+        "logged_daily_return": logged,
+        "split_proxy_mask_cash_daily_return": masked,
+        "split_proxy_mask_rescaled_daily_return": reallocated,
+        "future_split_names_excluded_daily_return": no_split_names,
+    })
+    daily.to_csv(output.with_name(output.stem + "_daily.csv"), index=False)
+    print(json.dumps({"output": str(output), "reconciliation": result["reconciliation"],
+                      "scenarios": scenarios}, indent=2))
+    return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--actions", required=True)
+    parser.add_argument("--bars", required=True)
+    parser.add_argument("--reverse-split-actions", required=True)
+    parser.add_argument("--min-price", type=float, default=5.0)
+    parser.add_argument("--max-price", type=float, default=10_000.0)
+    parser.add_argument("--min-dollar-adv", type=float, default=10_000_000.0)
+    parser.add_argument("--adv-sessions", type=int, default=20)
+    parser.add_argument("--fee-bps-per-side", type=float, default=5.0)
+    parser.add_argument("--borrow-apr", type=float, default=0.05)
+    parser.add_argument("--reconciliation-tolerance", type=float, default=1e-8)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if (
+        args.min_price < 0 or args.max_price < args.min_price
+        or args.min_dollar_adv < 0 or args.adv_sessions < 1
+        or args.fee_bps_per_side < 0 or args.borrow_apr < 0
+        or args.reconciliation_tolerance < 0
+    ):
+        parser.error("eligibility, costs, borrow, and reconciliation tolerance must be non-negative")
+    run(args)
+
+
+if __name__ == "__main__":
+    main()
