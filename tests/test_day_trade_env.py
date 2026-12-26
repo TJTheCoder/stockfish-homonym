@@ -1,0 +1,78 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from stockfish_homonym.env.day_trade_env import DayTradePortfolioEnv
+
+
+def _market(side, borrow_apr=0.0, min_dollar_adv=0.0):
+    dates = pd.bdate_range("2021-01-04", periods=200)
+    close = pd.DataFrame({
+        "A": np.full(200, 100.0),
+        "B": np.full(200, 100.0),
+        "SPY": np.linspace(300.0, 400.0, 200),
+    }, index=dates)
+    opens = close.copy()
+    volumes = pd.DataFrame({"A": np.full(200, 1_000_000.0),
+                            "B": np.full(200, 1_000_000.0)}, index=dates)
+    close.loc[dates[141], "A"] = 90.0
+    membership = pd.DataFrame({
+        "security_id": ["A", "B"],
+        "ticker": ["A", "B"],
+        "company_name": ["A", "B"],
+        "snapshot_date": [dates[0] - pd.Timedelta(days=1)] * 2,
+        "known_from": [dates[0] - pd.Timedelta(days=1)] * 2,
+    })
+    env = DayTradePortfolioEnv(
+        opens, close, membership, train_end=140, capacity=2, volumes=volumes,
+        start_index=140, stop_index=145, episode_steps=2,
+        fee_bps=0.0, side=side, borrow_apr=borrow_apr,
+        min_dollar_adv=min_dollar_adv, seed=3,
+    )
+    env.reset(seed=3, options={"start_index": 140})
+    return env
+
+
+def test_day_trade_short_side_reverses_open_to_close_pnl_and_charges_borrow():
+    env = _market("short", borrow_apr=0.252)
+    _, reward, _, _, info = env.step(np.array([0.5, 1.0, 0.0], dtype=np.float32))
+    assert info["side"] == "short"
+    assert info["target_exposure"] == pytest.approx(0.5)
+    assert info["daily_return"] == pytest.approx(0.0495)
+    assert info["borrow_cost"] == pytest.approx(0.0005)
+    assert reward == pytest.approx(np.log1p(0.0495) * 100.0)
+    assert '"A": -0.5' in info["target_weights_json"]
+    env.close()
+
+
+def test_day_trade_long_side_keeps_existing_open_to_close_pnl():
+    env = _market("long")
+    _, _, _, _, info = env.step(np.array([0.5, 1.0, 0.0], dtype=np.float32))
+    assert info["side"] == "long"
+    assert info["daily_return"] == pytest.approx(-0.05)
+    assert info["borrow_cost"] == 0.0
+    env.close()
+
+
+def test_short_side_rejects_long_only_intraday_stop_logic():
+    dates = pd.bdate_range("2021-01-04", periods=200)
+    close = pd.DataFrame({"A": np.full(200, 100.0), "SPY": np.linspace(300.0, 400.0, 200)},
+                         index=dates)
+    membership = pd.DataFrame({
+        "security_id": ["A"], "ticker": ["A"], "company_name": ["A"],
+        "snapshot_date": [dates[0] - pd.Timedelta(days=1)],
+        "known_from": [dates[0] - pd.Timedelta(days=1)],
+    })
+    with pytest.raises(ValueError, match="short-side intraday stops require high-price data"):
+        DayTradePortfolioEnv(
+            close, close, membership, train_end=140, capacity=1,
+            start_index=140, stop_index=145, episode_steps=2,
+            side="short", intraday_stop_loss=0.1,
+        )
+
+
+def test_day_trade_liquidity_screen_blocks_names_below_trailing_adv():
+    env = _market("short", min_dollar_adv=101_000_000.0)
+    obs, _ = env.reset(seed=3, options={"start_index": 140})
+    np.testing.assert_array_equal(obs["trade_eligible_mask"], np.zeros(2, dtype=np.int8))
+    env.close()

@@ -11,11 +11,11 @@ from stockfish_homonym.env.entity_encoder import hierarchical_cash_equity_weight
 
 
 class DayTradePortfolioEnv(DynamicSP100Env):
-    """Choose stocks after one close, buy next session's open, and exit at its close.
+    """Choose stocks after one close, trade next session open to close, then flatten.
 
     The state comes from the existing causal dynamic-universe daily features.
-    Each action has one long-only session, and transaction costs are charged on
-    both the entry and the same-session exit notional.
+    Long or short positions last one session; transaction costs apply at both
+    fills, with a configurable borrow charge on short exposure.
     """
 
     def __init__(self, opens: pd.DataFrame, closes: pd.DataFrame, membership: pd.DataFrame,
@@ -26,12 +26,30 @@ class DayTradePortfolioEnv(DynamicSP100Env):
                  lows: pd.DataFrame | None = None,
                  intraday_stop_loss: float = 0.0,
                  stop_slippage_bps: float = 10.0,
+                 side: str = "long", borrow_apr: float = 0.05,
+                 min_price: float = 0.0, max_price: float = float("inf"),
+                 min_dollar_adv: float = 0.0, adv_sessions: int = 20,
                  security_token_ids: dict[str, int] | None = None, seed: int = 0):
         self._source_opens = opens.sort_index().astype(float)
         self._source_volumes = None if volumes is None else volumes.sort_index().astype(float)
         self._source_lows = None if lows is None else lows.sort_index().astype(float)
         self.intraday_stop_loss = float(intraday_stop_loss)
         self.stop_slippage_rate = float(stop_slippage_bps) / 10_000.0
+        self.side = str(side)
+        self.borrow_apr = float(borrow_apr)
+        self.min_price = float(min_price)
+        self.max_price = float(max_price)
+        self.min_dollar_adv = float(min_dollar_adv)
+        self.adv_sessions = int(adv_sessions)
+        if self.side not in {"long", "short"}:
+            raise ValueError("side must be 'long' or 'short'")
+        if self.borrow_apr < 0 or not np.isfinite(self.borrow_apr):
+            raise ValueError("borrow_apr must be finite and non-negative")
+        if (self.min_price < 0 or self.max_price < self.min_price
+                or self.min_dollar_adv < 0 or self.adv_sessions < 1):
+            raise ValueError("price/ADV eligibility settings are invalid")
+        if self.side == "short" and self.intraday_stop_loss > 0:
+            raise ValueError("short-side intraday stops require high-price data")
         if not 0.0 <= self.intraday_stop_loss < 1.0 or self.stop_slippage_rate < 0:
             raise ValueError("Intraday stop loss must be in [0, 1) and slippage non-negative")
         if self.intraday_stop_loss > 0.0 and self._source_lows is None:
@@ -87,6 +105,18 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             self.day_trade_feature_stats["volume_surge_mean"] = volume_mean.tolist()
             self.day_trade_feature_stats["volume_surge_std"] = volume_std.tolist()
         self._eligible = self._active_matrix & self._price_valid & self._feature_valid
+        eligible_close = closes.reindex(index=self.dates, columns=self.security_ids)
+        liquidity_eligible = eligible_close.ge(self.min_price) & eligible_close.le(self.max_price)
+        if self.min_dollar_adv > 0.0:
+            if self._source_volumes is None:
+                raise ValueError("Volume data is required for a positive ADV eligibility screen")
+            volumes = self._source_volumes.reindex(index=self.dates, columns=self.security_ids)
+            dollar_volume = eligible_close * volumes
+            trailing_adv = dollar_volume.rolling(
+                self.adv_sessions, min_periods=self.adv_sessions
+            ).mean()
+            liquidity_eligible &= trailing_adv.ge(self.min_dollar_adv)
+        self._eligible &= liquidity_eligible.to_numpy(dtype=bool)
 
     def step(self, action):
         decision_index = self._index
@@ -122,6 +152,7 @@ class DayTradePortfolioEnv(DynamicSP100Env):
         entry_turnover = float(sum(target_weights.values()))
         entry_cost = equity_before * entry_turnover * self.fee_rate
         gross_close_value = 0.0
+        gross_short_pnl = 0.0
         stop_triggered = []
         for sid, weight in target_weights.items():
             column = self._active_columns[sid]
@@ -131,11 +162,20 @@ class DayTradePortfolioEnv(DynamicSP100Env):
                 if np.isfinite(low_prices[column]) and low_prices[column] <= stop_price:
                     exit_price = stop_price * (1.0 - self.stop_slippage_rate)
                     stop_triggered.append(sid)
-            gross_close_value += equity_before * weight * (exit_price / open_prices[column])
+            close_ratio = exit_price / open_prices[column]
+            gross_close_value += equity_before * weight * close_ratio
+            gross_short_pnl += equity_before * weight * (1.0 - close_ratio)
         exit_turnover = gross_close_value / equity_before
         exit_cost = gross_close_value * self.fee_rate
-        uninvested_cash = max(0.0, equity_before * (1.0 - entry_turnover) - entry_cost)
-        equity_after = max(1e-12, uninvested_cash + gross_close_value - exit_cost)
+        borrow_cost = equity_before * entry_turnover * self.borrow_apr / 252.0 \
+            if self.side == "short" else 0.0
+        if self.side == "short":
+            equity_after = max(
+                1e-12, equity_before + gross_short_pnl - entry_cost - exit_cost - borrow_cost
+            )
+        else:
+            uninvested_cash = max(0.0, equity_before * (1.0 - entry_turnover) - entry_cost)
+            equity_after = max(1e-12, uninvested_cash + gross_close_value - exit_cost)
         daily_return = equity_after / equity_before - 1.0
         turnover = entry_turnover + exit_turnover
         cost = entry_cost + exit_cost
@@ -148,19 +188,25 @@ class DayTradePortfolioEnv(DynamicSP100Env):
         self._index += 1
         terminated = self._index >= self._episode_end
         reward = float(np.log1p(max(daily_return, -0.999999999)) * 100.0)
-        action_map = {"CASH": max(0.0, 1.0 - entry_turnover), **target_weights}
+        signed_weights = ({sid: -weight for sid, weight in target_weights.items()}
+                          if self.side == "short" else target_weights)
+        action_map = {
+            "CASH": 1.0 if self.side == "short" else max(0.0, 1.0 - entry_turnover),
+            **signed_weights,
+        }
         info = {
             "date": str(self.dates[fill_index].date()),
             "decision_date": str(self.dates[decision_index].date()),
             "decision_timestamp": str(self.dates[decision_index]),
             "fill_timestamp": str(self.dates[fill_index]),
             "fill_model": "next_session_open_to_close",
+            "side": self.side,
             "forced_flatten": True,
             "equity": equity_after,
             "daily_return": daily_return,
             "cash_weight": 1.0,
             "exposure": 0.0,
-            "target_cash_weight": max(0.0, 1.0 - entry_turnover),
+            "target_cash_weight": 1.0 if self.side == "short" else max(0.0, 1.0 - entry_turnover),
             "target_exposure": entry_turnover,
             "intraday_stop_loss": self.intraday_stop_loss,
             "stop_slippage_bps": self.stop_slippage_rate * 10_000.0,
@@ -170,11 +216,12 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             "turnover": turnover,
             "cumulative_turnover": self._turnover_total,
             "transaction_cost": cost,
+            "borrow_cost": borrow_cost,
             "cumulative_transaction_cost": self._cost_total,
             "drawdown": equity_after / self._peak - 1.0,
             "active_security_ids_json": json.dumps(sorted(self._active_by_index[decision_index])),
             "action_to_security_json": json.dumps(action_map, sort_keys=True),
-            "target_weights_json": json.dumps(target_weights, sort_keys=True),
+            "target_weights_json": json.dumps(signed_weights, sort_keys=True),
             "realized_weights_json": "{}",
             "membership_additions_json": "[]",
             "membership_removals_json": "[]",

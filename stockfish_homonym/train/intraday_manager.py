@@ -78,7 +78,9 @@ class ManagerRunner:
 
 
 def _make_market(prices, bars, membership, token_ids, *, train_end, start, stop,
-                 capacity, episode_bars, fee_bps, seed):
+                 capacity, episode_bars, fee_bps, seed, side="long", borrow_apr=0.05,
+                 min_price=0.0, max_price=float("inf"), min_dollar_adv=0.0,
+                 adv_sessions=20):
     session_counts = pd.Series(1, index=bars["close"].index).groupby(
         bars["close"].index.normalize()
     ).sum()
@@ -87,8 +89,13 @@ def _make_market(prices, bars, membership, token_ids, *, train_end, start, stop,
             bars["open"], prices, membership, volumes=bars["volume"], train_end=train_end,
             capacity=capacity, start_index=start, stop_index=stop,
             episode_steps=min(episode_bars, max(2, stop - start)),
-            fee_bps=fee_bps, security_token_ids=token_ids, seed=seed,
+            fee_bps=fee_bps, side=side, borrow_apr=borrow_apr,
+            min_price=min_price, max_price=max_price,
+            min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
+            security_token_ids=token_ids, seed=seed,
         )
+    if side != "long":
+        raise ValueError("Short-side AMAGO training currently requires daily OHLCV bars")
     return IntradayPortfolioEnv(
         prices, bars, membership, train_end=train_end, capacity=capacity,
         start_index=start, stop_index=stop,
@@ -101,24 +108,33 @@ def _daily_metrics(frame: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
     if frame.empty:
         raise ValueError("Evaluation produced no intraday portfolio rows")
     rows = frame.copy()
+    if "borrow_cost" not in rows:
+        rows["borrow_cost"] = 0.0
     fill_time = pd.to_datetime(rows["fill_timestamp"])
     rows["session"] = fill_time.dt.normalize()
     daily = rows.groupby("session", sort=True).agg(
         daily_return=("daily_return", lambda values: float(np.prod(1.0 + values.to_numpy()) - 1.0)),
         turnover=("turnover", "sum"),
-        cost=("transaction_cost", "sum"),
+        transaction_cost=("transaction_cost", "sum"),
+        borrow_cost=("borrow_cost", "sum"),
     )
+    daily["cost"] = daily.transaction_cost + daily.borrow_cost
     daily["equity"] = (1.0 + daily.daily_return).cumprod()
     daily["drawdown"] = daily.equity / daily.equity.cummax().clip(lower=1.0) - 1.0
     return performance_metrics(daily), daily
 
 
 def _evaluate_policy(model, device, prices, bars, membership, token_ids, *, start, stop,
-                     train_end, capacity, top_k, exposure, fee_bps, seed):
+                     train_end, capacity, top_k, exposure, fee_bps, seed,
+                     side="long", borrow_apr=0.05, min_price=0.0,
+                     max_price=float("inf"), min_dollar_adv=0.0, adv_sessions=20):
     decision_start = max(0, start - 1)
     market = _make_market(
         prices, bars, membership, token_ids, train_end=train_end, start=decision_start, stop=stop,
         capacity=capacity, episode_bars=stop-decision_start, fee_bps=fee_bps, seed=seed,
+        side=side, borrow_apr=borrow_apr,
+        min_price=min_price, max_price=max_price,
+        min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
     )
     env = ManagerCycleEnv(market, cycle_days=1, exposure=exposure, daily_gamma=0.99)
     obs, _ = env.reset(seed=seed, options={"start_index": decision_start})
@@ -146,11 +162,16 @@ def _evaluate_policy(model, device, prices, bars, membership, token_ids, *, star
 
 
 def _evaluate_momentum(prices, bars, membership, token_ids, *, start, stop, train_end,
-                       capacity, top_k, exposure, fee_bps, seed):
+                       capacity, top_k, exposure, fee_bps, seed, side="long", borrow_apr=0.05,
+                       min_price=0.0, max_price=float("inf"), min_dollar_adv=0.0,
+                       adv_sessions=20):
     decision_start = max(0, start - 1)
     market = _make_market(
         prices, bars, membership, token_ids, train_end=train_end, start=decision_start, stop=stop,
         capacity=capacity, episode_bars=stop-decision_start, fee_bps=fee_bps, seed=seed,
+        side=side, borrow_apr=borrow_apr,
+        min_price=min_price, max_price=max_price,
+        min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
     )
     env = ManagerCycleEnv(market, cycle_days=1, exposure=exposure, daily_gamma=0.99)
     obs, _ = env.reset(seed=seed, options={"start_index": decision_start})
@@ -174,11 +195,16 @@ def _evaluate_momentum(prices, bars, membership, token_ids, *, start, stop, trai
 
 
 def _evaluate_random(prices, bars, membership, token_ids, *, start, stop, train_end,
-                     capacity, top_k, exposure, fee_bps, seed):
+                     capacity, top_k, exposure, fee_bps, seed, side="long", borrow_apr=0.05,
+                     min_price=0.0, max_price=float("inf"), min_dollar_adv=0.0,
+                     adv_sessions=20):
     decision_start = max(0, start - 1)
     market = _make_market(
         prices, bars, membership, token_ids, train_end=train_end, start=decision_start, stop=stop,
         capacity=capacity, episode_bars=stop-decision_start, fee_bps=fee_bps, seed=seed,
+        side=side, borrow_apr=borrow_apr,
+        min_price=min_price, max_price=max_price,
+        min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
     )
     rng = np.random.default_rng(seed)
     env = ManagerCycleEnv(market, cycle_days=1, exposure=exposure, daily_gamma=0.99)
@@ -248,6 +274,9 @@ def train(args):
     torch.manual_seed(args.seed)
 
     frame, source_manifest = load_intraday_bars(args.bars, regular_hours_only=True)
+    if (args.side == "short"
+            and source_manifest.get("fetch_manifest", {}).get("interval") != "1d"):
+        raise ValueError("Short-side AMAGO training currently requires daily OHLCV bars")
     symbols = sorted(set(frame.symbol) - {args.benchmark.upper()})
     if not symbols:
         raise ValueError("Input bars must contain stocks as well as the benchmark")
@@ -270,8 +299,8 @@ def train(args):
             "multi-year validation set. Supply a longer OHLCV file or pass --allow-short-history "
             "for a smoke run."
         )
-    train_days = max(1, int(len(session_dates) * 0.60))
-    val_days = max(1, int(len(session_dates) * 0.20))
+    train_days = max(1, int(len(session_dates) * args.train_fraction))
+    val_days = max(1, int(len(session_dates) * args.validation_fraction))
     train_end_day = session_dates[min(train_days, len(session_dates)-1)]
     val_end_day = session_dates[min(train_days + val_days, len(session_dates)-1)]
     train_end = int(timestamps.searchsorted(train_end_day))
@@ -325,14 +354,20 @@ def train(args):
     train_factories = [lambda seed=args.seed+i: AMAGOEnv(ManagerCycleEnv(
         _make_market(prices, panels, membership, token_ids, train_end=train_end,
                      start=0, stop=train_end-1, capacity=capacity,
-                     episode_bars=args.episode_bars, fee_bps=args.fee_bps, seed=seed),
+                     episode_bars=args.episode_bars, fee_bps=args.fee_bps, seed=seed,
+                     side=args.side, borrow_apr=args.borrow_apr,
+                     min_price=args.min_price, max_price=args.max_price,
+                     min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions),
         cycle_days=1, exposure=args.exposure, daily_gamma=0.99), env_name="IntradayTrain")
         for i in range(args.actors)]
     val_factories = [lambda seed=args.seed+10_000+i: AMAGOEnv(ManagerCycleEnv(
         _make_market(prices, panels, membership, token_ids, train_end=train_end,
                      start=max(0, train_end-1), stop=val_end-1, capacity=capacity,
                      episode_bars=min(args.episode_bars, val_end-train_end),
-                     fee_bps=args.fee_bps, seed=seed),
+                     fee_bps=args.fee_bps, seed=seed, side=args.side,
+                     borrow_apr=args.borrow_apr, min_price=args.min_price,
+                     max_price=args.max_price, min_dollar_adv=args.min_dollar_adv,
+                     adv_sessions=args.adv_sessions),
         cycle_days=1, exposure=args.exposure, daily_gamma=0.99), env_name="IntradayValidation")
         for i in range(args.actors)]
     experiment = amago.Experiment(
@@ -391,6 +426,9 @@ def train(args):
             model, experiment.DEVICE, prices, panels, membership, token_ids,
             start=train_end, stop=val_end-1, train_end=train_end, capacity=capacity,
             top_k=args.top_k, exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+20_000,
+            side=args.side, borrow_apr=args.borrow_apr,
+            min_price=args.min_price, max_price=args.max_price,
+            min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
         )
         validation_scores.append({
             "checkpoint": str(candidate) if candidate is not None else "final_in_memory_policy",
@@ -417,6 +455,10 @@ def train(args):
             "momentum_prior_scale": args.momentum_prior_scale,
             "use_identity_embeddings": use_identity,
             "all_in_turnover_cost_bps": args.fee_bps,
+            "side": args.side,
+            "borrow_apr": args.borrow_apr,
+            "train_fraction": args.train_fraction,
+            "validation_fraction": args.validation_fraction,
             "train_end": str(train_end_day),
             "validation_end": str(val_end_day),
             "seed": args.seed,
@@ -435,21 +477,33 @@ def train(args):
         model, experiment.DEVICE, prices, panels, membership, token_ids,
         start=val_end, stop=n-1, train_end=train_end, capacity=capacity,
         top_k=args.top_k, exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+30_000,
+        side=args.side, borrow_apr=args.borrow_apr,
+            min_price=args.min_price, max_price=args.max_price,
+            min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
     )
     momentum_raw, momentum_metrics, momentum_daily = _evaluate_momentum(
         prices, panels, membership, token_ids, start=val_end, stop=n-1,
         train_end=train_end, capacity=capacity, top_k=args.top_k,
         exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+40_000,
+        side=args.side, borrow_apr=args.borrow_apr,
+        min_price=args.min_price, max_price=args.max_price,
+        min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
     )
     equal_raw, equal_metrics, equal_daily = _evaluate_momentum(
         prices, panels, membership, token_ids, start=val_end, stop=n-1,
         train_end=train_end, capacity=capacity, top_k=len(symbols),
         exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+50_000,
+        side=args.side, borrow_apr=args.borrow_apr,
+        min_price=args.min_price, max_price=args.max_price,
+        min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
     )
     random_raw, random_metrics, random_daily = _evaluate_random(
         prices, panels, membership, token_ids, start=val_end, stop=n-1,
         train_end=train_end, capacity=capacity, top_k=args.top_k,
         exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+60_000,
+        side=args.side, borrow_apr=args.borrow_apr,
+        min_price=args.min_price, max_price=args.max_price,
+        min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
     )
     fee_sensitivity = {str(args.fee_bps): policy_metrics}
     for fee in sorted({5.0, 10.0, 25.0} - {float(args.fee_bps)}):
@@ -457,6 +511,9 @@ def train(args):
             model, experiment.DEVICE, prices, panels, membership, token_ids,
             start=val_end, stop=n-1, train_end=train_end, capacity=capacity,
             top_k=args.top_k, exposure=args.exposure, fee_bps=fee, seed=args.seed+30_000,
+            side=args.side, borrow_apr=args.borrow_apr,
+            min_price=args.min_price, max_price=args.max_price,
+            min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
         )
         fee_sensitivity[str(fee)] = fee_metrics_for_run
     test_raw.to_csv(output / "test_intraday_actions.csv.gz", index=False, compression="gzip")
@@ -474,7 +531,10 @@ def train(args):
                       output / "test_selection_frequency.csv", index=False)
     metrics = {
         "protocol": (
-            "daily close signal; enter next session at open; exit at that session close; no overnight equity; chronological 60/20/20"
+            f"daily close signal; {args.side} next-session open-to-close; no overnight equity; "
+            f"{args.borrow_apr:.2%} annual borrow; chronological "
+            f"{args.train_fraction:.0%}/{args.validation_fraction:.0%}/"
+            f"{1.0-args.train_fraction-args.validation_fraction:.0%}"
             if source_manifest.get("fetch_manifest", {}).get("interval") == "1d" else
             "completed intraday-bar signal; prior holdings close-to-next-open; rebalance at next open; mark to next close; session-flat; chronological 60/20/20"
         ),
@@ -507,10 +567,17 @@ def train(args):
         "optimizer_updates": (None if args.eval_checkpoint else int(experiment.grad_update_counter)),
         "selected_top_k": args.top_k,
         "exposure": args.exposure, "all_in_turnover_cost_bps": args.fee_bps,
+        "side": args.side, "borrow_apr": args.borrow_apr,
+        "liquidity_screen": {
+            "min_price": args.min_price, "max_price": args.max_price,
+            "min_dollar_adv": args.min_dollar_adv, "adv_sessions": args.adv_sessions,
+        },
         "selection_persistence_prior": args.selection_persistence_prior,
         "momentum_prior_scale": args.momentum_prior_scale,
         "use_identity_embeddings": use_identity,
         "seed": args.seed, "selection_decoder": "top-k projection of learned Bernoulli probabilities",
+        "train_fraction": args.train_fraction,
+        "validation_fraction": args.validation_fraction,
         "data_manifest": source_manifest,
     }
     (output / "metrics.json").write_text(json.dumps(metrics, indent=2, default=str) + "\n")
@@ -533,6 +600,18 @@ def main():
     parser.add_argument("--exposure", type=float, default=0.75)
     parser.add_argument("--fee-bps", type=float, default=5.0,
                         help="All-in proportional cost per dollar of one-way traded notional")
+    parser.add_argument("--side", choices=("long", "short"), default="long",
+                        help="Select a long or short basket for each next-session intraday trade")
+    parser.add_argument("--borrow-apr", type=float, default=0.05,
+                        help="Annual borrow charge applied to short gross exposure per session")
+    parser.add_argument("--min-price", type=float, default=0.0)
+    parser.add_argument("--max-price", type=float, default=float("inf"))
+    parser.add_argument("--min-dollar-adv", type=float, default=0.0)
+    parser.add_argument("--adv-sessions", type=int, default=20)
+    parser.add_argument("--train-fraction", type=float, default=0.60,
+                        help="Chronological fraction of sessions used for policy training")
+    parser.add_argument("--validation-fraction", type=float, default=0.20,
+                        help="Chronological fraction used to choose the checkpoint")
     parser.add_argument("--min-history-sessions", type=int, default=750)
     parser.add_argument("--allow-short-history", action="store_true")
     parser.add_argument("--eval-checkpoint",
@@ -562,8 +641,12 @@ def main():
             or args.max_seq_len < 1
             or args.replay_max_trajectories < 1):
         parser.error("capacity must be non-negative; top-k, actors, batch-size, max-seq-len, and replay-max-trajectories must be positive")
-    if not 0 <= args.exposure <= 1 or args.fee_bps < 0:
-        parser.error("exposure must be in [0,1] and fee-bps must be non-negative")
+    if (not 0 <= args.exposure <= 1 or args.fee_bps < 0 or args.borrow_apr < 0
+            or args.min_price < 0 or args.max_price < args.min_price
+            or args.min_dollar_adv < 0 or args.adv_sessions < 1
+            or not 0 < args.train_fraction < 1 or not 0 < args.validation_fraction < 1
+            or args.train_fraction + args.validation_fraction >= 1):
+        parser.error("exposure/costs and chronological train/validation fractions are invalid")
     if not np.isfinite(args.selection_persistence_prior):
         parser.error("selection-persistence-prior must be finite")
     if not np.isfinite(args.momentum_prior_scale):

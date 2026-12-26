@@ -448,6 +448,32 @@ Add `--weighting inverse_vol20` to allocate less weight to names with high
 trailing 20-session open-to-close volatility. The default remains equal
 weighting.
 
+The AMAGO daily manager now supports a learned short-only basket as well as
+long-only selection. Short PnL reverses the next-session open-to-close return,
+charges entry and cover costs, and applies a daily share of the configured
+annual borrow rate. Price and trailing-dollar-ADV filters are applied before a
+name can be selected. The chronological split can be set explicitly; a 40/20/40
+split uses the first two years for training, the next year for checkpoint
+selection, and the final two years as test data:
+
+```bash
+stockfish-intraday-manager \
+  --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
+  --output results/daytrade_sp500_nasdaq_listed_5y_amago_short_seed67 \
+  --side short --borrow-apr 0.05 --fee-bps 5 \
+  --min-price 5 --max-price 10000 --min-dollar-adv 10000000 \
+  --adv-sessions 20 --train-fraction 0.4 --validation-fraction 0.2 \
+  --top-k 4 --exposure 0.75 --epochs 30 --actors 1 \
+  --steps-per-epoch 128 --batches-per-epoch 8 --batch-size 1 \
+  --max-seq-len 32 --episode-bars 252 --replay-max-trajectories 3 \
+  --disable-identity-embeddings --seed 67
+```
+
+This remains a daily-bar simulation with current historical membership and no
+point-in-time locate availability or quote-level impact model. Evaluation
+includes the frozen checkpoint's per-session returns, bootstrap interval,
+rolling Sharpe, turnover, and liquidity-screen configuration.
+
 ### Daily factor execution stress
 
 The saved five-year factor choices were replayed with 0/1/2/4 extra stale
