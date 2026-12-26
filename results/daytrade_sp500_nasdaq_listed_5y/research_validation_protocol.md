@@ -25,8 +25,13 @@ split-proxy cash mask, 1.02 with one extra stale session and the mask, and
 momentum-prior replication (seed 87) reached validation Sharpe 1.70 but test
 Sharpe 0.41 and split-proxy Sharpe -0.16. The prior therefore did not stabilize
 the short policy. Its [results and audit](amago_common_short_seed87_prior005_results.md)
-are saved; a market-filtered factor replay is the next candidate to evaluate
-because the current AMAGO runs have not passed.
+are saved. A frozen short-only intraday-reversal factor rule scored 1.98 across
+the two test folds at 5 bp per side, but its five-session bootstrap lower bound
+was 0.60, its maximum drawdown was 41.5%, and one extra stale session reduced
+Sharpe to 0.66. The direct
+[position-level cost and delay replay](frozen_short_factor_position_cost_stress_report.md)
+also fell below 1.5 at 25 bp per-side costs or 100% annual borrow; it does not
+pass the robustness gate.
 
 The `results/` tree contains hundreds of JSON and CSV/CSV.GZ files. They use
 several schemas and include configs, summaries, and derived artifacts, so the
