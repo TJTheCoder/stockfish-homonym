@@ -1,0 +1,47 @@
+import csv
+import tempfile
+import unittest
+from pathlib import Path
+
+from stockfish_homonym.train.candidate_matrix_evidence import (
+    analyze_candidate_files,
+    cscv_pbo,
+)
+
+
+class CandidateMatrixEvidenceTests(unittest.TestCase):
+    def test_cscv_stable_is_winner_ranks_above_oos_median(self):
+        positive = [0.010, 0.009, 0.011, 0.010] * 4
+        negative = [-value for value in positive]
+        result = cscv_pbo([positive, negative], block_count=4)
+        self.assertEqual(result["partitions"], 6)
+        self.assertEqual(result["pbo_selected_is_winner_below_oos_median"], 0.0)
+        self.assertGreater(result["median_selected_oos_annualized_sharpe"], 0.0)
+
+    def test_loader_aligns_dates_and_collapses_duplicate_return_streams(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            results = Path(temporary)
+            dates = [f"2025-01-{day:02d}" for day in range(1, 9)]
+            streams = {
+                "run_a_test_daily.csv": [0.010, 0.009, 0.011, 0.010] * 2,
+                "run_a_clone_test_daily.csv": [0.010, 0.009, 0.011, 0.010] * 2,
+                "run_b_test_daily.csv": [-0.010, -0.009, -0.011, -0.010] * 2,
+            }
+            for name, values in streams.items():
+                with (results / name).open("w", newline="", encoding="utf-8") as handle:
+                    writer = csv.writer(handle)
+                    writer.writerow(["session", "daily_return"])
+                    writer.writerows(zip(dates, values))
+
+            report = analyze_candidate_files(results, block_counts=(4,))
+
+        self.assertEqual(report["raw_candidate_file_count"], 3)
+        self.assertEqual(report["common_date_candidate_file_count"], 3)
+        self.assertEqual(report["unique_candidate_stream_count"], 2)
+        self.assertEqual(report["duplicate_file_count_collapsed"], 1)
+        self.assertEqual(report["common_panel"]["sessions"], 8)
+        self.assertEqual(report["cscv"][0]["partitions"], 6)
+
+
+if __name__ == "__main__":
+    unittest.main()

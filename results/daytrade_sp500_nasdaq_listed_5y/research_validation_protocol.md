@@ -170,7 +170,31 @@ account for autocorrelation or selection; the block bootstrap is conditional
 on this reused sample; and the Wilson seed-hit interval assumes independent
 seed outcomes even though all fifteen runs use the same market dates. The
 DSR-style figures are explicitly trial-count sensitivity probes rather than a
-formal DSR because the full candidate return matrix is not recorded.
+formal DSR because the full project-wide candidate return matrix is not
+recorded.
+
+A first saved candidate matrix has now been reconstructed for the largest
+common-date panel in this directory. It deduplicates 41 candidate CSVs on the
+same 502 sessions to 40 unique return streams (6 AMAGO, 17 factor, 17
+side-only), and excludes 23 files on a different 251-session panel. The
+exploratory CSCV PBO is 0.0 across 8, 12, and 16 contiguous blocks; the
+selected in-sample winner ranks above the complementary-sample median in all
+tested partitions. This is evidence of persistence within those saved
+streams, but it is not a complete search matrix or fresh holdout: the columns
+mix strategies, universes, fees, and execution settings, and the dates have
+already been inspected. The strongest full-panel result is a factor run at
+Sharpe 4.69, not an AMAGO run. Details, hashes, scope, and the reproducible
+calculation are in the [candidate-matrix report](candidate_matrix_evidence.md)
+and [JSON output](candidate_matrix_evidence.json).
+
+This apparent persistence does not address the leading factor family's data
+fragility. The existing split-aware stress report shows Sharpe 0.41 after
+excluding reverse-split-history names, 0.70 with the available partial
+as-traded price/volume proxy, and 1.13 after validation re-selection using
+that proxy. The selected 5 bp rule reaches -0.67 under 50 bp per-side costs.
+The action proxy is incomplete and retrospective, and current membership and
+adjusted daily bars still limit the simulation. The exploratory CSCV result
+does not override these checks or justify a real-money claim.
 
 A separate daily meta-selector over saved ridge-policy candidates has a
 5-bp-per-side test Sharpe of 1.554 on 251 sessions, but its PSR for Sharpe 1.5
