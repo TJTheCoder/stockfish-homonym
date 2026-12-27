@@ -370,6 +370,18 @@ checks real-file parsing and quote-touch wiring only. It does not establish a
 strategy edge, and the workspace still lacks the licensed multi-year TAQ files
 needed for quote-level historical evaluation.
 
+For a timing sensitivity, both assumed orders were shifted later against the
+same AAPL tape:
+
+| Added delay | Entry ask | Exit bid | One-share net contribution | Ending equity |
+|---:|---:|---:|---:|---:|
+| 0 s | $292.65 | $294.34 | 13.97 bp | $1,001.40 |
+| 1 s | $293.00 | $294.38 | 10.86 bp | $1,001.09 |
+| 2 s | $293.00 | $294.38 | 10.86 bp | $1,001.09 |
+
+The saved Rule 201 portfolio did not select AAPL on this date, so these lag
+rows validate execution plumbing only; they are not a policy latency result.
+
 The TAQ adapter accepts regular continuous-market quotes, plus UTP `F` (fast
 trading), when both BBO side conditions are otherwise accepted. It rejects CTA
 `F` because that means a slow offer quote, and rejects the special opening and
