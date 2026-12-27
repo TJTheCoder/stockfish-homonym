@@ -395,9 +395,11 @@ The latest targeted run covered quote replay, TAQ normalization, and four
 existing execution/data stress modules: 52 tests passed (9 quote-replay, 9
 TAQ-adapter, and 34 existing tests). Both layers exclude updates timestamped
 exactly at an assumed order time because the hypothetical order has no matching
-feed sequence number. The full repository suite could not collect because this
-active interpreter lacks `gymnasium`, `torch`, and `gin`; those dependency
-errors occur before tests run.
+feed sequence number. The full repository suite then passed in Python 3.11.13
+with CPU-only PyTorch 2.5.1, Gymnasium 0.29.1, NumPy 1.26.4, and pandas 2.2.3:
+179 tests passed in 33.92 seconds. It emitted four warnings: the expected
+missing FlashAttention notice and three pandas concatenation FutureWarnings in
+`tests/test_intraday_bar_validation.py`. CUDA was not used for this run.
 
 Normalize one or more official Daily TAQ NBBO files (or point `--input` at a
 directory tree with position-date files), then run the quote replay:

@@ -19,7 +19,7 @@ AMAGO requires Python 3.10+ and supports Gymnasium through 0.29. Create or updat
 ```bash
 conda env update -n stockfish-homonym -f environment.yml --prune
 conda activate stockfish-homonym
-pip install -e .
+pip install -e '.[test]'
 ```
 
 AMAGO 3.4.0 is vendored in the repository at upstream commit `54c25ab6da9371614c47352f569a56c0fe938d3b` and ships in this project's installable distribution. Its upstream MIT license and revision are recorded in `third_party/amago/`; there is no separate AMAGO install or runtime package dependency. Training can run on CPU, though broad-universe experiments are faster with a GPU.
@@ -42,7 +42,7 @@ Useful overrides:
 ```bash
 stockfish-run --epochs 8 --actors 2 --refresh-data
 stockfish-run --start 2012-01-01 --end 2026-01-01 --episode-steps 252
-python -m unittest discover -s tests -v
+python -m pytest -q
 ```
 
 The first run may take several minutes on CPU. The dataset must have at least 1,000 synchronized daily observations. A cached download can be reused with the default command.
