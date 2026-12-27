@@ -18,7 +18,7 @@ sensitivity for the saved picks. It does not simulate quote-level fills,
 short locates, or a point-in-time universe.
 
 The baseline replay agrees with the original daily return series to a maximum
-absolute difference of `1.1e-16`. Four focused unit tests cover short PnL,
+absolute difference of `1.1e-16`. Six focused unit tests cover short PnL,
 entry and exit fees, borrow, stale-signal alignment, missing prices, and
 deterministic bootstrap output.
 
@@ -104,7 +104,7 @@ whether an order above the bid could have filled.
 | $10M | 5 bp | 5% | 0 | 1.70 | +375.6% | -38.3% | 1.98, 1.44 | 141 |
 | $10M | 10 bp | 5% | 0 | 1.49 | +276.2% | -42.4% | 1.74, 1.25 | 141 |
 | $10M | 5 bp | 100% | 0 | 0.89 | +95.7% | -53.2% | 1.07, 0.72 | 141 |
-| $10M | 5 bp | 5% | 1 | -0.50 | -42.3% | -51.8% | -0.61, -0.37 | 447 |
+| $10M | 5 bp | 5% | 1 | -0.50 | -42.4% | -51.8% | -0.61, -0.37 | 448 |
 | $50M | 5 bp | 5% | 0 | 1.48 | +198.3% | -28.3% | 1.66, 1.32 | 92 |
 | $50M | 10 bp | 5% | 0 | 1.20 | +133.7% | -32.8% | 1.34, 1.07 | 92 |
 | $50M | 5 bp | 100% | 0 | 0.41 | +18.5% | -44.1% | 0.47, 0.36 | 92 |
@@ -116,7 +116,10 @@ cases are negative for both screens. Since the OHLC proxy skips every
 triggered candidate, these values are a conservative fill sensitivity and do
 not prove that a real order would have been rejected.
 
-The full grids and daily returns are saved in
+The Rule 201 replay now loads the full market calendar, including the two
+sessions before the first test day. This corrected one skipped position on the
+first test session; the $10M count is 448 for one stale session (previously
+447). The full grids and daily returns are saved in
 [`frozen_short_factor_adv10m_rule201_proxy_stress.json`](frozen_short_factor_adv10m_rule201_proxy_stress.json),
 [`frozen_short_factor_adv10m_rule201_proxy_stress_daily.csv`](frozen_short_factor_adv10m_rule201_proxy_stress_daily.csv),
 [`frozen_short_factor_adv50m_rule201_proxy_stress.json`](frozen_short_factor_adv50m_rule201_proxy_stress.json),

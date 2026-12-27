@@ -50,7 +50,7 @@ split proxy and $50M ADV floor) produced a 2.135 zero-delay Sharpe at 5 bp
 per-side cost and 5% borrow; both frozen test folds were positive. The result
 replayed at 1.864 under 10 bp, but fell to 1.05 at 25 bp, 0.96 after one extra
 stale session, and 0.45 after two. A daily-OHLC Rule 201 trigger proxy retained
-1.82 at 10 bp only with no extra delay; it fell to -0.45 after one stale
+1.84 at 10 bp only with no extra delay; it fell to -0.45 after one stale
 session. Five-, twenty-, and sixty-three-session moving-block bootstrap
 intervals for the 10 bp replay all include Sharpe below 1.5. A 25 bp
 validation-selected run also scored 1.05 out of sample. This widens the
@@ -59,9 +59,11 @@ details and artifacts are in the
 [price-floor and execution-stress report](price1_adv50m_execution_stress_report.md).
 
 A causal 25% volatility target using a trailing 20-session estimate reduced
-annualized volatility from 44.4% to 26.1% and max drawdown from -31.9% to
--19.9% on the Rule 201-proxy 10 bp stream, with combined Sharpe 1.85 and fold
-Sharpes 1.59 and 2.15. Across the wider cost, borrow, and latency checks,
+annualized volatility from 44.3% to 24.9% and max drawdown from -31.9% to
+-19.9% on the Rule 201-proxy 10 bp stream, with combined Sharpe 1.82 and fold
+Sharpes 1.51 and 2.15. Its first test-day estimate uses the prior 251-session
+fold-one validation return series under matching Rule 201-proxy, cost, and
+borrow assumptions. Across the wider cost, borrow, and latency checks,
 however, Sharpe remained below 1.5 in several cases and the dependence-aware
 bootstrap still covered values below 1.5. This is a risk reduction in a
 reused backtest, not a robustness pass; see the

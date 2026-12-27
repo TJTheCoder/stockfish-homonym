@@ -13,7 +13,47 @@ from stockfish_homonym.backtest import performance_metrics
 from stockfish_homonym.data_intraday import intraday_panels, load_intraday_bars
 from stockfish_homonym.train.day_trade_long_short import _daily_stats, _returns_for_rule
 from stockfish_homonym.train.day_trade_factor_execution_stress import _future_split_factors
-from stockfish_homonym.train.intraday_manager import _bootstrap_sharpe, _rolling_sharpe_summary
+
+
+def _bootstrap_sharpe(daily_returns: pd.Series, *, block_days: int = 5,
+                      replicates: int = 2000, seed: int = 7) -> dict[str, float]:
+    values = daily_returns.to_numpy(dtype=np.float64)
+    if len(values) < block_days * 4:
+        return {"replicates": 0, "block_days": block_days,
+                "ci_2_5": float("nan"), "ci_97_5": float("nan")}
+    rng = np.random.default_rng(seed)
+    n_blocks = int(np.ceil(len(values) / block_days))
+    starts = np.arange(max(1, len(values) - block_days + 1))
+    sharpes = np.empty(replicates, dtype=np.float64)
+    for replicate in range(replicates):
+        selected = rng.choice(starts, size=n_blocks, replace=True)
+        sample = np.concatenate([values[i:i + block_days] for i in selected])[:len(values)]
+        deviation = float(np.std(sample, ddof=1))
+        sharpes[replicate] = (
+            float(np.mean(sample) / deviation * np.sqrt(252.0)) if deviation > 0 else 0.0
+        )
+    low, high = np.quantile(sharpes, [0.025, 0.975])
+    return {"replicates": replicates, "block_days": block_days,
+            "ci_2_5": float(low), "ci_97_5": float(high)}
+
+
+def _rolling_sharpe_summary(daily_returns: pd.Series, *, window: int = 63) -> dict[str, float]:
+    values = daily_returns.astype(float).rolling(window).apply(
+        lambda sample: float(np.mean(sample) / np.std(sample, ddof=1) * np.sqrt(252.0))
+        if np.std(sample, ddof=1) > 0 else 0.0,
+        raw=True,
+    ).dropna()
+    if values.empty:
+        return {"window_sessions": window, "windows": 0,
+                "fraction_at_or_above_target": float("nan"),
+                "minimum": float("nan"), "median": float("nan")}
+    return {
+        "window_sessions": window,
+        "windows": int(len(values)),
+        "fraction_at_or_above_target": float((values >= 1.5).mean()),
+        "minimum": float(values.min()),
+        "median": float(values.median()),
+    }
 
 
 def _make_signals(opens: pd.DataFrame, closes: pd.DataFrame, highs: pd.DataFrame,
@@ -164,6 +204,16 @@ def run(args: argparse.Namespace) -> dict:
     closes = panels["close"].reindex(columns=symbols).astype(float)
     highs = panels["high"].reindex(columns=symbols).astype(float)
     lows = panels["low"].reindex(columns=symbols).astype(float)
+    short_entry_excluded = np.zeros(lows.shape, dtype=bool)
+    low_values = lows.to_numpy(dtype=np.float64)
+    close_values = closes.to_numpy(dtype=np.float64)
+    if len(timestamps) >= 3:
+        prior_low = low_values[1:-1]
+        prior_close = close_values[:-2]
+        short_entry_excluded[2:] = (
+            np.isfinite(prior_low) & np.isfinite(prior_close)
+            & (prior_close > 0.0) & (prior_low <= prior_close * 0.90)
+        )
     volumes = panels["volume"].reindex(columns=symbols).astype(float)
     split_actions_path = Path(args.reverse_split_actions) if args.reverse_split_actions else None
     split_factors = pd.DataFrame(1.0, index=closes.index, columns=symbols)
@@ -199,6 +249,7 @@ def run(args: argparse.Namespace) -> dict:
         position_weights[~np.isfinite(position_weights)] = 0.0
     spy = panels["close"][args.benchmark.upper()]
     fold_results, daily_parts, position_parts = [], [], []
+    validation_warmup_path = None
     grid_signals = tuple(signals)
     grid_directions = (1, -1)
     first_fold_rule = None
@@ -280,6 +331,36 @@ def run(args: argparse.Namespace) -> dict:
             test_ranked.append(
                 day_candidates[np.argsort(test_scores[day, day_candidates], kind="mergesort")]
             )
+        if fold_id == 1 and args.validation_warmup_output:
+            warmup_start = max(0, validation_start - 1)
+            warmup_returns, _ = _returns_for_rule(
+                test_scores, opens.to_numpy(), closes.to_numpy(), test_liquid, spy,
+                start=warmup_start, stop=validation_stop - 1,
+                top_k=int(best["top_k_each_side"]),
+                gate_window=int(best["spy_sma_sessions"]),
+                gross_exposure=args.gross_exposure,
+                fee_bps=(args.fee_bps if args.validation_warmup_fee_bps is None
+                         else args.validation_warmup_fee_bps),
+                borrow_apr=(args.borrow_apr if args.validation_warmup_borrow_apr is None
+                            else args.validation_warmup_borrow_apr),
+                side=args.side,
+                latency_sessions=(args.latency_sessions
+                                  if args.validation_warmup_latency_sessions is None
+                                  else args.validation_warmup_latency_sessions),
+                position_weights=position_weights,
+                ranked_candidates=test_ranked,
+                short_entry_excluded=short_entry_excluded,
+            )
+            warmup_dates = timestamps[validation_start:validation_stop]
+            if len(warmup_returns) != len(warmup_dates):
+                raise RuntimeError("fold-one validation warm-up dates do not align with returns")
+            validation_warmup_path = Path(args.validation_warmup_output)
+            validation_warmup_path.parent.mkdir(parents=True, exist_ok=True)
+            pd.DataFrame({
+                "timestamp": warmup_dates,
+                "daily_return": warmup_returns,
+                "fold": np.ones(len(warmup_returns), dtype=np.int64),
+            }).to_csv(validation_warmup_path, index=False)
         returns, turnover = _returns_for_rule(
             test_scores, opens.to_numpy(), closes.to_numpy(), test_liquid, spy,
             start=max(0, test_start - 1), stop=test_stop - 1,
@@ -360,6 +441,34 @@ def run(args: argparse.Namespace) -> dict:
         },
         "folds": fold_results,
         "test_positions_file": str(positions_path),
+        "fold1_validation_warmup_file": (
+            str(validation_warmup_path) if validation_warmup_path is not None else None
+        ),
+        "fold1_validation_warmup_fee_bps_per_side": (
+            float(args.fee_bps if args.validation_warmup_fee_bps is None
+                  else args.validation_warmup_fee_bps)
+            if validation_warmup_path is not None else None
+        ),
+        "fold1_validation_warmup_borrow_apr": (
+            float(args.borrow_apr if args.validation_warmup_borrow_apr is None
+                  else args.validation_warmup_borrow_apr)
+            if validation_warmup_path is not None else None
+        ),
+        "fold1_validation_warmup_latency_sessions": (
+            int(args.latency_sessions if args.validation_warmup_latency_sessions is None
+                else args.validation_warmup_latency_sessions)
+            if validation_warmup_path is not None else None
+        ),
+        "fold1_validation_warmup_rule201_proxy": (
+            "skip a short entry when the prior session low is at least 10% below "
+            "the close two market sessions earlier; no reallocation"
+            if validation_warmup_path is not None else None
+        ),
+        "fold1_validation_warmup_rule_selection_note": (
+            "selected using the fold-one validation window; emitted only to initialize causal "
+            "risk sizing at the start of fold-one test"
+            if validation_warmup_path is not None else None
+        ),
         "combined_test": performance_metrics(combined),
         "combined_test_sharpe_block_bootstrap_5session": _bootstrap_sharpe(combined.daily_return),
         "combined_test_63session_rolling_sharpe": _rolling_sharpe_summary(combined.daily_return),
@@ -396,7 +505,22 @@ def main() -> None:
                         help="equal weights or inverse trailing 20-session open-to-close volatility")
     parser.add_argument("--freeze-first-fold-rule", action="store_true",
                         help="select on fold-one validation, then freeze that rule across both test folds")
+    parser.add_argument("--validation-warmup-output", default=None,
+                        help="optional CSV path for fold-one validation returns under the selected rule and Rule 201 OHLC proxy")
+    parser.add_argument("--validation-warmup-fee-bps", type=float, default=None,
+                        help="optional per-side fee for warm-up returns; does not change rule selection")
+    parser.add_argument("--validation-warmup-borrow-apr", type=float, default=None,
+                        help="optional annual borrow rate for warm-up returns; does not change rule selection")
+    parser.add_argument("--validation-warmup-latency-sessions", type=int, default=None,
+                        help="optional stale-signal delay for warm-up returns; does not change rule selection")
     args = parser.parse_args()
+    if args.validation_warmup_fee_bps is not None and args.validation_warmup_fee_bps < 0:
+        parser.error("validation warm-up fee must be non-negative")
+    if args.validation_warmup_borrow_apr is not None and args.validation_warmup_borrow_apr < 0:
+        parser.error("validation warm-up borrow APR must be non-negative")
+    if (args.validation_warmup_latency_sessions is not None
+            and args.validation_warmup_latency_sessions < 0):
+        parser.error("validation warm-up latency must be non-negative")
     if (args.min_price < 0 or args.max_price < args.min_price
             or args.min_dollar_adv < 0 or args.adv_sessions < 1
             or not 0 < args.gross_exposure <= 1 or args.fee_bps < 0 or args.borrow_apr < 0

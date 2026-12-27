@@ -2,11 +2,14 @@
 
 The multiplier uses only the previous ``lookback`` daily returns. It can reduce
 the exposure of an existing position log, but it does not model size-dependent
-market impact or intraday margin events.
+market impact or intraday margin events. An optional dated warm-up series
+initializes the first test-day estimate and is checked against the supplied
+market calendar when bar data is available.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -17,36 +20,60 @@ import pandas as pd
 TRADING_DAYS = 252.0
 
 
+def _file_manifest(path: Path | None) -> dict | None:
+    if path is None:
+        return None
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    return {
+        "path": str(path),
+        "size_bytes": int(path.stat().st_size),
+        "sha256": digest.hexdigest(),
+    }
+
+
 def lagged_volatility_multipliers(
     returns: np.ndarray,
     *,
     lookback_days: int,
     target_annual_volatility: float,
     maximum_multiplier: float = 1.0,
+    warmup_returns: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compute exposure multipliers from lagged rolling realized volatility.
 
-    The first ``lookback_days`` multipliers stay at ``maximum_multiplier``
-    because a complete trailing window is not yet available. The estimate at
-    session ``t`` uses only returns from ``t-lookback_days`` through ``t-1``.
+    Without warm-up data, multipliers remain at ``maximum_multiplier`` until a
+    complete trailing window exists. The estimate at test session ``t`` uses
+    only the preceding ``lookback_days`` warm-up or completed test returns.
     """
     values = np.asarray(returns, dtype=np.float64)
+    warmup = (np.empty(0, dtype=np.float64) if warmup_returns is None
+              else np.asarray(warmup_returns, dtype=np.float64))
     lookback = int(lookback_days)
     target = float(target_annual_volatility)
     maximum = float(maximum_multiplier)
     if values.ndim != 1 or len(values) < 2 or not np.isfinite(values).all():
         raise ValueError("returns must be a finite one-dimensional vector")
-    if lookback < 2 or lookback >= len(values):
-        raise ValueError("lookback_days must be at least 2 and shorter than returns")
+    if warmup.ndim != 1 or not np.isfinite(warmup).all():
+        raise ValueError("warmup_returns must be a finite one-dimensional vector")
+    if lookback < 2 or len(warmup) + len(values) - 1 < lookback:
+        raise ValueError("lookback_days must be at least 2 and have a complete prior window")
     if not np.isfinite(target) or target <= 0:
         raise ValueError("target annual volatility must be positive and finite")
     if not np.isfinite(maximum) or maximum <= 0:
         raise ValueError("maximum multiplier must be positive and finite")
 
+    history = np.concatenate((warmup, values))
+    offset = len(warmup)
     multipliers = np.full(len(values), maximum, dtype=np.float64)
     estimates = np.full(len(values), np.nan, dtype=np.float64)
-    for day in range(lookback, len(values)):
-        annual_volatility = float(np.std(values[day - lookback:day], ddof=1)
+    for day in range(len(values)):
+        history_end = offset + day
+        if history_end < lookback:
+            continue
+        annual_volatility = float(np.std(history[history_end - lookback:history_end], ddof=1)
                                   * np.sqrt(TRADING_DAYS))
         estimates[day] = annual_volatility
         if annual_volatility > 0.0:
@@ -72,22 +99,36 @@ def _metrics(returns: np.ndarray) -> dict[str, float | int]:
     }
 
 
+def _market_session_dates(bars_path: Path) -> list[str]:
+    """Read the full available trading calendar, including pre-test days."""
+    dates: set[str] = set()
+    for chunk in pd.read_csv(
+        bars_path, usecols=["timestamp"], chunksize=400_000,
+        dtype={"timestamp": "string"},
+    ):
+        dates.update(chunk.timestamp.str.slice(0, 10).dropna().unique().tolist())
+    return sorted(dates)
+
+
 def evaluate_risk_target(
     returns: np.ndarray,
     *,
     lookback_days: int,
     target_annual_volatility: float,
     folds: np.ndarray | None = None,
+    warmup_returns: np.ndarray | None = None,
 ) -> dict:
     """Return base and risk-targeted metrics, including fold diagnostics."""
     values = np.asarray(returns, dtype=np.float64)
     multipliers, estimated_volatility = lagged_volatility_multipliers(
         values, lookback_days=lookback_days,
         target_annual_volatility=target_annual_volatility,
+        warmup_returns=warmup_returns,
     )
     managed = values * multipliers
     details = {
         "lookback_days": int(lookback_days),
+        "warmup_sessions": int(len(warmup_returns)) if warmup_returns is not None else 0,
         "target_annual_volatility_pct": float(target_annual_volatility * 100.0),
         "base": _metrics(values),
         "risk_targeted": _metrics(managed),
@@ -126,6 +167,8 @@ def intraday_adverse_excursion_summary(
     session_dates: list[str],
     multipliers: np.ndarray,
     rule201_trigger_drop_pct: float | None = 10.0,
+    market_dates: list[str] | None = None,
+    position_lag_sessions: int = 0,
 ) -> dict:
     """Summarize weighted short high/open excursion before same-day close.
 
@@ -141,6 +184,9 @@ def intraday_adverse_excursion_summary(
         raise ValueError("multipliers must be finite and non-negative")
     if rule201_trigger_drop_pct is not None and rule201_trigger_drop_pct <= 0:
         raise ValueError("Rule 201 proxy threshold must be positive")
+    if (not np.isfinite(position_lag_sessions) or int(position_lag_sessions) != position_lag_sessions
+            or position_lag_sessions < 0):
+        raise ValueError("position lag must be a non-negative integer")
     date_index = {date: index for index, date in enumerate(dates)}
     positions = pd.read_csv(positions_path, parse_dates=["fill_timestamp"])
     required = {"fill_timestamp", "symbol", "side", "weight"}
@@ -155,14 +201,27 @@ def intraday_adverse_excursion_summary(
     )
     if not positions.date.isin(date_index).all():
         raise ValueError("position dates are not covered by the daily return series")
+    if position_lag_sessions:
+        shifted_dates = []
+        keep_rows = []
+        for row in positions.itertuples():
+            target_index = date_index[row.date] + int(position_lag_sessions)
+            if target_index < len(dates):
+                shifted_dates.append(dates[target_index])
+                keep_rows.append(row.Index)
+        positions = positions.loc[keep_rows].copy()
+        positions["date"] = shifted_dates
 
+    if market_dates is None:
+        market_dates = _market_session_dates(bars_path)
+    market_date_index = {date: index for index, date in enumerate(market_dates)}
     needed = set()
     for row in positions.itertuples():
-        index = date_index[row.date]
         needed.add(f"{row.date}|{row.symbol}")
-        if rule201_trigger_drop_pct is not None and index >= 2:
-            needed.add(f"{dates[index - 1]}|{row.symbol}")
-            needed.add(f"{dates[index - 2]}|{row.symbol}")
+        market_index = market_date_index.get(row.date, -1)
+        if rule201_trigger_drop_pct is not None and market_index >= 2:
+            needed.add(f"{market_dates[market_index - 1]}|{row.symbol}")
+            needed.add(f"{market_dates[market_index - 2]}|{row.symbol}")
     prices: dict[str, tuple[float, float, float, float]] = {}
     for chunk in pd.read_csv(
         bars_path,
@@ -191,9 +250,10 @@ def intraday_adverse_excursion_summary(
         if current is None or not np.isfinite(current).all() or min(current) <= 0:
             missing_prices += 1
             continue
-        if rule201_trigger_drop_pct is not None and index >= 2:
-            previous = prices.get(f"{dates[index - 1]}|{row.symbol}")
-            before_previous = prices.get(f"{dates[index - 2]}|{row.symbol}")
+        market_index = market_date_index.get(row.date, -1)
+        if rule201_trigger_drop_pct is not None and market_index >= 2:
+            previous = prices.get(f"{market_dates[market_index - 1]}|{row.symbol}")
+            before_previous = prices.get(f"{market_dates[market_index - 2]}|{row.symbol}")
             if (previous is None or before_previous is None
                     or not np.isfinite(previous).all()
                     or not np.isfinite(before_previous).all()
@@ -224,6 +284,7 @@ def intraday_adverse_excursion_summary(
             "not an observed portfolio path or a stop execution model."
         ),
         "rule201_trigger_drop_pct": rule201_trigger_drop_pct,
+        "position_lag_sessions": int(position_lag_sessions),
         "position_rows": int(len(positions)),
         "accepted_positions": int(accepted),
         "rule201_proxy_rejected_positions": int(rejected),
@@ -290,6 +351,46 @@ def _select_series(
     return frame
 
 
+def _load_warmup(path: Path | None, *, date_column: str,
+                 return_column: str, first_test_date: pd.Timestamp,
+                 market_dates: list[str] | None = None) -> tuple[np.ndarray, dict | None]:
+    if path is None:
+        return np.empty(0, dtype=np.float64), None
+    frame = pd.read_csv(path)
+    if date_column not in frame.columns or return_column not in frame.columns:
+        raise ValueError("warmup CSV must contain its configured date and return columns")
+    frame[date_column] = pd.to_datetime(frame[date_column], errors="raise")
+    frame = frame.sort_values(date_column, kind="mergesort")
+    if frame[date_column].duplicated().any():
+        raise ValueError("warmup series contains duplicate dates")
+    if frame.empty or not (frame[date_column].max() < first_test_date):
+        raise ValueError("all warmup dates must be strictly before the selected test series")
+    if market_dates is not None:
+        calendar = [pd.Timestamp(value).date().isoformat() for value in market_dates]
+        warmup_dates = frame[date_column].dt.date.astype(str).tolist()
+        first_test_key = pd.Timestamp(first_test_date).date().isoformat()
+        try:
+            first_test_index = calendar.index(first_test_key)
+        except ValueError as error:
+            raise ValueError("first test date is absent from the supplied market calendar") from error
+        start_index = first_test_index - len(warmup_dates)
+        if (start_index < 0
+                or calendar[start_index:first_test_index] != warmup_dates):
+            raise ValueError(
+                "warmup dates must be a contiguous run of market sessions ending "
+                "immediately before the first test session"
+            )
+    values = frame[return_column].to_numpy(dtype=np.float64)
+    if not np.isfinite(values).all():
+        raise ValueError("warmup returns must be finite")
+    return values, {
+        "path": str(path),
+        "sessions": int(len(values)),
+        "start": str(frame[date_column].iloc[0].date()),
+        "end": str(frame[date_column].iloc[-1].date()),
+    }
+
+
 def run(args: argparse.Namespace) -> dict:
     input_path = Path(args.daily_csv)
     filters = parse_filters(args.filter)
@@ -301,6 +402,21 @@ def run(args: argparse.Namespace) -> dict:
     )
     returns = selected[args.return_column].to_numpy(dtype=np.float64)
     fold_ids = selected[args.fold_column].to_numpy()
+    try:
+        lag_value = float(filters.get("lag_sessions", "0"))
+    except ValueError as error:
+        raise ValueError("lag_sessions filter must be a non-negative integer") from error
+    if not np.isfinite(lag_value) or lag_value < 0 or not lag_value.is_integer():
+        raise ValueError("lag_sessions filter must be a non-negative integer")
+    position_lag_sessions = int(lag_value)
+    market_dates = _market_session_dates(Path(args.bars)) if args.bars else None
+    warmup_returns, warmup_manifest = _load_warmup(
+        Path(args.warmup_daily_csv) if args.warmup_daily_csv else None,
+        date_column=args.warmup_date_column,
+        return_column=args.warmup_return_column,
+        first_test_date=selected[args.date_column].iloc[0],
+        market_dates=market_dates,
+    )
     base_metrics = _metrics(returns)
     intraday_adverse = None
     variants = []
@@ -314,10 +430,12 @@ def run(args: argparse.Namespace) -> dict:
             result = evaluate_risk_target(
                 returns, lookback_days=lookback,
                 target_annual_volatility=target, folds=fold_ids,
+                warmup_returns=warmup_returns,
             )
             multipliers, estimated_volatility = lagged_volatility_multipliers(
                 returns, lookback_days=lookback,
                 target_annual_volatility=target,
+                warmup_returns=warmup_returns,
             )
             name = f"vol{target * 100:g}pct_lb{lookback}"
             daily_columns[f"{name}_multiplier"] = multipliers
@@ -329,6 +447,8 @@ def run(args: argparse.Namespace) -> dict:
                     session_dates=selected[args.date_column].dt.date.astype(str).tolist(),
                     multipliers=multipliers,
                     rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
+                    market_dates=market_dates,
+                    position_lag_sessions=position_lag_sessions,
                 )
             variants.append({"variant": name, **result})
     if args.positions_csv and intraday_adverse is None:
@@ -340,10 +460,19 @@ def run(args: argparse.Namespace) -> dict:
             "base position size. The multiplier scales gross PnL, transaction cost, and borrow linearly."
         ),
         "input_daily_csv": str(input_path),
+        "input_manifest": {
+            "daily_returns": _file_manifest(input_path),
+            "warmup_daily_returns": _file_manifest(
+                Path(args.warmup_daily_csv) if args.warmup_daily_csv else None
+            ),
+            "positions": _file_manifest(Path(args.positions_csv) if args.positions_csv else None),
+            "bars": _file_manifest(Path(args.bars) if args.bars else None),
+        },
         "filters": filters,
         "date_column": args.date_column,
         "return_column": args.return_column,
         "fold_column": args.fold_column,
+        "warmup": warmup_manifest,
         "sessions": int(len(returns)),
         "start": str(selected[args.date_column].iloc[0].date()),
         "end": str(selected[args.date_column].iloc[-1].date()),
@@ -387,6 +516,9 @@ def main() -> None:
     parser.add_argument("--date-column", default="date")
     parser.add_argument("--return-column", default="daily_return")
     parser.add_argument("--fold-column", default="fold")
+    parser.add_argument("--warmup-daily-csv", default=None)
+    parser.add_argument("--warmup-date-column", default="timestamp")
+    parser.add_argument("--warmup-return-column", default="daily_return")
     parser.add_argument("--lookback-days", default="20,63")
     parser.add_argument("--target-annual-volatility", default="0.20,0.25,0.30,0.35")
     parser.add_argument("--positions-csv", default=None)

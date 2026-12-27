@@ -104,11 +104,27 @@ def _load_prices(bars_path: Path, needed_keys: set[str]) -> dict[str, tuple[floa
     return prices
 
 
+def _market_session_dates(bars_path: Path) -> list[str]:
+    """Read all available daily session dates, including pre-test history."""
+    dates: set[str] = set()
+    for chunk in pd.read_csv(
+        bars_path, usecols=["timestamp"], chunksize=400_000,
+        dtype={"timestamp": "string"},
+    ):
+        dates.update(chunk.timestamp.str.slice(0, 10).dropna().unique().tolist())
+    return sorted(dates)
+
+
 def _required_price_keys(
     dates: list[pd.Timestamp], selected: dict[pd.Timestamp, list[tuple[str, float]]],
     lags: Iterable[int], *, include_rule201_history: bool = False,
+    market_dates: list[str] | None = None,
 ) -> set[str]:
     keys = set()
+    market_date_index = (
+        {date: index for index, date in enumerate(market_dates)}
+        if market_dates is not None else None
+    )
     for lag in lags:
         for index, fill_date in enumerate(dates):
             source_index = index - lag
@@ -116,9 +132,22 @@ def _required_price_keys(
                 continue
             for symbol, _ in selected.get(dates[source_index], []):
                 keys.add(f"{fill_date:%Y-%m-%d}|{symbol}")
-                if include_rule201_history and index >= 2:
-                    keys.add(f"{dates[index - 1]:%Y-%m-%d}|{symbol}")
-                    keys.add(f"{dates[index - 2]:%Y-%m-%d}|{symbol}")
+                if include_rule201_history:
+                    fill_date_text = fill_date.strftime("%Y-%m-%d")
+                    if market_date_index is None:
+                        history_dates = (
+                            [dates[index - 1].strftime("%Y-%m-%d"),
+                             dates[index - 2].strftime("%Y-%m-%d")]
+                            if index >= 2 else []
+                        )
+                    else:
+                        market_index = market_date_index.get(fill_date_text, -1)
+                        history_dates = (
+                            [market_dates[market_index - 1], market_dates[market_index - 2]]
+                            if market_index >= 2 else []
+                        )
+                    for history_date in history_dates:
+                        keys.add(f"{history_date}|{symbol}")
     return keys
 
 
@@ -127,6 +156,7 @@ def _replay(
     prices: dict[str, tuple[float, float, float]], *, lag: int, fee_bps: float,
     borrow_apr: float, skip_rule201_trigger: bool = False,
     trigger_drop_pct: float = 10.0,
+    market_dates: list[str] | None = None,
 ) -> tuple[np.ndarray, np.ndarray, int, int, int]:
     if lag < 0 or fee_bps < 0 or borrow_apr < 0 or trigger_drop_pct <= 0:
         raise ValueError("lag, fee, borrow, and trigger assumptions must be valid")
@@ -137,23 +167,45 @@ def _replay(
     rule201_history_missing = 0
     fee_rate = fee_bps / 10_000.0
     daily_borrow = borrow_apr / 252.0
+    market_date_index = (
+        {date: index for index, date in enumerate(market_dates)}
+        if market_dates is not None else None
+    )
     for index, fill_date in enumerate(dates):
         source_index = index - lag
         if source_index < 0:
             continue
         source_date = dates[source_index]
         for symbol, weight in selected.get(source_date, []):
-            if skip_rule201_trigger and index >= 2:
-                previous = prices.get(f"{dates[index - 1]:%Y-%m-%d}|{symbol}")
-                before_previous = prices.get(f"{dates[index - 2]:%Y-%m-%d}|{symbol}")
-                if (previous is None or before_previous is None
-                        or not np.isfinite(previous).all()
-                        or not np.isfinite(before_previous).all()
-                        or before_previous[2] <= 0):
+            if skip_rule201_trigger:
+                fill_date_text = fill_date.strftime("%Y-%m-%d")
+                if market_date_index is None:
+                    history_dates = (
+                        [dates[index - 1], dates[index - 2]] if index >= 2 else []
+                    )
+                else:
+                    market_index = market_date_index.get(fill_date_text, -1)
+                    history_dates = (
+                        [pd.Timestamp(market_dates[market_index - 1]),
+                         pd.Timestamp(market_dates[market_index - 2])]
+                        if market_index >= 2 else []
+                    )
+                if not history_dates:
                     rule201_history_missing += 1
-                elif previous[1] <= before_previous[2] * (1.0 - trigger_drop_pct / 100.0):
-                    rule201_rejected += 1
-                    continue
+                    history_dates = []
+                previous = (prices.get(f"{history_dates[0]:%Y-%m-%d}|{symbol}")
+                            if history_dates else None)
+                before_previous = (prices.get(f"{history_dates[1]:%Y-%m-%d}|{symbol}")
+                                   if history_dates else None)
+                if history_dates:
+                    if (previous is None or before_previous is None
+                            or not np.isfinite(previous).all()
+                            or not np.isfinite(before_previous).all()
+                            or before_previous[2] <= 0):
+                        rule201_history_missing += 1
+                    elif previous[1] <= before_previous[2] * (1.0 - trigger_drop_pct / 100.0):
+                        rule201_rejected += 1
+                        continue
             price = prices.get(f"{fill_date:%Y-%m-%d}|{symbol}")
             if price is None or not np.isfinite(price).all() or min(price) <= 0:
                 missing += 1
@@ -184,8 +236,10 @@ def run(
     dates = [pd.Timestamp(date).normalize() for date in base_daily.index]
     if not dates or dates != sorted(dates) or len(set(dates)) != len(dates):
         raise ValueError("saved daily return dates must be unique and sorted")
+    market_dates = _market_session_dates(bars_path) if skip_rule201_trigger else None
     needed = _required_price_keys(
         dates, selected, lags, include_rule201_history=skip_rule201_trigger,
+        market_dates=market_dates,
     )
     prices = _load_prices(bars_path, needed)
 
@@ -208,6 +262,7 @@ def run(
                     dates, selected, prices, lag=lag, fee_bps=fee, borrow_apr=borrow,
                     skip_rule201_trigger=skip_rule201_trigger,
                     trigger_drop_pct=trigger_drop_pct,
+                    market_dates=market_dates,
                 )
                 if (not skip_rule201_trigger and lag == 0
                         and np.isclose(fee, baseline["fee_bps_per_side"])
@@ -259,6 +314,7 @@ def run(
         "max_abs_reconciliation_error_at_baseline": reconciliation_error,
         "rule201_trigger_proxy_skipped": bool(skip_rule201_trigger),
         "rule201_trigger_drop_pct": float(trigger_drop_pct),
+        "rule201_lookback_includes_pre_test_history": bool(skip_rule201_trigger),
         "scenario_count": int(len(scenarios)),
         "bootstrap_replicates": int(replicates),
         "scenarios": scenarios,

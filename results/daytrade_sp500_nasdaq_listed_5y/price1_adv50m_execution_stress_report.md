@@ -60,13 +60,19 @@ a broker-grade short-sale price-test replay. The official [SEC Rule 201
 FAQs](https://www.sec.gov/rules-regulations/staff-guidance/trading-markets-frequently-asked-questions-7)
 describe the price-test restriction.
 
+The replay uses the full available market-session calendar, including the two
+sessions before the first test day. An earlier replay omitted one trigger on
+that first test session; the corrected screen rejects 104 positions instead
+of 103.
+
 | Extra stale sessions | Cost per side | Borrow APR | Test fold Sharpes | Combined Sharpe | Return | Max drawdown | Skipped positions |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| 0 | 5 bp | 5% | 2.270, 1.916 | 2.095 | +423.1% | -30.7% | 103 |
-| 0 | 10 bp | 5% | 1.979, 1.662 | 1.822 | +310.9% | -31.9% | 103 |
-| 0 | 25 bp | 5% | 1.103, 0.897 | 1.001 | +99.0% | -35.6% | 103 |
-| 0 | 5 bp | 100% | 1.168, 0.953 | 1.062 | +109.7% | -35.3% | 103 |
+| 0 | 5 bp | 5% | 2.307, 1.916 | 2.113 | +429.9% | -30.7% | 104 |
+| 0 | 10 bp | 5% | 2.015, 1.662 | 1.840 | +316.3% | -31.9% | 104 |
+| 0 | 25 bp | 5% | 1.138, 0.897 | 1.018 | +101.7% | -35.6% | 104 |
+| 0 | 5 bp | 100% | 1.202, 0.953 | 1.079 | +112.6% | -35.3% | 104 |
 | 1 | 5 bp | 5% | -1.098, 0.348 | -0.447 | -43.3% | -61.3% | 297 |
+| 2 | 5 bp | 5% | 0.165, 2.326 | 1.198 | +103.8% | -34.2% | 284 |
 
 The proxy preserves a 1.5+ point estimate at 5–10 bp with 5% borrow and no
 extra stale session, but the result fails under 25 bp costs, higher borrow,
@@ -79,12 +85,12 @@ replicates gave these results:
 
 | Block length | 95% Sharpe interval | Bootstrap share with Sharpe ≥ 1.5 | Share with positive terminal return |
 |---:|---:|---:|---:|
-| 5 sessions | [0.527, 3.291] | 70.7% | 99.1% |
-| 20 sessions | [0.636, 3.092] | 73.1% | 99.3% |
-| 63 sessions | [0.821, 2.948] | 74.6% | 99.9% |
+| 5 sessions | [0.514, 3.228] | 69.7% | 99.1% |
+| 20 sessions | [0.644, 3.029] | 72.8% | 99.5% |
+| 63 sessions | [0.787, 3.021] | 73.0% | 99.95% |
 
-The HAC-20 annualized Sharpe estimate was 2.115; the IID-moment PSR probability
-against a 1.5 threshold was 69.5%. These are conditional summaries of the same
+The HAC-20 annualized Sharpe estimate was 2.197; the IID-moment PSR probability
+against a 1.5 threshold was 68.2%. These are conditional summaries of the same
 reused 502-session history, after a broad strategy search. The intervals
 include Sharpes below 1.5 and do not account for the undocumented full trial
 matrix, so they are not evidence of future profitability.
@@ -102,7 +108,8 @@ fill uncertainty.
 - Frozen 5 bp baseline: [`side_short_only_split_proxy_price1_adv50m_frozen_fold1_5bp.json`](side_short_only_split_proxy_price1_adv50m_frozen_fold1_5bp.json), its fold grid, daily return series, and position audit.
 - 25 bp validation-selected comparison: [`side_short_only_split_proxy_price1_adv50m_frozen_fold1_25bp.json`](side_short_only_split_proxy_price1_adv50m_frozen_fold1_25bp.json), its fold grid, daily return series, and position audit.
 - Side-aware cost and latency replay: [`factor_price1_adv50m_execution_stress.json`](factor_price1_adv50m_execution_stress.json) and matching `_daily.csv`.
-- Dependence-aware bootstrap and HAC statistics for the 10 bp series: [`factor_price1_adv50m_statistical_evidence.json`](factor_price1_adv50m_statistical_evidence.json).
+- Non-Rule-201 side-aware replay statistics: [`factor_price1_adv50m_statistical_evidence.json`](factor_price1_adv50m_statistical_evidence.json).
+- Rule 201-proxy 10 bp bootstrap, HAC, and PSR statistics: [`rule201_vol_target_10bp_statistical_evidence.json`](rule201_vol_target_10bp_statistical_evidence.json).
 - Position-level Rule 201 and direct cost replays: [`frozen_short_factor_price1_adv50m_rule201_proxy_stress.json`](frozen_short_factor_price1_adv50m_rule201_proxy_stress.json), matching daily returns, and [`frozen_short_factor_price1_adv50m_position_cost_stress.json`](frozen_short_factor_price1_adv50m_position_cost_stress.json).
 
 Regenerate the 25 bp validation-selected comparison with:

@@ -136,3 +136,23 @@ def test_returns_for_rule_normalizes_optional_weights_to_side_exposure():
 
     assert returns[0] == pytest.approx(0.12)
     assert turnover[0] == pytest.approx(1.72)
+
+
+def test_returns_for_rule_drops_rule201_blocked_short_without_reallocation():
+    predictions = np.array([[0.0, 1.0], [0.0, 1.0]])
+    opens = np.full((2, 2), 100.0)
+    closes = np.array([[100.0, 100.0], [110.0, 100.0]])
+    liquidity = np.ones((2, 2), dtype=bool)
+    benchmark = pd.Series([100.0, 100.0])
+    excluded = np.zeros_like(liquidity)
+    excluded[1, 0] = True
+
+    returns, turnover = _returns_for_rule(
+        predictions, opens, closes, liquidity, benchmark,
+        start=0, stop=1, top_k=1, gate_window=0,
+        gross_exposure=0.75, fee_bps=0.0, borrow_apr=0.0,
+        side="short_only", short_entry_excluded=excluded,
+    )
+
+    assert returns[0] == pytest.approx(0.0)
+    assert turnover[0] == pytest.approx(0.0)

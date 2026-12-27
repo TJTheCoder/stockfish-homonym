@@ -10,10 +10,6 @@ import pandas as pd
 
 from stockfish_homonym.backtest import performance_metrics
 from stockfish_homonym.data_intraday import intraday_panels, load_intraday_bars
-from stockfish_homonym.env.day_trade_env import DayTradePortfolioEnv
-from stockfish_homonym.env.intraday_env import make_static_membership
-from stockfish_homonym.train.day_trade_ridge import _fit_ridge
-from stockfish_homonym.train.intraday_manager import _bootstrap_sharpe, _rolling_sharpe_summary
 
 
 def _daily_stats(returns: np.ndarray, turnovers: np.ndarray) -> tuple[dict, pd.DataFrame]:
@@ -31,12 +27,17 @@ def _returns_for_rule(predictions: np.ndarray, opens: np.ndarray, closes: np.nda
                       side: str = "long_short",
                       latency_sessions: int = 0,
                       position_weights: np.ndarray | None = None,
-                      ranked_candidates: list[np.ndarray] | None = None) -> tuple[np.ndarray, np.ndarray]:
+                      ranked_candidates: list[np.ndarray] | None = None,
+                      short_entry_excluded: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
     if side not in {"long_short", "long_only", "short_only"}:
         raise ValueError(f"unsupported portfolio side: {side}")
     if int(latency_sessions) < 0:
         raise ValueError("latency_sessions must be non-negative")
     decisions = np.arange(start, stop, dtype=np.int64)
+    if short_entry_excluded is not None:
+        short_entry_excluded = np.asarray(short_entry_excluded, dtype=bool)
+        if short_entry_excluded.shape != opens.shape:
+            raise ValueError("short entry exclusion mask must match the price panels")
     gate_mean = (spy.rolling(gate_window, min_periods=gate_window).mean().to_numpy()
                  if gate_window else None)
     gross_each_side = float(gross_exposure) / (2.0 if side == "long_short" else 1.0)
@@ -99,6 +100,8 @@ def _returns_for_rule(predictions: np.ndarray, opens: np.ndarray, closes: np.nda
                    & np.isfinite(fill_close[long_indices]) & (fill_close[long_indices] > 0))
         short_ok = (np.isfinite(fill_open[short_indices]) & (fill_open[short_indices] > 0)
                     & np.isfinite(fill_close[short_indices]) & (fill_close[short_indices] > 0))
+        if short_entry_excluded is not None:
+            short_ok &= ~short_entry_excluded[t + 1, short_indices]
         long_ratio = fill_close[long_indices[long_ok]] / fill_open[long_indices[long_ok]]
         short_ratio = fill_close[short_indices[short_ok]] / fill_open[short_indices[short_ok]]
         long_filled_weights = long_weights[long_ok]
@@ -119,6 +122,15 @@ def _returns_for_rule(predictions: np.ndarray, opens: np.ndarray, closes: np.nda
 
 
 def run(args) -> dict:
+    # Keep the pure NumPy/pandas rule replay helpers importable without loading
+    # the optional PyTorch training stack.
+    from stockfish_homonym.env.day_trade_env import DayTradePortfolioEnv
+    from stockfish_homonym.env.intraday_env import make_static_membership
+    from stockfish_homonym.train.day_trade_ridge import _fit_ridge
+    from stockfish_homonym.train.intraday_manager import (
+        _bootstrap_sharpe, _rolling_sharpe_summary,
+    )
+
     frame, manifest = load_intraday_bars(args.bars, regular_hours_only=True)
     if manifest.get("fetch_manifest", {}).get("interval") != "1d":
         raise ValueError("Long/short daily research requires daily OHLCV data")

@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from stockfish_homonym.train.frozen_portfolio_risk_sizing import (
+    _load_warmup,
     evaluate_risk_target,
     intraday_adverse_excursion_summary,
     lagged_volatility_multipliers,
@@ -36,6 +37,38 @@ class FrozenPortfolioRiskSizingTests(unittest.TestCase):
         expected_sigma = np.std(returns[:2], ddof=1) * np.sqrt(252.0)
         self.assertAlmostEqual(first[2], 0.10 / expected_sigma, places=12)
         self.assertAlmostEqual(first[2], second[2], places=12)
+
+    def test_warmup_returns_size_first_test_session_without_using_test_future(self):
+        warmup = np.array([0.01, -0.01, 0.02])
+        returns = np.array([0.20, -0.20, 0.01])
+        multipliers, estimates = lagged_volatility_multipliers(
+            returns, lookback_days=3, target_annual_volatility=0.10,
+            warmup_returns=warmup,
+        )
+        changed_future = returns.copy()
+        changed_future[0] = -0.50
+        changed_multipliers, _ = lagged_volatility_multipliers(
+            changed_future, lookback_days=3, target_annual_volatility=0.10,
+            warmup_returns=warmup,
+        )
+        expected_sigma = np.std(warmup, ddof=1) * np.sqrt(252.0)
+        self.assertAlmostEqual(multipliers[0], 0.10 / expected_sigma, places=12)
+        self.assertAlmostEqual(multipliers[0], changed_multipliers[0], places=12)
+        self.assertTrue(np.isfinite(estimates[0]))
+
+    def test_warmup_loader_rejects_calendar_gaps(self):
+        with TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "warmup.csv"
+            pd.DataFrame({
+                "timestamp": ["2025-01-02", "2025-01-06"],
+                "daily_return": [0.01, -0.01],
+            }).to_csv(path, index=False)
+            with self.assertRaisesRegex(ValueError, "contiguous run"):
+                _load_warmup(
+                    path, date_column="timestamp", return_column="daily_return",
+                    first_test_date=pd.Timestamp("2025-01-07"),
+                    market_dates=["2025-01-02", "2025-01-03", "2025-01-06", "2025-01-07"],
+                )
 
     def test_exposure_never_exceeds_base_and_metrics_include_both_folds(self):
         returns = np.array([0.02, -0.03, 0.01, 0.04, -0.05, 0.02])
@@ -89,10 +122,42 @@ class FrozenPortfolioRiskSizingTests(unittest.TestCase):
             screened = intraday_adverse_excursion_summary(
                 **args, rule201_trigger_drop_pct=10.0,
             )
+            test_window_only = intraday_adverse_excursion_summary(
+                positions_path=positions, bars_path=bars,
+                session_dates=["2025-01-06"], multipliers=np.array([0.5]),
+                rule201_trigger_drop_pct=10.0,
+            )
             self.assertAlmostEqual(allowed["base_size"]["maximum_pct"], 10.0)
             self.assertAlmostEqual(allowed["risk_targeted_size"]["maximum_pct"], 5.0)
             self.assertEqual(screened["rule201_proxy_rejected_positions"], 1)
             self.assertEqual(screened["accepted_positions"], 0)
+            self.assertEqual(test_window_only["rule201_proxy_rejected_positions"], 1)
+
+    def test_intraday_adverse_summary_shifts_positions_for_stale_signals(self):
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            positions = root / "positions.csv"
+            bars = root / "bars.csv"
+            pd.DataFrame({
+                "fill_timestamp": ["2025-01-02"], "symbol": ["AAA"],
+                "side": ["short"], "weight": [0.5],
+            }).to_csv(positions, index=False)
+            pd.DataFrame({
+                "timestamp": ["2025-01-02", "2025-01-03", "2025-01-06"],
+                "symbol": ["AAA"] * 3,
+                "open": [10.0, 10.0, 10.0],
+                "high": [10.0, 11.0, 12.0],
+                "low": [9.5, 9.5, 9.5],
+                "close": [10.0, 10.0, 10.0],
+            }).to_csv(bars, index=False)
+            result = intraday_adverse_excursion_summary(
+                positions, bars,
+                session_dates=["2025-01-02", "2025-01-03", "2025-01-06"],
+                multipliers=np.ones(3), rule201_trigger_drop_pct=None,
+                position_lag_sessions=1,
+            )
+            self.assertAlmostEqual(result["base_size"]["maximum_pct"], 5.0)
+            self.assertEqual(result["position_lag_sessions"], 1)
 
 
 if __name__ == "__main__":
