@@ -127,7 +127,7 @@
   "fold1_validation_warmup_fee_bps_per_side": 25.0,
   "fold1_validation_warmup_borrow_apr": 0.05,
   "fold1_validation_warmup_latency_sessions": 0,
-  "fold1_validation_warmup_rule201_proxy": "skip a short entry when the prior session low is at least 10% below the close two market sessions earlier; no reallocation",
+  "fold1_validation_warmup_rule201_proxy": "skip a short entry when the prior session low is at least 10% below the close two market sessions earlier; reallocate to next-ranked eligible short",
   "fold1_validation_warmup_rule_selection_note": "selected using the fold-one validation window; emitted only to initialize causal risk sizing at the start of fold-one test",
   "combined_test": {
     "total_return_pct": 32.636225445127074,

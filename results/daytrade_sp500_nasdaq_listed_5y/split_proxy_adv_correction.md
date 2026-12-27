@@ -174,6 +174,16 @@ ranged from -0.32 at $1,000 to 0.59 at $999,000, with bootstrap intervals
 crossing zero at both endpoints. Reallocation therefore does not repair the
 short strategy's fold instability.
 
+I then added one and two stale sessions to the reallocated Rule 201 walk-forward.
+At one session, validation selected an overnight-gap reversal, but the two test
+folds scored -1.35 and -1.71 Sharpe; combined Sharpe was -1.52, return was
+-80.1%, maximum drawdown was -82.6%, and the five-session bootstrap interval
+was [-2.69, -0.02]. At two sessions, validation selected the range-reversal
+rule; test folds scored 0.08 and 1.03 Sharpe, combined Sharpe was 0.52, return
+was +24.0%, and drawdown was -55.0%. Its five-session bootstrap interval was
+[-0.74, 2.01]. Neither latency setting reaches 1.5, and their large fold
+dispersion remains visible even after allowing a second session for execution.
+
 Two alternative portfolio-side controls were run through the same frozen
 25 bp/side, 5% borrow, split-proxy and Rule 201-proxy walk-forward. The
 long-only rule scored -2.52 combined Sharpe, -99.6% return and -99.7% maximum
@@ -195,7 +205,9 @@ and -80.2% maximum drawdown. Adding the Rule 201 OHLC proxy rejected 35 of
 2,008 proposed positions and scored -3.82 Sharpe, -78.1% return, and -79.6%
 drawdown; the five-session bootstrap interval was [-5.41, -2.44]. Side
 rescaling did not help (-3.81 Sharpe). This is a post-hoc action mask, not a
-policy rerun with corrected observations.
+policy rerun with corrected observations. With one extra stale session, the
+unmasked AMAGO replay fell to -4.74 Sharpe and -86.8% return; applying the
+Rule 201 proxy after that delay scored -5.51 Sharpe and -87.4% return.
 
 The full test suite passed after the Rule 201 replay and reallocation changes:
 160 tests passed, with one expected warning that FlashAttention is not
@@ -240,6 +252,8 @@ neither is reproduced by this end-of-day OHLC replay.
 - Rule 201 short reallocation sensitivity: `factor_corrected_adv_price5_adv10m_rule201_reallocated_frozen_25bp.json`, its test daily/position files and validation warm-up, plus the validation/test risk grids and whole-share replay.
 - Long-only and long-short controls: `factor_corrected_adv_price5_adv10m_longonly_frozen_25bp.json` and `factor_corrected_adv_price5_adv10m_longshort_frozen_25bp.json`, with matching test daily, position, and warm-up files.
 - Cost-aligned AMAGO seed-89 Rule 201 replay: `amago_seed89_fee25_rule201_action_audit.json` and `_daily.csv`; logged targets are in `amago_common_short_seed89_fee25/test_intraday_actions.csv.gz`.
+- Reallocated Rule 201 one- and two-session latency tests: `factor_corrected_adv_price5_adv10m_rule201_reallocated_lag1_frozen_25bp.json` and `factor_corrected_adv_price5_adv10m_rule201_reallocated_lag2_frozen_25bp.json`, with their test daily/position files and validation warm-up CSVs.
+- AMAGO seed-89 one-session latency replay: `amago_seed89_fee25_lag1_rule201_action_audit.json` and `_daily.csv`.
 
 The corrected factor selection and stress grid can be regenerated with:
 
@@ -397,4 +411,29 @@ python -m stockfish_homonym.train.amago_action_replay \
   --min-price 5 --max-price 10000 --min-dollar-adv 10000000 \
   --fee-bps-per-side 5 --borrow-apr 0.05 --lag-sessions 0 \
   --output results/daytrade_sp500_nasdaq_listed_5y/amago_seed88_corrected_adv_action_audit.json
+```
+
+Reproduce the Rule 201 next-ranked-short replacement with one stale session:
+
+```bash
+python -m stockfish_homonym.train.day_trade_factor_walkforward \
+  --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
+  --symbols-file results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt \
+  --reverse-split-actions results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv \
+  --min-price 5 --max-price 10000 --min-dollar-adv 10000000 \
+  --side short_only --latency-sessions 1 --fee-bps 25 --borrow-apr 0.05 \
+  --gross-exposure 0.75 --freeze-first-fold-rule \
+  --reallocate-rule201-blocked-shorts \
+  --validation-warmup-output results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_rule201_reallocated_validation_warmup_lag1_25bp.csv \
+  --validation-warmup-fee-bps 25 \
+  --output results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_rule201_reallocated_lag1_frozen_25bp.json
+
+python -m stockfish_homonym.train.amago_action_replay \
+  --actions results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed89_fee25/test_intraday_actions.csv.gz \
+  --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
+  --reverse-split-actions results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv \
+  --min-price 5 --max-price 10000 --min-dollar-adv 10000000 --adv-sessions 20 \
+  --fee-bps-per-side 25 --reconciliation-fee-bps-per-side 25 \
+  --borrow-apr 0.05 --lag-sessions 1 --rule201-trigger-proxy \
+  --output results/daytrade_sp500_nasdaq_listed_5y/amago_seed89_fee25_lag1_rule201_action_audit.json
 ```

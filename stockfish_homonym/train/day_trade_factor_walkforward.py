@@ -18,6 +18,14 @@ from stockfish_homonym.train.day_trade_factor_execution_stress import (
 )
 
 
+def _rule201_proxy_description(*, reallocate: bool) -> str:
+    handling = "reallocate to next-ranked eligible short" if reallocate else "no reallocation"
+    return (
+        "skip a short entry when the prior session low is at least 10% below "
+        f"the close two market sessions earlier; {handling}"
+    )
+
+
 def _bootstrap_sharpe(daily_returns: pd.Series, *, block_days: int = 5,
                       replicates: int = 2000, seed: int = 7) -> dict[str, float]:
     values = daily_returns.to_numpy(dtype=np.float64)
@@ -476,9 +484,9 @@ def run(args: argparse.Namespace) -> dict:
         "fee_bps_per_side": args.fee_bps,
         "borrow_apr": args.borrow_apr,
         "rule201_trigger_proxy": (
-            "skip a selected short entry when the prior session low is at least 10% below "
-            "the close two market sessions earlier; "
-            f"{'reallocate to next-ranked eligible short' if args.reallocate_rule201_blocked_shorts else 'no reallocation'}; applied in validation, "
+            _rule201_proxy_description(
+                reallocate=args.reallocate_rule201_blocked_shorts
+            ) + "; applied in validation, "
             "test returns, saved positions, and validation warm-up"
         ),
         "liquidity": {"min_price": args.min_price, "min_dollar_adv": args.min_dollar_adv,
@@ -515,8 +523,9 @@ def run(args: argparse.Namespace) -> dict:
             if validation_warmup_path is not None else None
         ),
         "fold1_validation_warmup_rule201_proxy": (
-            "skip a short entry when the prior session low is at least 10% below "
-            "the close two market sessions earlier; no reallocation"
+            _rule201_proxy_description(
+                reallocate=args.reallocate_rule201_blocked_shorts
+            )
             if validation_warmup_path is not None else None
         ),
         "fold1_validation_warmup_rule_selection_note": (

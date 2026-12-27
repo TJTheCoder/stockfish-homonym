@@ -1,7 +1,17 @@
 import numpy as np
 import pandas as pd
 
-from stockfish_homonym.train.day_trade_factor_walkforward import _position_audit
+from stockfish_homonym.train.day_trade_factor_walkforward import (
+    _position_audit,
+    _rule201_proxy_description,
+)
+
+
+def test_rule201_proxy_description_reports_reallocation_mode():
+    assert _rule201_proxy_description(reallocate=True).endswith(
+        "reallocate to next-ranked eligible short"
+    )
+    assert _rule201_proxy_description(reallocate=False).endswith("no reallocation")
 
 
 def test_position_audit_omits_rule201_blocked_short_without_reallocation():

@@ -1,0 +1,178 @@
+{
+  "protocol": "Replay saved AMAGO target weights at their logged next-open fills; apply an additional 1-session signal delay when requested and split-proxy price/ADV eligibility on each signal date. Skip short entries if the prior session's low was at least 10% below the close two market sessions earlier; report cash and side-rescaled variants. The policy is not rerun under modified observations.",
+  "data": {
+    "actions_path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed89_fee25/test_intraday_actions.csv.gz",
+    "actions_sha256": "c8c1e85d5a01fb2b205a4ec9a47e646d19d80cbdd24e7dbbb23209ae168ba68a",
+    "bars_path": "data/intraday_sp500_nasdaq_listed_daytrade_5y.csv",
+    "bars_sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+    "reverse_split_actions_path": "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
+    "reverse_split_actions_sha256": "ee84dff3248efb05fe109b867e5589e58213f824c6318b69e1d5f5f6f7c84f5c",
+    "reverse_split_action_rows": 1646,
+    "reverse_split_symbols": 889,
+    "target_symbols": 844,
+    "signal_lag_sessions": 1,
+    "rule201_trigger_proxy": true,
+    "rule201_trigger_drop_pct": 10.0,
+    "fee_bps_per_side": 25.0,
+    "reconciliation_fee_bps_per_side": 25.0,
+    "start": "2024-12-24",
+    "end": "2026-12-24",
+    "sessions": 502
+  },
+  "eligibility": {
+    "min_price": 5.0,
+    "max_price": 10000.0,
+    "min_dollar_adv": 10000000.0,
+    "adv_sessions": 20,
+    "price_basis": "Yahoo adjusted daily close multiplied by known future reverse-split ratios",
+    "dollar_adv_basis": "Yahoo split-adjusted close*volume; the known split ratio is not applied again",
+    "timing": "price/ADV evaluated at the delayed signal's prior-close date"
+  },
+  "reconciliation": {
+    "max_abs_daily_return_difference": 3.0487765090292385e-16,
+    "tolerance": 1e-08
+  },
+  "scenarios": {
+    "logged_targets_reconciled": {
+      "counts": {
+        "proposed_positions": 2008,
+        "rejected_positions": 0,
+        "executed_positions": 2008
+      },
+      "sessions": 502,
+      "annualized_sharpe": -3.6982531111266335,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -5.221913202245705,
+        -2.3564637889842834
+      ],
+      "terminal_return_pct": -78.32355799939572,
+      "max_drawdown_pct": -80.19541125968932,
+      "positive_session_fraction": 0.3705179282868526,
+      "best_session_pct": 7.9230071756673865,
+      "worst_session_pct": -6.8976716739967285,
+      "ruined": false
+    },
+    "signal_delay": {
+      "lag_sessions": 1,
+      "counts": {
+        "proposed_positions": 2004,
+        "rejected_positions": 0,
+        "executed_positions": 2004
+      },
+      "sessions": 502,
+      "annualized_sharpe": -4.735181721604003,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -6.344930953748809,
+        -3.429230223659924
+      ],
+      "terminal_return_pct": -86.75522797556086,
+      "max_drawdown_pct": -86.75522797556086,
+      "positive_session_fraction": 0.34462151394422313,
+      "best_session_pct": 5.910273710157893,
+      "worst_session_pct": -9.598387295352877,
+      "ruined": false
+    },
+    "split_proxy_mask_rejected_positions_to_cash": {
+      "counts": {
+        "proposed_positions": 2004,
+        "rejected_positions": 21,
+        "executed_positions": 1983
+      },
+      "sessions": 502,
+      "annualized_sharpe": -5.023726072217567,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -6.646118865118649,
+        -3.7144472189690836
+      ],
+      "terminal_return_pct": -86.29351445329281,
+      "max_drawdown_pct": -86.29351445329281,
+      "positive_session_fraction": 0.3426294820717131,
+      "best_session_pct": 5.581687151013365,
+      "worst_session_pct": -9.598387295352877,
+      "ruined": false
+    },
+    "split_proxy_mask_rescale_survivors_by_side": {
+      "counts": {
+        "proposed_positions": 2004,
+        "rejected_positions": 21,
+        "executed_positions": 1983
+      },
+      "sessions": 502,
+      "annualized_sharpe": -4.966300346543426,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -6.602021626921079,
+        -3.6608181209786657
+      ],
+      "terminal_return_pct": -86.41088397602503,
+      "max_drawdown_pct": -86.41088397602503,
+      "positive_session_fraction": 0.3426294820717131,
+      "best_session_pct": 5.581687151013365,
+      "worst_session_pct": -9.598387295352877,
+      "ruined": false
+    },
+    "exclude_all_symbols_with_observed_reverse_split": {
+      "counts": {
+        "proposed_positions": 2004,
+        "rejected_positions": 52,
+        "executed_positions": 1952
+      },
+      "sessions": 502,
+      "annualized_sharpe": -5.108435150838495,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -6.7662057001769265,
+        -3.7479162967532944
+      ],
+      "terminal_return_pct": -86.13340881162397,
+      "max_drawdown_pct": -86.13340881162397,
+      "positive_session_fraction": 0.34063745019920316,
+      "best_session_pct": 5.581687151013365,
+      "worst_session_pct": -9.598387295352877,
+      "ruined": false
+    },
+    "rule201_proxy_mask_rejected_shorts_to_cash": {
+      "counts": {
+        "proposed_positions": 2004,
+        "rejected_positions": 52,
+        "executed_positions": 1952
+      },
+      "sessions": 502,
+      "annualized_sharpe": -5.512062923728426,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -7.193222793936053,
+        -4.110251240814122
+      ],
+      "terminal_return_pct": -87.41322713902369,
+      "max_drawdown_pct": -87.41322713902369,
+      "positive_session_fraction": 0.33266932270916333,
+      "best_session_pct": 5.581687151013365,
+      "worst_session_pct": -9.598387295352877,
+      "ruined": false
+    },
+    "rule201_proxy_mask_rescale_survivors_by_side": {
+      "counts": {
+        "proposed_positions": 2004,
+        "rejected_positions": 52,
+        "executed_positions": 1952
+      },
+      "sessions": 502,
+      "annualized_sharpe": -5.572744719503306,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -7.24439181306796,
+        -4.174412914742529
+      ],
+      "terminal_return_pct": -88.32863886309276,
+      "max_drawdown_pct": -88.32863886309276,
+      "positive_session_fraction": 0.33266932270916333,
+      "best_session_pct": 5.581687151013365,
+      "worst_session_pct": -9.598387295352877,
+      "ruined": false
+    }
+  },
+  "limits": [
+    "This is a post-hoc action mask, not policy inference using corrected historical observations.",
+    "The reverse-split snapshot is incomplete and uses future-known actions retrospectively.",
+    "Current roster survivorship, quote spreads, market impact, live borrow, and broker fills remain unmodeled.",
+    "The optional Rule 201 trigger is a daily OHLC proxy, not an order-level price-test determination.",
+    "Reallocation changes the logged portfolio and is a sensitivity, not an observed policy result."
+  ]
+}

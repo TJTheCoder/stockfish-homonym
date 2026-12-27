@@ -641,7 +641,9 @@ cost-aligned AMAGO policy scored -3.70 on its 502-session test replay and
 -3.82 after the Rule 201 OHLC proxy. A test-only volatility-grid choice
 reached 1.51 Sharpe, but the validation-selected 40% target scored 1.34, with
 a five-session bootstrap interval of [-0.15, 3.18]. The exploratory grid does
-not establish repeatable performance. Full metrics, artifacts, assumptions,
+not establish repeatable performance. One stale session reduced the
+reallocated factor result to -1.52 Sharpe; two sessions scored 0.52. The AMAGO
+policy fell to -4.74 after one stale session. Full metrics, artifacts, assumptions,
 and limitations are in the [updated split-proxy and Rule 201 report](results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md).
 
 Run the validation-only meta-policy sweep with:
