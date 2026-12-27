@@ -646,6 +646,10 @@ reallocated factor result to -1.52 Sharpe; two sessions scored 0.52. The AMAGO
 policy fell to -4.74 after one stale session. Full metrics, artifacts, assumptions,
 and limitations are in the [updated split-proxy and Rule 201 report](results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md).
 
+A sequential risk-cap retune selected 10% from the 2024-25 window and scored
+1.49 Sharpe on 2025-26, with -8.4% drawdown. Whole-share results ranged from
+0.09 Sharpe at $1,000 to 1.44 at $999,000; this does not meet the 1.5 target.
+
 Run the validation-only meta-policy sweep with:
 
 ```bash

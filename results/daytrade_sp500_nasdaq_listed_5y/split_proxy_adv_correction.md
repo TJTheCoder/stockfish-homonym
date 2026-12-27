@@ -210,8 +210,27 @@ unmasked AMAGO replay fell to -4.74 Sharpe and -86.8% return; applying the
 Rule 201 proxy after that delay scored -5.51 Sharpe and -87.4% return.
 
 The full test suite passed after the Rule 201 replay and reallocation changes:
-160 tests passed, with one expected warning that FlashAttention is not
+161 tests passed, with one expected warning that FlashAttention is not
 installed. This establishes code-path consistency, not strategy performance.
+
+## Sequential risk-cap retuning
+
+As a further check, I selected the volatility target using only the first
+test year (2024-12-24 through 2025-12-24), then applied that target to the
+second year (2025-12-26 through 2026-12-24). The first-year grid selected a
+10% target; the second-year point estimate was 1.490 Sharpe, +16.5% return,
+and -8.4% maximum drawdown. HAC-20 Sharpe was 1.318, the five-session
+bootstrap interval was [-0.42, 4.01], and the bootstrap probability of
+Sharpe at least 1.5 was 0.553. This is a more conservative drawdown profile,
+but it misses the target and remains statistically uncertain.
+
+Whole-share replay on that second-year stream scored 0.09 Sharpe at $1,000,
+0.63 at $10,000, 1.32 at $100,000, and 1.44 at $999,000. No tested account
+size reached 1.5; the $999,000 five-session bootstrap interval was
+[-0.50, 3.92], and dropping the five best sessions reduced Sharpe to 0.40.
+The first test year has already been examined in prior work and now serves as
+the risk-cap selection window, so the second year is not an untouched external
+test.
 
 ## Limits
 
@@ -254,6 +273,7 @@ neither is reproduced by this end-of-day OHLC replay.
 - Cost-aligned AMAGO seed-89 Rule 201 replay: `amago_seed89_fee25_rule201_action_audit.json` and `_daily.csv`; logged targets are in `amago_common_short_seed89_fee25/test_intraday_actions.csv.gz`.
 - Reallocated Rule 201 one- and two-session latency tests: `factor_corrected_adv_price5_adv10m_rule201_reallocated_lag1_frozen_25bp.json` and `factor_corrected_adv_price5_adv10m_rule201_reallocated_lag2_frozen_25bp.json`, with their test daily/position files and validation warm-up CSVs.
 - AMAGO seed-89 one-session latency replay: `amago_seed89_fee25_lag1_rule201_action_audit.json` and `_daily.csv`.
+- Sequential 10% risk-cap retune on the second test year: `rule201_sequential_fold2_daily.csv`, `rule201_sequential_fold2_evidence.json`, `rule201_sequential_fold2_positions.csv`, `rule201_sequential_fold2_small_account_stress.json`, and its `_daily.csv` account ledger.
 
 The corrected factor selection and stress grid can be regenerated with:
 
