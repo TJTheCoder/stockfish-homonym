@@ -649,6 +649,9 @@ and limitations are in the [updated split-proxy and Rule 201 report](results/day
 A sequential risk-cap retune selected 10% from the 2024-25 window and scored
 1.49 Sharpe on 2025-26, with -8.4% drawdown. Whole-share results ranged from
 0.09 Sharpe at $1,000 to 1.44 at $999,000; this does not meet the 1.5 target.
+Increasing assumed annual borrow from 5% to 100% reduced the fixed-rule test
+Sharpe from 1.40 to 0.98; reselecting the factor under 100% borrow also scored
+0.98 combined, with fold Sharpes 0.61 and 1.48.
 
 Run the validation-only meta-policy sweep with:
 

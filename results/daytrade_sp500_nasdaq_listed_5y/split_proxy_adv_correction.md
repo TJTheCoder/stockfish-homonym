@@ -232,6 +232,16 @@ The first test year has already been examined in prior work and now serves as
 the risk-cap selection window, so the second year is not an untouched external
 test.
 
+Borrow sensitivity also removes the apparent edge. Holding the selected
+Rule 201 portfolio fixed at 25 bp fees per side, annual borrow rates of 5%,
+25%, 100%, and 500% produced combined Sharpes of 1.40, 1.31, 0.98, and -0.77.
+I also reran validation selection at 100% annual borrow; it selected the same
+20-session range-reversal rule, then scored 0.61 and 1.48 Sharpe on the two
+test folds (0.98 combined), with -62.3% maximum drawdown and a five-session
+bootstrap interval of [-0.46, 2.71]. A fixed borrow APR is still a simplified
+stress: the data has no date- and symbol-specific borrow quotes, locate
+availability, recall risk, or broker fees.
+
 ## Limits
 
 The correction does not make the split action history complete. The snapshot
@@ -274,6 +284,7 @@ neither is reproduced by this end-of-day OHLC replay.
 - Reallocated Rule 201 one- and two-session latency tests: `factor_corrected_adv_price5_adv10m_rule201_reallocated_lag1_frozen_25bp.json` and `factor_corrected_adv_price5_adv10m_rule201_reallocated_lag2_frozen_25bp.json`, with their test daily/position files and validation warm-up CSVs.
 - AMAGO seed-89 one-session latency replay: `amago_seed89_fee25_lag1_rule201_action_audit.json` and `_daily.csv`.
 - Sequential 10% risk-cap retune on the second test year: `rule201_sequential_fold2_daily.csv`, `rule201_sequential_fold2_evidence.json`, `rule201_sequential_fold2_positions.csv`, `rule201_sequential_fold2_small_account_stress.json`, and its `_daily.csv` account ledger.
+- Validation-selected Rule 201 replay at 100% annual borrow: `factor_corrected_adv_price5_adv10m_rule201_frozen_25bp_borrow100.json`, its `_test_daily.csv` and `_test_positions.csv`, and `factor_corrected_adv_price5_adv10m_rule201_validation_warmup_borrow100_25bp.csv`; fixed-rule borrow grid: `rule201_borrow_stress_25bp.json` and `_daily.csv`.
 
 The corrected factor selection and stress grid can be regenerated with:
 
@@ -456,4 +467,15 @@ python -m stockfish_homonym.train.amago_action_replay \
   --fee-bps-per-side 25 --reconciliation-fee-bps-per-side 25 \
   --borrow-apr 0.05 --lag-sessions 1 --rule201-trigger-proxy \
   --output results/daytrade_sp500_nasdaq_listed_5y/amago_seed89_fee25_lag1_rule201_action_audit.json
+
+python -m stockfish_homonym.train.day_trade_factor_walkforward \
+  --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
+  --symbols-file results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt \
+  --reverse-split-actions results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv \
+  --min-price 5 --max-price 10000 --min-dollar-adv 10000000 \
+  --side short_only --fee-bps 25 --borrow-apr 1.0 --gross-exposure 0.75 \
+  --freeze-first-fold-rule \
+  --validation-warmup-output results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_rule201_validation_warmup_borrow100_25bp.csv \
+  --validation-warmup-fee-bps 25 --validation-warmup-borrow-apr 1.0 \
+  --output results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_rule201_frozen_25bp_borrow100.json
 ```
