@@ -398,6 +398,39 @@ symbols on one date, and a displayed-size touch check still does not establish
 that an order would fill. The $10,000 replay therefore remains incomplete and
 cannot be counted as evidence for the full portfolio's returns.
 
+The same public tape contains 23,572 CAST, 4,733 CUPR, and 3,506 PAVS updates
+through the last selected symbol. CUPR's last quote before the assumed
+09:30:05 entry was 4.919 seconds old (bid/ask $6.00/$6.20, sizes 200/1,200);
+its last quote before the 15:59:55 exit was 15.338 seconds old (bid/ask
+$5.76/$6.00, sizes 100/300). PAVS entry was 0.338 seconds old (bid/ask
+$6.33/$6.57, sizes 200/100), while its exit quote was 16.869 seconds old
+(bid/ask $6.94/$7.09, sizes 3,200/600). A strict 2-second quote-age limit
+therefore leaves the full three-name portfolio unscored at the tested $1,000,
+$3,000, $5,000, and $10,000 capitals and every 0-, 1-, and 2-second order delay;
+CUPR and PAVS exit states exceed that age limit. A 30-second as-of window
+assumes the last TAQ quote remains active until another update. That is a
+useful sensitivity for a stateful quote feed, but it does not confirm the
+quote was still executable at a broker.
+
+With the 30-second setting, all three positions had complete quote-touch
+coverage at the tested $1,000 and $3,000 capitals. At $5,000, the no-delay
+replay was incomplete because CAST required 154 shares against 100 displayed
+at its cover; one- and two-second delays completed. At $10,000, all three
+orders failed top-size checks with no added delay, and CUPR and PAVS still
+failed at one- and two-second delays. Completed one-session ending equity was:
+
+| Added order delay | $1,000 start | $3,000 start | $5,000 start | $10,000 start |
+|---:|---:|---:|---:|---:|
+| 0 s | $1,008.12 | $3,025.71 | Unscored | Unscored |
+| 1 s | $1,007.52 | $3,023.87 | $5,039.39 | Unscored |
+| 2 s | $1,008.12 | $3,025.71 | $5,042.48 | Unscored |
+
+These rows use 25 bp per-side fees and 5% annual borrow. No Sharpe is
+meaningful for one session, and an unscored row is not treated as a return.
+They remain NBBO-touch counterfactuals, not confirmed fills; this single
+public date cannot establish a strategy edge, a real-money capacity limit, or
+multi-year performance.
+
 The TAQ adapter accepts regular continuous-market quotes, plus UTP `F` (fast
 trading), when both BBO side conditions are otherwise accepted. It rejects CTA
 `F` because that means a slow offer quote, and rejects the special opening and
