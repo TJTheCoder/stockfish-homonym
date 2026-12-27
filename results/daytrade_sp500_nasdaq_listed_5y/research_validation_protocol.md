@@ -329,6 +329,18 @@ the [meta-selector report](../daytrade_sp500_nasdaq_listed_5y_meta_selector_repo
   simulate network or broker latency.
 - Add historical and live borrow availability, locate fees, recalls, buy-ins,
   and broker-specific short-sale restrictions before testing the short sleeve.
+- Replay every order against the intended broker's short-sale and intraday
+  margin rules, including rejects and forced liquidations. FINRA's replacement
+  intraday-margin standard took effect June 4, 2026, with firms allowed to
+  transition through October 20, 2027; firms may apply higher house requirements
+  and implementation differs during that transition ([FINRA's investor
+  explanation](https://syndication.finra.org/content/understanding-new-intraday-margin-requirements),
+  [SEC approval](https://www.sec.gov/rule-release/34-105226)). The current
+  75%-gross daily-bar replay has no intraday margin ledger, broker buying-power
+  checks, or forced-cover simulation. The SEC also notes that short losses can
+  exceed the amount invested and that a broker may liquidate margin positions
+  without consulting the customer ([SEC short-sale bulletin](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-51),
+  [SEC margin bulletin](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/understanding-margin-accounts-investor-bulletin)).
 - Freeze one strategy and its full configuration, then measure it on genuinely
   new forward paper data with a broker feed and independent execution ledger.
   Re-running seeds or costs on the already reused 2024–2026 block is not a
