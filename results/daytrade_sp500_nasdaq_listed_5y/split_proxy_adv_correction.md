@@ -399,7 +399,10 @@ that an order would fill. The $10,000 replay therefore remains incomplete and
 cannot be counted as evidence for the full portfolio's returns.
 
 The same public tape contains 23,572 CAST, 4,733 CUPR, and 3,506 PAVS updates
-through the last selected symbol. CUPR's last quote before the assumed
+through the last selected symbol. Across these rows, actual UTP NBBO indicators
+were `1` (9 no-NBBO resets), `2` (21,079 short appendages), and `4` (10,723
+direct NBBO records), exercising all three implemented UTP state paths on the
+public file. CUPR's last quote before the assumed
 09:30:05 entry was 4.919 seconds old (bid/ask $6.00/$6.20, sizes 200/1,200);
 its last quote before the 15:59:55 exit was 15.338 seconds old (bid/ask
 $5.76/$6.00, sizes 100/300). PAVS entry was 0.338 seconds old (bid/ask
