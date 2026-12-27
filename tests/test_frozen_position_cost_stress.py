@@ -5,6 +5,7 @@ import pytest
 from stockfish_homonym.train.frozen_position_cost_stress import (
     _load_prices,
     _metrics,
+    _position_map,
     _replay,
     _required_price_keys,
 )
@@ -35,6 +36,22 @@ def test_raw_price_loader_rejects_duplicate_selected_bars(tmp_path):
 
     with pytest.raises(ValueError, match="duplicate selected symbol/date"):
         _load_prices(bars, {"2024-01-02|AAA"})
+
+
+def test_position_map_rejects_invalid_weights_and_normalized_duplicates():
+    base = {
+        "fill_timestamp": pd.Timestamp("2024-01-02"), "side": "short",
+        "weight": 0.25, "fold": 1,
+    }
+    invalid = pd.DataFrame([{**base, "symbol": "AAA", "weight": 0.0}])
+    with pytest.raises(ValueError, match="finite and positive"):
+        _position_map(invalid)
+
+    duplicate = pd.DataFrame([
+        {**base, "symbol": "BRK.B"}, {**base, "symbol": "BRK-B"},
+    ])
+    with pytest.raises(ValueError, match="duplicate symbol/date"):
+        _position_map(duplicate)
 
 
 def test_replay_accounts_for_short_return_fee_and_borrow():

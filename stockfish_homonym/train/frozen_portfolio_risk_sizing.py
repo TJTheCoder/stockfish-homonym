@@ -197,10 +197,15 @@ def intraday_adverse_excursion_summary(
         raise ValueError(f"position log is missing columns: {sorted(missing_columns)}")
     if positions.empty or positions.side.ne("short").any():
         raise ValueError("position log must contain short-only selections")
+    weights = pd.to_numeric(positions.weight, errors="coerce").to_numpy(dtype=np.float64)
+    if not np.isfinite(weights).all() or (weights <= 0.0).any():
+        raise ValueError("short position weights must be finite and positive")
     positions["date"] = positions.fill_timestamp.dt.strftime("%Y-%m-%d")
     positions["symbol"] = positions.symbol.astype(str).str.upper().str.replace(
         ".", "-", regex=False,
     )
+    if positions.duplicated(["date", "symbol"]).any():
+        raise ValueError("position log contains duplicate symbol/date rows")
     if not positions.date.isin(date_index).all():
         raise ValueError("position dates are not covered by the daily return series")
     if position_lag_sessions:

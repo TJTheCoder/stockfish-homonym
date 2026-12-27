@@ -180,6 +180,22 @@ class FrozenPortfolioRiskSizingTests(unittest.TestCase):
                     multipliers=np.ones(1), rule201_trigger_drop_pct=None,
                 )
 
+    def test_intraday_adverse_summary_rejects_invalid_position_weights(self):
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            positions = root / "positions.csv"
+            bars = root / "bars.csv"
+            pd.DataFrame({
+                "fill_timestamp": ["2025-01-02"], "symbol": ["AAA"],
+                "side": ["short"], "weight": [float("nan")],
+            }).to_csv(positions, index=False)
+
+            with self.assertRaisesRegex(ValueError, "finite and positive"):
+                intraday_adverse_excursion_summary(
+                    positions, bars, session_dates=["2025-01-02"],
+                    multipliers=np.ones(1), rule201_trigger_drop_pct=None,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

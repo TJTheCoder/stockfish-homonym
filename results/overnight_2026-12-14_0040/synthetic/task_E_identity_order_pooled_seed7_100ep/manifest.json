@@ -79,5 +79,11 @@
     "pandas": "2.3.3",
     "gymnasium": "0.29.1",
     "accelerate": "1.13.0"
+  },
+  "research_status": {
+    "status": "invalidated",
+    "reason": "The pre-fix shuffled-slot environment presented sorted observation slots but decoded actions through a separately shuffled order, so actions could target securities other than the displayed slot.",
+    "retrain_required": true,
+    "corrected_replay_available": false
   }
 }

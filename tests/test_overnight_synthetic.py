@@ -1,4 +1,7 @@
+import json
+
 import numpy as np
+import pytest
 
 from stockfish_homonym.train.overnight_research import (
     ShuffledSyntheticEvalEnv,
@@ -70,14 +73,47 @@ def test_identity_generalization_environment_changes_slots_without_changing_name
     split = chronological_split(len(prices))
     env = ShuffledSyntheticEvalEnv(
         prices, membership, train_end=split.train_end, capacity=128,
-        start_index=split.validation_end - 1, stop_index=split.validation_end + 4,
-        episode_steps=4, security_token_ids=make_security_token_ids(membership, prices.index, split.train_end),
+        start_index=split.validation_end - 1, stop_index=split.validation_end + 20,
+        episode_steps=16, security_token_ids=make_security_token_ids(membership, prices.index, split.train_end),
         seed=17,
     )
     obs, _ = env.reset(seed=17, options={"start_index": split.validation_end - 1})
-    first = obs["security_ids"][obs["active_mask"].astype(bool)].copy()
-    obs, *_ = env.step(np.r_[1.0, np.zeros(128, dtype=np.float32)])
-    second = obs["security_ids"][obs["active_mask"].astype(bool)].copy()
-    assert sorted(first.tolist()) == sorted(second.tolist())
-    assert not np.array_equal(first, second)
+    orders = [obs["security_ids"][obs["active_mask"].astype(bool)].copy()]
+    assert orders[-1].tolist() == [
+        env.security_token_ids[symbol] for symbol in env._ordered_slots(env._index) if symbol
+    ]
+    for _ in range(16):
+        obs, *_ = env.step(np.r_[1.0, np.zeros(128, dtype=np.float32)])
+        orders.append(obs["security_ids"][obs["active_mask"].astype(bool)].copy())
+        assert orders[-1].tolist() == [
+            env.security_token_ids[symbol] for symbol in env._ordered_slots(env._index) if symbol
+        ]
+    assert all(sorted(order.tolist()) == sorted(orders[0].tolist()) for order in orders)
+    assert any(not np.array_equal(left, right) for left, right in zip(orders, orders[1:]))
+    env.close()
+
+
+def test_shuffled_slot_action_trades_the_security_shown_in_that_slot():
+    prices, membership = synthetic_market(SyntheticSpec("E", 53))
+    split = chronological_split(len(prices))
+    env = ShuffledSyntheticEvalEnv(
+        prices, membership, train_end=split.train_end, capacity=128,
+        start_index=split.validation_end - 1, stop_index=split.validation_end + 4,
+        episode_steps=2,
+        security_token_ids=make_security_token_ids(membership, prices.index, split.train_end),
+        seed=17,
+    )
+    obs, _ = env.reset(seed=17, options={"start_index": split.validation_end - 1})
+    slots = env._ordered_slots(env._index)
+    eligible = np.flatnonzero(obs["trade_eligible_mask"].astype(bool))
+    slot = int(eligible[0])
+    shown_symbol = slots[slot]
+    action = np.zeros(129, dtype=np.float32)
+    action[slot + 1] = 1.0
+
+    _, _, _, _, info = env.step(action)
+
+    realized_targets = json.loads(info["target_weights_json"])
+    assert set(realized_targets) == {shown_symbol}
+    assert realized_targets[shown_symbol] == pytest.approx(1.0)
     env.close()

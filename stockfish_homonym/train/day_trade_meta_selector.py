@@ -75,7 +75,12 @@ def _position_weights(value: Any) -> dict[str, float]:
     raw = json.loads(str(value)) if isinstance(value, str) else value
     if not isinstance(raw, dict):
         raise ValueError("positions_json must contain an object of symbol weights")
-    weights = {str(symbol): float(weight) for symbol, weight in raw.items()}
+    weights: dict[str, float] = {}
+    for raw_symbol, raw_weight in raw.items():
+        symbol = str(raw_symbol).strip().upper().replace(".", "-")
+        if not symbol or symbol in weights:
+            raise ValueError("positions_json contains blank or duplicate normalized symbols")
+        weights[symbol] = float(raw_weight)
     if any(not np.isfinite(weight) or weight < 0.0 for weight in weights.values()):
         raise ValueError("position weights must be finite and non-negative")
     return weights
@@ -122,6 +127,7 @@ def _load_required_prices(bars_path: Path, required: set[str]) -> dict[str, tupl
         dtype={"timestamp": "string", "symbol": "string"},
     ):
         chunk = chunk.loc[valid_ohlcv_mask(chunk)]
+        chunk["symbol"] = chunk.symbol.str.upper().str.replace(".", "-", regex=False)
         keys = chunk["timestamp"].str.slice(0, 10) + "|" + chunk["symbol"]
         keep = keys.isin(required)
         if not keep.any():
@@ -295,10 +301,14 @@ def run(config_path: Path, *, output: Path, fee_bps: float | None,
         if exclude_symbols_file.suffix.lower() == ".csv":
             actions = pd.read_csv(exclude_symbols_file)
             symbol_column = "symbol" if "symbol" in actions.columns else actions.columns[0]
-            excluded_symbols = set(actions[symbol_column].astype(str).str.strip())
+            excluded_symbols = set(
+                actions[symbol_column].astype(str).str.strip().str.upper()
+                .str.replace(".", "-", regex=False)
+            )
         else:
             excluded_symbols = {
-                line.strip() for line in exclude_symbols_file.read_text().splitlines()
+                line.strip().upper().replace(".", "-")
+                for line in exclude_symbols_file.read_text().splitlines()
                 if line.strip()
             }
     if lag_sessions and bars_path is None:

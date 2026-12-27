@@ -10,6 +10,7 @@ import pandas as pd
 
 from stockfish_homonym.train.day_trade_meta_selector import (
     _load_required_prices,
+    _position_weights,
     load_candidate_panels,
     replay_candidate_positions,
     select_meta_policy,
@@ -17,6 +18,11 @@ from stockfish_homonym.train.day_trade_meta_selector import (
 
 
 class DayTradeMetaSelectorTests(unittest.TestCase):
+    def test_position_symbols_normalize_and_collisions_fail_closed(self):
+        self.assertEqual(_position_weights('{"brk.b": 0.5}'), {"BRK-B": 0.5})
+        with self.assertRaisesRegex(ValueError, "duplicate normalized symbols"):
+            _position_weights('{"BRK.B": 0.25, "BRK-B": 0.25}')
+
     def test_raw_position_price_loader_quarantines_impossible_ohlc(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             bars = Path(temp_dir) / "bars.csv"

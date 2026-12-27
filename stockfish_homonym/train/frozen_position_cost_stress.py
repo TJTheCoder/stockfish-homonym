@@ -79,8 +79,15 @@ def _position_map(frame: pd.DataFrame) -> dict[pd.Timestamp, list[tuple[str, flo
         raise ValueError(f"position log missing columns: {sorted(missing)}")
     if frame.empty or frame["side"].ne("short").any():
         raise ValueError("position log must contain short-only selections")
+    frame = frame.copy()
+    frame["symbol"] = frame.symbol.astype(str).str.upper().str.replace(
+        ".", "-", regex=False,
+    )
     if frame.duplicated(["fill_timestamp", "symbol"]).any():
         raise ValueError("position log contains duplicate symbol/date rows")
+    weights = pd.to_numeric(frame["weight"], errors="coerce").to_numpy(dtype=np.float64)
+    if not np.isfinite(weights).all() or (weights <= 0.0).any():
+        raise ValueError("short position weights must be finite and positive")
     result = {}
     for date, group in frame.groupby("fill_timestamp", sort=True):
         result[pd.Timestamp(date).normalize()] = [
@@ -97,6 +104,7 @@ def _load_prices(bars_path: Path, needed_keys: set[str]) -> dict[str, tuple[floa
         chunksize=400_000, dtype={"timestamp": "string", "symbol": "string"},
     ):
         chunk = chunk.loc[valid_ohlcv_mask(chunk)]
+        chunk["symbol"] = chunk.symbol.str.upper().str.replace(".", "-", regex=False)
         keys = chunk["timestamp"].str.slice(0, 10) + "|" + chunk["symbol"]
         keep = keys.isin(needed_keys)
         if keep.any():

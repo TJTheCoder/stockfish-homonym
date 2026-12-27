@@ -39,12 +39,23 @@ Independent price paths were used for synthetic train, validation, and test peri
 | B: all names decline | −1.52%, 2.0% exposure | Cash 0%; equal weight −52.15% | Learns cash preservation. |
 | C: predictable rotating winner | −3.39%, 22.7% exposure, 3.99 holdings | Equal weight −12.99%; oracle +97.73% | Risk reduction helps against equal weight, but the agent does not learn the rotation. Winner was the largest position on 76% of days, but mean winner weight was only 6.0% versus 5.6% per nonwinner. |
 | D: observable market regimes | +23.28%, 48.8% mean exposure | Equal weight −5.37%; oracle +27.26% | Strongest result: exposure averaged 86.8% in favorable regimes and 10.8% in unfavorable regimes on the independent test path. |
-| E: changing identity, ordering, and profitable behavior | −3.19%, 21.2% exposure | Equal weight −13.86%; oracle +85.93% | Weak transfer. Winner largest on 78% of days, but average winner weight 5.8% versus 5.1% per nonwinner. |
+| E: changing identity, ordering, and profitable behavior | **Invalidated** | — | The pre-fix environment showed sorted security slots to the policy but decoded actions through a separately shuffled order. Its return and winner-selection diagnostics are not interpretable; retraining is pending. |
 | F: no predictable opportunity, seed 7 | −2.75%, 53.5% exposure | Cash 0%; equal weight −4.11% | No reliable cash or selection behavior. |
 | F: no predictable opportunity, seed 8 | −0.32%, 24.6% exposure | Cash 0%; equal weight +2.29% | Seed results differ; no repeated edge. |
 | A with 16 names | −12.90%, 28.6% exposure, 15.96 holdings | Equal weight −35.68%; oracle +119.53% | Does not concentrate on the winner at larger universe size. |
 
-Task D demonstrates that the environment and learner can support a useful exposure signal when it is clear and observable. The sharp contrast between four-name Task A and sixteen-name Task A, and the failures in C/E, point to difficult cross-sectional credit assignment and generalization rather than a complete inability to learn any financial signal.
+Task D demonstrates that the environment and learner can support a useful exposure signal when it is clear and observable. Task C remains a weak rotation result. Task E is withdrawn because the slot/action mismatch invalidated that experiment; no conclusion about identity/order transfer should use its saved result. The sharp contrast between four-name Task A and sixteen-name Task A points to difficult cross-sectional credit assignment rather than a complete inability to learn any financial signal.
+
+### Correction: shuffled-slot Task E environment
+
+The full test suite exposed that `_ShuffledSlotsMixin` changed the order used
+to decode actions but inherited `_obs()`'s sorted slot layout. In Task E, the
+policy could therefore choose one displayed security while the environment
+applied that action coordinate to another. The mixin now builds a shared
+shuffled slot layout for both observation construction and action decoding, and
+regression tests verify the correspondence. The saved Task E checkpoint and
+metrics predate this fix and are invalidated; they have not been retrained or
+re-evaluated under the corrected environment.
 
 ### Critic and exploration checks
 
@@ -100,7 +111,7 @@ Earlier matched 20-epoch experiments on this same development interval had five-
 
 ## Answers to the requested questions
 
-1. **Can the project learn obvious synthetic strategies?** Yes, on a small fixed-winner task and especially observable broad-market regimes. It failed or only weakly learned rotation, unseen identity/order transfer, 16-name selection, and consistent cash preservation across seeds.
+1. **Can the project learn obvious synthetic strategies?** Yes, on a small fixed-winner task and especially observable broad-market regimes. It learned the rotating winner weakly, did not learn 16-name selection or consistent cash preservation across seeds, and the prior Task E identity/order-transfer result is invalidated pending a corrected run.
 2. **Does longer training improve learning?** It improved some pooled validation scores early, but not monotonically. The best pooled checkpoint was epoch 210; the 1,000-epoch endpoint was materially worse. Attention’s best checkpoint through interruption was 330.
 3. **Does longer training improve stock selection after costs?** No supported evidence. Exact exposure-matched deltas remain tiny and paired uncertainty intervals include zero at both selected checkpoints and predefined pooled milestones.
 4. **Does attention become useful with more training?** Not in the available matched historical comparison. It gave lower exposure and better Sharpe/drawdown than pooled on the development test, but less total return and no significant selection edge. The attention run is incomplete at epoch 440, so the 750/1,000 question remains open.

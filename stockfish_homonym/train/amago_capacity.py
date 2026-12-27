@@ -23,14 +23,19 @@ def read_actions(results_dir: Path, seeds: list[int]) -> tuple[dict[int, list[di
         with gzip.open(path, "rt", newline="") as handle:
             for row in csv.DictReader(handle):
                 raw_weights = json.loads(row["target_weights_json"])
+                if not isinstance(raw_weights, dict):
+                    raise ValueError("Action target weights must be a symbol-to-weight object")
                 row["weights"] = {}
                 for raw_symbol, raw_weight in raw_weights.items():
                     symbol = str(raw_symbol).upper().replace(".", "-")
+                    weight = float(raw_weight)
+                    if not np.isfinite(weight):
+                        raise ValueError(f"Action weight for {symbol} must be finite")
                     if symbol in row["weights"]:
                         raise ValueError(
                             f"Action row has duplicate normalized symbol {symbol}"
                         )
-                    row["weights"][symbol] = float(raw_weight)
+                    row["weights"][symbol] = weight
                 rows.append(row)
                 symbols.update(row["weights"])
         if not rows:

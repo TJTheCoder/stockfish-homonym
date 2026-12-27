@@ -166,11 +166,35 @@ class _ShuffledSlotsMixin:
         self.shuffle_seed = int(kwargs.get("seed", 0))
         super().__init__(*args, **kwargs)
 
-    def _ordered_slots(self, index: int):
+    def _shuffled_active(self, index: int) -> list[str]:
         active = sorted(self._active_by_index[index])
         permutation = np.random.default_rng(self.shuffle_seed + 104729 * int(index)).permutation(len(active))
-        shuffled = [active[int(i)] for i in permutation]
-        return shuffled + [""] * (self.capacity - len(shuffled))
+        return [active[int(i)] for i in permutation]
+
+    def _slot_layout(self, index: int):
+        """Shuffle observation slots and action decoding with one shared layout."""
+        if self._slot_cache_index != index:
+            active = self._shuffled_active(index)
+            if len(active) > self.capacity:
+                raise ValueError(
+                    f"Universe capacity {self.capacity} exceeded by {len(active)} active securities "
+                    f"on {self.dates[index].date()}"
+                )
+            count = len(active)
+            ids = active + [""] * (self.capacity - count)
+            columns = np.fromiter(
+                (self._active_columns[sid] for sid in active), dtype=np.int64, count=count,
+            )
+            token_ids = np.fromiter(
+                (self.security_token_ids.get(sid, self.unknown_token_id) for sid in active),
+                dtype=np.int64, count=count,
+            )
+            self._slot_cache_index = index
+            self._slot_cache = (ids, count, columns, token_ids)
+        return self._slot_cache
+
+    def _ordered_slots(self, index: int):
+        return self._slot_layout(index)[0]
 
 
 class ShuffledSyntheticEnv(_ShuffledSlotsMixin, OvernightTraceEnv):
