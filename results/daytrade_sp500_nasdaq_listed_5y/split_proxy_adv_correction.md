@@ -361,7 +361,9 @@ The streamed AAPL slice contained 1,598,767 NBBO updates and used the file's
 actual v4.4 abbreviated headers, including `National_BBO_Ind` and
 `LULD_NBBO_Indicator`. It produced two valid order-time snapshots: the entry
 snapshot was 64 ms old (bid/ask $292.51/$292.65), and the exit snapshot was
-4 ms old (bid/ask $294.34/$294.37). A one-share long replay with $1,000
+4 ms old (bid/ask $294.34/$294.37). Both selected updates were UTP indicator
+`2`; the output matches the `Best_Bid_*` and `Best_Offer_*` appendage fields,
+not the initiating exchange quote fields. A one-share long replay with $1,000
 starting equity and 5 bp per-side fees completed with ending equity $1,001.40;
 no Sharpe was emitted because this covers one position on one session. This
 checks real-file parsing and quote-touch wiring only. It does not establish a
