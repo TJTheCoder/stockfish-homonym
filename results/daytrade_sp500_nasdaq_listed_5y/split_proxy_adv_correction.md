@@ -382,6 +382,22 @@ same AAPL tape:
 The saved Rule 201 portfolio did not select AAPL on this date, so these lag
 rows validate execution plumbing only; they are not a policy latency result.
 
+I also replayed the saved Rule 201 portfolio's CAST short for this session.
+The selected entry snapshot was 1.881 seconds old (bid/ask $6.06/$6.20, sizes
+900/3,800); the exit snapshot was 0.344 seconds old (bid/ask $4.95/$4.96,
+sizes 800/100). Both were marked firm and outside LULD. At the strategy's
+18.75% weight, $10,000 equity requires 309 shares and the replay rejects the
+position because the exit offer showed only 100 shares. The size boundary is
+visible in a capital sweep: $3,264.31 sizes 100 shares and completes, while
+$3,264.32 sizes 101 shares and is unscored for insufficient top size. At
+$1,000, $3,000, and $3,232, the position sizes 30, 92, and 100 shares and
+completes, respectively. Those completed one-session counterfactuals ended at
+$1,032.14, $3,098.55, and $3,339.12 with 25 bp per-side fees and 5% annual
+borrow; they do not provide a Sharpe estimate. This is one of three selected
+symbols on one date, and a displayed-size touch check still does not establish
+that an order would fill. The $10,000 replay therefore remains incomplete and
+cannot be counted as evidence for the full portfolio's returns.
+
 The TAQ adapter accepts regular continuous-market quotes, plus UTP `F` (fast
 trading), when both BBO side conditions are otherwise accepted. It rejects CTA
 `F` because that means a slow offer quote, and rejects the special opening and
