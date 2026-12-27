@@ -106,6 +106,7 @@
     ]
   },
   "same_checkpoint_unmasked_diagnostic": {
+    "disable_rule201_trigger_proxy_explicitly": true,
     "fraction_slots_in_flagged_set": 0.9925298804780877,
     "interpretation": "Unmasked replay is not execution-valid under the OHLC proxy; its high headline Sharpe is an invalid sensitivity comparison, not a candidate result. The mask and no-mask runs reuse the same held-out dates.",
     "same_selected_checkpoint": "policy_epoch_18.pt",

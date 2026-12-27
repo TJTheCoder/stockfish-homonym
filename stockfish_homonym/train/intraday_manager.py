@@ -486,6 +486,7 @@ def train(args):
             "side": args.side,
             "borrow_apr": args.borrow_apr,
             "rule201_trigger_drop_pct": args.rule201_trigger_drop_pct,
+            "rule201_trigger_proxy_disabled": bool(args.disable_rule201_trigger_proxy),
             "train_fraction": args.train_fraction,
             "validation_fraction": args.validation_fraction,
             "train_end": str(train_end_day),
@@ -606,6 +607,7 @@ def train(args):
         "exposure": args.exposure, "all_in_turnover_cost_bps": args.fee_bps,
         "side": args.side, "borrow_apr": args.borrow_apr,
         "rule201_trigger_drop_pct": args.rule201_trigger_drop_pct,
+        "rule201_trigger_proxy_disabled": bool(args.disable_rule201_trigger_proxy),
         "liquidity_screen": {
             "min_price": args.min_price, "max_price": args.max_price,
             "min_dollar_adv": args.min_dollar_adv, "adv_sessions": args.adv_sessions,
@@ -647,6 +649,8 @@ def main():
                         help="Annual borrow charge applied to short gross exposure per session")
     parser.add_argument("--rule201-trigger-drop-pct", type=float, default=None,
                         help="For daily short runs, block a name after its prior-session low is this percent below the preceding close; OHLC proxy only")
+    parser.add_argument("--disable-rule201-trigger-proxy", action="store_true",
+                        help="Explicitly disable the default 10% daily-OHLC Rule 201 proxy for a short-side counterfactual")
     parser.add_argument("--min-price", type=float, default=0.0)
     parser.add_argument("--max-price", type=float, default=float("inf"))
     parser.add_argument("--min-dollar-adv", type=float, default=0.0)
@@ -698,9 +702,17 @@ def main():
         parser.error("momentum-prior-scale must be finite")
     if not np.isfinite(args.return_reversal_prior_scale):
         parser.error("return-reversal-prior-scale must be finite")
-    if (args.rule201_trigger_drop_pct is not None
-            and (args.side != "short" or not 0.0 < args.rule201_trigger_drop_pct < 100.0)):
-        parser.error("Rule 201 trigger proxy requires --side short and a drop percentage between 0 and 100")
+    if args.disable_rule201_trigger_proxy and args.rule201_trigger_drop_pct is not None:
+        parser.error("--disable-rule201-trigger-proxy cannot be combined with --rule201-trigger-drop-pct")
+    if args.side == "short" and not args.disable_rule201_trigger_proxy:
+        if args.rule201_trigger_drop_pct is None:
+            args.rule201_trigger_drop_pct = 10.0
+        elif not 0.0 < args.rule201_trigger_drop_pct < 100.0:
+            parser.error("Rule 201 trigger drop percentage must be between 0 and 100")
+    elif args.rule201_trigger_drop_pct is not None:
+        parser.error("--rule201-trigger-drop-pct requires --side short")
+    elif args.disable_rule201_trigger_proxy and args.side != "short":
+        parser.error("--disable-rule201-trigger-proxy requires --side short")
     train(args)
 
 

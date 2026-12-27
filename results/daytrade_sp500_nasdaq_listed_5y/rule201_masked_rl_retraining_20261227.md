@@ -14,7 +14,7 @@ The test Sharpe intervals come from 2,000 moving-block bootstrap replicates with
 
 ## Why removing the mask looked better
 
-For seed 90, I replayed the *same validation-selected checkpoint* on the same test dates after disabling the Rule 201 OHLC proxy. That replay printed Sharpe 2.522 and a 4,927% terminal return, but **1,993 of 2,008 selected position slots (99.3%)** matched names that the aligned trigger proxy marks ineligible. Treat this as a counterfactual sensitivity diagnostic, not a valid result: almost all positions rely on the exact candidates removed by the execution proxy. The result does not establish that the SEC price test would bar every such order; the proxy is intentionally conservative because daily OHLC cannot reconstruct NBB or order prices.
+For seed 90, I replayed the *same validation-selected checkpoint* on the same test dates after explicitly passing `--disable-rule201-trigger-proxy` to disable the default Rule 201 OHLC proxy. That replay printed Sharpe 2.522 and a 4,927% terminal return, but **1,993 of 2,008 selected position slots (99.3%)** matched names that the aligned trigger proxy marks ineligible. Treat this as a counterfactual sensitivity diagnostic, not a valid result: almost all positions rely on the exact candidates removed by the execution proxy. The result does not establish that the SEC price test would bar every such order; the proxy is intentionally conservative because daily OHLC cannot reconstruct NBB or order prices.
 
 ## Protocol
 
