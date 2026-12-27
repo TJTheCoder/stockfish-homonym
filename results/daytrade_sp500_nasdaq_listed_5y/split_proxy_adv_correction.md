@@ -293,6 +293,29 @@ empirical gate is to load licensed, point-in-time security history and
 historical quote/trade records, then rerun universe, fill, spread, and borrow
 tests before treating any strategy metric as tradable evidence.
 
+#### Public quote-data check (2026-12-27)
+
+I checked the public alternatives before leaving the quote gate open. The SEC's
+download page lists market-structure metrics, quote-life distributions, and
+spread/depth series, rather than a five-year raw NBBO event feed for replay
+([SEC downloads](https://www.sec.gov/data-research/market-structure-data)).
+Cboe's historical equity EOD product has NBBO snapshots at 15:45 ET and at the
+close; it does not supply the 09:30 entry quote required by this replay
+([Cboe EOD fields](https://datashop.cboe.com/equity-eod-summary)).
+
+NYSE Daily TAQ does provide consolidated US equity NBBO history, but it is a
+licensed product. Its current v4.4 specification estimates a typical NBBO file
+at 11 GB compressed and 330 million records per session, with history back to
+September 2003 ([Daily TAQ product](https://www.nyse.com/data-products/catalog/daily-taq),
+[v4.4 size and coverage table](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=5)).
+Databento lists eight-plus years across 20,000-plus US equity symbols and
+usage-based historical downloads, so it is a potential licensed path for a
+restricted symbol/date query; no vendor credentials or data credits are
+available in this workspace
+([Databento catalog](https://databento.com/catalog/us-equities/)). I found no
+public download of a complete five-year NBBO event history suitable for this
+test, and did not acquire paid data or download multi-gigabyte samples.
+
 ### Normalized NBBO replay gate
 
 `stockfish-nbbo-replay` now replays the frozen position log against a normalized
