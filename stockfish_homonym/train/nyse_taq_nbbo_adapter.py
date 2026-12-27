@@ -240,6 +240,7 @@ def _extract_day(
     active_symbol: str | None = None
     target_index = 0
     prior_key: tuple[str, int, int] | None = None
+    prior_input_symbol: str | None = None
     target_symbols = set(targets)
     final_target_symbol = max(target_symbols)
 
@@ -262,6 +263,12 @@ def _extract_day(
     for chunk in reader:
         column_indexes = {key: chunk.columns.get_loc(value) for key, value in columns.items()}
         chunk_symbols = chunk[columns["symbol"]].map(_symbol)
+        if not chunk_symbols.is_monotonic_increasing:
+            raise ValueError("TAQ NBBO input must be sorted by symbol, time, sequence")
+        first_input_symbol = str(chunk_symbols.iloc[0])
+        if prior_input_symbol is not None and first_input_symbol < prior_input_symbol:
+            raise ValueError("TAQ NBBO input must be sorted by symbol, time, sequence")
+        prior_input_symbol = str(chunk_symbols.iloc[-1])
         selected = chunk.loc[chunk_symbols.isin(target_symbols)]
         if selected.empty:
             if chunk_symbols.iloc[-1] > final_target_symbol:

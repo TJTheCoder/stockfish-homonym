@@ -142,6 +142,21 @@ def test_taq_normalizer_stops_after_final_target_order_is_resolved(tmp_path, mon
     assert quotes.iloc[1].bid == 11.0
 
 
+def test_taq_normalizer_rejects_unsorted_symbols_before_early_stop(tmp_path, monkeypatch):
+    monkeypatch.setattr(taq_adapter, "CHUNK_ROWS", 10)
+    positions, taq = _input_files(tmp_path, [
+        _record("093004000000000", symbol="AAA", sequence=1),
+        _record("093004000000000", symbol="ZZZ", sequence=2),
+        _record("093004000000000", symbol="BBB", sequence=3),
+    ])
+
+    with pytest.raises(ValueError, match="sorted by symbol"):
+        normalize_taq(
+            positions_path=positions, input_path=taq,
+            output_path=tmp_path / "normalized.csv",
+        )
+
+
 def test_taq_maps_nonfirm_and_luld_updates_to_nonexecutable_snapshots(tmp_path):
     positions, taq = _input_files(tmp_path, [
         _record("093004000000000", source="N", indicator="4", condition="N"),
