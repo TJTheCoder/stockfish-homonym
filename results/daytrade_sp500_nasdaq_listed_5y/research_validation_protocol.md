@@ -1,5 +1,10 @@
 # Research protocol for the stock-trading agent
 
+> **Correction notice (2026-12-26):** Split-proxy results described below
+> predate a correction to the dollar-ADV calculation and are superseded where
+> the reverse-split action proxy was used. See
+> [the correction record](split_proxy_adv_correction.md) for corrected runs.
+
 ## Current decision
 
 The repository does not yet contain a real-money-ready strategy. The three

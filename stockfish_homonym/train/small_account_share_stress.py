@@ -21,7 +21,8 @@ from stockfish_homonym.train.frozen_position_cost_stress import _metrics
 POSITION_COLUMNS = {"fill_timestamp", "symbol", "side", "weight", "open", "close"}
 
 
-def _read_inputs(positions_path: Path, daily_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _read_inputs(positions_path: Path, daily_path: Path, *,
+                 daily_return_column: str = "daily_return") -> tuple[pd.DataFrame, pd.DataFrame]:
     positions = pd.read_csv(positions_path, parse_dates=["fill_timestamp"])
     missing = POSITION_COLUMNS.difference(positions.columns)
     if missing:
@@ -46,10 +47,12 @@ def _read_inputs(positions_path: Path, daily_path: Path) -> tuple[pd.DataFrame, 
         raise ValueError("open and close prices must be positive")
 
     daily = pd.read_csv(daily_path, parse_dates=["timestamp"])
-    if not {"timestamp", "daily_return"}.issubset(daily.columns):
-        raise ValueError("daily reference needs timestamp and daily_return columns")
+    if not {"timestamp", daily_return_column}.issubset(daily.columns):
+        raise ValueError(
+            f"daily reference needs timestamp and {daily_return_column} columns"
+        )
     daily["timestamp"] = daily.timestamp.dt.normalize()
-    daily["daily_return"] = pd.to_numeric(daily.daily_return, errors="coerce")
+    daily["daily_return"] = pd.to_numeric(daily[daily_return_column], errors="coerce")
     if (len(daily) < 2 or daily.timestamp.duplicated().any()
             or not daily.timestamp.is_monotonic_increasing
             or not np.isfinite(daily.daily_return.to_numpy(dtype=np.float64)).all()):
@@ -179,13 +182,30 @@ def _simulate_capital(positions: pd.DataFrame, dates: pd.DatetimeIndex, *,
 def run(*, positions_path: Path, daily_path: Path, output_path: Path,
         capital_levels: list[float], fee_bps_per_side: float = 5.0,
         borrow_apr: float = 0.05, replicates: int = 10_000,
-        seed: int = 20261226) -> dict:
+        seed: int = 20261226, daily_return_column: str = "daily_return",
+        risk_multiplier_column: str | None = None) -> dict:
     if (not capital_levels or any(not np.isfinite(value) or value <= 0 for value in capital_levels)
             or not np.isfinite(fee_bps_per_side) or fee_bps_per_side < 0
             or not np.isfinite(borrow_apr) or borrow_apr < 0 or replicates < 1):
         raise ValueError("capital, fee, borrow, and replicate settings must be valid")
     positions_path, daily_path, output_path = map(Path, (positions_path, daily_path, output_path))
-    positions, daily = _read_inputs(positions_path, daily_path)
+    positions, daily = _read_inputs(
+        positions_path, daily_path, daily_return_column=daily_return_column,
+    )
+    if risk_multiplier_column is not None:
+        if risk_multiplier_column not in daily.columns:
+            raise ValueError(
+                f"daily reference has no risk multiplier column {risk_multiplier_column!r}"
+            )
+        multipliers = pd.to_numeric(daily[risk_multiplier_column], errors="coerce")
+        multiplier_values = multipliers.to_numpy(dtype=np.float64)
+        if not np.isfinite(multiplier_values).all() or (multiplier_values <= 0.0).any():
+            raise ValueError("risk multipliers must be finite and positive")
+        multiplier_by_date = pd.Series(multiplier_values, index=pd.DatetimeIndex(daily.timestamp))
+        position_multipliers = positions.fill_timestamp.map(multiplier_by_date)
+        if position_multipliers.isna().any():
+            raise ValueError("risk multipliers do not cover all position dates")
+        positions["weight"] *= position_multipliers.to_numpy(dtype=np.float64)
     dates = pd.DatetimeIndex(daily.timestamp)
     reference = daily.daily_return.to_numpy(dtype=np.float64)
     continuous = _continuous_returns(
@@ -225,6 +245,7 @@ def run(*, positions_path: Path, daily_path: Path, output_path: Path,
             "quote_spread_and_market_impact_modeled": False,
             "account_stops_at_zero_equity": True,
             "adjusted_price_basis_inherited_from_saved_position_log": True,
+            "risk_multiplier_column": risk_multiplier_column,
         },
         "continuous_reconciliation": {
             "maximum_absolute_daily_return_difference": reconciliation_error,
@@ -235,6 +256,7 @@ def run(*, positions_path: Path, daily_path: Path, output_path: Path,
             "positions_sha256": hashlib.sha256(positions_path.read_bytes()).hexdigest(),
             "daily_reference_path": str(daily_path),
             "daily_reference_sha256": hashlib.sha256(daily_path.read_bytes()).hexdigest(),
+            "daily_return_column": daily_return_column,
         },
         "bootstrap": {
             "type": "circular moving-block bootstrap",
@@ -270,6 +292,10 @@ def main() -> None:
                         default=_parse_float_list("1000,5000,10000,25000,50000,100000,250000,500000,999000"))
     parser.add_argument("--fee-bps-per-side", type=float, default=5.0)
     parser.add_argument("--borrow-apr", type=float, default=0.05)
+    parser.add_argument("--daily-return-column", default="daily_return",
+                        help="return column to reconcile against in the daily CSV")
+    parser.add_argument("--risk-multiplier-column", default=None,
+                        help="optional daily column that scales each position's target weight")
     parser.add_argument("--replicates", type=int, default=10_000)
     parser.add_argument("--seed", type=int, default=20261226)
     args = parser.parse_args()
@@ -277,6 +303,8 @@ def main() -> None:
         positions_path=args.positions, daily_path=args.daily, output_path=args.output,
         capital_levels=args.capital_levels, fee_bps_per_side=args.fee_bps_per_side,
         borrow_apr=args.borrow_apr, replicates=args.replicates, seed=args.seed,
+        daily_return_column=args.daily_return_column,
+        risk_multiplier_column=args.risk_multiplier_column,
     )
     print(json.dumps({"output": str(args.output), "capital_results": result["capital_results"]}, indent=2))
 

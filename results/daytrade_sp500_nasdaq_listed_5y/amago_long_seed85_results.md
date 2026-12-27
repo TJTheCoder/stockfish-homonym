@@ -1,5 +1,11 @@
 # AMAGO long-side seed 85 replay
 
+> **Correction notice (2026-12-26):** Split-proxy action-audit and eligibility
+> results in this report are superseded because dollar ADV was multiplied by
+> a reverse-split ratio twice. Native policy results without this action proxy
+> are unaffected by this specific bug. See
+> [the correction record](split_proxy_adv_correction.md).
+
 ## Run definition
 
 Seed 85 trained the existing AMAGO manager for 30 epochs on the first 40% of

@@ -1,5 +1,11 @@
 # AMAGO short-side seed 88 with a one-session reversal prior
 
+> **Correction notice (2026-12-26):** Split-proxy action-audit and eligibility
+> results in this report are superseded because dollar ADV was multiplied by
+> a reverse-split ratio twice. Native policy results without this action proxy
+> are unaffected by this specific bug. See
+> [the correction record](split_proxy_adv_correction.md).
+
 ## Run
 
 Seed 88 repeats the common-stock short-side setup with a causal prior favoring

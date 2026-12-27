@@ -132,5 +132,11 @@
     "The reverse-split snapshot is incomplete and uses future-known actions retrospectively.",
     "Current roster survivorship, quote spreads, market impact, live borrow, and broker fills remain unmodeled.",
     "Reallocation changes the logged portfolio and is a sensitivity, not an observed policy result."
-  ]
+  ],
+  "research_status": {
+    "validity": "superseded_double_adjusted_dollar_adv",
+    "invalidated_on": "2026-12-26",
+    "reason": "Superseded on 2026-12-26: split-adjusted Yahoo close*volume was multiplied by the reverse-split factor a second time. See split_proxy_adv_correction.md and rerun before using these metrics.",
+    "correction_record": "split_proxy_adv_correction.md"
+  }
 }

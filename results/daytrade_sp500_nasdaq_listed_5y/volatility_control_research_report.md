@@ -1,5 +1,9 @@
 # Causal volatility control for the frozen short factor
 
+> **Correction notice (2026-12-26):** The split-aware strategy replays in this
+> report used a double-adjusted dollar-ADV proxy and are superseded. See
+> [the correction record](split_proxy_adv_correction.md).
+
 ## Result
 
 A lagged volatility target reduced portfolio volatility and drawdown while

@@ -1366,5 +1366,11 @@
     "Exact duplicate date/return streams are collapsed; cost, universe, timing, and strategy families remain mixed.",
     "CSCV ranks a saved candidate set on contiguous block partitions of an already reused test window; it is not a fresh holdout or a future-success probability.",
     "Files on other date panels, including incomplete streams, do not enter this CSCV calculation."
-  ]
+  ],
+  "research_status": {
+    "validity": "contains_invalidated_split_proxy_candidates",
+    "invalidated_on": "2026-12-26",
+    "reason": "The aggregate candidate set includes split-aware return streams whose eligibility used double-adjusted dollar ADV. Other candidate rows are retained; recompute before comparing aggregate ranks or CSCV summaries.",
+    "correction_record": "split_proxy_adv_correction.md"
+  }
 }

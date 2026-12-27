@@ -12,7 +12,10 @@ import pandas as pd
 from stockfish_homonym.backtest import performance_metrics
 from stockfish_homonym.data_intraday import intraday_panels, load_intraday_bars
 from stockfish_homonym.train.day_trade_long_short import _daily_stats, _returns_for_rule
-from stockfish_homonym.train.day_trade_factor_execution_stress import _future_split_factors
+from stockfish_homonym.train.day_trade_factor_execution_stress import (
+    _future_split_factors,
+    _split_aware_eligibility_inputs,
+)
 
 
 def _bootstrap_sharpe(daily_returns: pd.Series, *, block_days: int = 5,
@@ -57,15 +60,12 @@ def _rolling_sharpe_summary(daily_returns: pd.Series, *, window: int = 63) -> di
 
 
 def _make_signals(opens: pd.DataFrame, closes: pd.DataFrame, highs: pd.DataFrame,
-                  lows: pd.DataFrame, volumes: pd.DataFrame,
-                  split_factors: pd.DataFrame | None = None) -> dict[str, pd.DataFrame]:
+                  lows: pd.DataFrame, volumes: pd.DataFrame) -> dict[str, pd.DataFrame]:
     previous_close = closes.shift(1)
     overnight_gap = opens / previous_close - 1.0
     intraday_return = closes / opens - 1.0
     close_return = closes / previous_close - 1.0
     dollar_volume = closes * volumes
-    if split_factors is not None:
-        dollar_volume = dollar_volume * split_factors
     adv20 = dollar_volume.rolling(20, min_periods=20).mean()
     range_pct = (highs - lows) / closes
     return {
@@ -225,12 +225,20 @@ def run(args: argparse.Namespace) -> dict:
             _future_split_factors(timestamps, symbols, actions),
             index=closes.index, columns=symbols,
         )
-    eligibility_closes = closes * split_factors
-    dollar_volume = closes * volumes * split_factors
+    eligibility_values, dollar_volume_values = _split_aware_eligibility_inputs(
+        closes.to_numpy(dtype=np.float64), volumes.to_numpy(dtype=np.float64),
+        split_factors.to_numpy(dtype=np.float64),
+    )
+    eligibility_closes = pd.DataFrame(
+        eligibility_values, index=closes.index, columns=closes.columns,
+    )
+    dollar_volume = pd.DataFrame(
+        dollar_volume_values, index=closes.index, columns=closes.columns,
+    )
     adv = dollar_volume.rolling(args.adv_sessions, min_periods=args.adv_sessions).mean()
     eligible = (eligibility_closes.ge(args.min_price) & eligibility_closes.le(args.max_price)
                 & adv.ge(args.min_dollar_adv))
-    signals = _make_signals(opens, closes, highs, lows, volumes, split_factors)
+    signals = _make_signals(opens, closes, highs, lows, volumes)
     position_weights = None
     if args.weighting == "inverse_vol20":
         intraday_returns = closes / opens - 1.0
@@ -437,7 +445,10 @@ def run(args: argparse.Namespace) -> dict:
             "actions_sha256": hashlib.sha256(split_actions_path.read_bytes()).hexdigest()
             if split_actions_path else None,
             "known_actions_applied": int(action_count),
-            "used_for": "historical price and dollar-ADV eligibility; volume-surge signal",
+            "used_for": (
+                "historical price eligibility only; dollar ADV and volume-surge "
+                "signal use close multiplied by Yahoo split-adjusted share volume"
+            ),
         },
         "folds": fold_results,
         "test_positions_file": str(positions_path),

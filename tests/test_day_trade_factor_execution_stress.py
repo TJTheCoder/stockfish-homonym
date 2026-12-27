@@ -8,6 +8,7 @@ import pandas as pd
 from stockfish_homonym.train.day_trade_factor_execution_stress import (
     _maximum_eligible_price,
     _future_split_factors,
+    _split_aware_eligibility_inputs,
     _participation_summary,
     _returns_for_fills,
 )
@@ -112,6 +113,28 @@ class DailyFactorExecutionStressTests(unittest.TestCase):
         factors = _future_split_factors(timestamps, ["AAA", "BBB"], actions)
         np.testing.assert_allclose(factors[:, 0], [0.1, 0.1, 1.0, 1.0])
         np.testing.assert_allclose(factors[:, 1], [2.0, 2.0, 2.0, 1.0])
+
+    def test_split_price_proxy_does_not_rescale_split_adjusted_dollar_volume(self):
+        # Both prices and share volumes are split-adjusted in the Yahoo bars.
+        # A 10-for-1 forward split maps adjusted ($10, 10k shares) to as-traded
+        # ($100, 1k shares); a 1-for-10 reverse split maps ($10, 1k shares) to
+        # as-traded ($1, 10k shares). Dollar turnover is invariant in both.
+        closes = np.array([[10.0, 10.0]])
+        volumes = np.array([[10_000.0, 1_000.0]])
+        factors = np.array([[10.0, 0.1]])
+
+        eligibility_prices, dollar_volume = _split_aware_eligibility_inputs(
+            closes, volumes, factors,
+        )
+
+        np.testing.assert_allclose(eligibility_prices, [[100.0, 1.0]])
+        np.testing.assert_allclose(dollar_volume, [[100_000.0, 10_000.0]])
+
+    def test_split_aware_inputs_reject_shape_mismatch(self):
+        with self.assertRaisesRegex(ValueError, "matching shapes"):
+            _split_aware_eligibility_inputs(
+                np.ones((2, 2)), np.ones((2, 2)), np.ones((2, 1)),
+            )
 
     def test_short_only_participation_counts_one_leg_at_full_exposure(self):
         fold = {"selected_validation_rule": {

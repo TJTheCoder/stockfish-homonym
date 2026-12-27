@@ -1,5 +1,12 @@
 # Single-sided split-aware daily factor walk-forward
 
+> **Correction notice (2026-12-26):** Every row and participation estimate in
+> this report that uses the reverse-split proxy is superseded. Yahoo OHLC and
+> share volume were already split-adjusted, but the old implementation also
+> multiplied dollar ADV by the split ratio. See
+> [the correction record](split_proxy_adv_correction.md). The plain adjusted-
+> price control rows do not use that proxy.
+
 ## Protocol
 
 This follow-up evaluates the separate long and short tails because the earlier

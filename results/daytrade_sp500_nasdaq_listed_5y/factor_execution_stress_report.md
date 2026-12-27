@@ -1,5 +1,11 @@
 # Five-year daily factor execution stress
 
+> **Correction notice (2026-12-26):** The reverse-split-aware sections and
+> results in this report used a split-adjusted dollar-ADV calculation that
+> applied the split ratio twice. Those metrics are superseded. Non-split-aware
+> baseline results in this report are unaffected by that specific bug. See
+> [the correction record](split_proxy_adv_correction.md) for corrected runs.
+
 ## Scope
 
 This replay starts from the two fold-specific rules already selected in `factor_common_stock_max10k_5bp.json` and evaluates them without test-period re-selection. The source is the cached Yahoo Finance/yfinance daily OHLCV file `data/intraday_sp500_nasdaq_listed_daytrade_5y.csv` (5,911 fetched symbols); the principal roster filters to 3,756 current common stocks from Nasdaq plus the S&P 500 and SPY. The bars span 2021-12-27 through 2026-12-24. Daily prices are auto-adjusted and are not exchange-grade quotes.

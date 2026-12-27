@@ -17,6 +17,7 @@ from stockfish_homonym.data_intraday import valid_ohlcv_mask
 from stockfish_homonym.train.day_trade_factor_execution_stress import (
     _bootstrap_sharpe,
     _future_split_factors,
+    _split_aware_eligibility_inputs,
 )
 
 
@@ -204,8 +205,9 @@ def run(args: argparse.Namespace) -> dict:
     split_path = Path(args.reverse_split_actions)
     split_actions = pd.read_csv(split_path, dtype={"symbol": "string"})
     split_factors = _future_split_factors(timestamps, symbols, split_actions)
-    adjusted_close = closes * split_factors
-    adjusted_dollar_volume = closes * volumes * split_factors
+    adjusted_close, adjusted_dollar_volume = _split_aware_eligibility_inputs(
+        closes, volumes, split_factors,
+    )
     adv = pd.DataFrame(adjusted_dollar_volume, index=timestamps).rolling(
         args.adv_sessions, min_periods=args.adv_sessions,
     ).mean().to_numpy(dtype=np.float64)
@@ -297,6 +299,9 @@ def run(args: argparse.Namespace) -> dict:
             "min_dollar_adv": float(args.min_dollar_adv),
             "adv_sessions": int(args.adv_sessions),
             "price_basis": "Yahoo adjusted daily close multiplied by known future reverse-split ratios",
+            "dollar_adv_basis": (
+                "Yahoo split-adjusted close*volume; the known split ratio is not applied again"
+            ),
             "timing": "price/ADV evaluated at the delayed signal's prior-close date",
         },
         "reconciliation": {

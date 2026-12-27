@@ -66,3 +66,24 @@ def test_share_rounding_fails_if_saved_returns_do_not_reconcile(tmp_path):
             output_path=tmp_path / "share_stress.json", capital_levels=[100.0],
             replicates=20,
         )
+
+
+def test_share_rounding_replays_daily_risk_multipliers(tmp_path):
+    positions, daily = _fixture_files(tmp_path)
+    reference = pd.read_csv(daily)
+    reference["scale"] = [0.5, 0.25]
+    reference["risk_return"] = reference.daily_return * reference.scale
+    risk_daily = tmp_path / "risk_daily.csv"
+    reference.to_csv(risk_daily, index=False)
+
+    result = run(
+        positions_path=positions, daily_path=risk_daily,
+        output_path=tmp_path / "risk_share_stress.json",
+        capital_levels=[1000.0], fee_bps_per_side=5.0,
+        borrow_apr=0.05, replicates=20,
+        daily_return_column="risk_return", risk_multiplier_column="scale",
+    )
+
+    assert result["continuous_reconciliation"]["maximum_absolute_daily_return_difference"] < 1e-15
+    daily_rows = pd.read_csv(tmp_path / "risk_share_stress_daily.csv")
+    assert daily_rows.iloc[0].target_gross_exposure == pytest.approx(0.5)

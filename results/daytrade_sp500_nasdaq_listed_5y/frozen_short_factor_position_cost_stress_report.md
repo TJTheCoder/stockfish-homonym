@@ -1,5 +1,10 @@
 # Frozen short-factor position replay under costs and delay
 
+> **Correction notice (2026-12-26):** This report replays a split-aware
+> baseline whose eligibility used a double-adjusted dollar-ADV proxy. Its
+> results are superseded. See
+> [the correction record](split_proxy_adv_correction.md).
+
 ## Protocol
 
 This replay uses the position log from the short-only rule selected on the

@@ -1,5 +1,10 @@
 # Saved candidate matrix and CSCV diagnostic
 
+> **Correction notice (2026-12-26):** Split-aware tables and AMAGO action
+> audits below used a double-adjusted dollar-ADV proxy and are superseded.
+> See [the correction record](split_proxy_adv_correction.md). Other results
+> that do not use reverse-split actions are unaffected by this specific bug.
+
 ## Scope and result
 
 The loader now reads both plain and compressed CSVs. It produces two

@@ -662,5 +662,11 @@
     "size-dependent spread and market impact are not modeled; all existing returns scale linearly",
     "the source market history and base rule were reused in previous strategy research",
     "this is a historical risk-sizing diagnostic, not evidence of prospective performance"
-  ]
+  ],
+  "research_status": {
+    "validity": "superseded_split_proxy_dependency",
+    "invalidated_on": "2026-12-26",
+    "reason": "Depends on split-aware eligibility or saved positions produced with dollar ADV multiplied by the split factor twice; see split_proxy_adv_correction.md.",
+    "correction_record": "split_proxy_adv_correction.md"
+  }
 }

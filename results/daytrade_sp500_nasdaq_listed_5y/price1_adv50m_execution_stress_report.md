@@ -1,5 +1,11 @@
 # $1 minimum-price, $50M ADV short-factor stress
 
+> **Correction notice (2026-12-26):** The split-aware baseline and dependent
+> stress results in this report used a double-adjusted dollar-ADV proxy and
+> are superseded. See
+> [the correction record](split_proxy_adv_correction.md). Results that do not
+> use reverse-split actions are unaffected by this correction.
+
 ## Decision
 
 This is a positive historical result in the baseline next-open simulation, but

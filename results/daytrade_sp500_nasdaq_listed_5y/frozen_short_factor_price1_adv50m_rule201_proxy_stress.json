@@ -2506,5 +2506,11 @@
     "The saved eligibility proxy uses an incomplete retrospective reverse-split snapshot.",
     "No borrow locate, recall, halt, spread, market impact, or broker-specific execution records are available.",
     "All scenarios reuse historical dates previously searched by this project."
-  ]
+  ],
+  "research_status": {
+    "validity": "superseded_split_proxy_dependency",
+    "invalidated_on": "2026-12-26",
+    "reason": "Depends on split-aware eligibility or saved positions produced with dollar ADV multiplied by the split factor twice; see split_proxy_adv_correction.md.",
+    "correction_record": "split_proxy_adv_correction.md"
+  }
 }

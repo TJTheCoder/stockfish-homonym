@@ -436,5 +436,11 @@
     "The reverse-split snapshot is incomplete and retrospective.",
     "Bootstrap intervals are per-seed and do not correct for selecting among runs.",
     "All seeds share an already inspected market block."
-  ]
+  ],
+  "research_status": {
+    "validity": "superseded_split_proxy_dependency",
+    "invalidated_on": "2026-12-26",
+    "reason": "Depends on split-aware eligibility or saved positions produced with dollar ADV multiplied by the split factor twice; see split_proxy_adv_correction.md.",
+    "correction_record": "split_proxy_adv_correction.md"
+  }
 }

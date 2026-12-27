@@ -1,5 +1,10 @@
 # Split-aware price and liquidity screens
 
+> **Correction notice (2026-12-26):** All metrics in this report are
+> superseded. The reverse-split proxy multiplied already split-adjusted dollar
+> volume by the split ratio a second time. See
+> [the correction record](split_proxy_adv_correction.md) for corrected results.
+
 ## Protocol
 
 This study reruns the same two-fold daily factor selection used in the

@@ -1,5 +1,11 @@
 # AMAGO short-side seed results
 
+> **Correction notice (2026-12-26):** Split-proxy action-audit and eligibility
+> results in this report are superseded because dollar ADV was multiplied by
+> a reverse-split ratio twice. Native policy results without this action proxy
+> are unaffected by this specific bug. See
+> [the correction record](split_proxy_adv_correction.md).
+
 ## Protocol
 
 Each run trains the vendored AMAGO manager on the first 40% of the daily panel,

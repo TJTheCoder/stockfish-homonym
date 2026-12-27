@@ -111,6 +111,73 @@ def wilson_interval(successes: int, observations: int, confidence_z: float = 1.9
     return [max(0.0, center - half), min(1.0, center + half)]
 
 
+def analyze_return_stream(
+    raw_returns: np.ndarray,
+    *,
+    replicates: int = 10_000,
+    bootstrap_seed: int = 7,
+    sharpe_threshold: float = 1.5,
+    block_days: tuple[int, ...] = (1, 5, 20),
+) -> dict:
+    """Report descriptive Sharpe evidence for one saved daily return stream."""
+    returns = np.asarray(raw_returns, dtype=np.float64)
+    if returns.ndim != 1 or returns.size < 2 or not np.isfinite(returns).all():
+        raise ValueError("daily returns must be a finite one-dimensional array with at least two values")
+    if replicates < 100:
+        raise ValueError("replicates must be at least 100")
+    if not block_days or any(int(block) < 1 or int(block) > returns.size for block in block_days):
+        raise ValueError("bootstrap block lengths must be between one and the return count")
+    mean = float(np.mean(returns))
+    deviation = float(np.std(returns, ddof=1))
+    annual_sharpe = annualized_sharpe(returns)
+    equity = np.cumprod(1.0 + returns)
+    peaks = np.maximum.accumulate(np.concatenate(([1.0], equity)))[1:]
+    skewness = float(np.mean(((returns - mean) / max(deviation, 1e-15)) ** 3))
+    pearson_kurtosis = float(np.mean(((returns - mean) / max(deviation, 1e-15)) ** 4))
+    downside_deviation = float(np.sqrt(np.mean(np.minimum(returns, 0.0) ** 2)))
+    negative = returns[returns < 0.0]
+    positive = returns[returns > 0.0]
+    rng = np.random.default_rng(bootstrap_seed)
+    bootstraps = {
+        str(block): block_bootstrap_sharpe(
+            returns, block_days=int(block), replicates=replicates,
+            threshold=sharpe_threshold, rng=rng,
+        )
+        for block in block_days
+    }
+    return {
+        "observations": int(returns.size),
+        "target_annualized_sharpe": float(sharpe_threshold),
+        "annualized_sharpe": annual_sharpe,
+        "hac_lag20_annualized_sharpe": hac_annualized_sharpe(returns, 20),
+        "iid_psr_probability_sharpe_above_zero": probabilistic_sharpe(
+            annual_sharpe, 0.0, returns.size, skewness, pearson_kurtosis,
+        ),
+        "iid_psr_probability_sharpe_at_least_target": probabilistic_sharpe(
+            annual_sharpe, sharpe_threshold, returns.size, skewness, pearson_kurtosis,
+        ),
+        "terminal_return_pct": float((equity[-1] - 1.0) * 100.0),
+        "max_drawdown_pct": float(np.min(equity / peaks - 1.0) * 100.0),
+        "annualized_volatility_pct": float(deviation * math.sqrt(TRADING_DAYS) * 100.0),
+        "sortino_ratio": float(mean / downside_deviation * math.sqrt(TRADING_DAYS))
+        if downside_deviation > 0.0 else None,
+        "profit_factor": float(np.sum(positive) / abs(np.sum(negative)))
+        if negative.size else None,
+        "positive_day_fraction": float(np.mean(returns > 0.0)),
+        "worst_day_return_pct": float(np.min(returns) * 100.0),
+        "best_day_return_pct": float(np.max(returns) * 100.0),
+        "skewness": skewness,
+        "pearson_kurtosis": pearson_kurtosis,
+        "ruined": bool(np.any(returns <= -1.0 + 1e-10)),
+        "block_bootstrap": bootstraps,
+        "method_notes": {
+            "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+            "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+            "hac": "Newey-West/Bartlett long-run variance through 20 daily lags.",
+        },
+    }
+
+
 def _read_daily_returns(results_dir: Path, seed: int) -> np.ndarray:
     directory = results_dir / f"amago_common_seed{seed}"
     compressed = directory / "test_daily_policy.csv.gz"
@@ -244,20 +311,39 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results-dir", type=Path, default=Path("results/daytrade_sp500_nasdaq_listed_5y"))
     parser.add_argument("--seeds", type=int, nargs="+", default=list(range(70, 77)))
+    parser.add_argument("--daily-csv", type=Path,
+                        help="analyze one CSV return stream instead of the seed sweep")
+    parser.add_argument("--daily-return-column", default="daily_return",
+                        help="column to analyze when --daily-csv is supplied")
     parser.add_argument("--replicates", type=int, default=10_000)
     parser.add_argument("--bootstrap-seed", type=int, default=7)
     parser.add_argument("--output", type=Path, default=Path("results/daytrade_sp500_nasdaq_listed_5y/statistical_evidence.json"))
     args = parser.parse_args()
     if args.replicates < 100:
         parser.error("--replicates must be at least 100")
-    returns = {seed: _read_daily_returns(args.results_dir, seed) for seed in args.seeds}
-    report = analyze_returns(returns, replicates=args.replicates, bootstrap_seed=args.bootstrap_seed,
-                             artifact_count_proxy=sum(1 for _ in Path("results").rglob("*.json")))
+    if args.daily_csv is not None:
+        frame = pd.read_csv(args.daily_csv)
+        if args.daily_return_column not in frame:
+            parser.error(f"{args.daily_csv} has no {args.daily_return_column} column")
+        report = analyze_return_stream(
+            frame[args.daily_return_column].to_numpy(dtype=np.float64),
+            replicates=args.replicates, bootstrap_seed=args.bootstrap_seed,
+        )
+    else:
+        returns = {seed: _read_daily_returns(args.results_dir, seed) for seed in args.seeds}
+        report = analyze_returns(returns, replicates=args.replicates, bootstrap_seed=args.bootstrap_seed,
+                                 artifact_count_proxy=sum(1 for _ in Path("results").rglob("*.json")))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
-    print(json.dumps({"output": str(args.output), "seeds": len(returns),
-                      "across_seeds": report["across_seeds"],
-                      "multiple_testing_sensitivity": report["multiple_testing_sensitivity"]}, indent=2))
+    summary = {"output": str(args.output)}
+    if args.daily_csv is not None:
+        summary.update({key: report[key] for key in
+                        ("annualized_sharpe", "hac_lag20_annualized_sharpe",
+                         "iid_psr_probability_sharpe_at_least_target", "max_drawdown_pct")})
+    else:
+        summary.update({"seeds": len(returns), "across_seeds": report["across_seeds"],
+                        "multiple_testing_sensitivity": report["multiple_testing_sensitivity"]})
+    print(json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":

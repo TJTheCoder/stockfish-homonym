@@ -1,6 +1,7 @@
 import numpy as np
 
 from stockfish_homonym.train.strategy_evidence import (
+    analyze_return_stream,
     analyze_returns,
     block_bootstrap_sharpe,
     probabilistic_sharpe,
@@ -53,3 +54,21 @@ def test_across_seed_report_marks_ruin_and_hit_fraction():
     assert reports["seeds"][1]["ruined"] is True
     empty_interval = wilson_interval(0, 0)
     assert np.isnan(empty_interval).all()
+
+
+def test_single_return_stream_reports_dependence_aware_evidence():
+    returns = np.array([0.012, -0.009, 0.004, 0.001, -0.003, 0.007])
+    report = analyze_return_stream(
+        returns, replicates=200, bootstrap_seed=17, block_days=(1, 2),
+    )
+    assert report["observations"] == len(returns)
+    assert np.isfinite(report["hac_lag20_annualized_sharpe"])
+    assert report["block_bootstrap"]["2"]["replicates"] == 200
+    assert 0.0 <= report["iid_psr_probability_sharpe_at_least_target"] <= 1.0
+
+
+def test_single_return_stream_rejects_invalid_returns():
+    import pytest
+
+    with pytest.raises(ValueError, match="finite one-dimensional"):
+        analyze_return_stream(np.array([[0.01, np.nan]]), replicates=200)

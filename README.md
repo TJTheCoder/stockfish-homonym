@@ -342,6 +342,26 @@ Its fold grids and daily returns are under
 
 ## Full Nasdaq common-stock factor study
 
+**Correction notice (2026-12-26):** Reverse-split-aware results summarized in
+this section and in the linked stress reports are superseded: the former
+implementation multiplied Yahoo's already split-adjusted dollar turnover by
+split ratios a second time. The corrected price-only split proxy and fresh
+ADVs are documented in the
+[split-proxy correction record](results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md).
+The main walk-forward without reverse-split actions is not affected by this
+specific calculation bug.
+
+The corrected $5/$10M short-only rule has a 2.23 combined point Sharpe at
+5 bp per side, but a -63.1% drawdown; a 10,000-replicate five-session bootstrap
+interval is [0.89, 4.02]. A lagged 20% volatility cap reduces the drawdown to
+-15.3% and leaves a 2.36 point Sharpe, but its bootstrap lower bound is 1.10.
+With whole-share sizing after that cap, the $1,000 account has Sharpe 1.61 and
+-9.9% drawdown, while its bootstrap lower bound is 0.25. Those point estimates
+do not meet a statistically supported 1.5 threshold, and all use the same
+historically inspected test dates. The complete corrections, stress results,
+and artifacts are in the
+[split-proxy correction record](results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md).
+
 `stockfish-intraday-fetch --universe nasdaq_stocks --interval 1d --period 5y`
 uses the current Nasdaq Trader roster with its ETF flag and security names to
 exclude ETFs, named warrants, rights, units, preferred securities, and debt

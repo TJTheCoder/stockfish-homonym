@@ -263,6 +263,26 @@ def _future_split_factors(
     return factors
 
 
+def _split_aware_eligibility_inputs(closes, volumes, split_factors):
+    """Return an as-traded price proxy and split-invariant dollar volume.
+
+    Yahoo's historical OHLC and share volume are both adjusted for stock
+    splits. Multiplying both by the split ratio again would distort ADV; their
+    product is split-invariant on either share basis. Auto-adjusted close can
+    still carry dividend adjustments, so this is not exact as-traded turnover.
+    The supplied factor is used only to undo the split adjustment for
+    price-based eligibility screens.
+    """
+    close_values = np.asarray(closes, dtype=np.float64)
+    volume_values = np.asarray(volumes, dtype=np.float64)
+    split_values = np.asarray(split_factors, dtype=np.float64)
+    if close_values.shape != volume_values.shape or close_values.shape != split_values.shape:
+        raise ValueError("closes, volumes, and split factors must have matching shapes")
+    if not np.isfinite(split_values).all() or (split_values <= 0.0).any():
+        raise ValueError("split factors must be finite and positive")
+    return close_values * split_values, close_values * volume_values
+
+
 def run(args: argparse.Namespace) -> dict:
     baseline_path = Path(args.baseline)
     baseline = json.loads(baseline_path.read_text())
@@ -312,9 +332,10 @@ def run(args: argparse.Namespace) -> dict:
     if actions_path is not None:
         actions = pd.read_csv(actions_path, dtype={"symbol": "string"})
         split_factors = _future_split_factors(index, symbols, actions)
-    eligibility_close = closes * split_factors
+    eligibility_close, dollar_volume = _split_aware_eligibility_inputs(
+        closes, volumes, split_factors,
+    )
     max_eligible_price = _maximum_eligible_price(baseline["liquidity"])
-    dollar_volume = closes * volumes * split_factors
     adv = pd.DataFrame(dollar_volume, index=index).rolling(
         int(baseline["liquidity"]["adv_sessions"]),
         min_periods=int(baseline["liquidity"]["adv_sessions"]),
@@ -330,14 +351,12 @@ def run(args: argparse.Namespace) -> dict:
     close_frame = pd.DataFrame(closes, index=index, columns=symbols)
     high_frame = pd.DataFrame(highs, index=index, columns=symbols)
     low_frame = pd.DataFrame(lows, index=index, columns=symbols)
-    volume_frame = pd.DataFrame(volumes, index=index, columns=symbols)
-    split_factor_frame = pd.DataFrame(split_factors, index=index, columns=symbols)
     previous_close = close_frame.shift(1)
     overnight_gap = open_frame / previous_close - 1.0
     intraday_return = close_frame / open_frame - 1.0
     close_return = close_frame / previous_close - 1.0
     range_pct = (high_frame - low_frame) / close_frame
-    dollar_volume_frame = close_frame * volume_frame * split_factor_frame
+    dollar_volume_frame = pd.DataFrame(dollar_volume, index=index, columns=symbols)
     adv_frame = dollar_volume_frame.rolling(20, min_periods=20).mean()
     signals = {
         "overnight_gap_1": overnight_gap,
@@ -522,6 +541,10 @@ def run(args: argparse.Namespace) -> dict:
                 hashlib.sha256(actions_path.read_bytes()).hexdigest() if actions_path else None
             ),
             "reverse_split_actions_applied": int(len(actions)) if actions_path else 0,
+            "dollar_adv_basis": (
+                "Yahoo split-adjusted close*volume; the known split ratio is not applied again"
+                if actions_path is not None else "close*volume"
+            ),
             "limitations": [
                 "current membership is applied historically; survivorship and delisting bias remain",
                 "Yahoo adjusted daily OHLCV is not exchange-grade intraday or quote data",

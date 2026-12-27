@@ -1,0 +1,1777 @@
+{
+  "protocol": "Replay the two factor/direction/top-k/SPY-gate rules selected by the saved 5-year baseline; no test re-selection. Signals use only completed daily bars, orders fill at the next available session open, positions exit at that session close, and latency uses older signal sessions.",
+  "data": {
+    "provider": "Yahoo Finance via yfinance",
+    "interval": "1d",
+    "symbols": 3756,
+    "benchmark": "SPY",
+    "start": "2021-12-27",
+    "end": "2026-12-24",
+    "bars_sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+    "roster_sha256": "3cd816211049852f0bd481b973eae574f4c404174f9a4574cbb260fa2badaa8b",
+    "roster_path": "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt",
+    "reverse_split_actions_path": "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
+    "reverse_split_actions_sha256": "ee84dff3248efb05fe109b867e5589e58213f824c6318b69e1d5f5f6f7c84f5c",
+    "reverse_split_actions_applied": 1646,
+    "limitations": [
+      "current membership is applied historically; survivorship and delisting bias remain",
+      "Yahoo adjusted daily OHLCV is not exchange-grade intraday or quote data",
+      "short availability, locate failures, recalls, and name-specific borrow fees are not modeled",
+      "reverse-split names drive much of the saved baseline result",
+      "when supplied, the split adjustment is a partial as-traded proxy; forward splits and dividends are not included"
+    ],
+    "dollar_adv_basis": "Yahoo split-adjusted close*volume; the known split ratio is not applied again"
+  },
+  "portfolio": {
+    "gross_exposure": 0.75,
+    "portfolio_side": "short_only",
+    "liquidity": {
+      "min_price": 5.0,
+      "min_dollar_adv": 10000000.0,
+      "max_price": 10000.0,
+      "adv_sessions": 20
+    },
+    "participation_capital_levels_usd": [
+      100000.0,
+      1000000.0,
+      5000000.0
+    ],
+    "participation_basis": "orders scaled on the compounded return path at the stated starting capital",
+    "eligibility_price_basis": "adjusted OHLC scaled by known future reverse-split ratios; partial as-traded proxy",
+    "base_rule_source": "results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_frozen_5bp.json",
+    "reselected_on_validation": false,
+    "validation_selection_fee_bps_per_side": 5.0,
+    "selected_validation_rules_by_fold": [
+      {
+        "fold": 1,
+        "factor": "range_mean_20",
+        "portfolio_side": "short_only",
+        "latency_sessions": 0,
+        "weighting": "equal",
+        "direction": "reversal",
+        "top_k_each_side": 4,
+        "spy_sma_sessions": 50,
+        "gross_exposure": 0.75,
+        "fee_bps_per_side": 5.0,
+        "borrow_apr": 0.05,
+        "validation_sharpe": 3.3243177943031483,
+        "validation_return_pct": 1097.2808603653075,
+        "validation_max_drawdown_pct": -37.526129077536396,
+        "rule_source": "current_fold_validation"
+      },
+      {
+        "fold": 2,
+        "factor": "range_mean_20",
+        "portfolio_side": "short_only",
+        "latency_sessions": 0,
+        "weighting": "equal",
+        "direction": "reversal",
+        "top_k_each_side": 4,
+        "spy_sma_sessions": 50,
+        "gross_exposure": 0.75,
+        "fee_bps_per_side": 5.0,
+        "borrow_apr": 0.05,
+        "validation_sharpe": 3.3243177943031483,
+        "validation_return_pct": 1097.2808603653075,
+        "validation_max_drawdown_pct": -37.526129077536396,
+        "rule_source": "frozen_from_fold_one_validation"
+      }
+    ],
+    "base_rule_data_sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f"
+  },
+  "validation_grid": [],
+  "test_scenarios": [
+    {
+      "scenario": "lag0_cost5bp_borrow0.05apr",
+      "latency_sessions_beyond_next_open": 0,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 0.05,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 313.5930279945227,
+          "cagr_pct": 315.9390314043229,
+          "annual_volatility_pct": 100.32465656451161,
+          "sharpe": 1.961844153989813,
+          "max_drawdown_pct": -63.083730886017506,
+          "positive_session_fraction": 0.4900398406374502
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 513.2622619487775,
+          "cagr_pct": 517.7094897231186,
+          "annual_volatility_pct": 87.25256508295584,
+          "sharpe": 2.5527574671061597,
+          "max_drawdown_pct": -49.862734542077916,
+          "positive_session_fraction": 0.4262948207171315
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 0.152546946476435,
+          "p95_pct_of_trailing_20session_dollar_adv": 1.0860003920128594,
+          "p99_pct_of_trailing_20session_dollar_adv": 2.882185689516836,
+          "max_pct_of_trailing_20session_dollar_adv": 4.505244006103421,
+          "fraction_over_1pct": 0.060714285714285714,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 1.5254694647643499,
+          "p95_pct_of_trailing_20session_dollar_adv": 10.860003920128596,
+          "p99_pct_of_trailing_20session_dollar_adv": 28.821856895168363,
+          "max_pct_of_trailing_20session_dollar_adv": 45.05244006103421,
+          "fraction_over_1pct": 0.6392857142857142,
+          "fraction_over_5pct": 0.18142857142857144,
+          "fraction_over_10pct": 0.060714285714285714
+        },
+        "5000000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 7.62734732382175,
+          "p95_pct_of_trailing_20session_dollar_adv": 54.30001960064297,
+          "p99_pct_of_trailing_20session_dollar_adv": 144.1092844758418,
+          "max_pct_of_trailing_20session_dollar_adv": 225.26220030517106,
+          "fraction_over_1pct": 0.9357142857142857,
+          "fraction_over_5pct": 0.6392857142857142,
+          "fraction_over_10pct": 0.42928571428571427
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 2436.40995874165,
+      "cagr_pct": 406.8821232246138,
+      "annual_volatility_pct": 93.92575872518391,
+      "sharpe": 2.2334447105685755,
+      "max_drawdown_pct": -63.083730886017506,
+      "positive_session_fraction": 0.4581673306772908,
+      "sharpe_block_bootstrap_5session_95pct": [
+        0.7346712831920764,
+        3.8697517602248332
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 3.1540546477111713,
+        "minimum": -1.1348620296407887,
+        "fraction_at_or_above_1_5": 0.7068181818181818
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 230,
+        "top_5_positive_sessions_sum_pct": 93.91420283087541,
+        "sharpe_after_dropping_top_5_positive_sessions": 1.8275990964904842
+      }
+    },
+    {
+      "scenario": "lag0_cost5bp_borrow1apr",
+      "latency_sessions_beyond_next_open": 0,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 1.0,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 144.1450718417522,
+          "cagr_pct": 145.01483272329878,
+          "annual_volatility_pct": 100.20172980906736,
+          "sharpe": 1.4344929167720473,
+          "max_drawdown_pct": -63.929453682517455,
+          "positive_session_fraction": 0.47410358565737054
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 288.0720500062127,
+          "cagr_pct": 290.1742724347306,
+          "annual_volatility_pct": 87.02459579400377,
+          "sharpe": 2.0277568095652723,
+          "max_drawdown_pct": -51.51061686688993,
+          "positive_session_fraction": 0.398406374501992
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 0.09409269464794684,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.5414888751170763,
+          "p99_pct_of_trailing_20session_dollar_adv": 1.1128220560716549,
+          "max_pct_of_trailing_20session_dollar_adv": 1.7212957082975682,
+          "fraction_over_1pct": 0.012142857142857143,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 0.9409269464794683,
+          "p95_pct_of_trailing_20session_dollar_adv": 5.414888751170763,
+          "p99_pct_of_trailing_20session_dollar_adv": 11.128220560716548,
+          "max_pct_of_trailing_20session_dollar_adv": 17.212957082975684,
+          "fraction_over_1pct": 0.4735714285714286,
+          "fraction_over_5pct": 0.06285714285714286,
+          "fraction_over_10pct": 0.012142857142857143
+        },
+        "5000000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 4.704634732397341,
+          "p95_pct_of_trailing_20session_dollar_adv": 27.074443755853814,
+          "p99_pct_of_trailing_20session_dollar_adv": 55.64110280358274,
+          "max_pct_of_trailing_20session_dollar_adv": 86.06478541487841,
+          "fraction_over_1pct": 0.91,
+          "fraction_over_5pct": 0.4735714285714286,
+          "fraction_over_10pct": 0.2557142857142857
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 847.4587852854274,
+      "cagr_pct": 209.19004526913577,
+      "annual_volatility_pct": 93.75670413271236,
+      "sharpe": 1.707629290845821,
+      "max_drawdown_pct": -63.929453682517455,
+      "positive_session_fraction": 0.4362549800796813,
+      "sharpe_block_bootstrap_5session_95pct": [
+        0.281185670675271,
+        3.2791098554927705
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 2.5893937940131933,
+        "minimum": -1.5727421104701371,
+        "fraction_at_or_above_1_5": 0.6636363636363637
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 219,
+        "top_5_positive_sessions_sum_pct": 92.50051235468494,
+        "sharpe_after_dropping_top_5_positive_sessions": 1.2792519463231016
+      }
+    },
+    {
+      "scenario": "lag0_cost10bp_borrow0.05apr",
+      "latency_sessions_beyond_next_open": 0,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 0.05,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 259.85496680247684,
+          "cagr_pct": 261.6955359389534,
+          "annual_volatility_pct": 100.33848751364569,
+          "sharpe": 1.822304318539873,
+          "max_drawdown_pct": -63.331274936557946,
+          "positive_session_fraction": 0.4900398406374502
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 443.64525728165427,
+          "cagr_pct": 447.3248262560915,
+          "annual_volatility_pct": 87.23064621469753,
+          "sharpe": 2.4140551912393713,
+          "max_drawdown_pct": -50.32440344215434,
+          "positive_session_fraction": 0.4262948207171315
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 0.13271065008169486,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.8970493834336211,
+          "p99_pct_of_trailing_20session_dollar_adv": 2.242265437815371,
+          "max_pct_of_trailing_20session_dollar_adv": 3.4956591698016473,
+          "fraction_over_1pct": 0.04071428571428572,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 1.3271065008169485,
+          "p95_pct_of_trailing_20session_dollar_adv": 8.970493834336212,
+          "p99_pct_of_trailing_20session_dollar_adv": 22.422654378153705,
+          "max_pct_of_trailing_20session_dollar_adv": 34.956591698016474,
+          "fraction_over_1pct": 0.595,
+          "fraction_over_5pct": 0.14857142857142858,
+          "fraction_over_10pct": 0.04071428571428572
+        },
+        "5000000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 6.6355325040847415,
+          "p95_pct_of_trailing_20session_dollar_adv": 44.85246917168105,
+          "p99_pct_of_trailing_20session_dollar_adv": 112.11327189076853,
+          "max_pct_of_trailing_20session_dollar_adv": 174.7829584900824,
+          "fraction_over_1pct": 0.9335714285714286,
+          "fraction_over_5pct": 0.595,
+          "fraction_over_10pct": 0.3992857142857143
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 1856.334460114137,
+      "cagr_pct": 344.9325188895408,
+      "annual_volatility_pct": 93.92348824970344,
+      "sharpe": 2.094400776489866,
+      "max_drawdown_pct": -63.331274936557946,
+      "positive_session_fraction": 0.4581673306772908,
+      "sharpe_block_bootstrap_5session_95pct": [
+        0.6159236261442042,
+        3.714948956617654
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 3.0041053533066457,
+        "minimum": -1.2509510902737822,
+        "fraction_at_or_above_1_5": 0.6954545454545454
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 230,
+        "top_5_positive_sessions_sum_pct": 93.58636105555946,
+        "sharpe_after_dropping_top_5_positive_sessions": 1.682549152781329
+      }
+    },
+    {
+      "scenario": "lag0_cost10bp_borrow1apr",
+      "latency_sessions_beyond_next_open": 0,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 1.0,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 112.33888530970026,
+          "cagr_pct": 112.97686975586703,
+          "annual_volatility_pct": 100.2256700310704,
+          "sharpe": 1.2947240936273008,
+          "max_drawdown_pct": -64.17216316683357,
+          "positive_session_fraction": 0.4701195219123506
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 243.90074377077977,
+          "cagr_pct": 245.59726653817216,
+          "annual_volatility_pct": 87.01652274653853,
+          "sharpe": 1.8882583310026217,
+          "max_drawdown_pct": -51.95850419436609,
+          "positive_session_fraction": 0.3944223107569721
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 0.08358154415059191,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.46672373336743284,
+          "p99_pct_of_trailing_20session_dollar_adv": 0.8651272448758924,
+          "max_pct_of_trailing_20session_dollar_adv": 1.3346035798150377,
+          "fraction_over_1pct": 0.009285714285714286,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 0.8358154415059191,
+          "p95_pct_of_trailing_20session_dollar_adv": 4.667237333674328,
+          "p99_pct_of_trailing_20session_dollar_adv": 8.651272448758924,
+          "max_pct_of_trailing_20session_dollar_adv": 13.346035798150382,
+          "fraction_over_1pct": 0.4407142857142857,
+          "fraction_over_5pct": 0.04428571428571428,
+          "fraction_over_10pct": 0.009285714285714286
+        },
+        "5000000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 4.1790772075295965,
+          "p95_pct_of_trailing_20session_dollar_adv": 23.336186668371642,
+          "p99_pct_of_trailing_20session_dollar_adv": 43.25636224379463,
+          "max_pct_of_trailing_20session_dollar_adv": 66.7301789907519,
+          "fraction_over_1pct": 0.9,
+          "fraction_over_5pct": 0.4407142857142857,
+          "fraction_over_10pct": 0.21
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 630.2350058946414,
+      "cagr_pct": 171.30098419188212,
+      "annual_volatility_pct": 93.76638225096518,
+      "sharpe": 1.5681220536647613,
+      "max_drawdown_pct": -64.17216316683357,
+      "positive_session_fraction": 0.43227091633466136,
+      "sharpe_block_bootstrap_5session_95pct": [
+        0.16283678781147135,
+        3.1260053644992305
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 2.446658623047651,
+        "minimum": -1.6884289491925413,
+        "fraction_at_or_above_1_5": 0.6522727272727272
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 217,
+        "top_5_positive_sessions_sum_pct": 92.17267057936898,
+        "sharpe_after_dropping_top_5_positive_sessions": 1.1338535982636695
+      }
+    },
+    {
+      "scenario": "lag0_cost25bp_borrow0.05apr",
+      "latency_sessions_beyond_next_open": 0,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 0.05,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 136.87247568360655,
+          "cagr_pct": 137.68768958481866,
+          "annual_volatility_pct": 100.39603268043457,
+          "sharpe": 1.403691059682662,
+          "max_drawdown_pct": -64.06548681536376,
+          "positive_session_fraction": 0.4701195219123506
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 278.5187278967873,
+          "cagr_pct": 280.53140867488406,
+          "annual_volatility_pct": 87.18685795790014,
+          "sharpe": 1.9970265046602802,
+          "max_drawdown_pct": -51.686424421825826,
+          "positive_session_fraction": 0.398406374501992
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 0.09169422604812816,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.5212709714682616,
+          "p99_pct_of_trailing_20session_dollar_adv": 1.0545973822036319,
+          "max_pct_of_trailing_20session_dollar_adv": 1.6310264993480952,
+          "fraction_over_1pct": 0.012142857142857143,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 0.9169422604812816,
+          "p95_pct_of_trailing_20session_dollar_adv": 5.212709714682616,
+          "p99_pct_of_trailing_20session_dollar_adv": 10.545973822036318,
+          "max_pct_of_trailing_20session_dollar_adv": 16.31026499348095,
+          "fraction_over_1pct": 0.46785714285714286,
+          "fraction_over_5pct": 0.055714285714285716,
+          "fraction_over_10pct": 0.012142857142857143
+        },
+        "5000000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 4.584711302406407,
+          "p95_pct_of_trailing_20session_dollar_adv": 26.063548573413076,
+          "p99_pct_of_trailing_20session_dollar_adv": 52.729869110181596,
+          "max_pct_of_trailing_20session_dollar_adv": 81.55132496740475,
+          "fraction_over_1pct": 0.9092857142857143,
+          "fraction_over_5pct": 0.46785714285714286,
+          "fraction_over_10pct": 0.24214285714285713
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 796.6066816952157,
+      "cagr_pct": 200.74512688053608,
+      "annual_volatility_pct": 93.93564364796111,
+      "sharpe": 1.6768899826873649,
+      "max_drawdown_pct": -64.06548681536376,
+      "positive_session_fraction": 0.4342629482071713,
+      "sharpe_block_bootstrap_5session_95pct": [
+        0.2559441993230227,
+        3.2473782573379335
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 2.559345771328501,
+        "minimum": -1.5982494745871587,
+        "fraction_at_or_above_1_5": 0.6590909090909091
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 218,
+        "top_5_positive_sessions_sum_pct": 92.6028357296116,
+        "sharpe_after_dropping_top_5_positive_sessions": 1.2472112824885289
+      }
+    },
+    {
+      "scenario": "lag0_cost25bp_borrow1apr",
+      "latency_sessions_beyond_next_open": 0,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 1.0,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 39.60367863245076,
+          "cagr_pct": 39.789367762617054,
+          "annual_volatility_pct": 100.3135333778467,
+          "sharpe": 0.8756778992875585,
+          "max_drawdown_pct": -64.89200780545401,
+          "positive_session_fraction": 0.4541832669322709
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 139.19807616137106,
+          "cagr_pct": 140.03063668716348,
+          "annual_volatility_pct": 87.01434415869998,
+          "sharpe": 1.4692352981260755,
+          "max_drawdown_pct": -53.27979794547863,
+          "positive_session_fraction": 0.3665338645418327
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 0.059718901121107754,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.2910721008670747,
+          "p99_pct_of_trailing_20session_dollar_adv": 0.46942861306258477,
+          "max_pct_of_trailing_20session_dollar_adv": 0.6213544692280282,
+          "fraction_over_1pct": 0.0,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 0.5971890112110775,
+          "p95_pct_of_trailing_20session_dollar_adv": 2.9107210086707465,
+          "p99_pct_of_trailing_20session_dollar_adv": 4.694286130625847,
+          "max_pct_of_trailing_20session_dollar_adv": 6.213544692280282,
+          "fraction_over_1pct": 0.2935714285714286,
+          "fraction_over_5pct": 0.0064285714285714285,
+          "fraction_over_10pct": 0.0
+        },
+        "5000000": {
+          "orders": 1400,
+          "median_pct_of_trailing_20session_dollar_adv": 2.985945056055388,
+          "p95_pct_of_trailing_20session_dollar_adv": 14.553605043353732,
+          "p99_pct_of_trailing_20session_dollar_adv": 23.471430653129232,
+          "max_pct_of_trailing_20session_dollar_adv": 31.067723461401414,
+          "fraction_over_1pct": 0.8485714285714285,
+          "fraction_over_5pct": 0.2935714285714286,
+          "fraction_over_10pct": 0.11428571428571428
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 233.9293135393254,
+      "cagr_pct": 83.17677512762647,
+      "annual_volatility_pct": 93.81440228526743,
+      "sharpe": 1.1495403946817508,
+      "max_drawdown_pct": -64.89200780545401,
+      "positive_session_fraction": 0.4103585657370518,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -0.21092004599302286,
+        2.665449557907539
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 1.9863812846416184,
+        "minimum": -2.034435084603336,
+        "fraction_at_or_above_1_5": 0.5590909090909091
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 206,
+        "top_5_positive_sessions_sum_pct": 91.18914525342113,
+        "sharpe_after_dropping_top_5_positive_sessions": 0.6978372285577042
+      }
+    },
+    {
+      "scenario": "lag1_cost5bp_borrow0.05apr",
+      "latency_sessions_beyond_next_open": 1,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 0.05,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 404.1438225502228,
+          "cagr_pct": 407.40351531620763,
+          "annual_volatility_pct": 83.77133720974716,
+          "sharpe": 2.374859773261327,
+          "max_drawdown_pct": -49.58191166299595,
+          "positive_session_fraction": 0.4701195219123506
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 886.4540332521541,
+          "cagr_pct": 895.4909549444476,
+          "annual_volatility_pct": 83.31489409937683,
+          "sharpe": 3.1982185192103403,
+          "max_drawdown_pct": -36.304631954202115,
+          "positive_session_fraction": 0.43824701195219123
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.21372404012883406,
+          "p95_pct_of_trailing_20session_dollar_adv": 1.7809808037385626,
+          "p99_pct_of_trailing_20session_dollar_adv": 5.021763487888014,
+          "max_pct_of_trailing_20session_dollar_adv": 8.808623448218702,
+          "fraction_over_1pct": 0.13176638176638178,
+          "fraction_over_5pct": 0.010683760683760684,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 2.13724040128834,
+          "p95_pct_of_trailing_20session_dollar_adv": 17.809808037385626,
+          "p99_pct_of_trailing_20session_dollar_adv": 50.21763487888014,
+          "max_pct_of_trailing_20session_dollar_adv": 88.08623448218704,
+          "fraction_over_1pct": 0.7485754985754985,
+          "fraction_over_5pct": 0.30626780626780625,
+          "fraction_over_10pct": 0.13176638176638178
+        },
+        "5000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 10.6862020064417,
+          "p95_pct_of_trailing_20session_dollar_adv": 89.04904018692814,
+          "p99_pct_of_trailing_20session_dollar_adv": 251.08817439440074,
+          "max_pct_of_trailing_20session_dollar_adv": 440.4311724109351,
+          "fraction_over_1pct": 0.9501424501424501,
+          "fraction_over_5pct": 0.7485754985754985,
+          "fraction_over_10pct": 0.51994301994302
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 4873.147070938255,
+      "cagr_pct": 610.7148584378274,
+      "annual_volatility_pct": 83.48714937230697,
+      "sharpe": 2.78728175309331,
+      "max_drawdown_pct": -49.58191166299595,
+      "positive_session_fraction": 0.4541832669322709,
+      "sharpe_block_bootstrap_5session_95pct": [
+        1.4293192185259542,
+        4.269424680402203
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 3.749225803562431,
+        "minimum": -0.9570657490157295,
+        "fraction_at_or_above_1_5": 0.8340909090909091
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 228,
+        "top_5_positive_sessions_sum_pct": 81.97158161554457,
+        "sharpe_after_dropping_top_5_positive_sessions": 2.416008502937532
+      }
+    },
+    {
+      "scenario": "lag1_cost5bp_borrow1apr",
+      "latency_sessions_beyond_next_open": 1,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 1.0,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 197.94610349729047,
+          "cagr_pct": 199.24486382801456,
+          "annual_volatility_pct": 83.62224243005029,
+          "sharpe": 1.7443027755569052,
+          "max_drawdown_pct": -51.49527203258515,
+          "positive_session_fraction": 0.46613545816733065
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 523.3987602554092,
+          "cagr_pct": 527.9605084234669,
+          "annual_volatility_pct": 83.02720498346532,
+          "sharpe": 2.648595149239472,
+          "max_drawdown_pct": -37.99595046548823,
+          "positive_session_fraction": 0.41434262948207173
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.12973866846958026,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.8402832476516862,
+          "p99_pct_of_trailing_20session_dollar_adv": 1.917399808565883,
+          "max_pct_of_trailing_20session_dollar_adv": 3.299720536454615,
+          "fraction_over_1pct": 0.038461538461538464,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 1.2973866846958026,
+          "p95_pct_of_trailing_20session_dollar_adv": 8.40283247651686,
+          "p99_pct_of_trailing_20session_dollar_adv": 19.17399808565883,
+          "max_pct_of_trailing_20session_dollar_adv": 32.99720536454616,
+          "fraction_over_1pct": 0.5790598290598291,
+          "fraction_over_5pct": 0.13034188034188035,
+          "fraction_over_10pct": 0.038461538461538464
+        },
+        "5000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 6.486933423479013,
+          "p95_pct_of_trailing_20session_dollar_adv": 42.0141623825843,
+          "p99_pct_of_trailing_20session_dollar_adv": 95.86999042829416,
+          "max_pct_of_trailing_20session_dollar_adv": 164.98602682273076,
+          "fraction_over_1pct": 0.9423076923076923,
+          "fraction_over_5pct": 0.5790598290598291,
+          "fraction_over_10pct": 0.3974358974358974
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 1757.3923154314095,
+      "cagr_pct": 333.4904345340868,
+      "annual_volatility_pct": 83.27478202642114,
+      "sharpe": 2.1961508216683,
+      "max_drawdown_pct": -51.49527203258515,
+      "positive_session_fraction": 0.4402390438247012,
+      "sharpe_block_bootstrap_5session_95pct": [
+        0.8751505687651573,
+        3.6153053051258315
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 3.014708141762037,
+        "minimum": -1.5994117479674645,
+        "fraction_at_or_above_1_5": 0.7863636363636364
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 221,
+        "top_5_positive_sessions_sum_pct": 80.55789113935408,
+        "sharpe_after_dropping_top_5_positive_sessions": 1.8006965485485242
+      }
+    },
+    {
+      "scenario": "lag1_cost10bp_borrow0.05apr",
+      "latency_sessions_beyond_next_open": 1,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 0.05,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 338.8668042564755,
+          "cagr_pct": 341.46047550913653,
+          "annual_volatility_pct": 83.76923131112235,
+          "sharpe": 2.2081157426735567,
+          "max_drawdown_pct": -50.04349394332465,
+          "positive_session_fraction": 0.4701195219123506
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 774.3962092738794,
+          "cagr_pct": 781.9827514990413,
+          "annual_volatility_pct": 83.27499834432989,
+          "sharpe": 3.0531467696950587,
+          "max_drawdown_pct": -36.77289592984885,
+          "positive_session_fraction": 0.4302788844621514
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.18454314774027658,
+          "p95_pct_of_trailing_20session_dollar_adv": 1.468682133394833,
+          "p99_pct_of_trailing_20session_dollar_adv": 3.8970294539702546,
+          "max_pct_of_trailing_20session_dollar_adv": 6.802569415231415,
+          "fraction_over_1pct": 0.09829059829059829,
+          "fraction_over_5pct": 0.007122507122507123,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 1.8454314774027658,
+          "p95_pct_of_trailing_20session_dollar_adv": 14.686821333948332,
+          "p99_pct_of_trailing_20session_dollar_adv": 38.97029453970255,
+          "max_pct_of_trailing_20session_dollar_adv": 68.02569415231414,
+          "fraction_over_1pct": 0.7094017094017094,
+          "fraction_over_5pct": 0.2606837606837607,
+          "fraction_over_10pct": 0.09829059829059829
+        },
+        "5000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 9.227157387013829,
+          "p95_pct_of_trailing_20session_dollar_adv": 73.43410666974167,
+          "p99_pct_of_trailing_20session_dollar_adv": 194.85147269851274,
+          "max_pct_of_trailing_20session_dollar_adv": 340.1284707615707,
+          "fraction_over_1pct": 0.9472934472934473,
+          "fraction_over_5pct": 0.7094017094017094,
+          "fraction_over_10pct": 0.47649572649572647
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 3737.43470018004,
+      "cagr_pct": 523.9875999309791,
+      "annual_volatility_pct": 83.46766746576864,
+      "sharpe": 2.631096351058546,
+      "max_drawdown_pct": -50.04349394332465,
+      "positive_session_fraction": 0.450199203187251,
+      "sharpe_block_bootstrap_5session_95pct": [
+        1.2807180023097908,
+        4.0909837035319185
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 3.548643825814219,
+        "minimum": -1.1273322472762486,
+        "fraction_at_or_above_1_5": 0.8272727272727273
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 226,
+        "top_5_positive_sessions_sum_pct": 81.63777151378417,
+        "sharpe_after_dropping_top_5_positive_sessions": 2.2533850635858004
+      }
+    },
+    {
+      "scenario": "lag1_cost10bp_borrow1apr",
+      "latency_sessions_beyond_next_open": 1,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 1.0,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 159.2657322413899,
+          "cagr_pct": 160.2516584771121,
+          "annual_volatility_pct": 83.63222684251274,
+          "sharpe": 1.577017545346519,
+          "max_drawdown_pct": -52.08500829997609,
+          "positive_session_fraction": 0.46613545816733065
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 452.3945048638494,
+          "cagr_pct": 456.16866710975916,
+          "annual_volatility_pct": 83.0016444740844,
+          "sharpe": 2.502324003901436,
+          "max_drawdown_pct": -38.45316009884433,
+          "positive_session_fraction": 0.4103585657370518
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.11432533805008788,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.7156171736830712,
+          "p99_pct_of_trailing_20session_dollar_adv": 1.4868884455592137,
+          "max_pct_of_trailing_20session_dollar_adv": 2.5463862936826747,
+          "fraction_over_1pct": 0.023504273504273504,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 1.143253380500879,
+          "p95_pct_of_trailing_20session_dollar_adv": 7.156171736830712,
+          "p99_pct_of_trailing_20session_dollar_adv": 14.868884455592138,
+          "max_pct_of_trailing_20session_dollar_adv": 25.463862936826747,
+          "fraction_over_1pct": 0.5477207977207977,
+          "fraction_over_5pct": 0.10826210826210826,
+          "fraction_over_10pct": 0.023504273504273504
+        },
+        "5000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 5.716266902504396,
+          "p95_pct_of_trailing_20session_dollar_adv": 35.78085868415356,
+          "p99_pct_of_trailing_20session_dollar_adv": 74.3444222779607,
+          "max_pct_of_trailing_20session_dollar_adv": 127.31931468413376,
+          "fraction_over_1pct": 0.9273504273504274,
+          "fraction_over_5pct": 0.5477207977207977,
+          "fraction_over_10pct": 0.3668091168091168
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 1332.1696578964581,
+      "cagr_pct": 280.4521231486553,
+      "annual_volatility_pct": 83.26864845504153,
+      "sharpe": 2.039101767102578,
+      "max_drawdown_pct": -52.08500829997609,
+      "positive_session_fraction": 0.43824701195219123,
+      "sharpe_block_bootstrap_5session_95pct": [
+        0.7149873281038273,
+        3.4480433589877153
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 2.824879230467542,
+        "minimum": -1.7691678038014498,
+        "fraction_at_or_above_1_5": 0.7704545454545455
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 220,
+        "top_5_positive_sessions_sum_pct": 80.22408103759369,
+        "sharpe_after_dropping_top_5_positive_sessions": 1.6373139275013535
+      }
+    },
+    {
+      "scenario": "lag1_cost25bp_borrow0.05apr",
+      "latency_sessions_beyond_next_open": 1,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 0.05,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 189.3316984942735,
+          "cagr_pct": 190.55894347402068,
+          "annual_volatility_pct": 83.78210571755385,
+          "sharpe": 1.7074421290633708,
+          "max_drawdown_pct": -51.69965617759805,
+          "positive_session_fraction": 0.46613545816733065
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 508.65041848156716,
+          "cagr_pct": 513.045765215805,
+          "annual_volatility_pct": 83.17804504314303,
+          "sharpe": 2.616381004729121,
+          "max_drawdown_pct": -38.15943341505588,
+          "positive_session_fraction": 0.4103585657370518
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.12706892039057463,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.8114231553514383,
+          "p99_pct_of_trailing_20session_dollar_adv": 1.8191600925343492,
+          "max_pct_of_trailing_20session_dollar_adv": 3.129416704367212,
+          "fraction_over_1pct": 0.03561253561253561,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 1.2706892039057465,
+          "p95_pct_of_trailing_20session_dollar_adv": 8.114231553514381,
+          "p99_pct_of_trailing_20session_dollar_adv": 18.19160092534349,
+          "max_pct_of_trailing_20session_dollar_adv": 31.29416704367212,
+          "fraction_over_1pct": 0.5719373219373219,
+          "fraction_over_5pct": 0.12393162393162394,
+          "fraction_over_10pct": 0.03561253561253561
+        },
+        "5000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 6.353446019528732,
+          "p95_pct_of_trailing_20session_dollar_adv": 40.57115776757191,
+          "p99_pct_of_trailing_20session_dollar_adv": 90.95800462671745,
+          "max_pct_of_trailing_20session_dollar_adv": 156.47083521836066,
+          "fraction_over_1pct": 0.9394586894586895,
+          "fraction_over_5pct": 0.5719373219373219,
+          "fraction_over_10pct": 0.3938746438746439
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 1661.0185936852208,
+      "cagr_pct": 322.04967698403317,
+      "annual_volatility_pct": 83.4304016129042,
+      "sharpe": 2.1615535047921246,
+      "max_drawdown_pct": -51.69965617759805,
+      "positive_session_fraction": 0.43824701195219123,
+      "sharpe_block_bootstrap_5session_95pct": [
+        0.8405160424243134,
+        3.578403842237662
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 2.970548055690185,
+        "minimum": -1.6368388906775062,
+        "fraction_at_or_above_1_5": 0.7818181818181819
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 220,
+        "top_5_positive_sessions_sum_pct": 80.63634120850298,
+        "sharpe_after_dropping_top_5_positive_sessions": 1.764700475765122
+      }
+    },
+    {
+      "scenario": "lag1_cost25bp_borrow1apr",
+      "latency_sessions_beyond_next_open": 1,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 1.0,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 70.72386169801466,
+          "cagr_pct": 71.08805958946004,
+          "annual_volatility_pct": 83.68138845543437,
+          "sharpe": 1.0751545750104081,
+          "max_drawdown_pct": -55.7592758767083,
+          "positive_session_fraction": 0.450199203187251
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 284.1171275302857,
+          "cagr_pct": 286.1821650788244,
+          "annual_volatility_pct": 82.94782791663562,
+          "sharpe": 2.062400866876896,
+          "max_drawdown_pct": -39.80691188499195,
+          "positive_session_fraction": 0.38645418326693226
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.08205805266004437,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.4530518471748535,
+          "p99_pct_of_trailing_20session_dollar_adv": 0.7006583026997765,
+          "max_pct_of_trailing_20session_dollar_adv": 1.1688489408176677,
+          "fraction_over_1pct": 0.004985754985754986,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.8205805266004438,
+          "p95_pct_of_trailing_20session_dollar_adv": 4.530518471748534,
+          "p99_pct_of_trailing_20session_dollar_adv": 7.006583026997765,
+          "max_pct_of_trailing_20session_dollar_adv": 11.688489408176675,
+          "fraction_over_1pct": 0.4309116809116809,
+          "fraction_over_5pct": 0.03133903133903134,
+          "fraction_over_10pct": 0.004985754985754986
+        },
+        "5000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 4.10290263300222,
+          "p95_pct_of_trailing_20session_dollar_adv": 22.652592358742673,
+          "p99_pct_of_trailing_20session_dollar_adv": 35.03291513498882,
+          "max_pct_of_trailing_20session_dollar_adv": 58.44244704088337,
+          "fraction_over_1pct": 0.9145299145299145,
+          "fraction_over_5pct": 0.4309116809116809,
+          "fraction_over_10pct": 0.1987179487179487
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 555.7795935631912,
+      "cagr_pct": 157.04310391720796,
+      "annual_volatility_pct": 83.27149267907316,
+      "sharpe": 1.5674157592440423,
+      "max_drawdown_pct": -55.800476292564326,
+      "positive_session_fraction": 0.41832669322709165,
+      "sharpe_block_bootstrap_5session_95pct": [
+        0.27076870980349926,
+        2.9624411765571574
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 2.3394544415458665,
+        "minimum": -2.277006854271584,
+        "fraction_at_or_above_1_5": 0.6863636363636364
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 210,
+        "top_5_positive_sessions_sum_pct": 79.22265073231249,
+        "sharpe_after_dropping_top_5_positive_sessions": 1.146864830258989
+      }
+    },
+    {
+      "scenario": "lag2_cost5bp_borrow0.05apr",
+      "latency_sessions_beyond_next_open": 2,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 0.05,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 74.7198136008517,
+          "cagr_pct": 75.10867598807842,
+          "annual_volatility_pct": 85.5271557437668,
+          "sharpe": 1.103469093650502,
+          "max_drawdown_pct": -46.98517667603982,
+          "positive_session_fraction": 0.43824701195219123
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 400.4746963994903,
+          "cagr_pct": 403.6960066646551,
+          "annual_volatility_pct": 76.98841155576282,
+          "sharpe": 2.5012596935199314,
+          "max_drawdown_pct": -28.961445026201282,
+          "positive_session_fraction": 0.4063745019920319
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.09305479756774007,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.5940821235740695,
+          "p99_pct_of_trailing_20session_dollar_adv": 1.1587528812536998,
+          "max_pct_of_trailing_20session_dollar_adv": 1.5683101933968417,
+          "fraction_over_1pct": 0.022792022792022793,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.9305479756774007,
+          "p95_pct_of_trailing_20session_dollar_adv": 5.940821235740695,
+          "p99_pct_of_trailing_20session_dollar_adv": 11.587528812536998,
+          "max_pct_of_trailing_20session_dollar_adv": 15.683101933968418,
+          "fraction_over_1pct": 0.4821937321937322,
+          "fraction_over_5pct": 0.05911680911680912,
+          "fraction_over_10pct": 0.022792022792022793
+        },
+        "5000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 4.652739878387004,
+          "p95_pct_of_trailing_20session_dollar_adv": 29.704106178703476,
+          "p99_pct_of_trailing_20session_dollar_adv": 57.937644062685,
+          "max_pct_of_trailing_20session_dollar_adv": 78.4155096698421,
+          "fraction_over_1pct": 0.9116809116809117,
+          "fraction_over_5pct": 0.4821937321937322,
+          "fraction_over_10pct": 0.27849002849002846
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 774.4284566686174,
+      "cagr_pct": 196.98744220510406,
+      "annual_volatility_pct": 81.34754694051982,
+      "sharpe": 1.7636953695324287,
+      "max_drawdown_pct": -48.07110020366102,
+      "positive_session_fraction": 0.42231075697211157,
+      "sharpe_block_bootstrap_5session_95pct": [
+        0.4217771169933981,
+        3.2662512498198377
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 2.4192488341729996,
+        "minimum": -0.9988340383800732,
+        "fraction_at_or_above_1_5": 0.7227272727272728
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 212,
+        "top_5_positive_sessions_sum_pct": 70.78036919822533,
+        "sharpe_after_dropping_top_5_positive_sessions": 1.384290060696771
+      }
+    },
+    {
+      "scenario": "lag2_cost5bp_borrow1apr",
+      "latency_sessions_beyond_next_open": 2,
+      "fee_bps_per_side": 5.0,
+      "borrow_apr": 1.0,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 3.2318318161876913,
+          "cagr_pct": 3.244914325665582,
+          "annual_volatility_pct": 85.46870835007573,
+          "sharpe": 0.48646772664333027,
+          "max_drawdown_pct": -49.438630666406915,
+          "positive_session_fraction": 0.43824701195219123
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 214.8329787913326,
+          "cagr_pct": 216.27480876271315,
+          "annual_volatility_pct": 76.77442262786887,
+          "sharpe": 1.8981629076721127,
+          "max_drawdown_pct": -30.62161600019868,
+          "positive_session_fraction": 0.38645418326693226
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.057743639696939464,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.29642829204998655,
+          "p99_pct_of_trailing_20session_dollar_adv": 0.49312253743988316,
+          "max_pct_of_trailing_20session_dollar_adv": 0.5862816659599456,
+          "fraction_over_1pct": 0.0,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.5774363969693945,
+          "p95_pct_of_trailing_20session_dollar_adv": 2.964282920499866,
+          "p99_pct_of_trailing_20session_dollar_adv": 4.931225374398831,
+          "max_pct_of_trailing_20session_dollar_adv": 5.862816659599455,
+          "fraction_over_1pct": 0.3247863247863248,
+          "fraction_over_5pct": 0.009259259259259259,
+          "fraction_over_10pct": 0.0
+        },
+        "5000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 2.887181984846973,
+          "p95_pct_of_trailing_20session_dollar_adv": 14.82141460249933,
+          "p99_pct_of_trailing_20session_dollar_adv": 24.656126871994154,
+          "max_pct_of_trailing_20session_dollar_adv": 29.31408329799728,
+          "fraction_over_1pct": 0.8490028490028491,
+          "fraction_over_5pct": 0.3247863247863248,
+          "fraction_over_10pct": 0.10826210826210826
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 225.00785116776206,
+      "cagr_pct": 80.70352939019358,
+      "annual_volatility_pct": 81.22324988420974,
+      "sharpe": 1.1530450321021946,
+      "max_drawdown_pct": -51.90064454853038,
+      "positive_session_fraction": 0.4123505976095618,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -0.1567205687807861,
+        2.6063430767984173
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 1.7062306949325856,
+        "minimum": -1.5331185908122085,
+        "fraction_at_or_above_1_5": 0.575
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 207,
+        "top_5_positive_sessions_sum_pct": 69.36667872203486,
+        "sharpe_after_dropping_top_5_positive_sessions": 0.7553809275493604
+      }
+    },
+    {
+      "scenario": "lag2_cost10bp_borrow0.05apr",
+      "latency_sessions_beyond_next_open": 2,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 0.05,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 52.00386545311368,
+          "cagr_pct": 52.257660579327656,
+          "annual_volatility_pct": 85.54998478499505,
+          "sharpe": 0.9401117754162782,
+          "max_drawdown_pct": -47.66545652681654,
+          "positive_session_fraction": 0.43824701195219123
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 342.9473750209294,
+          "cagr_pct": 345.58159158136635,
+          "annual_volatility_pct": 76.964445620401,
+          "sharpe": 2.341956514320018,
+          "max_drawdown_pct": -29.153705117989592,
+          "positive_session_fraction": 0.40239043824701193
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.08592353993332086,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.4689258808415346,
+          "p99_pct_of_trailing_20session_dollar_adv": 0.9029135468595153,
+          "max_pct_of_trailing_20session_dollar_adv": 1.20944407455152,
+          "fraction_over_1pct": 0.008547008547008548,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.8592353993332087,
+          "p95_pct_of_trailing_20session_dollar_adv": 4.689258808415347,
+          "p99_pct_of_trailing_20session_dollar_adv": 9.029135468595154,
+          "max_pct_of_trailing_20session_dollar_adv": 12.0944407455152,
+          "fraction_over_1pct": 0.45726495726495725,
+          "fraction_over_5pct": 0.04772079772079772,
+          "fraction_over_10pct": 0.008547008547008548
+        },
+        "5000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 4.296176996666043,
+          "p95_pct_of_trailing_20session_dollar_adv": 23.44629404207673,
+          "p99_pct_of_trailing_20session_dollar_adv": 45.145677342975766,
+          "max_pct_of_trailing_20session_dollar_adv": 60.47220372757599,
+          "fraction_over_1pct": 0.9052706552706553,
+          "fraction_over_5pct": 0.45726495726495725,
+          "fraction_over_10pct": 0.22934472934472935
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 573.2971319549123,
+      "cagr_pct": 160.46729301659406,
+      "annual_volatility_pct": 81.35018038366361,
+      "sharpe": 1.6021718184605986,
+      "max_drawdown_pct": -49.04951715998103,
+      "positive_session_fraction": 0.4203187250996016,
+      "sharpe_block_bootstrap_5session_95pct": [
+        0.27014561934628495,
+        3.094263765249752
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 2.2314612170553674,
+        "minimum": -1.1404643561718923,
+        "fraction_at_or_above_1_5": 0.6795454545454546
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 211,
+        "top_5_positive_sessions_sum_pct": 70.44096628666117,
+        "sharpe_after_dropping_top_5_positive_sessions": 1.2178716332618473
+      }
+    },
+    {
+      "scenario": "lag2_cost10bp_borrow1apr",
+      "latency_sessions_beyond_next_open": 2,
+      "fee_bps_per_side": 10.0,
+      "borrow_apr": 1.0,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": -10.225429524247975,
+          "cagr_pct": -10.264002279074324,
+          "annual_volatility_pct": 85.50354741141129,
+          "sharpe": 0.32311809437854455,
+          "max_drawdown_pct": -50.08937615553165,
+          "positive_session_fraction": 0.43824701195219123
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 178.5479600545552,
+          "cagr_pct": 179.68713623169396,
+          "annual_volatility_pct": 76.76600159383527,
+          "sharpe": 1.7378752653446776,
+          "max_drawdown_pct": -31.685808126518957,
+          "positive_session_fraction": 0.38645418326693226
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.048990400749418926,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.25157927417571924,
+          "p99_pct_of_trailing_20session_dollar_adv": 0.3862847181915922,
+          "max_pct_of_trailing_20session_dollar_adv": 0.4517925477820013,
+          "fraction_over_1pct": 0.0,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.4899040074941893,
+          "p95_pct_of_trailing_20session_dollar_adv": 2.515792741757192,
+          "p99_pct_of_trailing_20session_dollar_adv": 3.862847181915922,
+          "max_pct_of_trailing_20session_dollar_adv": 4.517925477820013,
+          "fraction_over_1pct": 0.2799145299145299,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "5000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 2.449520037470946,
+          "p95_pct_of_trailing_20session_dollar_adv": 12.578963708785961,
+          "p99_pct_of_trailing_20session_dollar_adv": 19.31423590957961,
+          "max_pct_of_trailing_20session_dollar_adv": 22.589627389100063,
+          "fraction_over_1pct": 0.8141025641025641,
+          "fraction_over_5pct": 0.2799145299145299,
+          "fraction_over_10pct": 0.07763532763532764
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 150.06523470794684,
+      "cagr_pct": 58.42349642480302,
+      "annual_volatility_pct": 81.23966684535961,
+      "sharpe": 0.9911259175770218,
+      "max_drawdown_pct": -53.267767844925196,
+      "positive_session_fraction": 0.4123505976095618,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -0.3096763201342746,
+        2.4280742185166115
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 1.5446650574272303,
+        "minimum": -1.6743042752282007,
+        "fraction_at_or_above_1_5": 0.509090909090909
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 207,
+        "top_5_positive_sessions_sum_pct": 69.02727581047071,
+        "sharpe_after_dropping_top_5_positive_sessions": 0.5887377089564242
+      }
+    },
+    {
+      "scenario": "lag2_cost25bp_borrow0.05apr",
+      "latency_sessions_beyond_next_open": 2,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 0.05,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 0.026775123481126428,
+          "cagr_pct": 0.026881811616497053,
+          "annual_volatility_pct": 85.63754854993478,
+          "sharpe": 0.450462138304862,
+          "max_drawdown_pct": -49.65761664444982,
+          "positive_session_fraction": 0.43824701195219123
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 206.91888728729774,
+          "cagr_pct": 208.29320179166032,
+          "annual_volatility_pct": 76.91720994254041,
+          "sharpe": 1.8628536734013792,
+          "max_drawdown_pct": -30.909084579338376,
+          "positive_session_fraction": 0.38645418326693226
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.05567420375518076,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.28631469305064694,
+          "p99_pct_of_trailing_20session_dollar_adv": 0.4665331306281993,
+          "max_pct_of_trailing_20session_dollar_adv": 0.5540335452509939,
+          "fraction_over_1pct": 0.0,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.5567420375518077,
+          "p95_pct_of_trailing_20session_dollar_adv": 2.863146930506469,
+          "p99_pct_of_trailing_20session_dollar_adv": 4.665331306281994,
+          "max_pct_of_trailing_20session_dollar_adv": 5.5403354525099395,
+          "fraction_over_1pct": 0.3148148148148148,
+          "fraction_over_5pct": 0.004273504273504274,
+          "fraction_over_10pct": 0.0
+        },
+        "5000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 2.7837101877590387,
+          "p95_pct_of_trailing_20session_dollar_adv": 14.315734652532345,
+          "p99_pct_of_trailing_20session_dollar_adv": 23.326656531409963,
+          "max_pct_of_trailing_20session_dollar_adv": 27.7016772625497,
+          "fraction_over_1pct": 0.8390313390313391,
+          "fraction_over_5pct": 0.3148148148148148,
+          "fraction_over_10pct": 0.10185185185185185
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 207.0010651983558,
+      "cagr_pct": 75.60639982340976,
+      "annual_volatility_pct": 81.37996393670034,
+      "sharpe": 1.1173633627418045,
+      "max_drawdown_pct": -52.28837404750899,
+      "positive_session_fraction": 0.4123505976095618,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -0.192224979773617,
+        2.567097164688621
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 1.6660168799456518,
+        "minimum": -1.564247071425221,
+        "fraction_at_or_above_1_5": 0.5636363636363636
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 207,
+        "top_5_positive_sessions_sum_pct": 69.42275755196873,
+        "sharpe_after_dropping_top_5_positive_sessions": 0.7186538087798401
+      }
+    },
+    {
+      "scenario": "lag2_cost25bp_borrow1apr",
+      "latency_sessions_beyond_next_open": 2,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 1.0,
+      "folds": [
+        {
+          "test_start": "2024-12-24",
+          "test_end": "2025-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": -40.99415146312298,
+          "cagr_pct": -41.118035450793485,
+          "annual_volatility_pct": 85.62709502428213,
+          "sharpe": -0.1660961584397238,
+          "max_drawdown_pct": -53.095327175162524,
+          "positive_session_fraction": 0.41434262948207173
+        },
+        {
+          "test_start": "2025-12-26",
+          "test_end": "2026-12-24",
+          "selected_factor": "range_mean_20",
+          "selected_portfolio_side": "short_only",
+          "selected_direction": "reversal",
+          "selected_top_k_each_side": 4,
+          "selected_spy_sma_sessions": 50,
+          "sessions": 251,
+          "total_return_pct": 92.80547774388812,
+          "cagr_pct": 93.31043677802835,
+          "annual_volatility_pct": 76.76548874104647,
+          "sharpe": 1.2563960611545661,
+          "max_drawdown_pct": -36.90800661013115,
+          "positive_session_fraction": 0.3784860557768924
+        }
+      ],
+      "order_notional_as_fraction_of_trailing_20session_dollar_adv": {
+        "100000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.03331459468939954,
+          "p95_pct_of_trailing_20session_dollar_adv": 0.15953092253334988,
+          "p99_pct_of_trailing_20session_dollar_adv": 0.1949230942853641,
+          "max_pct_of_trailing_20session_dollar_adv": 0.2362399097067289,
+          "fraction_over_1pct": 0.0,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "1000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 0.3331459468939955,
+          "p95_pct_of_trailing_20session_dollar_adv": 1.5953092253334988,
+          "p99_pct_of_trailing_20session_dollar_adv": 1.9492309428536412,
+          "max_pct_of_trailing_20session_dollar_adv": 2.3623990970672892,
+          "fraction_over_1pct": 0.16595441595441596,
+          "fraction_over_5pct": 0.0,
+          "fraction_over_10pct": 0.0
+        },
+        "5000000": {
+          "orders": 1404,
+          "median_pct_of_trailing_20session_dollar_adv": 1.6657297344699773,
+          "p95_pct_of_trailing_20session_dollar_adv": 7.976546126667493,
+          "p99_pct_of_trailing_20session_dollar_adv": 9.746154714268206,
+          "max_pct_of_trailing_20session_dollar_adv": 11.811995485336446,
+          "fraction_over_1pct": 0.6858974358974359,
+          "fraction_over_5pct": 0.16595441595441596,
+          "fraction_over_10pct": 0.007122507122507123
+        }
+      },
+      "sessions": 502,
+      "total_return_pct": 13.76650816836078,
+      "cagr_pct": 6.68879175131516,
+      "annual_volatility_pct": 81.31080019014806,
+      "sharpe": 0.5056248736495175,
+      "max_drawdown_pct": -58.128662360949534,
+      "positive_session_fraction": 0.39641434262948205,
+      "sharpe_block_bootstrap_5session_95pct": [
+        -0.766397718995736,
+        1.9121971238317494
+      ],
+      "rolling_63session_sharpe": {
+        "windows": 440,
+        "median": 1.0226605777022562,
+        "minimum": -2.09664524601961,
+        "fraction_at_or_above_1_5": 0.3409090909090909
+      },
+      "positive_session_concentration": {
+        "positive_sessions": 199,
+        "top_5_positive_sessions_sum_pct": 68.00906707577825,
+        "sharpe_after_dropping_top_5_positive_sessions": 0.08939176243936969
+      }
+    }
+  ]
+}
