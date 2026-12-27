@@ -1,0 +1,164 @@
+{
+  "protocol": "Position-level replay of a frozen short-only factor rule. Saved picks are held fixed; lag, per-side transaction fees, and annual borrow are varied. Orders fill at daily open and exit at daily close. A conservative screen skips positions whose prior-session low was at least 10% below the preceding close; this is an OHLC proxy, not an order-level Rule 201 determination.",
+  "baseline_json": "results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_frozen_25bp.json",
+  "positions_file": "results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_frozen_25bp_test_positions.csv",
+  "positions_sha256": "97442fdedfd81ddaed35851c91ac8762a934b417714b417004f1488f82d9f666",
+  "bars_file": "data/intraday_sp500_nasdaq_listed_daytrade_5y.csv",
+  "bars_sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+  "sessions": 502,
+  "position_rows": 1400,
+  "unique_symbols": 174,
+  "max_abs_reconciliation_error_at_baseline": null,
+  "rule201_trigger_proxy_skipped": true,
+  "rule201_trigger_drop_pct": 10.0,
+  "rule201_lookback_includes_pre_test_history": true,
+  "scenario_count": 2,
+  "bootstrap_replicates": 10000,
+  "scenarios": [
+    {
+      "lag_sessions": 0,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 0.05,
+      "rule201_trigger_proxy_skipped": true,
+      "rule201_trigger_drop_pct": 10.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 1.3978769756900677,
+        "total_return_pct": 295.22532985505865,
+        "max_drawdown_pct": -61.60574443072445,
+        "positive_session_fraction": 0.40239043824701193,
+        "bootstrap_5session_sharpe_95pct": [
+          -0.0823444093211662,
+          3.3042775892135747
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.8993,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 2.15209929990643,
+          "fraction_at_or_above_1_5": 0.5863636363636363
+        },
+        "sharpe_after_dropping_top_5_sessions": 0.9045728997464187,
+        "top_5_session_return_sum_pct": 74.24861859385705
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": 1.01890745322637,
+          "total_return_pct": 57.18277926419801,
+          "max_drawdown_pct": -61.60574443072445,
+          "positive_session_fraction": 0.44223107569721115,
+          "bootstrap_5session_sharpe_95pct": [
+            -0.9653408928416266,
+            3.7710711358960674
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.721,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 2.876662007183733,
+            "fraction_at_or_above_1_5": 0.7248677248677249
+          },
+          "sharpe_after_dropping_top_5_sessions": 0.14603754010557746,
+          "top_5_session_return_sum_pct": 66.53006365777088
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": 1.9145025227234511,
+          "total_return_pct": 151.44314899200907,
+          "max_drawdown_pct": -41.44721494694933,
+          "positive_session_fraction": 0.36254980079681276,
+          "bootstrap_5session_sharpe_95pct": [
+            -0.045084684979633784,
+            4.412005997456047
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.9285,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 1.856611448305293,
+            "fraction_at_or_above_1_5": 0.5661375661375662
+          },
+          "sharpe_after_dropping_top_5_sessions": 1.039145880041959,
+          "top_5_session_return_sum_pct": 57.684469445180085
+        }
+      },
+      "missing_price_rows": 0,
+      "rule201_proxy_rejected_positions": 612,
+      "rule201_proxy_missing_history_positions": 0
+    },
+    {
+      "lag_sessions": 1,
+      "fee_bps_per_side": 25.0,
+      "borrow_apr": 0.05,
+      "rule201_trigger_proxy_skipped": true,
+      "rule201_trigger_drop_pct": 10.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 1.138530617556499,
+        "total_return_pct": 147.03915739444957,
+        "max_drawdown_pct": -41.95797164368544,
+        "positive_session_fraction": 0.398406374501992,
+        "bootstrap_5session_sharpe_95pct": [
+          -0.245617145389744,
+          2.7220558417846354
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.8897,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 1.5982725513469354,
+          "fraction_at_or_above_1_5": 0.5204545454545455
+        },
+        "sharpe_after_dropping_top_5_sessions": 0.6918741633316221,
+        "top_5_session_return_sum_pct": 50.50673116199826
+      },
+      "fold_metrics": {
+        "1": {
+          "sessions": 251,
+          "sharpe": 0.7022663939333826,
+          "total_return_pct": 25.72173915862541,
+          "max_drawdown_pct": -41.95797164368544,
+          "positive_session_fraction": 0.42231075697211157,
+          "bootstrap_5session_sharpe_95pct": [
+            -1.2189130274697042,
+            3.194551541094247
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.6582,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 1.8043673664996713,
+            "fraction_at_or_above_1_5": 0.6349206349206349
+          },
+          "sharpe_after_dropping_top_5_sessions": -0.020497537257159828,
+          "top_5_session_return_sum_pct": 41.879335597570666
+        },
+        "2": {
+          "sessions": 251,
+          "sharpe": 1.7040930155671865,
+          "total_return_pct": 96.49677060445032,
+          "max_drawdown_pct": -18.78923913878229,
+          "positive_session_fraction": 0.3745019920318725,
+          "bootstrap_5session_sharpe_95pct": [
+            -0.011149408768526433,
+            3.5793141731661566
+          ],
+          "bootstrap_probability_positive_terminal_return": 0.9506,
+          "rolling_63session_sharpe": {
+            "windows": 189,
+            "median": 1.5125095224550136,
+            "fraction_at_or_above_1_5": 0.5079365079365079
+          },
+          "sharpe_after_dropping_top_5_sessions": 0.7815837504009036,
+          "top_5_session_return_sum_pct": 46.71783356110733
+        }
+      },
+      "missing_price_rows": 0,
+      "rule201_proxy_rejected_positions": 657,
+      "rule201_proxy_missing_history_positions": 0
+    }
+  ],
+  "limitations": [
+    "The source universe is current-membership survivorship biased.",
+    "Daily vendor open/close bars do not establish executable quote-level fills.",
+    "The saved eligibility proxy uses an incomplete retrospective reverse-split snapshot.",
+    "No borrow locate, recall, halt, spread, market impact, or broker-specific execution records are available.",
+    "All scenarios reuse historical dates previously searched by this project."
+  ]
+}

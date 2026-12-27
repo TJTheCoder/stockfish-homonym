@@ -1,0 +1,45 @@
+import numpy as np
+import pandas as pd
+
+from stockfish_homonym.train.day_trade_factor_walkforward import _position_audit
+
+
+def test_position_audit_omits_rule201_blocked_short_without_reallocation():
+    timestamps = pd.date_range("2026-01-02", periods=2, freq="B")
+    symbols = ["AAA", "BBB"]
+    opens = np.full((2, 2), 100.0)
+    closes = np.array([[100.0, 100.0], [90.0, 120.0]])
+    eligible = np.ones((2, 2), dtype=bool)
+    signal = np.array([[0.0, 1.0], [0.0, 1.0]])
+    excluded = np.zeros_like(eligible)
+    excluded[1, 0] = True
+
+    positions = _position_audit(
+        timestamps, symbols, opens, closes, eligible, signal,
+        pd.Series([100.0, 100.0]), first_fill=1, stop_fill=2,
+        top_k=1, gate_window=0, gross_exposure=0.75,
+        fee_bps=0.0, borrow_apr=0.0, factor="range_mean_20",
+        side="short_only", short_entry_excluded=excluded,
+    )
+
+    assert positions.empty
+
+
+def test_position_audit_keeps_unblocked_short_selection():
+    timestamps = pd.date_range("2026-01-02", periods=2, freq="B")
+    symbols = ["AAA", "BBB"]
+    opens = np.full((2, 2), 100.0)
+    closes = np.array([[100.0, 100.0], [90.0, 120.0]])
+    eligible = np.ones((2, 2), dtype=bool)
+    signal = np.array([[0.0, 1.0], [0.0, 1.0]])
+
+    positions = _position_audit(
+        timestamps, symbols, opens, closes, eligible, signal,
+        pd.Series([100.0, 100.0]), first_fill=1, stop_fill=2,
+        top_k=1, gate_window=0, gross_exposure=0.75,
+        fee_bps=0.0, borrow_apr=0.0, factor="range_mean_20",
+        side="short_only",
+    )
+
+    assert positions.symbol.tolist() == ["AAA"]
+    assert positions.weight.tolist() == [0.75]

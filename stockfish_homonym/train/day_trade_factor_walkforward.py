@@ -89,8 +89,13 @@ def _position_audit(timestamps: pd.DatetimeIndex, symbols: list[str], opens: np.
                     borrow_apr: float, factor: str,
                     side: str = "long_short",
                     latency_sessions: int = 0,
-                    position_weights: np.ndarray | None = None) -> pd.DataFrame:
+                    position_weights: np.ndarray | None = None,
+                    short_entry_excluded: np.ndarray | None = None) -> pd.DataFrame:
     """Return position-level PnL and cost rows that reconcile to portfolio returns."""
+    if short_entry_excluded is not None:
+        short_entry_excluded = np.asarray(short_entry_excluded, dtype=bool)
+        if short_entry_excluded.shape != opens.shape:
+            raise ValueError("short entry exclusion mask must match the price panels")
     gate_mean = (spy.rolling(gate_window, min_periods=gate_window).mean().to_numpy()
                  if gate_window else None)
     fee_rate = float(fee_bps) / 10_000.0
@@ -140,6 +145,9 @@ def _position_audit(timestamps: pd.DatetimeIndex, symbols: list[str], opens: np.
             ("short", short_indices, short_weights),
         ):
             for index, position_weight in zip(indices, weights):
+                if (position_side == "short" and short_entry_excluded is not None
+                        and short_entry_excluded[fill_index, index]):
+                    continue
                 open_price = float(opens[fill_index, index])
                 close_price = float(closes[fill_index, index])
                 if not (np.isfinite(open_price) and open_price > 0
@@ -304,6 +312,7 @@ def run(args: argparse.Namespace) -> dict:
                                 latency_sessions=args.latency_sessions,
                                 position_weights=position_weights,
                                 ranked_candidates=ranked_candidates,
+                                short_entry_excluded=short_entry_excluded,
                             )
                             metrics, _ = _daily_stats(returns, turnover)
                             row = {
@@ -379,6 +388,7 @@ def run(args: argparse.Namespace) -> dict:
             latency_sessions=args.latency_sessions,
             position_weights=position_weights,
             ranked_candidates=test_ranked,
+            short_entry_excluded=short_entry_excluded,
         )
         metrics, daily = _daily_stats(returns, turnover)
         daily.index = timestamps[test_start:test_stop]
@@ -391,6 +401,7 @@ def run(args: argparse.Namespace) -> dict:
             borrow_apr=args.borrow_apr, factor=str(best["factor"]), side=args.side,
             latency_sessions=args.latency_sessions,
             position_weights=position_weights,
+            short_entry_excluded=short_entry_excluded,
         )
         if not position_frame.empty:
             position_frame["fold"] = fold_id
@@ -437,6 +448,11 @@ def run(args: argparse.Namespace) -> dict:
         "gross_exposure": args.gross_exposure,
         "fee_bps_per_side": args.fee_bps,
         "borrow_apr": args.borrow_apr,
+        "rule201_trigger_proxy": (
+            "skip a selected short entry when the prior session low is at least 10% below "
+            "the close two market sessions earlier; no reallocation; applied in validation, "
+            "test returns, saved positions, and validation warm-up"
+        ),
         "liquidity": {"min_price": args.min_price, "min_dollar_adv": args.min_dollar_adv,
                       "max_price": (float(args.max_price) if np.isfinite(args.max_price) else None),
                       "adv_sessions": args.adv_sessions},

@@ -365,6 +365,23 @@ With fold-one rule selection aligned to 25 bp costs and the same risk cap,
 the $1,000 whole-share point Sharpe falls to 1.07; at $10,000 it is 1.55, but
 the five-session bootstrap interval is [0.22, 2.93].
 
+Applying a conservative Rule 201 OHLC proxy at 25 bp rejected 612 short
+entries and reduced the frozen stream to 1.40 Sharpe (folds 1.02 and 1.91,
+-61.6% drawdown). A 63-session volatility target chosen on validation (40%)
+scored 1.34 on that filtered test stream, with -38.5% drawdown and a
+five-session bootstrap interval of [-0.15, 3.18]. The 10% target's 1.51
+combined point estimate came from an exploratory test-period grid and still
+scored 1.49 on the second fold, so the walk-forward result does not meet 1.5.
+With the validation-selected target and whole-share sizing, $1,000 scored 1.07
+Sharpe and $10,000 scored 1.91, but the $10,000 five-session bootstrap
+interval was [0.37, 3.61]; $999,000 scored 1.42. Every tested capital level's
+lower interval bound stayed below 1.5, and removing the five best days left
+each account-size Sharpe below 1.5.
+See the [Rule 201 proxy and risk-target analysis](results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md#short-sale-price-test-proxy-and-risk-target-selection).
+The corrected factor walk-forward now applies that same proxy during
+validation scoring and test-position generation; it selected the same rule
+and exactly reproduced the standalone stress stream.
+
 `stockfish-intraday-fetch --universe nasdaq_stocks --interval 1d --period 5y`
 uses the current Nasdaq Trader roster with its ETF flag and security names to
 exclude ETFs, named warrants, rights, units, preferred securities, and debt
