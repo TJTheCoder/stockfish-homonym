@@ -321,6 +321,9 @@ test, and did not acquire paid data or download multi-gigabyte samples.
 `stockfish-nbbo-replay` now replays the frozen position log against a normalized
 consolidated-quote update file. Its required CSV columns are `timestamp`,
 `symbol`, `sequence`, `bid`, `bid_size`, `ask`, `ask_size`, `firm`, and `luld`.
+The optional `short_sale_restricted` column carries Rule 201 state; a short
+entry is unscored when that state is active or unknown. Existing long-only
+normalized quote files remain usable without this field.
 The file must be sorted by normalized `symbol`, timestamp, and sequence;
 timestamps without offsets are interpreted as New York time, and sizes must be
 whole shares. Each row must carry the full current NBBO snapshot after that
@@ -442,6 +445,31 @@ recorded NBBO setter's displayed size was too small, not that no routed order
 could have filled across venues. Passing the check also does not prove a fill
 ([NYSE Daily TAQ v4.4 specification, p. 29](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=29)).
 
+### Rule 201 status gate
+
+The saved Rule 201 positions are shorts, so an NBBO-touch replay also needs
+the short-sale restriction state at the entry quote. NYSE Daily TAQ v4.4
+defines a short-sale restriction indicator in the round-lot NBBO schema: CTA
+uses blank/A/C/D/E and UTP uses 0/1/2. The adapter maps these values to
+restricted, unrestricted, or unknown. An active restriction makes a
+short-at-the-bid replay unscored because Rule 201 bars a short execution at or
+below the current national best bid; an unknown state is also unscored. The
+replay does not model a nonmarketable short order above the bid or the broker's
+short-exempt handling ([NYSE v4.4 specification, p. 24](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=24),
+[SEC Rule 201 guidance](https://www.sec.gov/files/rules/final/2010/34-61595-secg.htm)).
+
+The public `EQY_US_ALL_NBBO_20260701.gz` sample's abbreviated header omits the
+short-sale restriction field, even though the v4.4 specification defines it.
+The normalizer preserves this as unknown rather than treating it as clear.
+Consequently, the short-side ending-equity rows above and the earlier CAST
+short size sweep are quote-touch plumbing results only: under the added Rule
+201 gate, those entries are unscored and the portfolio has no one-day return.
+They must not be interpreted as executable short performance or as evidence
+for a Sharpe ratio. Replaying the six selected quotes at $3,000 with the
+persistent-state setting produced `short_sale_restriction_unknown` for all
+three entries, zero scored positions, and no metrics. A source file carrying
+the restriction field is required to score these short entries.
+
 Multi-year quote coverage remains the major unfinished input. NYSE lists
 Daily TAQ history from 1993 onward and charges commercial subscription and
 back-history fees; its current pricing sheet lists a $3,800 monthly access
@@ -452,6 +480,19 @@ pricing is handled separately
 The repository has no licensed multi-year quote files, so this work uses the
 free one-day sample only for parser and execution plumbing checks.
 
+I also found a lower-cost vendor candidate: StockDataArchive advertises
+historical trades and quotes for 36,000+ US stocks and ETFs, including delisted
+names, and lists a 12 TB full-universe package at $599. Its site describes the
+data coverage and price, but this project has not acquired or independently
+validated its quote consolidation, timestamps, corporate-action history, or
+execution meaning; this is a lead for a future data review, not an approved
+replacement for TAQ ([vendor catalog](https://stockdataarchive.com/)). A free
+HF Data Library offers one-minute IEX trade bars from March 2022 onward, but
+its terms say academic research only and not for trading, and trade bars do not
+provide executable bid/ask quotes
+([dataset and terms](https://hfdatalibrary.com/)). It cannot satisfy the
+quote-level real-money gate.
+
 The TAQ adapter accepts regular continuous-market quotes, plus UTP `F` (fast
 trading), when both BBO side conditions are otherwise accepted. It rejects CTA
 `F` because that means a slow offer quote, and rejects the special opening and
@@ -459,14 +500,15 @@ closing conditions on both tapes. These tape-specific rules are covered by a
 regression test against the NYSE v4.4 condition definitions
 ([Daily TAQ Client Specification, pp. 29–30](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=30)).
 Synthetic regression tests cover this tape-specific interpretation, and the
-public sample run validates the actual abbreviated v4.4 header names.
+public sample run validates the actual abbreviated v4.4 header names. Rule 201
+status values are covered separately for both CTA and UTP; the public sample
+does not contain that field, so its saved short-side positions fail closed as
+`short_sale_restriction_unknown`.
 
-The latest targeted run covered quote replay, TAQ normalization, and four
-existing execution/data stress modules: 52 tests passed (9 quote-replay, 9
-TAQ-adapter, and 34 existing tests). Both layers exclude updates timestamped
-exactly at an assumed order time because the hypothetical order has no matching
-feed sequence number. The quote replay now also offers
-`--allow-persistent-nbbo` for a complete normalized TAQ stream: it carries the
+Both layers exclude updates timestamped exactly at an assumed order time
+because the hypothetical order has no matching feed sequence number. The quote
+replay also offers `--allow-persistent-nbbo` for a complete normalized TAQ
+stream: it carries the
 last firm quote state until a later update/cancel and disables the age cutoff.
 The default remains a conservative two-second cutoff. The persistent mode
 assumes the normalized feed contains all state changes and cancels.
@@ -474,13 +516,14 @@ The TAQ normalizer validates symbol ordering and stops reading once the final
 target order snapshot is resolved, or once the source advances beyond the last
 target symbol when that symbol has no later quote update.
 
-After that change, the full repository suite passed in Python 3.11.13 with
-CPU-only PyTorch 2.5.1, Gymnasium 0.29.1, NumPy 2.4.6, and pandas 3.1.2: 182
-tests passed in 15.62 seconds with one expected missing-FlashAttention warning.
-The targeted quote-replay and TAQ-normalization modules passed 21 tests after
-the symbol-order guard; CUDA was not used. The persistent-mode three-symbol CLI replay also
-completed at $3,000 under the no-age-cutoff setting, ending at $3,025.71; the
-result is still one session and has no Sharpe estimate.
+The latest targeted quote-replay and TAQ-normalization run passed 37 tests in
+Python 3.11.13 with NumPy 2.4.6 and pandas 3.1.2. It includes CTA/UTP Rule 201
+indicator mapping, missing-field behavior, and long/short replay gates. CUDA
+was not used. A broader seven-module regression set covering those paths,
+execution-cost stress, and statistical evidence passed 72 tests. Before these
+latest changes, the full repository suite passed 182 tests in 15.62 seconds
+with CPU-only PyTorch 2.5.1 and Gymnasium 0.29.1; the full suite has not yet
+been rerun after adding the Rule 201 gate.
 
 Normalize one or more official Daily TAQ NBBO files (or point `--input` at a
 directory tree with position-date files), then run the quote replay:

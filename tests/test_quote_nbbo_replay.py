@@ -18,11 +18,12 @@ def _write_inputs(tmp_path, *, positions, quotes):
 
 
 def _quote(timestamp, symbol, bid, ask, *, bid_size=1000, ask_size=1000,
-           firm=True, luld=False, sequence=1):
+           firm=True, luld=False, short_sale_restricted=False, sequence=1):
     return {
         "timestamp": timestamp, "symbol": symbol, "sequence": sequence,
         "bid": bid, "bid_size": bid_size, "ask": ask, "ask_size": ask_size,
         "firm": firm, "luld": luld,
+        "short_sale_restricted": short_sale_restricted,
     }
 
 
@@ -142,6 +143,98 @@ def test_quote_replay_rejects_stale_quotes_and_insufficient_displayed_size(tmp_p
     assert result["summary"]["metrics"] is None
     orders = pd.read_csv(tmp_path / "replay_orders.csv")
     assert set(orders.status) == {"stale_quote", "insufficient_top_size"}
+
+
+@pytest.mark.parametrize(
+    "restriction,expected",
+    [(True, "short_sale_restriction_active"), (None, "short_sale_restriction_unknown")],
+)
+def test_quote_replay_does_not_score_short_entry_without_clear_rule201_status(
+    tmp_path, restriction, expected,
+):
+    positions = [{
+        "fill_timestamp": "2024-01-02", "symbol": "AAA", "side": "short", "weight": 1.0,
+    }]
+    quotes = [
+        _quote("2024-01-02 09:30:04", "AAA", 9.0, 10.0,
+               short_sale_restricted=restriction, sequence=1),
+        _quote("2024-01-02 15:59:54", "AAA", 8.0, 9.0, sequence=2),
+    ]
+    positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
+    result = run(
+        positions_path=positions_path, quotes_path=quotes_path,
+        output_path=tmp_path / "replay.json", fee_bps_per_side=0.0,
+        borrow_apr=0.0, starting_capital=1000.0, replicates=20,
+    )
+
+    assert result["summary"]["quote_complete"] is False
+    assert result["summary"]["metrics"] is None
+    orders = pd.read_csv(tmp_path / "replay_orders.csv")
+    assert orders.iloc[0].status == expected
+
+
+def test_quote_replay_treats_absent_rule201_column_as_unknown_for_shorts(tmp_path):
+    positions = [{
+        "fill_timestamp": "2024-01-02", "symbol": "AAA", "side": "short", "weight": 0.5,
+    }]
+    quotes = [
+        _quote("2024-01-02 09:30:04", "AAA", 9.0, 10.0, sequence=1),
+        _quote("2024-01-02 15:59:54", "AAA", 8.0, 9.0, sequence=2),
+    ]
+    for quote in quotes:
+        quote.pop("short_sale_restricted")
+    positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
+    result = run(
+        positions_path=positions_path, quotes_path=quotes_path,
+        output_path=tmp_path / "replay.json", starting_capital=1000.0,
+        fee_bps_per_side=0.0, borrow_apr=0.0, replicates=20,
+    )
+
+    assert result["summary"]["quote_complete"] is False
+    orders = pd.read_csv(tmp_path / "replay_orders.csv")
+    assert orders.iloc[0].status == "short_sale_restriction_unknown"
+
+
+def test_quote_replay_scores_short_only_when_entry_rule201_status_is_clear(tmp_path):
+    positions = [{
+        "fill_timestamp": "2024-01-02", "symbol": "AAA", "side": "short", "weight": 1.0,
+    }]
+    quotes = [
+        _quote("2024-01-02 09:30:04", "AAA", 9.0, 10.0,
+               short_sale_restricted=False, sequence=1),
+        _quote("2024-01-02 15:59:54", "AAA", 8.0, 9.0, sequence=2),
+    ]
+    positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
+    result = run(
+        positions_path=positions_path, quotes_path=quotes_path,
+        output_path=tmp_path / "replay.json", fee_bps_per_side=0.0,
+        borrow_apr=0.0, starting_capital=1000.0, replicates=20,
+    )
+
+    assert result["summary"]["quote_complete"] is True
+    orders = pd.read_csv(tmp_path / "replay_orders.csv")
+    assert orders.iloc[0].status == "ok"
+    assert orders.iloc[0].entry_short_sale_restricted == False
+
+
+def test_quote_replay_keeps_long_entry_scored_when_rule201_status_is_unknown(tmp_path):
+    positions = [{
+        "fill_timestamp": "2024-01-02", "symbol": "AAA", "side": "long", "weight": 1.0,
+    }]
+    quotes = [
+        _quote("2024-01-02 09:30:04", "AAA", 9.0, 10.0,
+               short_sale_restricted=None, sequence=1),
+        _quote("2024-01-02 15:59:54", "AAA", 11.0, 12.0,
+               short_sale_restricted=None, sequence=2),
+    ]
+    positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
+    result = run(
+        positions_path=positions_path, quotes_path=quotes_path,
+        output_path=tmp_path / "replay.json", fee_bps_per_side=0.0,
+        borrow_apr=0.0, replicates=20,
+    )
+
+    assert result["summary"]["quote_complete"] is True
 
 
 def test_quote_replay_can_carry_persistent_nbbo_without_age_cutoff(tmp_path):

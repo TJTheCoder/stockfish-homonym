@@ -24,6 +24,7 @@ QUOTE_COLUMNS = {
     "timestamp", "symbol", "sequence", "bid", "bid_size", "ask", "ask_size",
     "firm", "luld",
 }
+OPTIONAL_QUOTE_COLUMNS = {"short_sale_restricted"}
 QUOTE_CHUNK_ROWS = 200_000
 
 
@@ -108,6 +109,11 @@ def _read_quotes(path: Path, targets: list[dict]) -> dict[int, dict | None]:
             "bid_size": int(row["bid_size"]), "ask": float(row["ask"]),
             "ask_size": int(row["ask_size"]), "firm": bool(row["firm"]),
             "luld": bool(row["luld"]), "sequence": int(row["sequence"]),
+            "short_sale_restricted": (
+                None if "short_sale_restricted" not in row.index
+                or pd.isna(row["short_sale_restricted"])
+                else bool(row["short_sale_restricted"])
+            ),
         }
 
     def flush(symbol: str, latest: pd.Series | None) -> None:
@@ -120,8 +126,10 @@ def _read_quotes(path: Path, targets: list[dict]) -> dict[int, dict | None]:
         pending[symbol] = []
 
     try:
+        header = pd.read_csv(path, nrows=0).columns
+        optional_columns = OPTIONAL_QUOTE_COLUMNS.intersection(header)
         chunks = pd.read_csv(
-            path, usecols=sorted(QUOTE_COLUMNS), chunksize=QUOTE_CHUNK_ROWS,
+            path, usecols=sorted(QUOTE_COLUMNS | optional_columns), chunksize=QUOTE_CHUNK_ROWS,
             dtype={"symbol": "string", "timestamp": "string", "sequence": "string"},
         )
         for quotes in chunks:
@@ -153,6 +161,26 @@ def _read_quotes(path: Path, targets: list[dict]) -> dict[int, dict | None]:
                 raise ValueError("displayed quote sizes must be nonnegative whole shares")
             quotes["firm"] = _bool_column(quotes.firm, "firm")
             quotes["luld"] = _bool_column(quotes.luld, "luld")
+            if "short_sale_restricted" in quotes:
+                raw_restriction = (
+                    quotes["short_sale_restricted"].astype("string").str.strip().str.lower()
+                )
+                restriction_map = {
+                    "true": True, "1": True, "yes": True,
+                    "false": False, "0": False, "no": False,
+                }
+                parsed_restriction = raw_restriction.map(restriction_map)
+                invalid_restriction = (
+                    raw_restriction.notna() & raw_restriction.ne("")
+                    & parsed_restriction.isna()
+                )
+                if invalid_restriction.any():
+                    raise ValueError(
+                        "short_sale_restricted values must be true/false, yes/no, 1/0, or blank"
+                    )
+                quotes["short_sale_restricted"] = parsed_restriction.astype(object).where(
+                    parsed_restriction.notna(), None,
+                )
             key_index = pd.MultiIndex.from_arrays([
                 quotes.symbol.to_numpy(), quotes.timestamp,
                 quotes.sequence.to_numpy(dtype=object),
@@ -343,6 +371,10 @@ def run(
                 shares = int(np.floor(equity * float(row.weight) / entry_price + 1e-12))
                 if shares == 0:
                     status = "zero_target_shares"
+                elif short and entry_quote["short_sale_restricted"] is None:
+                    status = "short_sale_restriction_unknown"
+                elif short and entry_quote["short_sale_restricted"]:
+                    status = "short_sale_restriction_active"
                 elif (shares > (entry_quote["bid_size"] if short else entry_quote["ask_size"])
                       or shares > (exit_quote["ask_size"] if short else exit_quote["bid_size"])):
                     status = "insufficient_top_size"
@@ -359,6 +391,9 @@ def run(
                 "entry_ask": entry_quote["ask"] if entry_quote else None,
                 "exit_bid": exit_quote["bid"] if exit_quote else None,
                 "exit_ask": exit_quote["ask"] if exit_quote else None,
+                "entry_short_sale_restricted": (
+                    entry_quote["short_sale_restricted"] if entry_quote else None
+                ),
                 "shares": shares,
                 "entry_price": entry_price,
                 "exit_price": exit_price,

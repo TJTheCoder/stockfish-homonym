@@ -81,6 +81,26 @@ why an exact Deflated Sharpe Ratio or backtest-overfitting estimate cannot be
 honestly reported until the full candidate matrix and trial history are
 normalized.
 
+### Additional AMAGO manager seed batch
+
+Three later manager runs used the same 251-session test period, 2025-12-26
+through 2026-12-24, with a recorded 5 bp all-in turnover-cost setting. Their
+selected validation Sharpe values did not carry into that test year:
+
+| Seed | Validation Sharpe | Test Sharpe | HAC-20 Sharpe | Test return | Max drawdown | 5-session block-bootstrap Sharpe 95% interval | Bootstrap fraction at Sharpe >= 1.5 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 59 | 1.597 | -1.649 | -1.287 | -31.0% | -42.1% | [-3.92, 0.51] | 0.18% |
+| 60 | 1.521 | -2.478 | -2.461 | -46.1% | -50.4% | [-4.37, -0.52] | 0.00% |
+| 61 | 0.947 | -2.672 | -3.271 | -57.2% | -63.5% | [-4.87, -0.50] | 0.01% |
+
+These seeds share one already-inspected market block, so they measure training
+variation rather than provide independent out-of-sample evidence. Their saved
+run metadata omits side and borrow settings; the replay also uses daily
+open/close prices and cannot establish executable quote-level returns. The
+summary statistics and hashes of each daily return stream and run config are
+in [`amago_seed59_61_statistical_evidence.json`](amago_seed59_61_statistical_evidence.json).
+The seed batch does not change the current decision.
+
 ## Vendor-bar integrity check
 
 The daily-bar loader now rejects non-finite OHLCV values and removes rows whose

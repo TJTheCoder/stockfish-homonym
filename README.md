@@ -664,6 +664,10 @@ is incomplete. It defaults to a two-second quote-age limit; pass
 stream until it changes or is canceled. A one-day public NYSE sample has now
 been checked against all three symbols selected that day at 0, 1, and 2 seconds
 of delay, but this does not pass the multi-year quote-level gate.
+Short positions also require a known, inactive Rule 201 state at the entry
+quote; active or missing restriction data makes the short unscored. The public
+sample header omits this field, so its short-side portfolio rows are execution
+plumbing checks rather than scoreable returns.
 The input schema, assumptions, limitations, and reproduction commands are in
 the [NBBO replay gate report](results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md#normalized-nbbo-replay-gate).
 

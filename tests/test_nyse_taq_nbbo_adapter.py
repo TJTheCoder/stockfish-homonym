@@ -13,9 +13,10 @@ HEADER = [
     "Source_Of_Quote", "Best Bid Quote Condition", "Best_Bid_Exchange",
     "Best_Bid_Price", "Best_Bid_Size", "Best_Bid_FINRA_Market_Maker_ID",
     "Best_Offer_Quote_Condition", "Best_Offer_Exchange", "Best_Offer_Price",
-    "Best_Offer_Size", "Best_Offer_FINRA_Market_Maker_ID", "LULD_Indicator",
-    "LULD_NBBO_Indicator", "SIP_Generated_Message_Identifier", "Participant_Timestamp",
-    "FINRA_ADF_Timestamp", "Security_Status_Indicator",
+    "Best_Offer_Size", "Best_Offer_FINRA_Market_Maker_ID",
+    "Short_Sale_Restriction_Indicator", "LULD_Indicator", "LULD_NBBO_Indicator",
+    "SIP_Generated_Message_Identifier", "Participant_Timestamp", "FINRA_ADF_Timestamp",
+    "Security_Status_Indicator",
 ]
 
 
@@ -23,14 +24,14 @@ def _record(time, *, symbol="AAA", source="C", indicator="G", sequence=1,
             bid="9", bid_size="100", ask="10", ask_size="100",
             condition="R", best_bid_condition="R", best_ask_condition="R",
             best_bid="", best_bid_size="", best_ask="", best_ask_size="",
-            luld="", security_status=""):
+            luld="", security_status="", short_sale_restriction=""):
     values = [""] * len(HEADER)
     values[0], values[2] = time, symbol
     values[3:8] = [bid, bid_size, ask, ask_size, condition]
     values[8], values[9], values[13] = str(sequence), indicator, source
     values[14], values[16], values[17] = best_bid_condition, best_bid, best_bid_size
     values[19], values[21], values[22] = best_ask_condition, best_ask, best_ask_size
-    values[25], values[29] = luld, security_status
+    values[24], values[26], values[30] = short_sale_restriction, luld, security_status
     return values
 
 
@@ -203,6 +204,58 @@ def test_taq_fast_trading_condition_is_tape_specific(tmp_path):
     assert not taq_adapter._condition_ok("C", "C")
     assert not taq_adapter._condition_ok("O", "C")
     assert not taq_adapter._condition_ok("O", "N")
+
+
+@pytest.mark.parametrize(
+    "source,value,expected",
+    [
+        ("C", "", False), ("C", "A", True), ("C", "C", True),
+        ("C", "D", False), ("C", "E", True),
+        ("N", "0", False), ("N", "1", True), ("N", "2", True),
+        ("N", "", None),
+    ],
+)
+def test_taq_short_sale_restriction_values_are_tape_specific(source, value, expected):
+    assert taq_adapter._parse_short_sale_restriction(value, source) is expected
+
+
+def test_taq_normalizer_preserves_short_sale_restriction_state(tmp_path):
+    positions, taq = _input_files(tmp_path, [
+        _record(
+            "093004000000000", source="N", indicator="4",
+            short_sale_restriction="1",
+        ),
+        _record(
+            "155954000000000", source="N", indicator="1", sequence=2,
+            short_sale_restriction="2",
+        ),
+    ])
+    normalized = tmp_path / "normalized.csv"
+    normalize_taq(positions_path=positions, input_path=taq, output_path=normalized)
+
+    quotes = pd.read_csv(normalized)
+    assert quotes.short_sale_restricted.tolist() == [True, True]
+    assert quotes.firm.tolist() == [True, False]
+
+
+def test_taq_normalizer_marks_missing_short_sale_field_unknown(tmp_path):
+    positions, taq = _input_files(tmp_path, [
+        _record("093004000000000", sequence=1),
+        _record("155954000000000", sequence=2),
+    ])
+    old_header = [name for name in HEADER if name != "Short_Sale_Restriction_Indicator"]
+    old_rows = [
+        [value for name, value in zip(HEADER, row) if name != "Short_Sale_Restriction_Indicator"]
+        for row in pd.read_csv(taq, sep="|", dtype=str, keep_default_na=False).itertuples(
+            index=False, name=None,
+        )
+    ]
+    pd.DataFrame(old_rows, columns=old_header).to_csv(taq, sep="|", index=False)
+    normalized = tmp_path / "normalized.csv"
+    normalize_taq(positions_path=positions, input_path=taq, output_path=normalized)
+
+    quotes = pd.read_csv(normalized)
+    assert quotes.short_sale_restricted.isna().all()
 
 
 def test_taq_adapter_rejects_unrecognized_header_and_bad_message_indicator(tmp_path):

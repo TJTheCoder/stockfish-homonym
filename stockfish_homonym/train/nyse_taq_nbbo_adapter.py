@@ -25,7 +25,7 @@ from stockfish_homonym.train.quote_nbbo_replay import (
 CHUNK_ROWS = 200_000
 OUTPUT_COLUMNS = [
     "timestamp", "symbol", "sequence", "bid", "bid_size", "ask", "ask_size",
-    "firm", "luld",
+    "firm", "luld", "short_sale_restricted",
 ]
 HEADER_ALIASES = {
     "time": {"time"},
@@ -46,7 +46,9 @@ HEADER_ALIASES = {
     "best_ask_size": {"bestoffersize"},
     "luld": {"nbboluldindicator", "luldnbboindicator"},
     "security_status": {"securitystatusindicator"},
+    "short_sale_restriction": {"shortsalerestrictionindicator", "ssrindicator"},
 }
+OPTIONAL_HEADER_FIELDS = {"short_sale_restriction"}
 GOOD_QUOTE_CONDITIONS = {
     # Use continuous-market quotes only. Quote-condition meanings are
     # tape-specific: CTA F is a slow quote; UTP F means fast trading.
@@ -70,7 +72,7 @@ def _column_map(columns: pd.Index) -> dict[str, str]:
         matches = [by_label[alias] for alias in aliases if alias in by_label]
         if matches:
             result[key] = matches[0]
-        else:
+        elif key not in OPTIONAL_HEADER_FIELDS:
             missing.append(key)
     if missing:
         raise ValueError(f"TAQ NBBO header is missing required fields: {sorted(missing)}")
@@ -134,7 +136,27 @@ def _empty_state() -> dict:
     return {
         "bid": 0.0, "bid_size": 0, "ask": 0.0, "ask_size": 0,
         "bid_firm": False, "ask_firm": False, "luld": False,
+        "short_sale_restricted": None,
     }
+
+
+def _parse_short_sale_restriction(value: object, source: str) -> bool | None:
+    indicator = str(value).strip().upper()
+    if source == "C":
+        if indicator in {"", "D"}:
+            return False
+        if indicator in {"A", "C", "E"}:
+            return True
+    elif source == "N":
+        if indicator == "0":
+            return False
+        if indicator in {"1", "2"}:
+            return True
+        if not indicator:
+            return None
+    raise ValueError(
+        f"unknown TAQ short-sale restriction indicator {indicator!r} for source {source!r}"
+    )
 
 
 def _apply_record(record: tuple, indexes: dict[str, int], state: dict) -> dict:
@@ -142,8 +164,14 @@ def _apply_record(record: tuple, indexes: dict[str, int], state: dict) -> dict:
     indicator = str(record[indexes["indicator"]]).strip().upper()
     if source not in {"C", "N"}:
         raise ValueError(f"unknown TAQ NBBO source {source!r}")
+    short_sale_restricted = state["short_sale_restricted"]
+    if "short_sale_restriction" in indexes:
+        short_sale_restricted = _parse_short_sale_restriction(
+            record[indexes["short_sale_restriction"]], source,
+        )
     if indicator == NO_NBBO_INDICATORS[source]:
         state.update(_empty_state())
+        state["short_sale_restricted"] = short_sale_restricted
         return state
 
     if indicator == DIRECT_NBBO_INDICATORS[source]:
@@ -189,6 +217,7 @@ def _apply_record(record: tuple, indexes: dict[str, int], state: dict) -> dict:
     if str(record[indexes["security_status"]]).strip():
         state["bid_firm"] = False
         state["ask_firm"] = False
+    state["short_sale_restricted"] = short_sale_restricted
     return state
 
 
@@ -202,6 +231,7 @@ def _snapshot(timestamp: pd.Timestamp, sequence: int, state: dict) -> dict:
         "ask_size": int(state["ask_size"]),
         "firm": bool(state["bid_firm"] and state["ask_firm"]),
         "luld": bool(state["luld"]),
+        "short_sale_restricted": state["short_sale_restricted"],
     }
 
 
@@ -386,12 +416,14 @@ def run(
         "protocol": (
             "Read NYSE Daily TAQ NBBO records sorted by symbol/time/sequence, maintain each symbol's "
             "consolidated BBO state, and export the latest state strictly before each saved position's "
-            "entry and exit times. CTA/UTP direct-NBBO and appendage indicators are handled separately."
+            "entry and exit times. CTA/UTP direct-NBBO, appendage, and available short-sale restriction "
+            "indicators are handled separately."
         ),
         "limitations": [
             "This adapter follows the NYSE Daily TAQ v4.x field layout and has synthetic, not licensed-file, integration coverage.",
             "The caller must supply licensed TAQ NBBO files and verify the source schema version and header.",
             "Quotes with nonregular, nonfirm, unknown, security-status, or LULD conditions are retained as non-executable snapshots.",
+            "Short-sale restriction status is preserved when the input has that optional field; missing status remains unknown and the replay will not score short entries without it.",
             "The separate TAQ odd-lot quote and BOLO files are not merged, which can omit better prices or size for small orders.",
             "Displayed quote sizes are floored to whole shares; the downstream replay still does not model depth, queue, impact, locates, or broker fills.",
         ],
