@@ -46,6 +46,7 @@ class RunningJob:
     paused: bool = False
     stop_deadline: float | None = None
     stop_requested: bool = False
+    telemetry_failure_deadline: float | None = None
 
 
 def query_gpus() -> list[GPU]:
@@ -149,6 +150,50 @@ def _stop_managed(running: dict[str, RunningJob], grace_seconds: float = 30.0) -
         entry.log_handle.close()
 
 
+def _handle_missing_telemetry(
+    entry: RunningJob,
+    *,
+    now: float,
+    failure_grace_seconds: float,
+    stop_grace_seconds: float,
+) -> None:
+    """Pause an unmonitored job and stop it if GPU status stays unavailable.
+
+    SIGSTOP yields compute but does not release allocated VRAM. The grace
+    period therefore ends with a clean interrupt so an unmanaged workload can
+    reclaim the device even when ``nvidia-smi`` cannot report its memory.
+    """
+    if entry.stop_requested:
+        return
+    if not entry.paused:
+        try:
+            os.killpg(entry.process.pid, signal.SIGSTOP)
+        except ProcessLookupError:
+            return
+        entry.paused = True
+        print(f"PAUSE {entry.job_id} gpu={entry.gpu_index} reason=GPU telemetry unavailable",
+              flush=True)
+    if entry.telemetry_failure_deadline is None:
+        entry.telemetry_failure_deadline = now + failure_grace_seconds
+        return
+    if now < entry.telemetry_failure_deadline:
+        return
+    try:
+        os.killpg(entry.process.pid, signal.SIGCONT)
+        os.killpg(entry.process.pid, signal.SIGINT)
+    except ProcessLookupError:
+        pass
+    entry.paused = False
+    entry.stop_requested = True
+    entry.stop_deadline = now + stop_grace_seconds
+    entry.telemetry_failure_deadline = None
+    print(
+        f"STOP {entry.job_id} gpu={entry.gpu_index} reason=GPU telemetry unavailable "
+        f"for {failure_grace_seconds:g}s",
+        flush=True,
+    )
+
+
 def run_queue(args: argparse.Namespace) -> int:
     jobs = _load_jobs(Path(args.jobs))
     if not jobs:
@@ -186,6 +231,13 @@ def run_queue(args: argparse.Namespace) -> int:
             occupied_by_scheduler = {entry.gpu_index for entry in running.values()}
             if gpu_error:
                 print(f"WAIT no GPU telemetry: {gpu_error}", flush=True)
+                now = time.monotonic()
+                for entry in running.values():
+                    _handle_missing_telemetry(
+                        entry, now=now,
+                        failure_grace_seconds=args.telemetry_failure_grace_seconds,
+                        stop_grace_seconds=args.memory_stop_grace_seconds,
+                    )
             else:
                 by_index = {gpu.index: gpu for gpu in gpus}
                 for entry in running.values():
@@ -193,12 +245,13 @@ def run_queue(args: argparse.Namespace) -> int:
                         continue
                     gpu = by_index.get(entry.gpu_index)
                     if gpu is None:
-                        if not entry.paused:
-                            os.killpg(entry.process.pid, signal.SIGSTOP)
-                            entry.paused = True
-                            print(f"PAUSE {entry.job_id} gpu={entry.gpu_index} reason=GPU telemetry missing",
-                                  flush=True)
+                        _handle_missing_telemetry(
+                            entry, now=time.monotonic(),
+                            failure_grace_seconds=args.telemetry_failure_grace_seconds,
+                            stop_grace_seconds=args.memory_stop_grace_seconds,
+                        )
                         continue
+                    entry.telemetry_failure_deadline = None
                     utilization_limit = min(args.max_gpu_utilization_pct,
                                             entry.max_gpu_utilization_pct)
                     if gpu.memory_free_mib < entry.min_free_memory_mib:
@@ -290,6 +343,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="PyTorch per-process VRAM fraction passed to managed jobs")
     parser.add_argument("--memory-stop-grace-seconds", type=float, default=10.0,
                         help="Grace period before terminating a job after VRAM headroom gets too low")
+    parser.add_argument("--telemetry-failure-grace-seconds", type=float, default=30.0,
+                        help="Pause jobs and stop them if GPU telemetry stays unavailable")
     parser.add_argument("--shutdown-grace-seconds", type=float, default=30.0)
     return parser
 
@@ -307,6 +362,8 @@ def main() -> None:
         parser.error("--max-managed-jobs must be at least 1")
     if args.memory_stop_grace_seconds < 0:
         parser.error("--memory-stop-grace-seconds must be non-negative")
+    if args.telemetry_failure_grace_seconds < 0:
+        parser.error("--telemetry-failure-grace-seconds must be non-negative")
     sys.exit(run_queue(args))
 
 

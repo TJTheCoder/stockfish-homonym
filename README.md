@@ -83,7 +83,7 @@ The day-trading path uses causal per-stock features, an AMAGO temporal policy, a
 
 For manager ablations, `--disable-identity-embeddings` suppresses learned ticker-ID effects in its timestep encoder, actor, and critic. `--momentum-prior-scale` adds a configurable multiple of the normalized causal 120-session momentum feature to each stock's actor logit; its default is zero.
 
-The canonical bar file is a long-form CSV with `timestamp,symbol,open,high,low,close,volume` columns. Keep OHLC prices consistently adjusted for splits and distributions across the supplied history; the Yahoo helper requests adjusted OHLC. Fetch five years of S&P 500 daily bars and train an open-to-close day-trading manager with:
+The canonical bar file is a long-form CSV with `timestamp,symbol,open,high,low,close,volume` columns. Keep OHLC prices consistently adjusted for splits and distributions across the supplied history; the Yahoo helper requests adjusted OHLC. The loader rejects non-finite values, quarantines individual bars with impossible high/low bounds, and records removed-row counts in its source manifest. Fetch five years of S&P 500 daily bars and train an open-to-close day-trading manager with:
 
 ```bash
 stockfish-intraday-fetch --universe sp500 --interval 1d --period 5y \
@@ -632,7 +632,7 @@ stockfish-gpu-queue jobs.json --poll-seconds 1 --memory-fraction 0.25 \
   --max-managed-jobs 2
 ```
 
-The queue admits at most two managed jobs by default, with no more than one managed job on each GPU. It pauses a managed job above 80% utilization on that GPU and resumes after utilization falls to 50%. If another workload leaves less than the job's requested free VRAM, it sends a clean interrupt and stops that job after a grace period. Each job receives a PyTorch memory cap. If GPU telemetry is unavailable, it waits instead of launching jobs.
+The queue admits at most two managed jobs by default, with no more than one managed job on each GPU. It pauses a managed job above 80% utilization on that GPU and resumes after utilization falls to 50%. If another workload leaves less than the job's requested free VRAM, it sends a clean interrupt and stops that job after a grace period. Each job receives a PyTorch memory cap. When GPU telemetry disappears, the queue pauses running jobs immediately; because pausing does not release VRAM, it interrupts and stops a job if telemetry remains unavailable for 30 seconds. The timeout is configurable with `--telemetry-failure-grace-seconds`.
 
 `intraday_manager` exposes `--batch-size` and `--max-seq-len` to bound replay
 training memory for wider stock universes. Lower values reduce GPU activation

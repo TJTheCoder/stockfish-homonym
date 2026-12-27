@@ -76,6 +76,20 @@ why an exact Deflated Sharpe Ratio or backtest-overfitting estimate cannot be
 honestly reported until the full candidate matrix and trial history are
 normalized.
 
+## Vendor-bar integrity check
+
+The daily-bar loader now rejects non-finite OHLCV values and removes rows whose
+high/low do not bound the open and close, recording the removed counts in each
+data manifest. The cached S&P 500, S&P 500 plus Nasdaq 100, and listed-universe
+panels contained 18, 17, and 239 impossible bars respectively; the larger
+count includes many current warrants. Replaying the frozen common-stock
+price-floor/$50M-ADV candidate after quarantine preserved its selected rule,
+1,400 test positions, and daily returns within 1e-12; combined test Sharpe
+remained 2.135. The refreshed JSON and daily/position files record the new
+validation counts. This rules out those malformed rows as the cause of that
+candidate's result, but it does not repair survivorship, corporate-action, or
+execution-data limitations.
+
 The highest-value next work is data and validation quality, not an open-ended
 search for a larger Sharpe on those same dates:
 

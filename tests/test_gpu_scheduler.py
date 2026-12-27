@@ -1,6 +1,8 @@
 import json
+from types import SimpleNamespace
 
-from stockfish_homonym.train.gpu_scheduler import _load_jobs, build_parser
+from stockfish_homonym.train import gpu_scheduler
+from stockfish_homonym.train.gpu_scheduler import RunningJob, _load_jobs, build_parser
 
 
 def test_gpu_scheduler_defaults_allow_two_jobs_with_eighty_percent_cap():
@@ -8,6 +10,7 @@ def test_gpu_scheduler_defaults_allow_two_jobs_with_eighty_percent_cap():
     assert args.max_gpu_utilization_pct == 80
     assert args.resume_gpu_utilization_pct == 50
     assert args.max_managed_jobs == 2
+    assert args.telemetry_failure_grace_seconds == 30
 
 
 def test_jobs_inherit_eighty_percent_cap_unless_overridden(tmp_path):
@@ -19,3 +22,36 @@ def test_jobs_inherit_eighty_percent_cap_unless_overridden(tmp_path):
     ]))
     jobs = _load_jobs(path)
     assert [job["max_gpu_utilization_pct"] for job in jobs] == [80, 65]
+
+
+def test_missing_telemetry_pauses_then_interrupts_job_to_release_vram(monkeypatch, tmp_path):
+    signals = []
+    monkeypatch.setattr(gpu_scheduler.os, "killpg", lambda pid, sig: signals.append((pid, sig)))
+    entry = RunningJob(
+        "training", SimpleNamespace(pid=4321), "0", tmp_path / "training.log", None,
+        80, 6 * 1024,
+    )
+
+    gpu_scheduler._handle_missing_telemetry(
+        entry, now=10.0, failure_grace_seconds=5.0, stop_grace_seconds=2.0,
+    )
+    assert entry.paused
+    assert entry.telemetry_failure_deadline == 15.0
+    assert signals == [(4321, gpu_scheduler.signal.SIGSTOP)]
+
+    gpu_scheduler._handle_missing_telemetry(
+        entry, now=14.9, failure_grace_seconds=5.0, stop_grace_seconds=2.0,
+    )
+    assert not entry.stop_requested
+
+    gpu_scheduler._handle_missing_telemetry(
+        entry, now=15.0, failure_grace_seconds=5.0, stop_grace_seconds=2.0,
+    )
+    assert not entry.paused
+    assert entry.stop_requested
+    assert entry.stop_deadline == 17.0
+    assert signals == [
+        (4321, gpu_scheduler.signal.SIGSTOP),
+        (4321, gpu_scheduler.signal.SIGCONT),
+        (4321, gpu_scheduler.signal.SIGINT),
+    ]

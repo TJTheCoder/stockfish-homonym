@@ -43,10 +43,31 @@ def _normalize_intraday_frame(frame: pd.DataFrame, *, timezone_name: str = "Amer
         raise ValueError("Intraday data contains empty symbols")
     for name in BAR_COLUMNS:
         result[name] = pd.to_numeric(result[name], errors="coerce")
-    result = result.dropna(subset=["open", "high", "low", "close", "volume"])
-    result = result.loc[(result["open"] > 0) & (result["high"] > 0)
-                        & (result["low"] > 0) & (result["close"] > 0)
-                        & (result["volume"] >= 0)]
+    rows_input = len(result)
+    missing_numeric = result.loc[:, BAR_COLUMNS].isna().any(axis=1)
+    dropped_missing_numeric = int(missing_numeric.sum())
+    result = result.loc[~missing_numeric].copy()
+    finite = np.isfinite(result.loc[:, list(BAR_COLUMNS)].to_numpy(dtype=np.float64)).all(axis=1)
+    if not finite.all():
+        raise ValueError(
+            f"Intraday data contains {int((~finite).sum())} non-finite OHLCV rows"
+        )
+    valid_signs = ((result["open"] > 0) & (result["high"] > 0)
+                   & (result["low"] > 0) & (result["close"] > 0)
+                   & (result["volume"] >= 0))
+    dropped_invalid_signs = int((~valid_signs).sum())
+    result = result.loc[valid_signs].copy()
+    prices = result.loc[:, ["open", "high", "low", "close"]].to_numpy(dtype=np.float64)
+    tolerance = np.maximum(1.0, np.max(np.abs(prices), axis=1)) * 1e-12
+    expected_high = result.loc[:, ["open", "low", "close"]].max(axis=1).to_numpy()
+    expected_low = result.loc[:, ["open", "high", "close"]].min(axis=1).to_numpy()
+    high = result["high"].to_numpy()
+    low = result["low"].to_numpy()
+    inconsistent_ohlc = ((high + tolerance < expected_high)
+                         | (low - tolerance > expected_low))
+    dropped_impossible_ohlc = int(inconsistent_ohlc.sum())
+    result = result.loc[~inconsistent_ohlc].copy()
+    rows_before_session_filter = len(result)
     if regular_hours_only:
         clock = result["timestamp"].dt.time
         result = result.loc[(clock >= pd.Timestamp("09:30").time())
@@ -57,6 +78,14 @@ def _normalize_intraday_frame(frame: pd.DataFrame, *, timezone_name: str = "Amer
     result = result.sort_values(["timestamp", "symbol"]).reset_index(drop=True)
     if result.empty:
         raise ValueError("Intraday data contains no usable regular-session bars")
+    result.attrs["validation"] = {
+        "input_rows": int(rows_input),
+        "missing_numeric_rows_dropped": dropped_missing_numeric,
+        "nonpositive_price_or_negative_volume_rows_dropped": dropped_invalid_signs,
+        "impossible_ohlc_rows_dropped": dropped_impossible_ohlc,
+        "outside_regular_hours_rows_dropped": int(rows_before_session_filter - len(result)),
+        "validated_rows": int(len(result)),
+    }
     return result
 
 
@@ -90,6 +119,7 @@ def load_intraday_bars(path: str | Path, *, symbols: list[str] | None = None,
         "symbols": int(frame.symbol.nunique()),
         "rows": int(len(frame)),
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "bar_validation": frame.attrs.get("validation", {}),
     }
     if fetch_manifest:
         payload["fetch_manifest"] = fetch_manifest
