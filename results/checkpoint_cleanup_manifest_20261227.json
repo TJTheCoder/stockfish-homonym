@@ -1,0 +1,868 @@
+{
+  "created_utc": "2026-12-27",
+  "reason": "Remove obsolete, regenerable model weights, epoch snapshots, and optimizer state from completed historical experiments; keep metrics, configs, reports, daily return and action traces.",
+  "files_removed": 172,
+  "bytes_removed": 1380930284,
+  "files": [
+    {
+      "path": "artifacts/overnight_2026-12-14_0040/synthetic/task_E_identity_order_pooled_seed7_100ep_corrected/amago_sp100_entity/ckpts/latest/policy.pt",
+      "size_bytes": 7352845,
+      "sha256": "664bd53d95ea77e1d8dfd29985c3fad2d76c51630c9f30155d549bf67491e9d2"
+    },
+    {
+      "path": "artifacts/overnight_2026-12-14_0040/synthetic/task_E_identity_order_pooled_seed7_100ep_corrected/amago_sp100_entity/ckpts/policy_weights/policy_epoch_99.pt",
+      "size_bytes": 7361236,
+      "sha256": "ec3ca0880d63faa92485d59b19e00cd29af90f635f8ea077e40ff7c5402dfd51"
+    },
+    {
+      "path": "artifacts/overnight_2026-12-14_0040/synthetic/task_E_identity_order_pooled_seed7_100ep_corrected/amago_sp100_entity/ckpts/training_states/amago_sp100_entity_epoch_99/model.safetensors",
+      "size_bytes": 7267484,
+      "sha256": "bf4c9d06f84e1090d9701bf1e975a5909ee946d1af39706368a17ac445cf01fa"
+    },
+    {
+      "path": "artifacts/overnight_2026-12-14_0040/synthetic/task_E_identity_order_pooled_seed7_100ep_corrected/amago_sp100_entity/ckpts/training_states/amago_sp100_entity_epoch_99/optimizer.bin",
+      "size_bytes": 7536698,
+      "sha256": "6c4e8469326eb80fd54849b3b2ee44f412e68c46a943efa02fb5d4bd8ad1f558"
+    },
+    {
+      "path": "artifacts/overnight_2026-12-14_0040/synthetic/task_E_identity_order_pooled_seed7_100ep_corrected/amago_sp100_entity/ckpts/training_states/amago_sp100_entity_epoch_99/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "f2d53a270205e2278f7cafd0ca3369ccbfb89aef578107e699c2cdf7c88f9726"
+    },
+    {
+      "path": "results/daytrade_sp500_5y_seed19/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6435613,
+      "sha256": "b1267a26ad47e5410a26247e5fc8413d973384bf0d86d415126dcc5094441e71"
+    },
+    {
+      "path": "results/daytrade_sp500_5y_seed19/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 6443636,
+      "sha256": "40dcf511e7bb5bd5d3c59b61af66eb3048b32fc4ee6bdb63c3c1a16d12858bf7"
+    },
+    {
+      "path": "results/daytrade_sp500_5y_seed19/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 6363748,
+      "sha256": "aa63233c690e1e7b212a035fb3b3b53d995451f18fa26f16feb3c4150c778333"
+    },
+    {
+      "path": "results/daytrade_sp500_5y_seed19/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 7203450,
+      "sha256": "fe215abefac72f2761502d2ff28113f2694eafd0814ae701b59b9aee6640dae7"
+    },
+    {
+      "path": "results/daytrade_sp500_5y_seed19/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_5y_seed19/policy.pt",
+      "size_bytes": 6435613,
+      "sha256": "d2cea3a23bc096584a66f681b0bd3f36e7e5ddf72008b03a2a1891bed4f0310a"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y/amago_volume_seed19_5bp/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "2f3e6655b62379c620219265d2129470f94f1c1790d6087a60a0b27385155a1f"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y/amago_volume_seed19_5bp/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 6466676,
+      "sha256": "357118f903575a7645a5d357b5dfa895d8bece153b779c2e8f0e6ab201b0ed3a"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y/amago_volume_seed19_5bp/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 6386788,
+      "sha256": "166d5135827436873958f3774c7db97efb782af3b3fd9270fcf3e9743a942d38"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y/amago_volume_seed19_5bp/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 7226490,
+      "sha256": "8e144fded596607080402f4764a08cbb69ec86b9df7140604bd22b9cbc4f6585"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y/amago_volume_seed19_5bp/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y/amago_volume_seed19_5bp/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "28d5d7be5b0c6f5b6e1674bae68f3f25cf70aad706b941124931f4508180111e"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "6754befb11ce4657a336b77700782a233db51c2d4593664b58af4066552b9c6c"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 6466676,
+      "sha256": "7b21c0c42e854c73ac097300fb8e07dedd1ae17a7809b2883424ee63cabf9466"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 6386788,
+      "sha256": "b704f84e9b2f2ee252e6a37950491a893a80c2599cae7b3d87885d3837c557ca"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 7226490,
+      "sha256": "21339da99ea2ad7f3f49182b465caeba8b1af695d8d5b859c2fd66f84d3fdda5"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "5cfb3e47b77c8d8f695c7062486f58b04b3f895ee36e16e56dbfea15e73cc06b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005_top4/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "5cfb3e47b77c8d8f695c7062486f58b04b3f895ee36e16e56dbfea15e73cc06b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005_top4_prior0025/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "5cfb3e47b77c8d8f695c7062486f58b04b3f895ee36e16e56dbfea15e73cc06b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed60_persistence005/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "c17f291c2e1fb47b676b93a56b07c3bd51eb325f3610d1ebbab6c592d04bd173"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed60_persistence005/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 6466676,
+      "sha256": "7978d9d3266a1faab26b58e2c73e62d069c4a7ecc603d694c1554e92eeabadb4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed60_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 6386788,
+      "sha256": "f0f97b6e155888af63c613b2a43619e72dae3f818577db07acc44cd9948ab383"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed60_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 7226490,
+      "sha256": "68446dfd9c78175d9b8b9eef378137ea25193ffd456b3374d1609e82bb52967b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed60_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed60_persistence005/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "508beac1f7ed422b6cd3f028c5052c54b01c4042b9ba7a95d3986927e821af7e"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed60_persistence005_top4_prior0025/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "508beac1f7ed422b6cd3f028c5052c54b01c4042b9ba7a95d3986927e821af7e"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed61_persistence005/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "e79536b8037803fb01e842c9e360d95017e7a2862c643074266d9feb25da8d22"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed61_persistence005/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 6466676,
+      "sha256": "1dd2f82537a85573b85dac1fda616b4c219f55203140f72a9429602cf220b74f"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed61_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 6386788,
+      "sha256": "10672e9a96e4a44f2e798d8bb8f6128bc031a8263360cf74c574049376b90fb3"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed61_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 7226490,
+      "sha256": "5e17b014c3a098d2a12fe0954219232ed315cc7d1d6c51916d9da999559ed49f"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed61_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed61_persistence005/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "c02b29242b50e0ebaa04b61f872255c6dd2712c359f3ce4fb1a8abae610baa58"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed61_persistence005_top4_prior0025/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "c02b29242b50e0ebaa04b61f872255c6dd2712c359f3ce4fb1a8abae610baa58"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed19/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "de375e40ea672895e001f599b9bfb8921a9523facd7c3103f97bc4a676b6bd66"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed19/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 6466676,
+      "sha256": "de194c2d62acefc2319391acaf451ce0aafcf5a89783512b2a196d197bd2617f"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed19/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 6386788,
+      "sha256": "7e24e53d3b02305593013aacfc9907e2fda30c8e38e2f5d0037c2b7686b88a3a"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed19/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 7226490,
+      "sha256": "b18bf177129f96ce40506889f57bf8e8ad7a3c941bb0d535f2548690b4146e8b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed19/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed19/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "77afffe53fc26211d3d43d69a73bafa5ec8ca1df49b0fbda59d80a58ea5ce9b4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed31/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "62a96fc02257a8355fea781eedb924413dd1bad73e9ed46f0fe70ac0f228b4fe"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed31/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 6466676,
+      "sha256": "efef2adc741259d2f59437b690669cca5c8e2f0b8a33fbaa77d6b1d1f9a08ade"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed31/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 6386788,
+      "sha256": "72251022d8c88bb9a83521079dc478c63e91973eac54a6b6b4d6b152b49db2c4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed31/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 7226490,
+      "sha256": "42ca514ceb6d6b837b6dc51487435e972136522eaa02683db1aaab1e1100f7f8"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed31/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed31/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "62a96fc02257a8355fea781eedb924413dd1bad73e9ed46f0fe70ac0f228b4fe"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed43/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "896203b4ca63c1fd1c0c2d4dc4261cd97c5a3c0f523d90d495cb6031dbd094d7"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed43/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 6466676,
+      "sha256": "ba011ba35025ba120b9d1f19c783c03a73f2d9f94dffa245516cbf3d50e3093e"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed43/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 6386788,
+      "sha256": "e609754bb61c7ef0f4764def8c591f46ee533cbad24d6391cf54c0927fdda625"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed43/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 7226490,
+      "sha256": "7da9547fa67beaf474c41d17f9d19731b4d904de837ae0269f4548098aa170ec"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed43/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed43/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "896203b4ca63c1fd1c0c2d4dc4261cd97c5a3c0f523d90d495cb6031dbd094d7"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed7/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "c440165f91483e61edbab5ce53ca45892acf2ae4933791a82a11a11bd11c36fc"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed7/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 6466676,
+      "sha256": "043abe3e630394f546cee86b19627af878620f22f4c4add0daa37cb1bc58b2b7"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed7/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 6386788,
+      "sha256": "03f989feecae34be9f0a72b64af5ff551c0372a053c1cb029dd0368d32937b57"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed7/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 7226490,
+      "sha256": "9d476e866544758725fbfe5672d4e9f53215fb1ea5c9b6d331ee14ecede8f4ca"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed7/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed7/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "c440165f91483e61edbab5ce53ca45892acf2ae4933791a82a11a11bd11c36fc"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_long_seed85_top8_fee5/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 11432285,
+      "sha256": "2eb080fee202ad8dfa6fdaa35d03248ea14e9ee846a22d043159487ffbff4143"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_long_seed85_top8_fee5/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 11440244,
+      "sha256": "5c97e2c097b313570dc5568076b3e954d24eb55d51f713f99ed097c125370feb"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_long_seed85_top8_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 11360548,
+      "sha256": "1b1e828df10ad041618268eb3f7a82050467eb9dfea140e85bfe8c5cdc45919f"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_long_seed85_top8_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 12200058,
+      "sha256": "cd059b66e77c885ea0220f71dffab7fe9a828a1bacb5eff1731fdfafbb49d744"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_long_seed85_top8_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_long_seed85_top8_fee5/policy.pt",
+      "size_bytes": 11432285,
+      "sha256": "d719eea930070811693d57fc61b9e93f504ece9f9142790a0c2eeb6da2351d2b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_seed70/policy.pt",
+      "size_bytes": 11432285,
+      "sha256": "a5bc48002a0f812186bb4cf9940951e12cddd70d01055b565c1440e753cf47e5"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_seed75/policy.pt",
+      "size_bytes": 11432285,
+      "sha256": "eee656b541dc6908ad417afd5d9dfae56a01e270446aeb808542cea35fe7f0a6"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed86_momentum_export/policy.pt",
+      "size_bytes": 11432285,
+      "sha256": "e6a0ccb274f9755eff60132ab6780bd1faf7fe906f4a482b3fd4d53b947cdf67"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed86_top4_fee5/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 11432285,
+      "sha256": "bb7a1b8ff2a089b38b016b76f4518b6fe3eb08fed87eaf6f29a1fd65ab339c57"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed86_top4_fee5/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 11440244,
+      "sha256": "89706983fe6f3c9c6ae0fe0b7117f647887120f22b238306950f81ba4f56eff6"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed86_top4_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 11360548,
+      "sha256": "859061faac48aa607c4ecf8bb23da956c47ac5541eae5cefc21326885d927314"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed86_top4_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 12200058,
+      "sha256": "2e9e4744202e765b0e677c9c017407bc0d0f71f07501f3f82897d9eb20f59de6"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed86_top4_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed86_top4_fee5/policy.pt",
+      "size_bytes": 11432285,
+      "sha256": "e6a0ccb274f9755eff60132ab6780bd1faf7fe906f4a482b3fd4d53b947cdf67"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed87_top4_prior005_fee5/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 11432285,
+      "sha256": "0236a130e86203a0f81ca4199c0c298977f820715c63d75e72b5a10e2943b36f"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed87_top4_prior005_fee5/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 11440244,
+      "sha256": "081d08a20011af0a7a7924a63a41f4f1a4868d280cca2fb07f4903da688cb483"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed87_top4_prior005_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 11360548,
+      "sha256": "17f58821539763ffd05f9461798a63f75a65625338429d63ee92fb0c9c53643d"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed87_top4_prior005_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 12200058,
+      "sha256": "709461ad56c604ccc54771fe86a8fa1b37cdc73bb47ed95921274033cf821f44"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed87_top4_prior005_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed87_top4_prior005_fee5/policy.pt",
+      "size_bytes": 11432285,
+      "sha256": "a9b73c36c9f233d122f299b7158f8b45f6ef0c9f071dc90a3e51ba2e848714c3"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed88_top4_reversalprior005_fee5/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 11432285,
+      "sha256": "89a4f25a20637fab38c7fac9d2e1e89528fe9811359bec62c19169481e396f86"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed88_top4_reversalprior005_fee5/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 11440244,
+      "sha256": "294d0848c85f42af405e766296bad39fbc266787cdb67f51646ea5fd1cb87093"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed88_top4_reversalprior005_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 11360548,
+      "sha256": "35902fbf663a106e7a22e4f10603354521d5141e889baa88e2ea20b03a93d954"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed88_top4_reversalprior005_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 12200058,
+      "sha256": "9072b6dbec9b1773292146ebebd4ff63fa8ceefddf1b6ab1e29ecf505a66a944"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed88_top4_reversalprior005_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed88_top4_reversalprior005_fee5/policy.pt",
+      "size_bytes": 11432285,
+      "sha256": "db67440b80459fbff2be004b0fd8df70317fc584f0743e2029583bbbd76367b0"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed89_fee25/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 11432285,
+      "sha256": "e2017c4114abe6b44bf3c593f25a81bf32a5a71843c83f91362c75a586030c21"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed89_fee25/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 11440244,
+      "sha256": "8adb1ec279a7b7c281fa45fa3288696ee1dd931993a5321bcb6f4434a1f800af"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed89_fee25/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 11360548,
+      "sha256": "75d4f27e3d317dbd06f32dfc7b5a8943ab65108c04e97287994107706de85a77"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed89_fee25/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 12200058,
+      "sha256": "7332e0a02e934c734f964a70f9b26a2338c8f9dbdba290ea9ae3490f9c8c0ab7"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed89_fee25/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "f32bbb467dd5e6acb7c2fa99b6e858fbdbfa6b1de422e4b5068c32488875fdc4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed89_fee25/policy.pt",
+      "size_bytes": 11432285,
+      "sha256": "a4cae2938de306cc518d8e6abcb696539ad62f9164012f0a2e6f155cafeddd05"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_long_seed85_top8_fee5/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 14740829,
+      "sha256": "d1915d52a8ba20763920ad937548c819f7369904aa160b234689fc05b65e3ce8"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_long_seed85_top8_fee5/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 14748788,
+      "sha256": "85256044216a05efd66d4cd8c10e309381804314f4376ed1e09ed21f3278c706"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_long_seed85_top8_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 14669268,
+      "sha256": "078f57806530735779b6986e03a887a206cab8e200ccf72c5fddcd3bb1409d2b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_long_seed85_top8_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 15508602,
+      "sha256": "25c9e16846a878c33f689841f5b9908ff32987f3313d9ec30accccaa2bc0b325"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_long_seed85_top8_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_long_seed85_top8_fee5/policy.pt",
+      "size_bytes": 14740829,
+      "sha256": "8ba75366df742363684cc9c96ca7771632339fc0b0f5dd0ca959991e5586f517"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_short_seed67/policy.pt",
+      "size_bytes": 14740829,
+      "sha256": "a0cef84c91df40709da4b97c771fce6c492f7c07a38cb108218fa0f28ce4d481"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/daily_mlp_volume_5bp.pt",
+      "size_bytes": 25738,
+      "sha256": "fcb5d6c1fc2dccefbb9d68987ca4993ed18b38187380a1b375d8106f6bfb7c4f"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_batch1_seq32/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 14740829,
+      "sha256": "a973db3dec64c7fdb1ece9c56ac3428f5a459ebc3af6887c34acbfc8fd1914d6"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_batch1_seq32/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 14748788,
+      "sha256": "ec61ce59aebd09ea14c8d1256b97db1f87cf288c2bb5fd919b3b568f5609344c"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 14669268,
+      "sha256": "468c92365bd4983ab567892c19b9b18241ed4de26368ab9287c8f4a24cd48b7c"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 15508602,
+      "sha256": "d1a0e4e635c2f97b74ff9ef78c5a12fff66ffeda3bc6dae08805a63db22db11f"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_batch1_seq32/policy.pt",
+      "size_bytes": 14740829,
+      "sha256": "d974b005c0b8668dbf444c746357fa6c47894f63ef72571bf1884b290703eef4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_momentum1_batch1_seq32/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 14740829,
+      "sha256": "0cb27fe4e0ecffb83d0c6da01718329cc86b5100aac04ae8d4f28b1e08e6d6f6"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_momentum1_batch1_seq32/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 14748788,
+      "sha256": "37e9c5d8ec819b819cc1ebcd2e01fc7d6266de268e8313738891801a20d6b5b8"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_momentum1_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 14669268,
+      "sha256": "6f08e4803fe1f3bc5ce603fe596e04e47b028533c345dccf176e8ea291778c1f"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_momentum1_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 15508602,
+      "sha256": "a7ab407517f4b41e13665e4e5d108b5d1a1320737023b65fbffd2fcfd9548fe8"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_momentum1_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_momentum1_batch1_seq32/policy.pt",
+      "size_bytes": 14740829,
+      "sha256": "0cb27fe4e0ecffb83d0c6da01718329cc86b5100aac04ae8d4f28b1e08e6d6f6"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_persistence005_batch1_seq32/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 14740829,
+      "sha256": "a2c415af58c76dd59e9c8495e5cae05c39df56c8a85a067399a3a29a348a0115"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_persistence005_batch1_seq32/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 14748788,
+      "sha256": "9b624dd5934bf5129ed29a6d9cd68ab3d1f1ef6739ce9103e8555529cac4c1d6"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 14669268,
+      "sha256": "ec846c301f923e3501211e73c0e56f6a12b23c56901d95aef6d902c236d64a07"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 15508602,
+      "sha256": "a69c5dda50cd23a4cdd20fb60ec34af8384153269d3102a3f527652f40d2edb1"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_persistence005_batch1_seq32/policy.pt",
+      "size_bytes": 14740829,
+      "sha256": "6e87b45d10b6c12eedf5388b74f425b1fe19108bbb100befb3ad40724301fe60"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed60_persistence005_batch1_seq32/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 14740829,
+      "sha256": "4c2b0b8aeb5e5b4c03cf8a470ec781b13b41c7fd4ea1762183b26500d8b74f11"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed60_persistence005_batch1_seq32/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 14748788,
+      "sha256": "2072a04af5063682db67242a6a6c4d2683eb4bddc1190db95aceb7e83588e8ba"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed60_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 14669268,
+      "sha256": "5d180978586a09234d542e95de4b377140bb21f2264b61186d4f05bcdc18d9b5"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed60_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 15508602,
+      "sha256": "c5acb777774ced4e5916d973e13cb29fa7a1a9b67caaf4de89d381b5cc8ded8e"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed60_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed60_persistence005_batch1_seq32/policy.pt",
+      "size_bytes": 14740829,
+      "sha256": "4c2b0b8aeb5e5b4c03cf8a470ec781b13b41c7fd4ea1762183b26500d8b74f11"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed61_persistence005_batch1_seq32/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 14740829,
+      "sha256": "19a9dd0a9f8688527731c23d9768bd5835ce2f135f331236f608552ce9025e2a"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed61_persistence005_batch1_seq32/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 14748788,
+      "sha256": "e0415b3e631a5381f4e46ffa0566753a450ad26c7935e9a93033a10cdc563193"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed61_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 14669268,
+      "sha256": "aa10936a75f7f8438c371cd060acc8772c36827f341b6db3cb357496376f2d09"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed61_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 15508602,
+      "sha256": "5aef4a78bba0d6d7fd3405ce81fd2a89328bd169c18542d58dcd3cac63ec6a18"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed61_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "acba8ce9d03eb1afede0d38d9a77b55b2fb248adc1ae4de22a4f17d9d9a83db4"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed61_persistence005_batch1_seq32/policy.pt",
+      "size_bytes": 14740829,
+      "sha256": "5fbadec3fadb5424c1acb9420c3fbde48332d4709e944a1674e6facbe1063b6d"
+    },
+    {
+      "path": "results/intraday_sp500_hourly_seed19/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6435613,
+      "sha256": "22b3bcf4e989786fc17efb3b56db21f1db6b6801f4e866c9ac2d4e7c6f5dc81f"
+    },
+    {
+      "path": "results/intraday_sp500_hourly_seed19_eval/policy.pt",
+      "size_bytes": 6435613,
+      "sha256": "697b3fac8d2aa3f3f18d6ad7444f8dadfb825b9cf64bab080a89de37a67e48ee"
+    },
+    {
+      "path": "results/intraday_sp500_hourly_seed19_run2/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6435613,
+      "sha256": "66ddbe44db92b2fabb8f58926f35f6ef4d532abc5b9cead3de9f0fbe93473c65"
+    },
+    {
+      "path": "results/intraday_sp500_hourly_seed19_run2/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 6443636,
+      "sha256": "b2cbfa9ae6267670839381cb1052821ae9676314b38e6384786f7989923bce32"
+    },
+    {
+      "path": "results/intraday_sp500_hourly_seed19_run2/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 6363748,
+      "sha256": "009601a9cb6cc1ab02267e4521512aa008c3d2b00c0e00c89f898589728fa625"
+    },
+    {
+      "path": "results/intraday_sp500_hourly_seed19_run2/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 7203450,
+      "sha256": "2bec4b8c66a6423b3282b8806413fa66af2c387c513987e37e066ebd0bf86142"
+    },
+    {
+      "path": "results/intraday_sp500_hourly_seed19_run2/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "0f72aa862e0ade41d737664ce0d939c33797a18557746e1b068c20699c370684"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "0febb1bd1fc53da66d6aec155d7fee2c1c5e5d01d472183b7450413f008125d8"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 6466676,
+      "sha256": "2030d4662f221549b330f7d3899dbd1284167ce2b96de46e043282046ed1f100"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 6386788,
+      "sha256": "84929ad21b47b6e0232be72b2b673edc60bd3c42500ea10d5ad37e328fa9cf28"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 7226490,
+      "sha256": "f6e8c2f1bd2bf55739756883c2d2aed7879ba403c18062f35bbf62fd1ba1e73a"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "0f72aa862e0ade41d737664ce0d939c33797a18557746e1b068c20699c370684"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "0febb1bd1fc53da66d6aec155d7fee2c1c5e5d01d472183b7450413f008125d8"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_eval/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "0febb1bd1fc53da66d6aec155d7fee2c1c5e5d01d472183b7450413f008125d8"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_fee0/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "0febb1bd1fc53da66d6aec155d7fee2c1c5e5d01d472183b7450413f008125d8"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_fee1/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "0febb1bd1fc53da66d6aec155d7fee2c1c5e5d01d472183b7450413f008125d8"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_fee2_5/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "0febb1bd1fc53da66d6aec155d7fee2c1c5e5d01d472183b7450413f008125d8"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_persistence005/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "0febb1bd1fc53da66d6aec155d7fee2c1c5e5d01d472183b7450413f008125d8"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_trained/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "69d71e8a3cccc16de6875544fe3ec8b0cb329f91fe8de32ebfc43ac88549a5db"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_trained/intraday_manager/ckpts/policy_weights/policy_epoch_24.pt",
+      "size_bytes": 6466676,
+      "sha256": "aa578c1a3b35e816b03c0a98b4ecd9fc166370f1f9caac711c67dc27cbd1a484"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_trained/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/model.safetensors",
+      "size_bytes": 6386788,
+      "sha256": "e88148b08de7b32167d69bbcd6dc7258171473e5055debf468f425d834e432b6"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_trained/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/optimizer.bin",
+      "size_bytes": 7226490,
+      "sha256": "1e29e190fb7517ee359837169cb23433f6282436c6b056d8b146aae7204c2f24"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_trained/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "0f72aa862e0ade41d737664ce0d939c33797a18557746e1b068c20699c370684"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_trained/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "6c487ad430363abf8186c33bdb68e7175484520c022d87d614b2b20f55b25cb2"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_trained_eval/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "6c487ad430363abf8186c33bdb68e7175484520c022d87d614b2b20f55b25cb2"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_trained_top2/policy.pt",
+      "size_bytes": 6458653,
+      "sha256": "6c487ad430363abf8186c33bdb68e7175484520c022d87d614b2b20f55b25cb2"
+    },
+    {
+      "path": "results/large_manager_train_iter9/sp500_entity_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6436008,
+      "sha256": "a51100b208eaf0251fb94cfdd5975018b7cf312cd586a42ef3000d80628d8c5b"
+    },
+    {
+      "path": "results/overnight_2026-12-14_0040/synthetic/task_E_identity_order_pooled_seed7_100ep_corrected/checkpoints/best_validation_policy.pt",
+      "size_bytes": 7363645,
+      "sha256": "19032c6066f839b14cdb58c4b14123c6c05e5fc9de18fd4acfd0780bf7263845"
+    },
+    {
+      "path": "results/overnight_2026-12-14_0040/synthetic/task_E_identity_order_pooled_seed7_100ep_corrected/checkpoints/final_latest_policy.pt",
+      "size_bytes": 7362576,
+      "sha256": "fdf129b04ae18d8e092507fdc0369cdd1d2572516e448913ee0166f699eb8f71"
+    },
+    {
+      "path": "results/overnight_2026-12-14_0040/synthetic/task_E_identity_order_pooled_seed7_100ep_corrected/checkpoints/initial_policy.pt",
+      "size_bytes": 7360901,
+      "sha256": "63e43732387bbf5b35fdb7dc1c5b7905a84ababcf759755ba651f050eebd678b"
+    },
+    {
+      "path": "results/overnight_2026-12-14_0040/synthetic/task_E_identity_order_pooled_seed7_100ep_corrected/checkpoints/milestone_epoch_100.pt",
+      "size_bytes": 7362576,
+      "sha256": "3ed68066a04fad8974d4a147dc5347601068ba9441cd0646397cbce27b2dd862"
+    },
+    {
+      "path": "results/overnight_2026-12-14_0040/synthetic/task_E_identity_order_pooled_seed7_100ep_corrected/checkpoints/milestone_epoch_20.pt",
+      "size_bytes": 7362241,
+      "sha256": "1e44bbe6ad7e496db1b503288ebcb6d61652bbd855dff356c7c8b7a2306daecf"
+    },
+    {
+      "path": "results/overnight_2026-12-14_0040/synthetic/task_E_identity_order_pooled_seed7_100ep_corrected/checkpoints/milestone_epoch_50.pt",
+      "size_bytes": 7362241,
+      "sha256": "3e42edd613b886112b800cc65b7a6a25319a3c3c8cae7d7b74a17635e849d44c"
+    },
+    {
+      "path": "results/sp100_cross_attention_2026-12-13/amago_policy.pt",
+      "size_bytes": 9256552,
+      "sha256": "13512acd8d24cb16906b42e214df14950f62e4d1f87fc18a6227a10fc07372b0"
+    },
+    {
+      "path": "results/sp100_cross_attention_2026-12-13/policy_state_dict.pt",
+      "size_bytes": 9267539,
+      "sha256": "f53914c329b3af7abac0f131a3d030778d5898411daf5416573e248af568cf01"
+    },
+    {
+      "path": "results/sp100_entity_amago_2026-12-13/amago_policy.pt",
+      "size_bytes": 9004789,
+      "sha256": "0bfb7634bb12bbc048e3774f5419cb424779ed1cc8ee6a02b825e3fccbdd2142"
+    },
+    {
+      "path": "results/sp100_entity_critic_2026-12-13/amago_policy.pt",
+      "size_bytes": 7590936,
+      "sha256": "2b840dc2552549cdf0dc88a80acb11185bb834f8edf7ca685cbc3aa8e9476b1a"
+    },
+    {
+      "path": "results/sp100_entity_critic_2026-12-13/policy_state_dict.pt",
+      "size_bytes": 7600083,
+      "sha256": "e68257025ada051eae29cf49cb1c1f26327897c20f7cdfb40e0d9a20ba191abc"
+    }
+  ]
+}

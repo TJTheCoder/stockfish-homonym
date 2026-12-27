@@ -16,6 +16,15 @@ The current research weakness is generalization and execution sensitivity: valid
 
 A follow-up validation-only run raised the price floor to $10 and trailing dollar ADV floor to $50 million, diversified to eight positions, and cut gross exposure to 50%. All three seeds were still strongly negative on validation (Sharpe -2.52 to -2.95), so that candidate was rejected before test replay. Its [validation report](../results/daytrade_sp500_nasdaq_listed_5y/rule201_liquid_rl_validation_20261227.md) and [JSON evidence](../results/daytrade_sp500_nasdaq_listed_5y/rule201_liquid_rl_validation_20261227.json) preserve the result.
 
+An adaptive exposure rule also failed after validation selection. Among 15
+trailing-Sharpe and volatility-target combinations, the best validation rule
+scored 1.868; it then scored 1.010 Sharpe on the saved test interval, with
+-41.4% maximum drawdown and a 0.880 HAC-20 Sharpe. Its five-session
+block-bootstrap interval was [-0.45, 2.95]. This reduced drawdown relative to
+the unsized stream but worsened Sharpe and remains statistically inconclusive;
+the [screen report](../results/daytrade_sp500_nasdaq_listed_5y/rule201_adaptive_risk_screen_20261227.md)
+records the rejected rule and exact inputs.
+
 ## Execution-aware RL short eligibility
 
 The daily RL short environment previously received adjusted opens, closes, and volume but not daily lows. It could therefore train and score short selections that later failed the project’s daily-OHLC Rule 201 trigger proxy. `DayTradePortfolioEnv` now accepts `rule201_trigger_drop_pct`; for a signal observed after session *t*, it removes a short candidate when the session low is at least that percentage below the previous close. Missing low or previous-close data fails closed. The setting is applied consistently to training, checkpoint validation, test replay, fee replays, and the momentum and random controls, and the action trace records blocked and unknown symbols. New short CLI runs default to the 10% proxy; a counterfactual without it requires the explicit `--disable-rule201-trigger-proxy` flag.
@@ -26,6 +35,6 @@ The repository already contains a normalized NBBO replay and a NYSE Daily TAQ ad
 
 ## Storage cleanup
 
-On 2026-12-27, the cleanup removed 786 regenerable FIFO replay-buffer files (4.424 GiB), 79 older full training-state snapshots (1.430 GiB), and 79 older policy snapshots (0.692 GiB). The newest training state and policy snapshot in each affected run were retained. Historical datasets, reports, metrics, daily action and fill traces, and final policy files remain in place.
+The first cleanup pass removed 786 regenerable FIFO replay-buffer files (4.424 GiB), 79 older full training-state snapshots (1.430 GiB), and 79 older policy snapshots (0.692 GiB). The 2026-12-27 follow-up removed another 172 obsolete policy, epoch, and optimizer checkpoint payloads (1.286 GiB). Their original paths, byte sizes, and SHA-256 hashes are in the [cleanup manifest](../results/checkpoint_cleanup_manifest_20261227.json).
 
-The Git ignore rules exclude future replay buffers, serialized checkpoint files, and compressed action traces from commits. Keep compact metrics and execution traces as research evidence; regenerate replay buffers when training resumes.
+The removed files were ignored local artifacts. Experiment configs, reports, metrics, daily returns, and action traces remain available; no serialized model checkpoints remain under `results/` or `artifacts/`. Regenerate weights by training again if a future experiment needs them. Generated build, install, test, and Python cache directories were also removed. Keep compact metrics and execution traces as research evidence; regenerate replay buffers and model weights when training resumes.

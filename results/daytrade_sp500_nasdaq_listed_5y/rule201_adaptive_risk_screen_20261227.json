@@ -1,0 +1,315 @@
+{
+  "status": "rejected",
+  "created_utc": "2026-12-27",
+  "protocol": {
+    "selection": "15 adaptive risk rules selected on the 2023-12-26..2024-12-23 validation window only; apply the highest-validation-Sharpe rule once to the saved 2024-12-24..2026-12-24 test stream",
+    "lookback_sessions_candidates": [
+      42,
+      63,
+      126
+    ],
+    "trailing_sharpe_threshold_candidates": [
+      -0.5,
+      0,
+      0.5,
+      1,
+      1.5
+    ],
+    "low_target_annual_vol_pct": 10,
+    "high_target_annual_vol_pct": 50,
+    "fees_per_side_bps": 25,
+    "borrow_apr": 0.05,
+    "rule201_daily_ohlc_trigger_proxy": true,
+    "base_rule": "existing frozen 20-session range-reversal short-only factor, 4 positions, $5 price floor, $10M 20-session ADV floor, no reallocation",
+    "causality": "test sizing uses only the previous 42 unscaled base-strategy daily returns, including validation warm-up"
+  },
+  "inputs": {
+    "results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_rule201_validation_warmup_25bp.csv": {
+      "sha256": "098b1232cb3676999c0acd0bc57f33d29fe350a320bf85d1d3197e023e3220ef",
+      "bytes": 8044
+    },
+    "results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_rule201_frozen_25bp_test_daily.csv": {
+      "sha256": "bfcd1bdd984093e703e27b952040b9bfcdb3112f96f669e6b805f6941eac8764",
+      "bytes": 38273
+    }
+  },
+  "validation_candidates": [
+    {
+      "lookback_sessions": 42,
+      "high_target_gate_trailing_sharpe_gt": 0,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.8678723009826628,
+      "validation_return_pct": 140.09872751532774,
+      "validation_max_drawdown_pct": -24.508189372713073,
+      "high_target_session_fraction": 0.7450199203187251
+    },
+    {
+      "lookback_sessions": 42,
+      "high_target_gate_trailing_sharpe_gt": -0.5,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.8562779649529926,
+      "validation_return_pct": 140.6373311093328,
+      "validation_max_drawdown_pct": -25.457143426189578,
+      "high_target_session_fraction": 0.7848605577689243
+    },
+    {
+      "lookback_sessions": 42,
+      "high_target_gate_trailing_sharpe_gt": 1.5,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.8184220233963597,
+      "validation_return_pct": 116.24846419910533,
+      "validation_max_drawdown_pct": -24.508189372713073,
+      "high_target_session_fraction": 0.4820717131474104
+    },
+    {
+      "lookback_sessions": 42,
+      "high_target_gate_trailing_sharpe_gt": 1,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.793262965119818,
+      "validation_return_pct": 116.49963042947213,
+      "validation_max_drawdown_pct": -24.508189372713073,
+      "high_target_session_fraction": 0.5697211155378487
+    },
+    {
+      "lookback_sessions": 42,
+      "high_target_gate_trailing_sharpe_gt": 0.5,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.6456022374829362,
+      "validation_return_pct": 104.1130131474441,
+      "validation_max_drawdown_pct": -24.508189372713073,
+      "high_target_session_fraction": 0.6693227091633466
+    },
+    {
+      "lookback_sessions": 63,
+      "high_target_gate_trailing_sharpe_gt": -0.5,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.584135327829226,
+      "validation_return_pct": 119.90458254251183,
+      "validation_max_drawdown_pct": -35.53385781825663,
+      "high_target_session_fraction": 0.7410358565737052
+    },
+    {
+      "lookback_sessions": 63,
+      "high_target_gate_trailing_sharpe_gt": 0,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.584135327829226,
+      "validation_return_pct": 119.90458254251183,
+      "validation_max_drawdown_pct": -35.53385781825663,
+      "high_target_session_fraction": 0.7370517928286853
+    },
+    {
+      "lookback_sessions": 63,
+      "high_target_gate_trailing_sharpe_gt": 0.5,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.547832788724874,
+      "validation_return_pct": 114.78424030426125,
+      "validation_max_drawdown_pct": -35.53385781825661,
+      "high_target_session_fraction": 0.7171314741035857
+    },
+    {
+      "lookback_sessions": 63,
+      "high_target_gate_trailing_sharpe_gt": 1,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.5048936164007485,
+      "validation_return_pct": 101.35802302798815,
+      "validation_max_drawdown_pct": -35.53385781825662,
+      "high_target_session_fraction": 0.6414342629482072
+    },
+    {
+      "lookback_sessions": 126,
+      "high_target_gate_trailing_sharpe_gt": -0.5,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.4530911071797772,
+      "validation_return_pct": 105.61977386921177,
+      "validation_max_drawdown_pct": -37.26858721612953,
+      "high_target_session_fraction": 0.49800796812749004
+    },
+    {
+      "lookback_sessions": 126,
+      "high_target_gate_trailing_sharpe_gt": 0,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.4530911071797772,
+      "validation_return_pct": 105.61977386921177,
+      "validation_max_drawdown_pct": -37.26858721612953,
+      "high_target_session_fraction": 0.49800796812749004
+    },
+    {
+      "lookback_sessions": 126,
+      "high_target_gate_trailing_sharpe_gt": 0.5,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.4261143122816842,
+      "validation_return_pct": 102.05661948074093,
+      "validation_max_drawdown_pct": -37.26858721612955,
+      "high_target_session_fraction": 0.4940239043824701
+    },
+    {
+      "lookback_sessions": 126,
+      "high_target_gate_trailing_sharpe_gt": 1,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.3860490957544627,
+      "validation_return_pct": 96.91773835632915,
+      "validation_max_drawdown_pct": -37.26858721612953,
+      "high_target_session_fraction": 0.4820717131474104
+    },
+    {
+      "lookback_sessions": 63,
+      "high_target_gate_trailing_sharpe_gt": 1.5,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.3457705662943924,
+      "validation_return_pct": 82.07022822740436,
+      "validation_max_drawdown_pct": -35.53385781825664,
+      "high_target_session_fraction": 0.4900398406374502
+    },
+    {
+      "lookback_sessions": 126,
+      "high_target_gate_trailing_sharpe_gt": 1.5,
+      "high_target_vol_pct": 50,
+      "low_target_vol_pct": 10,
+      "validation_sharpe": 1.2140698582683536,
+      "validation_return_pct": 75.88335597181879,
+      "validation_max_drawdown_pct": -37.26858721612957,
+      "high_target_session_fraction": 0.4302788844621514
+    }
+  ],
+  "selected_validation_rule": {
+    "lookback_sessions": 42,
+    "high_target_gate_trailing_sharpe_gt": 0,
+    "high_target_vol_pct": 50,
+    "low_target_vol_pct": 10,
+    "validation_sharpe": 1.8678723009826628,
+    "validation_return_pct": 140.09872751532774,
+    "validation_max_drawdown_pct": -24.508189372713073,
+    "high_target_session_fraction": 0.7450199203187251
+  },
+  "test": {
+    "base": {
+      "observations": 502,
+      "annualized_sharpe": 1.3978769756900649,
+      "total_return_pct": 295.22532985505626,
+      "max_drawdown_pct": -61.60574443072444,
+      "annualized_volatility_pct": 67.17714963965338,
+      "positive_session_fraction": 0.40239043824701193,
+      "worst_session_pct": -37.25095506042468
+    },
+    "adaptive": {
+      "observations": 502,
+      "annualized_sharpe": 1.0103150680342927,
+      "total_return_pct": 106.50723463505986,
+      "max_drawdown_pct": -41.42673583928884,
+      "annualized_volatility_pct": 49.6224690653955,
+      "positive_session_fraction": 0.40239043824701193,
+      "worst_session_pct": -34.10182340861204
+    },
+    "risk_multiplier_mean": 0.669379470541892,
+    "risk_multiplier_min": 0.07227722798076386,
+    "high_target_fraction": 0.6912350597609562,
+    "trailing_realized_vol_median_pct": 60.70594490243559,
+    "evidence": {
+      "observations": 502,
+      "target_annualized_sharpe": 1.5,
+      "annualized_sharpe": 1.0103150680342927,
+      "hac_lag20_annualized_sharpe": 0.8800756807753847,
+      "iid_psr_probability_sharpe_above_zero": 0.8935160881208879,
+      "iid_psr_probability_sharpe_at_least_target": 0.2730383498532753,
+      "terminal_return_pct": 106.50723463505986,
+      "max_drawdown_pct": -41.42673583928884,
+      "annualized_volatility_pct": 49.6224690653955,
+      "sortino_ratio": 1.2864223171246205,
+      "profit_factor": 1.373818835934337,
+      "positive_day_fraction": 0.40239043824701193,
+      "worst_day_return_pct": -34.10182340861204,
+      "best_day_return_pct": 17.73637178523286,
+      "skewness": -4.019694620000324,
+      "pearson_kurtosis": 52.79745727981689,
+      "ruined": false,
+      "block_bootstrap": {
+        "1": {
+          "replicates": 10000,
+          "block_days": 1,
+          "sharpe_ci95": [
+            -0.33517599868827797,
+            2.8452981355859106
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.3022,
+          "bootstrap_probability_positive_terminal_return": 0.8356,
+          "terminal_return_ci95_pct": [
+            -56.42121840543729,
+            713.5781889109967
+          ]
+        },
+        "5": {
+          "replicates": 10000,
+          "block_days": 5,
+          "sharpe_ci95": [
+            -0.452517407959121,
+            2.954051241126584
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.312,
+          "bootstrap_probability_positive_terminal_return": 0.8215,
+          "terminal_return_ci95_pct": [
+            -61.07837327848522,
+            841.9494500647179
+          ]
+        },
+        "20": {
+          "replicates": 10000,
+          "block_days": 20,
+          "sharpe_ci95": [
+            -0.5237807976261429,
+            3.037268273470758
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.3305,
+          "bootstrap_probability_positive_terminal_return": 0.8106,
+          "terminal_return_ci95_pct": [
+            -65.148150601618,
+            980.7041533357913
+          ]
+        }
+      },
+      "method_notes": {
+        "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+        "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+        "hac": "Newey-West/Bartlett long-run variance through 20 daily lags."
+      }
+    },
+    "chronological_halves": {
+      "first_251": {
+        "observations": 251,
+        "annualized_sharpe": 1.3430032061947959,
+        "total_return_pct": 71.60045710358335,
+        "max_drawdown_pct": -33.385493851602845,
+        "annualized_volatility_pct": 50.947192781509266,
+        "positive_session_fraction": 0.44223107569721115,
+        "worst_session_pct": -30.747313960957314
+      },
+      "second_251": {
+        "observations": 251,
+        "annualized_sharpe": 0.6588580418965707,
+        "total_return_pct": 20.341890762217396,
+        "max_drawdown_pct": -41.42673583928884,
+        "annualized_volatility_pct": 48.33577363009148,
+        "positive_session_fraction": 0.36254980079681276,
+        "worst_session_pct": -34.10182340861204
+      }
+    }
+  },
+  "limitations": [
+    "This test interval was repeatedly used in earlier project experiments and is not an untouched holdout.",
+    "The strategy uses adjusted daily OHLCV and a current-symbol roster; it does not model NBBO, historical membership and delistings, live locate/borrow availability, or calibrated market impact.",
+    "The trailing-Sharpe rule was selected from 15 validation candidates; bootstrap intervals are conditional on this history and do not correct selection or regime change."
+  ]
+}
