@@ -324,10 +324,13 @@ consolidated-quote update file. Its required CSV columns are `timestamp`,
 The file must be sorted by normalized `symbol`, timestamp, and sequence;
 timestamps without offsets are interpreted as New York time, and sizes must be
 whole shares. Each row must carry the full current NBBO snapshot after that
-update, rather than only the changed side. A vendor-specific adapter still has
-to map quote conditions and LULD state into the explicit boolean flags before
-this replay; prefiltering to the required symbols and date range keeps input
-time manageable.
+update, rather than only the changed side. `stockfish-nyse-taq-normalize`
+handles NYSE Daily TAQ v4.x direct-NBBO and appendage records, maintains the
+per-symbol BBO state, and writes the snapshots selected at each saved entry
+and exit time. Other vendors still need an adapter that maps quote conditions
+and LULD state into the explicit flags; prefiltering to required symbols and
+dates keeps the normalized output small, though the TAQ source files still
+need to be streamed.
 
 By default, the replay takes the latest quote at or before 09:30:05 ET for
 entry and 15:59:55 ET for exit, with a two-second maximum quote age. Longs buy
@@ -346,10 +349,31 @@ auction execution, buying power, margin, locate availability, recalls, or
 broker rejects. The order times are explicit assumptions and need to match a
 predeclared execution protocol. No quote file exists in this workspace, so the
 new tool has only synthetic unit coverage; it has not improved or validated
-any reported market Sharpe. Eight quote-replay tests and 47 existing data/execution stress tests
-passed in the current environment. The full repository suite could not collect
-because this interpreter lacks `gymnasium`, `torch`, and `gin`; those dependency
-errors occurred before tests ran.
+any reported market Sharpe. The adapter uses regular NBBO records and does not
+merge the separate odd-lot quote or Best Odd Lot Bid/Offer (BOLO) files, so
+small-account executable prices and displayed size can differ from this
+counterfactual ([NYSE v4.4 odd-lot quotes](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=27),
+[BOLO definitions](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=28)).
+Eight quote-replay tests, seven TAQ-adapter tests, and 47 existing data/execution
+stress tests passed in the current environment. The full repository suite
+could not collect because this interpreter lacks `gymnasium`, `torch`, and
+`gin`; those dependency errors occurred before tests ran.
+
+Normalize one or more official Daily TAQ NBBO files (or point `--input` at a
+directory tree with position-date files), then run the quote replay:
+
+```bash
+stockfish-nyse-taq-normalize \
+  --positions results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_rule201_frozen_25bp_test_positions.csv \
+  --input /licensed/nyse-daily-taq/ \
+  --output results/daytrade_sp500_nasdaq_listed_5y/rule201_taq_order_time_quotes.csv
+
+stockfish-nbbo-replay \
+  --positions results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_rule201_frozen_25bp_test_positions.csv \
+  --quotes results/daytrade_sp500_nasdaq_listed_5y/rule201_taq_order_time_quotes.csv \
+  --output results/daytrade_sp500_nasdaq_listed_5y/rule201_taq_quote_replay.json \
+  --starting-capital 10000 --fee-bps-per-side 25 --borrow-apr 0.05
+```
 
 Example command after preparing the normalized, licensed quote input:
 

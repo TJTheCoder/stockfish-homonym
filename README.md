@@ -656,12 +656,12 @@ At 50 bp per-side fees, the frozen-rule Sharpe was 0.85; at 100 bp it was
 -0.24. A causal SPY-volatility gate did not improve validation Sharpe.
 The workspace has no CRSP/WRDS or historical consolidated quote files, so the
 current results still use a current-roster daily OHLC panel and assumed costs.
-I added `stockfish-nbbo-replay` to score frozen positions against normalized,
-licensed NBBO updates when they become available. It fails closed on missing,
+I added `stockfish-nyse-taq-normalize` and `stockfish-nbbo-replay` for licensed
+NYSE TAQ input and order-time quote scoring. The replay fails closed on missing,
 stale, invalid, or too-small quote snapshots and suppresses Sharpe when order
 coverage is incomplete; current results have not passed this quote-level gate.
-The input schema, assumptions, and reproduction command are in the [NBBO replay
-gate report](results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md#normalized-nbbo-replay-gate).
+The input schema, assumptions, limitations, and reproduction commands are in
+the [NBBO replay gate report](results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md#normalized-nbbo-replay-gate).
 
 Run the validation-only meta-policy sweep with:
 

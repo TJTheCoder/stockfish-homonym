@@ -138,10 +138,9 @@ def _read_quotes(path: Path, targets: list[dict]) -> dict[int, dict | None]:
                 sequence_values = quotes.sequence.map(lambda value: int(str(value).strip()))
             except (TypeError, ValueError) as exc:
                 raise ValueError("quote sequence values must be integers") from exc
-            if ((sequence_values < 0).any()
-                    or (sequence_values > np.iinfo(np.int64).max).any()):
-                raise ValueError("quote sequence values must fit a nonnegative int64")
-            quotes["sequence"] = sequence_values.astype(np.int64)
+            if (sequence_values < 0).any():
+                raise ValueError("quote sequence values must be nonnegative integers")
+            quotes["sequence"] = sequence_values
             for column in ("bid", "bid_size", "ask", "ask_size"):
                 quotes[column] = pd.to_numeric(quotes[column], errors="coerce")
             numeric = quotes[["bid", "bid_size", "ask", "ask_size"]].to_numpy(
@@ -156,7 +155,7 @@ def _read_quotes(path: Path, targets: list[dict]) -> dict[int, dict | None]:
             quotes["luld"] = _bool_column(quotes.luld, "luld")
             key_index = pd.MultiIndex.from_arrays([
                 quotes.symbol.to_numpy(), quotes.timestamp,
-                quotes.sequence.astype(np.int64).to_numpy(),
+                quotes.sequence.to_numpy(dtype=object),
             ])
             if not key_index.is_monotonic_increasing:
                 raise ValueError("quote input must be sorted by symbol, timestamp, sequence")
