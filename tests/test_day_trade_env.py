@@ -7,7 +7,8 @@ from stockfish_homonym.env.day_trade_env import DayTradePortfolioEnv
 from stockfish_homonym.env.hierarchy import ManagerCycleEnv
 
 
-def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False):
+def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False,
+            rule201_trigger_drop_pct=None):
     dates = pd.bdate_range("2021-01-04", periods=200)
     close = pd.DataFrame({
         "A": np.full(200, 100.0),
@@ -15,6 +16,7 @@ def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False):
         "SPY": np.linspace(300.0, 400.0, 200),
     }, index=dates)
     opens = close.copy()
+    lows = close.copy()
     volumes = pd.DataFrame({"A": np.full(200, 1_000_000.0),
                             "B": np.full(200, 1_000_000.0)}, index=dates)
     close.loc[dates[141], "A"] = 20_100.0 if short_squeeze else 90.0
@@ -27,8 +29,10 @@ def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False):
     })
     env = DayTradePortfolioEnv(
         opens, close, membership, train_end=140, capacity=2, volumes=volumes,
+        lows=lows,
         start_index=140, stop_index=145, episode_steps=2,
         fee_bps=0.0, side=side, borrow_apr=borrow_apr,
+        rule201_trigger_drop_pct=rule201_trigger_drop_pct,
         min_dollar_adv=min_dollar_adv, seed=3,
     )
     env.reset(seed=3, options={"start_index": 140})
@@ -77,6 +81,50 @@ def test_day_trade_liquidity_screen_blocks_names_below_trailing_adv():
     env = _market("short", min_dollar_adv=101_000_000.0)
     obs, _ = env.reset(seed=3, options={"start_index": 140})
     np.testing.assert_array_equal(obs["trade_eligible_mask"], np.zeros(2, dtype=np.int8))
+    env.close()
+
+
+def test_rule201_ohlc_proxy_blocks_short_on_session_after_trigger():
+    env = _market("short", rule201_trigger_drop_pct=10.0)
+    env._source_lows.loc[env.dates[140], "A"] = 90.0
+    env._source_lows.loc[env.dates[140], "B"] = 91.0
+    env.prices.loc[env.dates[139], ["A", "B"]] = [100.0, 100.0]
+    env._build_features(train_end=140)
+    obs, _ = env.reset(seed=3, options={"start_index": 140})
+
+    np.testing.assert_array_equal(obs["trade_eligible_mask"], [0, 1])
+    _, _, _, _, info = env.step(np.array([0.5, 1.0, 1.0], dtype=np.float32))
+    assert info["rule201_trigger_drop_pct"] == pytest.approx(10.0)
+    assert info["rule201_blocked_security_ids_json"] == '["A"]'
+    assert '"A"' not in info["target_weights_json"]
+    assert '"B"' in info["target_weights_json"]
+    env.close()
+
+
+def test_rule201_ohlc_proxy_does_not_block_long_positions():
+    env = _market("long", rule201_trigger_drop_pct=10.0)
+    env._source_lows.loc[env.dates[140], "A"] = 90.0
+    env._build_features(train_end=140)
+    obs, _ = env.reset(seed=3, options={"start_index": 140})
+
+    np.testing.assert_array_equal(obs["trade_eligible_mask"], [1, 1])
+    _, _, _, _, info = env.step(np.array([0.5, 1.0, 0.0], dtype=np.float32))
+    assert info["rule201_blocked_security_ids_json"] == "[]"
+    assert '"A"' in info["target_weights_json"]
+    env.close()
+
+
+def test_rule201_ohlc_proxy_fails_closed_when_trigger_data_is_missing():
+    env = _market("short", rule201_trigger_drop_pct=10.0)
+    env._source_lows.loc[env.dates[140], "A"] = np.nan
+    env._build_features(train_end=140)
+    obs, _ = env.reset(seed=3, options={"start_index": 140})
+
+    np.testing.assert_array_equal(obs["trade_eligible_mask"], [0, 1])
+    _, _, _, _, info = env.step(np.array([0.5, 1.0, 1.0], dtype=np.float32))
+    assert info["rule201_blocked_security_ids_json"] == "[]"
+    assert info["rule201_unknown_security_ids_json"] == '["A"]'
+    assert '"A"' not in info["target_weights_json"]
     env.close()
 
 

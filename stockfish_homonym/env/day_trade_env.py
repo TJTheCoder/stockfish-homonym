@@ -27,6 +27,7 @@ class DayTradePortfolioEnv(DynamicSP100Env):
                  intraday_stop_loss: float = 0.0,
                  stop_slippage_bps: float = 10.0,
                  side: str = "long", borrow_apr: float = 0.05,
+                 rule201_trigger_drop_pct: float | None = None,
                  min_price: float = 0.0, max_price: float = float("inf"),
                  min_dollar_adv: float = 0.0, adv_sessions: int = 20,
                  security_token_ids: dict[str, int] | None = None, seed: int = 0):
@@ -37,6 +38,9 @@ class DayTradePortfolioEnv(DynamicSP100Env):
         self.stop_slippage_rate = float(stop_slippage_bps) / 10_000.0
         self.side = str(side)
         self.borrow_apr = float(borrow_apr)
+        self.rule201_trigger_drop_pct = (
+            None if rule201_trigger_drop_pct is None else float(rule201_trigger_drop_pct)
+        )
         self.min_price = float(min_price)
         self.max_price = float(max_price)
         self.min_dollar_adv = float(min_dollar_adv)
@@ -50,6 +54,12 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             raise ValueError("price/ADV eligibility settings are invalid")
         if self.side == "short" and self.intraday_stop_loss > 0:
             raise ValueError("short-side intraday stops require high-price data")
+        if (self.rule201_trigger_drop_pct is not None
+                and (not np.isfinite(self.rule201_trigger_drop_pct)
+                     or not 0.0 < self.rule201_trigger_drop_pct < 100.0)):
+            raise ValueError("Rule 201 trigger drop percentage must be between 0 and 100")
+        if self.rule201_trigger_drop_pct is not None and self._source_lows is None:
+            raise ValueError("Daily low prices are required for the Rule 201 trigger proxy")
         if not 0.0 <= self.intraday_stop_loss < 1.0 or self.stop_slippage_rate < 0:
             raise ValueError("Intraday stop loss must be in [0, 1) and slippage non-negative")
         if self.intraday_stop_loss > 0.0 and self._source_lows is None:
@@ -117,6 +127,30 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             ).mean()
             liquidity_eligible &= trailing_adv.ge(self.min_dollar_adv)
         self._eligible &= liquidity_eligible.to_numpy(dtype=bool)
+        self._rule201_triggered = np.zeros_like(self._eligible, dtype=bool)
+        self._rule201_unknown = np.zeros_like(self._eligible, dtype=bool)
+        if self.rule201_trigger_drop_pct is not None:
+            # A trigger observed during session t restricts qualifying short
+            # executions for the rest of t and the following session. The
+            # action chosen after close[t] is filled at open[t+1], so the
+            # signal-date mask uses low[t] versus close[t-1].
+            prior_close = closes.shift(1).to_numpy(dtype=np.float64)
+            prior_low = self._low_prices_for_features
+            known = (np.isfinite(prior_low) & (prior_low > 0.0)
+                     & np.isfinite(prior_close) & (prior_close > 0.0))
+            trigger_ratio = 1.0 - self.rule201_trigger_drop_pct / 100.0
+            self._rule201_triggered = (
+                known & (prior_low <= prior_close * trigger_ratio)
+            )
+            self._rule201_unknown = ~known
+            if self.side == "short":
+                self._eligible &= known & ~self._rule201_triggered
+
+    @property
+    def _low_prices_for_features(self) -> np.ndarray:
+        return self._source_lows.reindex(
+            index=self.dates, columns=self.security_ids
+        ).to_numpy(dtype=np.float64)
 
     def step(self, action):
         decision_index = self._index
@@ -203,6 +237,15 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             "fill_timestamp": str(self.dates[fill_index]),
             "fill_model": "next_session_open_to_close",
             "side": self.side,
+            "rule201_trigger_drop_pct": self.rule201_trigger_drop_pct,
+            "rule201_blocked_security_ids_json": json.dumps(sorted(
+                self.security_ids[i]
+                for i in np.flatnonzero(self._rule201_triggered[decision_index])
+            ) if self.side == "short" else []),
+            "rule201_unknown_security_ids_json": json.dumps(sorted(
+                self.security_ids[i]
+                for i in np.flatnonzero(self._rule201_unknown[decision_index])
+            ) if self.side == "short" and self.rule201_trigger_drop_pct is not None else []),
             "forced_flatten": True,
             "equity": equity_after,
             "daily_return": daily_return,

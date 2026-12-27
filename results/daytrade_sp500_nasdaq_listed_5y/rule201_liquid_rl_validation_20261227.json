@@ -1,0 +1,67 @@
+{
+  "configuration": {
+    "adv_sessions": 20,
+    "borrow_apr": 0.05,
+    "epochs": 30,
+    "fee_bps_per_side": 25.0,
+    "gross_exposure": 0.5,
+    "identity_embeddings": false,
+    "min_dollar_adv": 50000000.0,
+    "min_price": 10.0,
+    "return_reversal_prior_scale": 0.05,
+    "rule201_trigger_drop_pct": 10.0,
+    "seeds": [
+      93,
+      94,
+      95
+    ],
+    "side": "short",
+    "top_k": 8,
+    "train_fraction": 0.4,
+    "validation_fraction": 0.2
+  },
+  "created_date": "2026-12-27",
+  "data": {
+    "bars_path": "data/intraday_sp500_nasdaq_listed_daytrade_5y.csv",
+    "bars_sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+    "rows": 3943628,
+    "symbols": 3757,
+    "train_end": "2023-12-26",
+    "validation_end": "2024-12-24"
+  },
+  "decision": "Reject this configuration before testing: all three selected validation checkpoints are severely negative.",
+  "limitations": [
+    "The validation block has also been used by prior research in this repository. This batch is a screening result, not fresh independent evidence.",
+    "Daily OHLC Rule 201 eligibility is a conservative proxy and does not replay quote-level order prices.",
+    "Current-symbol coverage omits point-in-time membership and delisted securities."
+  ],
+  "mean_validation_max_drawdown_pct": -46.5897582916646,
+  "mean_validation_return_pct": -41.78186194002632,
+  "mean_validation_sharpe": -2.6896307142738656,
+  "per_seed": [
+    {
+      "seed": 93,
+      "selected_checkpoint": "policy_epoch_6.pt",
+      "validation_max_drawdown_pct": -48.61199831770715,
+      "validation_sharpe": -2.9514592229990937,
+      "validation_total_return_pct": -43.905809351595195
+    },
+    {
+      "seed": 94,
+      "selected_checkpoint": "policy.pt",
+      "validation_max_drawdown_pct": -45.369187583394954,
+      "validation_sharpe": -2.516454913362012,
+      "validation_total_return_pct": -40.606023785344846
+    },
+    {
+      "seed": 95,
+      "selected_checkpoint": "policy.pt",
+      "validation_max_drawdown_pct": -45.7880889738917,
+      "validation_sharpe": -2.600978006460491,
+      "validation_total_return_pct": -40.83375268313891
+    }
+  ],
+  "protocol": "Validation-only training and checkpoint selection; test interval was not evaluated.",
+  "test_evaluated": false,
+  "title": "Higher-liquidity, broader-basket Rule 201 proxy RL validation batch"
+}

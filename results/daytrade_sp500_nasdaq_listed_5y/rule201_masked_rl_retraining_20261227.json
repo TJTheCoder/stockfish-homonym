@@ -1,0 +1,120 @@
+{
+  "created_utc": "2026-12-27",
+  "data": {
+    "bars_path": "data/intraday_sp500_nasdaq_listed_daytrade_5y.csv",
+    "bars_rows": 3943628,
+    "bars_sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+    "symbols": 3757,
+    "test_end": "2026-12-24",
+    "test_sessions": 502,
+    "test_start": "2024-12-24",
+    "train_end": "2023-12-26",
+    "universe_file": "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt",
+    "universe_sha256": "3cd816211049852f0bd481b973eae574f4c404174f9a4574cbb260fa2badaa8b",
+    "validation_end": "2024-12-24"
+  },
+  "limitations": [
+    "The daily low proxy cannot determine whether a short order priced above the current national best bid would have executed under Rule 201; it conservatively rejects every candidate following a trigger day.",
+    "The Yahoo daily OHLC data and current-symbol universe do not provide quote-level fills, point-in-time delisted-security coverage, borrow availability, or actual locate fees.",
+    "All seeds reuse one 502-session test interval, so they measure optimization instability and do not form independent market samples."
+  ],
+  "protocol": {
+    "all_in_turnover_cost_bps_per_side": 25.0,
+    "borrow_apr": 0.05,
+    "epochs": 30,
+    "gross_exposure": 0.75,
+    "minimum_trailing_20_session_dollar_adv": 10000000,
+    "price_floor": 5.0,
+    "rule201_ohlc_trigger_proxy_drop_pct": 10.0,
+    "seeds": [
+      90,
+      91,
+      92
+    ],
+    "selection": "validation checkpoint only; no tuning on these test results",
+    "side": "short",
+    "signal_fill": "daily close signal; next-session open to close; flat overnight",
+    "top_k": 4
+  },
+  "results": {
+    "mean_test_return_pct_25bp": -49.9683636592771,
+    "mean_test_sharpe_25bp": -0.6345738303024635,
+    "mean_test_sharpe_5bp": 1.1205666047373004,
+    "median_test_sharpe_25bp": -0.6182860656219697,
+    "median_test_sharpe_5bp": 1.1472265631198808,
+    "per_seed": [
+      {
+        "fee_sensitivity_sharpe": {
+          "10.0": 0.7127018043806821,
+          "25.0": -0.6182860656219697,
+          "5.0": 1.1472265631198808
+        },
+        "five_session_bootstrap_95pct_sharpe_interval": [
+          -1.8365158961808705,
+          0.7139717775406406
+        ],
+        "seed": 90,
+        "selected_checkpoint": "policy_epoch_18.pt",
+        "test_annual_turnover": 377.2729325273847,
+        "test_annual_volatility_pct_25bp": 41.019471219696676,
+        "test_max_drawdown_pct_25bp": -61.965957877298436,
+        "test_observations": 502,
+        "test_sharpe_25bp": -0.6182860656219697,
+        "test_total_return_pct_25bp": -48.983843718102285,
+        "validation_sharpe": 0.5043544794928856
+      },
+      {
+        "fee_sensitivity_sharpe": {
+          "10.0": 1.00871007052477,
+          "25.0": -0.30747481875983956,
+          "5.0": 1.3727094356130993
+        },
+        "five_session_bootstrap_95pct_sharpe_interval": [
+          -1.5788386271242065,
+          1.0282398597714015
+        ],
+        "seed": 91,
+        "selected_checkpoint": "policy.pt",
+        "test_annual_turnover": 377.16515725620155,
+        "test_annual_volatility_pct_25bp": 47.34467881608071,
+        "test_max_drawdown_pct_25bp": -57.44312530426867,
+        "test_observations": 502,
+        "test_sharpe_25bp": -0.30747481875983956,
+        "test_total_return_pct_25bp": -40.143277267817965,
+        "validation_sharpe": -0.07021864161790518
+      },
+      {
+        "fee_sensitivity_sharpe": {
+          "10.0": 0.24258741174521437,
+          "25.0": -0.9779606065255811,
+          "5.0": 0.8417638154789211
+        },
+        "five_session_bootstrap_95pct_sharpe_interval": [
+          -2.1153126856480293,
+          0.34695858990450057
+        ],
+        "seed": 92,
+        "selected_checkpoint": "policy_epoch_6.pt",
+        "test_annual_turnover": 377.4089233233173,
+        "test_annual_volatility_pct_25bp": 39.873635508798856,
+        "test_max_drawdown_pct_25bp": -65.20252186864212,
+        "test_observations": 502,
+        "test_sharpe_25bp": -0.9779606065255811,
+        "test_total_return_pct_25bp": -60.77796999191105,
+        "validation_sharpe": 0.45999258025872214
+      }
+    ]
+  },
+  "same_checkpoint_unmasked_diagnostic": {
+    "fraction_slots_in_flagged_set": 0.9925298804780877,
+    "interpretation": "Unmasked replay is not execution-valid under the OHLC proxy; its high headline Sharpe is an invalid sensitivity comparison, not a candidate result. The mask and no-mask runs reuse the same held-out dates.",
+    "same_selected_checkpoint": "policy_epoch_18.pt",
+    "seed": 90,
+    "selected_position_slots": 2008,
+    "slots_in_rule201_proxy_flagged_set": 1993,
+    "test_max_drawdown_pct_25bp": -56.13438700781239,
+    "test_sharpe_25bp": 2.5219290947026956,
+    "test_total_return_pct_25bp": 4927.251237172488
+  },
+  "title": "Rule 201 proxy RL retraining and execution-mask diagnostic"
+}

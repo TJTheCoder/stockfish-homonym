@@ -84,16 +84,18 @@ class ManagerRunner:
 def _make_market(prices, bars, membership, token_ids, *, train_end, start, stop,
                  capacity, episode_bars, fee_bps, seed, side="long", borrow_apr=0.05,
                  min_price=0.0, max_price=float("inf"), min_dollar_adv=0.0,
-                 adv_sessions=20):
+                 adv_sessions=20, rule201_trigger_drop_pct=None):
     session_counts = pd.Series(1, index=bars["close"].index).groupby(
         bars["close"].index.normalize()
     ).sum()
     if float(session_counts.median()) <= 1.0:
         return DayTradePortfolioEnv(
-            bars["open"], prices, membership, volumes=bars["volume"], train_end=train_end,
+            bars["open"], prices, membership, volumes=bars["volume"], lows=bars.get("low"),
+            train_end=train_end,
             capacity=capacity, start_index=start, stop_index=stop,
             episode_steps=min(episode_bars, max(2, stop - start)),
             fee_bps=fee_bps, side=side, borrow_apr=borrow_apr,
+            rule201_trigger_drop_pct=rule201_trigger_drop_pct,
             min_price=min_price, max_price=max_price,
             min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
             security_token_ids=token_ids, seed=seed,
@@ -131,7 +133,8 @@ def _daily_metrics(frame: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
 def _evaluate_policy(model, device, prices, bars, membership, token_ids, *, start, stop,
                      train_end, capacity, top_k, exposure, fee_bps, seed,
                      side="long", borrow_apr=0.05, min_price=0.0,
-                     max_price=float("inf"), min_dollar_adv=0.0, adv_sessions=20):
+                     max_price=float("inf"), min_dollar_adv=0.0, adv_sessions=20,
+                     rule201_trigger_drop_pct=None):
     decision_start = max(0, start - 1)
     market = _make_market(
         prices, bars, membership, token_ids, train_end=train_end, start=decision_start, stop=stop,
@@ -139,6 +142,7 @@ def _evaluate_policy(model, device, prices, bars, membership, token_ids, *, star
         side=side, borrow_apr=borrow_apr,
         min_price=min_price, max_price=max_price,
         min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
+        rule201_trigger_drop_pct=rule201_trigger_drop_pct,
     )
     env = ManagerCycleEnv(market, cycle_days=1, exposure=exposure, daily_gamma=0.99)
     obs, _ = env.reset(seed=seed, options={"start_index": decision_start})
@@ -168,7 +172,7 @@ def _evaluate_policy(model, device, prices, bars, membership, token_ids, *, star
 def _evaluate_momentum(prices, bars, membership, token_ids, *, start, stop, train_end,
                        capacity, top_k, exposure, fee_bps, seed, side="long", borrow_apr=0.05,
                        min_price=0.0, max_price=float("inf"), min_dollar_adv=0.0,
-                       adv_sessions=20):
+                       adv_sessions=20, rule201_trigger_drop_pct=None):
     decision_start = max(0, start - 1)
     market = _make_market(
         prices, bars, membership, token_ids, train_end=train_end, start=decision_start, stop=stop,
@@ -176,6 +180,7 @@ def _evaluate_momentum(prices, bars, membership, token_ids, *, start, stop, trai
         side=side, borrow_apr=borrow_apr,
         min_price=min_price, max_price=max_price,
         min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
+        rule201_trigger_drop_pct=rule201_trigger_drop_pct,
     )
     env = ManagerCycleEnv(market, cycle_days=1, exposure=exposure, daily_gamma=0.99)
     obs, _ = env.reset(seed=seed, options={"start_index": decision_start})
@@ -201,7 +206,7 @@ def _evaluate_momentum(prices, bars, membership, token_ids, *, start, stop, trai
 def _evaluate_random(prices, bars, membership, token_ids, *, start, stop, train_end,
                      capacity, top_k, exposure, fee_bps, seed, side="long", borrow_apr=0.05,
                      min_price=0.0, max_price=float("inf"), min_dollar_adv=0.0,
-                     adv_sessions=20):
+                     adv_sessions=20, rule201_trigger_drop_pct=None):
     decision_start = max(0, start - 1)
     market = _make_market(
         prices, bars, membership, token_ids, train_end=train_end, start=decision_start, stop=stop,
@@ -209,6 +214,7 @@ def _evaluate_random(prices, bars, membership, token_ids, *, start, stop, train_
         side=side, borrow_apr=borrow_apr,
         min_price=min_price, max_price=max_price,
         min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
+        rule201_trigger_drop_pct=rule201_trigger_drop_pct,
     )
     rng = np.random.default_rng(seed)
     env = ManagerCycleEnv(market, cycle_days=1, exposure=exposure, daily_gamma=0.99)
@@ -375,7 +381,8 @@ def train(args):
                      episode_bars=args.episode_bars, fee_bps=args.fee_bps, seed=seed,
                      side=args.side, borrow_apr=args.borrow_apr,
                      min_price=args.min_price, max_price=args.max_price,
-                     min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions),
+                     min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
+                     rule201_trigger_drop_pct=args.rule201_trigger_drop_pct),
         cycle_days=1, exposure=args.exposure, daily_gamma=0.99), env_name="IntradayTrain")
         for i in range(args.actors)]
     val_factories = [lambda seed=args.seed+10_000+i: MarketRLWrapper(ManagerCycleEnv(
@@ -385,7 +392,8 @@ def train(args):
                      fee_bps=args.fee_bps, seed=seed, side=args.side,
                      borrow_apr=args.borrow_apr, min_price=args.min_price,
                      max_price=args.max_price, min_dollar_adv=args.min_dollar_adv,
-                     adv_sessions=args.adv_sessions),
+                     adv_sessions=args.adv_sessions,
+                     rule201_trigger_drop_pct=args.rule201_trigger_drop_pct),
         cycle_days=1, exposure=args.exposure, daily_gamma=0.99), env_name="IntradayValidation")
         for i in range(args.actors)]
     experiment = rl.Experiment(
@@ -447,6 +455,7 @@ def train(args):
             side=args.side, borrow_apr=args.borrow_apr,
             min_price=args.min_price, max_price=args.max_price,
             min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
+            rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
         )
         validation_scores.append({
             "checkpoint": str(candidate) if candidate is not None else "final_in_memory_policy",
@@ -476,6 +485,7 @@ def train(args):
             "all_in_turnover_cost_bps": args.fee_bps,
             "side": args.side,
             "borrow_apr": args.borrow_apr,
+            "rule201_trigger_drop_pct": args.rule201_trigger_drop_pct,
             "train_fraction": args.train_fraction,
             "validation_fraction": args.validation_fraction,
             "train_end": str(train_end_day),
@@ -499,6 +509,7 @@ def train(args):
         side=args.side, borrow_apr=args.borrow_apr,
             min_price=args.min_price, max_price=args.max_price,
             min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
+            rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
     )
     momentum_raw, momentum_metrics, momentum_daily = _evaluate_momentum(
         prices, panels, membership, token_ids, start=val_end, stop=n-1,
@@ -507,6 +518,7 @@ def train(args):
         side=args.side, borrow_apr=args.borrow_apr,
         min_price=args.min_price, max_price=args.max_price,
         min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
+        rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
     )
     equal_raw, equal_metrics, equal_daily = _evaluate_momentum(
         prices, panels, membership, token_ids, start=val_end, stop=n-1,
@@ -515,6 +527,7 @@ def train(args):
         side=args.side, borrow_apr=args.borrow_apr,
         min_price=args.min_price, max_price=args.max_price,
         min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
+        rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
     )
     random_raw, random_metrics, random_daily = _evaluate_random(
         prices, panels, membership, token_ids, start=val_end, stop=n-1,
@@ -523,6 +536,7 @@ def train(args):
         side=args.side, borrow_apr=args.borrow_apr,
         min_price=args.min_price, max_price=args.max_price,
         min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
+        rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
     )
     fee_sensitivity = {str(args.fee_bps): policy_metrics}
     for fee in sorted({5.0, 10.0, 25.0} - {float(args.fee_bps)}):
@@ -533,6 +547,7 @@ def train(args):
             side=args.side, borrow_apr=args.borrow_apr,
             min_price=args.min_price, max_price=args.max_price,
             min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
+            rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
         )
         fee_sensitivity[str(fee)] = fee_metrics_for_run
     test_raw.to_csv(output / "test_intraday_actions.csv.gz", index=False, compression="gzip")
@@ -590,6 +605,7 @@ def train(args):
         "selected_top_k": args.top_k,
         "exposure": args.exposure, "all_in_turnover_cost_bps": args.fee_bps,
         "side": args.side, "borrow_apr": args.borrow_apr,
+        "rule201_trigger_drop_pct": args.rule201_trigger_drop_pct,
         "liquidity_screen": {
             "min_price": args.min_price, "max_price": args.max_price,
             "min_dollar_adv": args.min_dollar_adv, "adv_sessions": args.adv_sessions,
@@ -629,6 +645,8 @@ def main():
                         help="Select a long or short basket for each next-session intraday trade")
     parser.add_argument("--borrow-apr", type=float, default=0.05,
                         help="Annual borrow charge applied to short gross exposure per session")
+    parser.add_argument("--rule201-trigger-drop-pct", type=float, default=None,
+                        help="For daily short runs, block a name after its prior-session low is this percent below the preceding close; OHLC proxy only")
     parser.add_argument("--min-price", type=float, default=0.0)
     parser.add_argument("--max-price", type=float, default=float("inf"))
     parser.add_argument("--min-dollar-adv", type=float, default=0.0)
@@ -680,6 +698,9 @@ def main():
         parser.error("momentum-prior-scale must be finite")
     if not np.isfinite(args.return_reversal_prior_scale):
         parser.error("return-reversal-prior-scale must be finite")
+    if (args.rule201_trigger_drop_pct is not None
+            and (args.side != "short" or not 0.0 < args.rule201_trigger_drop_pct < 100.0)):
+        parser.error("Rule 201 trigger proxy requires --side short and a drop percentage between 0 and 100")
     train(args)
 
 
