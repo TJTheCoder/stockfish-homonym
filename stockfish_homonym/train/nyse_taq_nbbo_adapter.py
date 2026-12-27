@@ -227,6 +227,7 @@ def _candidate_files(input_path: Path) -> list[Path]:
 def _extract_day(
     path: Path, trade_date: pd.Timestamp, targets: dict[str, list[pd.Timestamp]],
 ) -> list[dict]:
+    """Resolve order-time snapshots and stop once the final target is covered."""
     header = pd.read_csv(
         path, sep="|", nrows=0, compression="infer", dtype=str,
     ).columns
@@ -240,6 +241,7 @@ def _extract_day(
     target_index = 0
     prior_key: tuple[str, int, int] | None = None
     target_symbols = set(targets)
+    final_target_symbol = max(target_symbols)
 
     def flush_symbol() -> None:
         nonlocal target_index
@@ -256,12 +258,17 @@ def _extract_day(
         path, sep="|", header=0, usecols=usecols, dtype=str,
         keep_default_na=False, chunksize=CHUNK_ROWS, compression="infer",
     )
+    stop_reading = False
     for chunk in reader:
         column_indexes = {key: chunk.columns.get_loc(value) for key, value in columns.items()}
-        selected = chunk.loc[chunk[columns["symbol"]].map(_symbol).isin(target_symbols)]
+        chunk_symbols = chunk[columns["symbol"]].map(_symbol)
+        selected = chunk.loc[chunk_symbols.isin(target_symbols)]
         if selected.empty:
+            if chunk_symbols.iloc[-1] > final_target_symbol:
+                flush_symbol()
+                break
             continue
-        selected_symbols = selected[columns["symbol"]].map(_symbol)
+        selected_symbols = chunk_symbols.loc[selected.index]
         for raw_record, symbol in zip(selected.itertuples(index=False, name=None), selected_symbols):
             if not symbol:
                 continue
@@ -291,8 +298,17 @@ def _extract_day(
                     outputs.append({**last_snapshot, "symbol": str(symbol)})
                 target_index += 1
 
+            if symbol == final_target_symbol and target_index == len(target_times):
+                stop_reading = True
+                break
+
             state = _apply_record(raw_record, column_indexes, state)
             last_snapshot = _snapshot(timestamp, sequence, state)
+        if stop_reading:
+            break
+        if chunk_symbols.iloc[-1] > final_target_symbol:
+            flush_symbol()
+            break
 
     flush_symbol()
     return outputs

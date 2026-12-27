@@ -470,13 +470,17 @@ feed sequence number. The quote replay now also offers
 last firm quote state until a later update/cancel and disables the age cutoff.
 The default remains a conservative two-second cutoff. The persistent mode
 assumes the normalized feed contains all state changes and cancels.
+The TAQ normalizer stops reading once the final target order snapshot is
+resolved, or once the symbol-sorted source advances beyond the last target
+symbol when that symbol has no later quote update.
 
 After that change, the full repository suite passed in Python 3.11.13 with
-CPU-only PyTorch 2.5.1, Gymnasium 0.29.1, NumPy 2.4.6, and pandas 3.1.2: 180
-tests passed in 17.84 seconds with one expected missing-FlashAttention warning.
-CUDA was not used for this run. The persistent-mode three-symbol CLI replay
-also completed at $3,000 under the no-age-cutoff setting, ending at $3,025.71;
-the result is still one session and has no Sharpe estimate.
+CPU-only PyTorch 2.5.1, Gymnasium 0.29.1, NumPy 2.4.6, and pandas 3.1.2: 181
+tests passed in 22.35 seconds with one expected missing-FlashAttention warning.
+The targeted quote-replay and TAQ-normalization modules passed 20 tests. CUDA
+was not used for these runs. The persistent-mode three-symbol CLI replay also
+completed at $3,000 under the no-age-cutoff setting, ending at $3,025.71; the
+result is still one session and has no Sharpe estimate.
 
 Normalize one or more official Daily TAQ NBBO files (or point `--input` at a
 directory tree with position-date files), then run the quote replay:

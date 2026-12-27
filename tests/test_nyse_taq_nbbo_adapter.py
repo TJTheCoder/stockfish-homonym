@@ -106,6 +106,42 @@ def test_taq_normalizer_excludes_updates_at_exact_order_timestamps(tmp_path):
     assert daily.iloc[0].daily_return == pytest.approx(0.10)
 
 
+def test_taq_normalizer_stops_after_final_target_order_is_resolved(tmp_path, monkeypatch):
+    monkeypatch.setattr(taq_adapter, "CHUNK_ROWS", 1)
+    positions, taq = _input_files(tmp_path, [
+        _record("093004000000000", sequence=1),
+        _record("155954000000000", sequence=2, bid="11", ask="12"),
+        _record("093004000000000", symbol="ZZZ", sequence=3),
+        _record("093005000000000", symbol="ZZZ", sequence=4),
+    ])
+    original_read_csv = taq_adapter.pd.read_csv
+    chunks_read = []
+
+    def track_chunks(*args, **kwargs):
+        reader = original_read_csv(*args, **kwargs)
+        if "chunksize" not in kwargs:
+            return reader
+
+        def observed_chunks():
+            for chunk in reader:
+                chunks_read.append(chunk)
+                yield chunk
+
+        return observed_chunks()
+
+    monkeypatch.setattr(taq_adapter.pd, "read_csv", track_chunks)
+    normalized = tmp_path / "normalized.csv"
+    result = normalize_taq(
+        positions_path=positions, input_path=taq, output_path=normalized,
+    )
+
+    assert len(chunks_read) == 3
+    assert result["summary"]["quote_snapshots_selected"] == 2
+    quotes = pd.read_csv(normalized)
+    assert quotes.iloc[0].bid == 9.0
+    assert quotes.iloc[1].bid == 11.0
+
+
 def test_taq_maps_nonfirm_and_luld_updates_to_nonexecutable_snapshots(tmp_path):
     positions, taq = _input_files(tmp_path, [
         _record("093004000000000", source="N", indicator="4", condition="N"),
