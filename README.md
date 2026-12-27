@@ -509,6 +509,15 @@ The participation values are capacity diagnostics and do not feed back into
 returns through an impact model. Full scenario tables and assumptions are in
 the [daily factor execution stress report](results/daytrade_sp500_nasdaq_listed_5y/factor_execution_stress_report.md).
 
+Whole-share sizing was then applied to the saved positions at starting capital
+from $1,000 through $999,000. With the strategy frozen, the $1,000 account
+scored 1.38 Sharpe because only 33.8% of intended orders reached one share.
+The $5,000 and $10,000 point Sharpes were 2.65 and 3.02, but their five-session
+bootstrap intervals extended below 1.5. This is a share-granularity check on
+the same reused test history; it does not remove the universe, corporate-action,
+borrow, or quote-execution limitations. The full table and reproducible command
+are in the [whole-share sizing stress report](results/daytrade_sp500_nasdaq_listed_5y/small_account_whole_share_stress_report.md).
+
 Applying the saved reverse-split ratios to historical adjusted prices and
 dollar volume as a partial as-traded proxy, while keeping the original fold
 choices fixed, lowered the 5 bp Sharpe to 0.70; one, two, and four stale

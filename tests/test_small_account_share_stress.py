@@ -1,0 +1,68 @@
+import json
+
+import pandas as pd
+import pytest
+
+from stockfish_homonym.train.small_account_share_stress import run
+
+
+def _fixture_files(tmp_path):
+    positions = tmp_path / "positions.csv"
+    daily = tmp_path / "daily.csv"
+    rows = [
+        {"fill_timestamp": "2024-01-02", "symbol": "AAA", "side": "long",
+         "weight": 0.5, "open": 100.0, "close": 110.0},
+        {"fill_timestamp": "2024-01-02", "symbol": "BBB", "side": "short",
+         "weight": 0.5, "open": 100.0, "close": 90.0},
+        {"fill_timestamp": "2024-01-03", "symbol": "AAA", "side": "long",
+         "weight": 0.5, "open": 100.0, "close": 90.0},
+        {"fill_timestamp": "2024-01-03", "symbol": "BBB", "side": "short",
+         "weight": 0.5, "open": 100.0, "close": 110.0},
+    ]
+    pd.DataFrame(rows).to_csv(positions, index=False)
+    first = 0.05 + 0.05 - 0.000525 - 0.000475 - 0.5 * 0.05 / 252
+    second = -0.05 - 0.05 - 0.000475 - 0.000525 - 0.5 * 0.05 / 252
+    pd.DataFrame({
+        "timestamp": ["2024-01-02", "2024-01-03"],
+        "daily_return": [first, second],
+    }).to_csv(daily, index=False)
+    return positions, daily
+
+
+def test_share_rounding_reconciles_continuous_reference_and_scales_positions(tmp_path):
+    positions, daily = _fixture_files(tmp_path)
+    output = tmp_path / "share_stress.json"
+    result = run(
+        positions_path=positions, daily_path=daily, output_path=output,
+        capital_levels=[100.0, 200.0], fee_bps_per_side=5.0,
+        borrow_apr=0.05, replicates=20,
+    )
+
+    small, larger = result["capital_results"]
+    assert result["continuous_reconciliation"]["maximum_absolute_daily_return_difference"] < 1e-15
+    assert small["filled_order_count"] == 0
+    assert small["mean_realized_gross_exposure"] == 0.0
+    assert larger["filled_order_count"] == 4
+    daily_rows = pd.read_csv(tmp_path / "share_stress_daily.csv")
+    first_day = daily_rows.loc[
+        daily_rows.starting_capital_usd.eq(200.0)
+        & daily_rows.date.eq("2024-01-02")
+    ].iloc[0]
+    assert first_day.daily_return == pytest.approx(0.09890079365079365)
+    assert json.loads(output.read_text())["assumptions"]["share_rule"] == (
+        "whole shares, rounded down; odd lots allowed"
+    )
+
+
+def test_share_rounding_fails_if_saved_returns_do_not_reconcile(tmp_path):
+    positions, daily = _fixture_files(tmp_path)
+    frame = pd.read_csv(daily)
+    frame.loc[0, "daily_return"] += 0.01
+    frame.to_csv(daily, index=False)
+
+    with pytest.raises(ValueError, match="does not reconcile"):
+        run(
+            positions_path=positions, daily_path=daily,
+            output_path=tmp_path / "share_stress.json", capital_levels=[100.0],
+            replicates=20,
+        )
