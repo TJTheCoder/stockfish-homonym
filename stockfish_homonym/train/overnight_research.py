@@ -547,7 +547,10 @@ def _versions():
         try:
             out[package] = version(package)
         except PackageNotFoundError:
-            out[package] = "not-installed"
+            if package == "amago":
+                out[package] = getattr(amago, "__version__", "vendored source")
+            else:
+                out[package] = "not-installed"
     return out
 
 

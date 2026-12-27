@@ -1,0 +1,9 @@
+{
+  "training_plus_evaluation_seconds_this_process": 833.295899823308,
+  "completed_epochs": 100,
+  "optimizer_updates": 1600,
+  "environment_interactions_per_epoch": 1008,
+  "peak_process_rss_bytes": 2108854272,
+  "peak_gpu_memory_bytes": 3841496064,
+  "device": "NVIDIA RTX A5000"
+}

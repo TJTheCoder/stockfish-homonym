@@ -1,15 +1,21 @@
 import json
 
+import amago
 import numpy as np
 import pytest
 
 from stockfish_homonym.train.overnight_research import (
     ShuffledSyntheticEvalEnv,
     SyntheticSpec,
+    _versions,
     make_security_token_ids,
     synthetic_market,
 )
 from stockfish_homonym.backtest import chronological_split
+
+
+def test_manifest_records_the_vendored_amago_version():
+    assert _versions()["amago"] == amago.__version__
 
 
 def _daily_log_returns(prices):

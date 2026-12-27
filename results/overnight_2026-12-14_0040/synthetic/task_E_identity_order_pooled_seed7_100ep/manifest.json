@@ -83,7 +83,9 @@
   "research_status": {
     "status": "invalidated",
     "reason": "The pre-fix shuffled-slot environment presented sorted observation slots but decoded actions through a separately shuffled order, so actions could target securities other than the displayed slot.",
-    "retrain_required": true,
-    "corrected_replay_available": false
+    "retrain_required": false,
+    "corrected_replay_available": true,
+    "corrected_replay_manifest": "../task_E_identity_order_pooled_seed7_100ep_corrected/manifest.json",
+    "correction_commit": "15f7c7d26dd39e849d35daff9eadd593d072d1ea"
   }
 }

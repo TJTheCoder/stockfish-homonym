@@ -39,12 +39,12 @@ Independent price paths were used for synthetic train, validation, and test peri
 | B: all names decline | −1.52%, 2.0% exposure | Cash 0%; equal weight −52.15% | Learns cash preservation. |
 | C: predictable rotating winner | −3.39%, 22.7% exposure, 3.99 holdings | Equal weight −12.99%; oracle +97.73% | Risk reduction helps against equal weight, but the agent does not learn the rotation. Winner was the largest position on 76% of days, but mean winner weight was only 6.0% versus 5.6% per nonwinner. |
 | D: observable market regimes | +23.28%, 48.8% mean exposure | Equal weight −5.37%; oracle +27.26% | Strongest result: exposure averaged 86.8% in favorable regimes and 10.8% in unfavorable regimes on the independent test path. |
-| E: changing identity, ordering, and profitable behavior | **Invalidated** | — | The pre-fix environment showed sorted security slots to the policy but decoded actions through a separately shuffled order. Its return and winner-selection diagnostics are not interpretable; retraining is pending. |
+| E: changing identity, ordering, and profitable behavior | −3.67%, 24.6% exposure, 3.99 effective holdings | Equal weight −13.86%; oracle +85.93% | Corrected 100-epoch run stayed negative (test Sharpe −3.42). The winner was largest on 79.3% of days, but mean winner weight was 6.55% versus 6.01% per nonwinner. |
 | F: no predictable opportunity, seed 7 | −2.75%, 53.5% exposure | Cash 0%; equal weight −4.11% | No reliable cash or selection behavior. |
 | F: no predictable opportunity, seed 8 | −0.32%, 24.6% exposure | Cash 0%; equal weight +2.29% | Seed results differ; no repeated edge. |
 | A with 16 names | −12.90%, 28.6% exposure, 15.96 holdings | Equal weight −35.68%; oracle +119.53% | Does not concentrate on the winner at larger universe size. |
 
-Task D demonstrates that the environment and learner can support a useful exposure signal when it is clear and observable. Task C remains a weak rotation result. Task E is withdrawn because the slot/action mismatch invalidated that experiment; no conclusion about identity/order transfer should use its saved result. The sharp contrast between four-name Task A and sixteen-name Task A points to difficult cross-sectional credit assignment rather than a complete inability to learn any financial signal.
+Task D demonstrates that the environment and learner can support a useful exposure signal when it is clear and observable. Task C remains a weak rotation result. The corrected Task E run does not establish profitable identity/order transfer: its validation-selected policy lost 3.67% on the independent synthetic test path and remained mostly in cash. Its slight preference for the rotating winner did not produce a positive return. The sharp contrast between four-name Task A and sixteen-name Task A points to difficult cross-sectional credit assignment rather than a complete inability to learn any financial signal.
 
 ### Correction: shuffled-slot Task E environment
 
@@ -53,9 +53,23 @@ to decode actions but inherited `_obs()`'s sorted slot layout. In Task E, the
 policy could therefore choose one displayed security while the environment
 applied that action coordinate to another. The mixin now builds a shared
 shuffled slot layout for both observation construction and action decoding, and
-regression tests verify the correspondence. The saved Task E checkpoint and
-metrics predate this fix and are invalidated; they have not been retrained or
-re-evaluated under the corrected environment.
+regression tests verify the correspondence. The original Task E checkpoint
+and metrics predate this fix and remain invalidated. Task E was retrained from
+scratch for 100 epochs (1,600 optimizer updates) with the original seed and
+protocol. The validation-selected epoch-100 checkpoint returned −3.67% on its
+independent 720-session test path after the 5 bp fee, with Sharpe −3.42,
+maximum drawdown −3.74%, and mean exposure 24.6%. Mean cash was 75.4%; the
+winner's mean weight was 6.55% versus 6.01% per nonwinner. This single-seed,
+four-security synthetic result is a failed transfer test, not evidence for a
+market edge. The corrected run, manifest, validation history, metrics, and
+test portfolio are in
+`synthetic/task_E_identity_order_pooled_seed7_100ep_corrected/`.
+
+The corrected run completed on an RTX A5000 through the cooperative GPU queue
+with an 80% utilization ceiling and a 25% PyTorch memory fraction. It used
+1.96 GiB peak process RSS and 3.58 GiB peak allocated GPU memory. After the
+slot-alignment fix, the full test suite passed 147 tests with one warning for
+optional FlashAttention.
 
 ### Critic and exploration checks
 
@@ -111,7 +125,7 @@ Earlier matched 20-epoch experiments on this same development interval had five-
 
 ## Answers to the requested questions
 
-1. **Can the project learn obvious synthetic strategies?** Yes, on a small fixed-winner task and especially observable broad-market regimes. It learned the rotating winner weakly, did not learn 16-name selection or consistent cash preservation across seeds, and the prior Task E identity/order-transfer result is invalidated pending a corrected run.
+1. **Can the project learn obvious synthetic strategies?** Yes, on a small fixed-winner task and especially observable broad-market regimes. It learned the rotating winner weakly, did not learn 16-name selection or consistent cash preservation across seeds, and the corrected Task E run stayed negative without establishing profitable identity/order transfer.
 2. **Does longer training improve learning?** It improved some pooled validation scores early, but not monotonically. The best pooled checkpoint was epoch 210; the 1,000-epoch endpoint was materially worse. Attention’s best checkpoint through interruption was 330.
 3. **Does longer training improve stock selection after costs?** No supported evidence. Exact exposure-matched deltas remain tiny and paired uncertainty intervals include zero at both selected checkpoints and predefined pooled milestones.
 4. **Does attention become useful with more training?** Not in the available matched historical comparison. It gave lower exposure and better Sharpe/drawdown than pooled on the development test, but less total return and no significant selection edge. The attention run is incomplete at epoch 440, so the 750/1,000 question remains open.
@@ -119,7 +133,7 @@ Earlier matched 20-epoch experiments on this same development interval had five-
 6. **Is exploration sufficiently diverse?** It explores a wide range of exposure but not concentrated relative allocations. Mean exploratory-vs-actor portfolio L1 distance was only .024–.027; largest stock weights remained below 3.1% in the historical exploration samples.
 7. **Is there overfitting or policy collapse?** Pooled validation peaked around 210 and declined substantially later, consistent with overfitting or unstable policy learning. No numerical collapse was observed. The output portfolio itself stayed near equal weight rather than collapsing into a single security.
 8. **Which architecture/checkpoint is preferable?** By validation net log growth, pooled epoch 210. Attention epoch 330 had less test return but lower risk and better Sharpe. Neither is supported as a stock-selection strategy; the answer is provisional because attention stopped early.
-9. **What succeeded, failed, or is incomplete?** Synthetic A/D and pooled 1,000-epoch training/backtesting succeeded. B learned cash preservation but not full cash. C/E/F and the 16-stock task did not establish reliable selection/generalization. Attention stopped after its epoch-440 resumable state; its 1,000-epoch target and 500/750 milestones are incomplete.
+9. **What succeeded, failed, or is incomplete?** Synthetic A/D and pooled 1,000-epoch training/backtesting succeeded. B learned cash preservation but not full cash. Corrected Task E, C, F, and the 16-stock task did not establish reliable selection/generalization. Attention stopped after its epoch-440 resumable state; its 1,000-epoch target and 500/750 milestones are incomplete.
 10. **Next development priority?** Improve economic action exploration and the cross-sectional learning signal, then validate on a genuinely untouched future period. Do not extend the current historical run or deploy it with real capital based on these backtests.
 
 ## Operational issues and recovery
