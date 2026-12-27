@@ -1,0 +1,58 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/tanuj/stockfish-homonym/amago/utils.py:29: AmagoWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 16, in <module>
+    import amago
+  File "/home/tanuj/stockfish-homonym/amago/__init__.py", line 10, in <module>
+    from .experiment import Experiment
+  File "/home/tanuj/stockfish-homonym/amago/experiment.py", line 39, in <module>
+    from .agent import BaseAgent
+  File "/home/tanuj/stockfish-homonym/amago/agent.py", line 20, in <module>
+    from amago.nets.tstep_encoders import TstepEncoder
+  File "/home/tanuj/stockfish-homonym/amago/nets/__init__.py", line 5, in <module>
+    from . import traj_encoders
+  File "/home/tanuj/stockfish-homonym/amago/nets/traj_encoders.py", line 13, in <module>
+    from amago.nets import ff, transformer, utils
+  File "/home/tanuj/stockfish-homonym/amago/nets/transformer.py", line 79, in <module>
+    class VanillaAttention(SelfAttention):
+  File "/home/tanuj/stockfish-homonym/amago/nets/transformer.py", line 92, in VanillaAttention
+    @torch.compile
+     ^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/__init__.py", line 2447, in compile
+    return torch._dynamo.optimize(
+           ^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/__init__.py", line 2560, in __getattr__
+    return importlib.import_module(f".{name}", __name__)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/_dynamo/__init__.py", line 3, in <module>
+    from . import convert_frame, eval_frame, resume_execution
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/_dynamo/convert_frame.py", line 53, in <module>
+    from . import config, exc, trace_rules
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/_dynamo/trace_rules.py", line 46, in <module>
+    from .variables import (
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/_dynamo/variables/__init__.py", line 2, in <module>
+    from .builtin import BuiltinVariable
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/_dynamo/variables/builtin.py", line 47, in <module>
+    from .ctx_manager import EventVariable, StreamVariable
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/_dynamo/variables/ctx_manager.py", line 22, in <module>
+    from .functions import (
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/_dynamo/variables/functions.py", line 31, in <module>
+    from torch.distributed._composable.fsdp import _fsdp_param_group
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/distributed/_composable/__init__.py", line 3, in <module>
+    from .fully_shard import fully_shard
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/distributed/_composable/fully_shard.py", line 10, in <module>
+    from torch.distributed.fsdp._common_utils import _FSDPState
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/distributed/fsdp/__init__.py", line 1, in <module>

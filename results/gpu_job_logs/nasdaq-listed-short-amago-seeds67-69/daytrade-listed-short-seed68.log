@@ -1,0 +1,18 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/tanuj/stockfish-homonym/amago/utils.py:29: AmagoWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 658, in <module>
+    main()
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 654, in main
+    train(args)
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 270, in train
+    output.mkdir(parents=True, exist_ok=True)
+  File "/tmp/stockfish-python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1116, in mkdir
+    os.mkdir(self, mode)
+OSError: [Errno 28] No space left on device: 'results/daytrade_sp500_nasdaq_listed_5y_amago_short_seed68_batch1_seq32'

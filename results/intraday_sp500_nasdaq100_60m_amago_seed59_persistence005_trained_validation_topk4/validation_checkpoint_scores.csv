@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+results/intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_trained/policy.pt,-0.06878704497746276,-1.0570370633972703,-9.704285220847309

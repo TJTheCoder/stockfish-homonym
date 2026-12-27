@@ -1,0 +1,15 @@
+{
+  "start_time_utc": "2026-12-27T03:41:54.043155+00:00",
+  "pid": 950195,
+  "resume": false,
+  "target_epochs": 100,
+  "latest_before_start": null,
+  "finish_time_utc": "2026-12-27T03:55:47.339880+00:00",
+  "training_plus_evaluation_seconds_this_process": 833.295899823308,
+  "completed_epochs": 100,
+  "optimizer_updates": 1600,
+  "environment_interactions_per_epoch": 1008,
+  "peak_process_rss_bytes": 2108854272,
+  "peak_gpu_memory_bytes": 3841496064,
+  "device": "NVIDIA RTX A5000"
+}

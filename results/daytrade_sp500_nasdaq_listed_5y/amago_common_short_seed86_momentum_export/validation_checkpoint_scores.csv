@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed86_top4_fee5/policy.pt,1.286401792720268,49.952951105951946,-15.039296131840485

@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+results/daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005/policy.pt,-0.07103783211046094,-2.2135333754998543,-12.77678596127294
