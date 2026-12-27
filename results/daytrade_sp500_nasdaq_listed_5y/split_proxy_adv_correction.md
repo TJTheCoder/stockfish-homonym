@@ -242,6 +242,20 @@ bootstrap interval of [-0.46, 2.71]. A fixed borrow APR is still a simplified
 stress: the data has no date- and symbol-specific borrow quotes, locate
 availability, recall risk, or broker fees.
 
+With the same frozen positions and 5% annual borrow, raising fees from 25 bp
+per side to 50 bp reduced Sharpe to 0.85 (folds 0.48 and 1.35); 100 bp per
+side reduced it to -0.24 (folds -0.59 and 0.21). This is a repricing of the
+existing positions, not a reselected strategy. The matching 10,000-draw
+five-session intervals still extend widely across zero, while the 100 bp
+point estimate is negative.
+
+A prior-close SPY realized-volatility gate was also checked on validation,
+using 20- and 60-session windows and fixed 15%-50% annualized thresholds.
+The ungated validation Sharpe was 1.496. A 20-session threshold of 15% or
+20% reduced it to 1.160 or 1.264; the 60-session 15% threshold scored 0.477.
+Thresholds that never blocked a validation session only tied the baseline, so
+the tie-breaker kept no gate and no volatility filter was promoted to test.
+
 ## Limits
 
 The correction does not make the split action history complete. The snapshot
@@ -285,6 +299,8 @@ neither is reproduced by this end-of-day OHLC replay.
 - AMAGO seed-89 one-session latency replay: `amago_seed89_fee25_lag1_rule201_action_audit.json` and `_daily.csv`.
 - Sequential 10% risk-cap retune on the second test year: `rule201_sequential_fold2_daily.csv`, `rule201_sequential_fold2_evidence.json`, `rule201_sequential_fold2_positions.csv`, `rule201_sequential_fold2_small_account_stress.json`, and its `_daily.csv` account ledger.
 - Validation-selected Rule 201 replay at 100% annual borrow: `factor_corrected_adv_price5_adv10m_rule201_frozen_25bp_borrow100.json`, its `_test_daily.csv` and `_test_positions.csv`, and `factor_corrected_adv_price5_adv10m_rule201_validation_warmup_borrow100_25bp.csv`; fixed-rule borrow grid: `rule201_borrow_stress_25bp.json` and `_daily.csv`.
+- Fixed Rule 201 per-side fee sensitivity at 5% borrow: `rule201_fee_stress_5pct_borrow.json` and `_daily.csv`.
+- Causal SPY realized-volatility gate validation grid: `rule201_spy_vol_gate_validation.json`.
 
 The corrected factor selection and stress grid can be regenerated with:
 

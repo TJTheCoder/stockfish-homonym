@@ -652,6 +652,8 @@ A sequential risk-cap retune selected 10% from the 2024-25 window and scored
 Increasing assumed annual borrow from 5% to 100% reduced the fixed-rule test
 Sharpe from 1.40 to 0.98; reselecting the factor under 100% borrow also scored
 0.98 combined, with fold Sharpes 0.61 and 1.48.
+At 50 bp per-side fees, the frozen-rule Sharpe was 0.85; at 100 bp it was
+-0.24. A causal SPY-volatility gate did not improve validation Sharpe.
 
 Run the validation-only meta-policy sweep with:
 

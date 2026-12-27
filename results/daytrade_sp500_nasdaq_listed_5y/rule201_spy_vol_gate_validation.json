@@ -1,0 +1,149 @@
+{
+  "protocol": "Apply a causal gate to the already selected Rule 201-proxy short strategy: trade only when prior-close SPY annualized realized volatility is at or below a fixed threshold; compare thresholds using the validation/warm-up period only. A missing threshold means no gate.",
+  "validation_start": "2023-12-26",
+  "validation_end": "2024-12-23",
+  "fee_bps_per_side": 25.0,
+  "borrow_apr": 0.05,
+  "rule201_trigger_proxy": true,
+  "volatility_formula": "rolling standard deviation of daily SPY close-to-close returns times sqrt(252), shifted one session; threshold measured in percent",
+  "selection_rule": "maximum validation Sharpe, with ties resolved in favor of no gate",
+  "grid": [
+    {
+      "lookback_sessions": 20,
+      "max_prior_realized_vol_pct": 15,
+      "active_session_fraction": 0.8844621513944223,
+      "sharpe": 1.159602032634661,
+      "total_return_pct": 71.4677781460608,
+      "max_drawdown_pct": -41.58349553403764
+    },
+    {
+      "lookback_sessions": 20,
+      "max_prior_realized_vol_pct": 20,
+      "active_session_fraction": 0.9442231075697212,
+      "sharpe": 1.2642992815970793,
+      "total_return_pct": 84.55662536186479,
+      "max_drawdown_pct": -41.58349553403768
+    },
+    {
+      "lookback_sessions": 20,
+      "max_prior_realized_vol_pct": 25,
+      "active_session_fraction": 1.0,
+      "sharpe": 1.4961021672362769,
+      "total_return_pct": 116.21302968982926,
+      "max_drawdown_pct": -41.583495534037695
+    },
+    {
+      "lookback_sessions": 20,
+      "max_prior_realized_vol_pct": 30,
+      "active_session_fraction": 1.0,
+      "sharpe": 1.4961021672362769,
+      "total_return_pct": 116.21302968982926,
+      "max_drawdown_pct": -41.583495534037695
+    },
+    {
+      "lookback_sessions": 20,
+      "max_prior_realized_vol_pct": 35,
+      "active_session_fraction": 1.0,
+      "sharpe": 1.4961021672362769,
+      "total_return_pct": 116.21302968982926,
+      "max_drawdown_pct": -41.583495534037695
+    },
+    {
+      "lookback_sessions": 20,
+      "max_prior_realized_vol_pct": 40,
+      "active_session_fraction": 1.0,
+      "sharpe": 1.4961021672362769,
+      "total_return_pct": 116.21302968982926,
+      "max_drawdown_pct": -41.583495534037695
+    },
+    {
+      "lookback_sessions": 20,
+      "max_prior_realized_vol_pct": 50,
+      "active_session_fraction": 1.0,
+      "sharpe": 1.4961021672362769,
+      "total_return_pct": 116.21302968982926,
+      "max_drawdown_pct": -41.583495534037695
+    },
+    {
+      "lookback_sessions": 20,
+      "max_prior_realized_vol_pct": null,
+      "active_session_fraction": 1.0,
+      "sharpe": 1.4961021672362769,
+      "total_return_pct": 116.21302968982926,
+      "max_drawdown_pct": -41.583495534037695
+    },
+    {
+      "lookback_sessions": 60,
+      "max_prior_realized_vol_pct": 15,
+      "active_session_fraction": 0.852589641434263,
+      "sharpe": 0.4769797597789413,
+      "total_return_pct": 10.002705152721635,
+      "max_drawdown_pct": -36.68288818073713
+    },
+    {
+      "lookback_sessions": 60,
+      "max_prior_realized_vol_pct": 20,
+      "active_session_fraction": 1.0,
+      "sharpe": 1.4961021672362769,
+      "total_return_pct": 116.21302968982926,
+      "max_drawdown_pct": -41.583495534037695
+    },
+    {
+      "lookback_sessions": 60,
+      "max_prior_realized_vol_pct": 25,
+      "active_session_fraction": 1.0,
+      "sharpe": 1.4961021672362769,
+      "total_return_pct": 116.21302968982926,
+      "max_drawdown_pct": -41.583495534037695
+    },
+    {
+      "lookback_sessions": 60,
+      "max_prior_realized_vol_pct": 30,
+      "active_session_fraction": 1.0,
+      "sharpe": 1.4961021672362769,
+      "total_return_pct": 116.21302968982926,
+      "max_drawdown_pct": -41.583495534037695
+    },
+    {
+      "lookback_sessions": 60,
+      "max_prior_realized_vol_pct": 35,
+      "active_session_fraction": 1.0,
+      "sharpe": 1.4961021672362769,
+      "total_return_pct": 116.21302968982926,
+      "max_drawdown_pct": -41.583495534037695
+    },
+    {
+      "lookback_sessions": 60,
+      "max_prior_realized_vol_pct": 40,
+      "active_session_fraction": 1.0,
+      "sharpe": 1.4961021672362769,
+      "total_return_pct": 116.21302968982926,
+      "max_drawdown_pct": -41.583495534037695
+    },
+    {
+      "lookback_sessions": 60,
+      "max_prior_realized_vol_pct": 50,
+      "active_session_fraction": 1.0,
+      "sharpe": 1.4961021672362769,
+      "total_return_pct": 116.21302968982926,
+      "max_drawdown_pct": -41.583495534037695
+    },
+    {
+      "lookback_sessions": 60,
+      "max_prior_realized_vol_pct": null,
+      "active_session_fraction": 1.0,
+      "sharpe": 1.4961021672362769,
+      "total_return_pct": 116.21302968982926,
+      "max_drawdown_pct": -41.583495534037695
+    }
+  ],
+  "selected": {
+    "lookback_sessions": 20,
+    "max_prior_realized_vol_pct": null,
+    "active_session_fraction": 1.0,
+    "sharpe": 1.4961021672362769,
+    "total_return_pct": 116.21302968982926,
+    "max_drawdown_pct": -41.583495534037695
+  },
+  "test_evaluation": "not run; no restrictive volatility gate improved validation over the no-gate baseline"
+}
