@@ -7,15 +7,15 @@ from stockfish_homonym.train.quote_nbbo_replay import run as replay_quotes
 
 
 HEADER = [
-    "Time", "Exchange", "Symbol", "Bid Price", "Bid Size", "Offer Price",
-    "Offer Size", "Quote Condition", "Sequence Number", "National BBO Indicator",
-    "FINRA BBO Indicator", "FINRA ADF MPID Indicator", "Quote Cancel/Correction",
-    "Source of Quote", "Best Bid Quote Condition", "Best Bid Exchange",
-    "Best Bid Price", "Best Bid Size", "Best Bid FINRA Market Maker ID",
-    "Best Offer Quote Condition", "Best Offer Exchange", "Best Offer Price",
-    "Best Offer Size", "Best Offer FINRA Market Maker ID", "LULD BBO",
-    "NBBO LULD Indicator", "SIP-generated Message Identifier", "Participant Timestamp",
-    "FINRA ADF Timestamp", "Security Status Indicator",
+    "Time", "Exchange", "Symbol", "Bid_Price", "Bid_Size", "Offer_Price",
+    "Offer_Size", "Quote_Condition", "Sequence_Number", "National_BBO_Ind",
+    "FINRA_BBO_Indicator", "FINRA_ADF_MPID_Indicator", "Quote_Cancel_Correction",
+    "Source_Of_Quote", "Best Bid Quote Condition", "Best_Bid_Exchange",
+    "Best_Bid_Price", "Best_Bid_Size", "Best_Bid_FINRA_Market_Maker_ID",
+    "Best_Offer_Quote_Condition", "Best_Offer_Exchange", "Best_Offer_Price",
+    "Best_Offer_Size", "Best_Offer_FINRA_Market_Maker_ID", "LULD_Indicator",
+    "LULD_NBBO_Indicator", "SIP_Generated_Message_Identifier", "Participant_Timestamp",
+    "FINRA_ADF_Timestamp", "Security_Status_Indicator",
 ]
 
 
@@ -155,7 +155,7 @@ def test_taq_fast_trading_condition_is_tape_specific(tmp_path):
 
 
 def test_taq_adapter_rejects_unrecognized_header_and_bad_message_indicator(tmp_path):
-    incomplete_header = [column for column in HEADER if column != "Best Bid Size"]
+    incomplete_header = [column for column in HEADER if column != "Best_Bid_Size"]
     positions, taq = _input_files(
         tmp_path,
         [[value for index, value in enumerate(_record("093004000000000")) if index != 17]],

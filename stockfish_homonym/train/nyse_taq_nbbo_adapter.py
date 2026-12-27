@@ -32,7 +32,7 @@ HEADER_ALIASES = {
     "symbol": {"symbol"},
     "sequence": {"sequencenumber"},
     "source": {"sourceofquote"},
-    "indicator": {"nationalbboindicator", "nbboindicator"},
+    "indicator": {"nationalbboindicator", "nationalbboind", "nbboindicator"},
     "bid": {"bidprice"},
     "bid_size": {"bidsize"},
     "ask": {"offerprice", "askprice"},
@@ -44,7 +44,7 @@ HEADER_ALIASES = {
     "best_bid_size": {"bestbidsize"},
     "best_ask": {"bestofferprice"},
     "best_ask_size": {"bestoffersize"},
-    "luld": {"nbboluldindicator"},
+    "luld": {"nbboluldindicator", "luldnbboindicator"},
     "security_status": {"securitystatusindicator"},
 }
 GOOD_QUOTE_CONDITIONS = {

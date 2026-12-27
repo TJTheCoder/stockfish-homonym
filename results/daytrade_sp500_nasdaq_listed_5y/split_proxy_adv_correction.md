@@ -349,21 +349,33 @@ This is an NBBO-touch counterfactual, not observed broker execution. A top-size
 snapshot does not model queue priority, depth, replenishment, market impact,
 auction execution, buying power, margin, locate availability, recalls, or
 broker rejects. The order times are explicit assumptions and need to match a
-predeclared execution protocol. No quote file exists in this workspace, so the
-new tool has only synthetic unit coverage; it has not improved or validated
-any reported market Sharpe. The adapter uses regular NBBO records and does not
-merge the separate odd-lot quote or Best Odd Lot Bid/Offer (BOLO) files, so
+predeclared execution protocol. The adapter uses regular NBBO records and does
+not merge the separate odd-lot quote or Best Odd Lot Bid/Offer (BOLO) files, so
 small-account executable prices and displayed size can differ from this
 counterfactual ([NYSE v4.4 odd-lot quotes](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=27),
 [BOLO definitions](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=28)).
+
+The parser was exercised against the NYSE public sample
+[`EQY_US_ALL_NBBO_20260701.gz`](https://ftp.nyse.com/Historical%20Data%20Samples/DAILY%20TAQ/EQY_US_ALL_NBBO_20260701.gz).
+The streamed AAPL slice contained 1,598,767 NBBO updates and used the file's
+actual v4.4 abbreviated headers, including `National_BBO_Ind` and
+`LULD_NBBO_Indicator`. It produced two valid order-time snapshots: the entry
+snapshot was 64 ms old (bid/ask $292.51/$292.65), and the exit snapshot was
+4 ms old (bid/ask $294.34/$294.37). A one-share long replay with $1,000
+starting equity and 5 bp per-side fees completed with ending equity $1,001.40;
+no Sharpe was emitted because this covers one position on one session. This
+checks real-file parsing and quote-touch wiring only. It does not establish a
+strategy edge, and the workspace still lacks the licensed multi-year TAQ files
+needed for quote-level historical evaluation.
+
 The TAQ adapter accepts regular continuous-market quotes, plus UTP `F` (fast
 trading), when both BBO side conditions are otherwise accepted. It rejects CTA
 `F` because that means a slow offer quote, and rejects the special opening and
 closing conditions on both tapes. These tape-specific rules are covered by a
 regression test against the NYSE v4.4 condition definitions
 ([Daily TAQ Client Specification, pp. 29–30](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=30)).
-This fixes interpretation of a synthetic fixture; there is still no licensed
-TAQ file in the workspace to validate the adapter against production records.
+Synthetic regression tests cover this tape-specific interpretation, and the
+public sample run validates the actual abbreviated v4.4 header names.
 
 The latest targeted run covered quote replay, TAQ normalization, and four
 existing execution/data stress modules: 52 tests passed (9 quote-replay, 9
