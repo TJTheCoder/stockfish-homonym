@@ -219,14 +219,14 @@ def _read_quotes(path: Path, targets: list[dict]) -> dict[int, dict | None]:
 
 
 def _validate_quote(
-    quote: dict | None, target: pd.Timestamp, max_age_seconds: float,
+    quote: dict | None, target: pd.Timestamp, max_age_seconds: float | None,
 ) -> tuple[dict | None, str]:
     if quote is None:
         return None, "no_quote_before_order_time"
     age = float((target - quote["timestamp"]).total_seconds())
     if age < 0.0:
         return None, "future_quote"
-    if age > max_age_seconds:
+    if max_age_seconds is not None and age > max_age_seconds:
         return None, "stale_quote"
     if not quote["firm"]:
         return None, "nonfirm_quote"
@@ -262,17 +262,20 @@ def run(
     *, positions_path: Path, quotes_path: Path, output_path: Path,
     starting_capital: float = 10_000.0, fee_bps_per_side: float = 5.0,
     borrow_apr: float = 0.05, entry_time: str = "09:30:05",
-    exit_time: str = "15:59:55", max_quote_age_seconds: float = 2.0,
+    exit_time: str = "15:59:55", max_quote_age_seconds: float | None = 2.0,
     replicates: int = 10_000, seed: int = 20261227,
 ) -> dict:
     """Score a frozen position log only when all target orders are quote-covered."""
     for value, name, allow_zero in (
         (starting_capital, "starting capital", False),
         (fee_bps_per_side, "fee", True), (borrow_apr, "borrow APR", True),
-        (max_quote_age_seconds, "quote age", True),
     ):
         if not np.isfinite(value) or value < 0.0 or (not allow_zero and value == 0.0):
             raise ValueError(f"{name} must be finite and {'nonnegative' if allow_zero else 'positive'}")
+    if max_quote_age_seconds is not None and (
+        not np.isfinite(max_quote_age_seconds) or max_quote_age_seconds < 0.0
+    ):
+        raise ValueError("quote age must be finite and nonnegative, or None")
     if replicates < 1:
         raise ValueError("replicates must be positive")
     positions_path, quotes_path, output_path = map(
@@ -427,11 +430,16 @@ def run(
         "ending_equity_usd": float(equity) if complete else None,
         "metrics": _metrics_if_complete(daily_returns, seed=seed, replicates=replicates) if complete else None,
     }
+    age_policy = (
+        f"Reject snapshots older than {max_quote_age_seconds:g} seconds. "
+        if max_quote_age_seconds is not None else
+        "Carry the last valid normalized quote state with no age cutoff. "
+    )
     result = {
         "protocol": (
             "For each saved position, use the latest normalized consolidated NBBO snapshot strictly before "
             "the configured New York entry/exit timestamps. Longs buy at ask and sell at bid; shorts "
-            "sell at bid and cover at ask. Reject stale, nonfirm, LULD, crossed, zero-size, or insufficient "
+            "sell at bid and cover at ask. " + age_policy + "Reject nonfirm, LULD, crossed, zero-size, or insufficient "
             "top-size orders. Charge the configured fee per side and one session of short borrow. "
             "A Sharpe is emitted only when every position session has complete order quote coverage."
         ),
@@ -442,12 +450,19 @@ def run(
             "Locate availability, recalls, and broker rejects are not modeled.",
             "The normalized input must map vendor quote conditions to firm and LULD flags correctly.",
             "Entry and exit times are configurable approximations and must match a predeclared live order protocol.",
+            (
+                "No quote-age cutoff assumes the normalized TAQ stream contains all state changes and cancels."
+                if max_quote_age_seconds is None else
+                "Quote snapshots older than the configured age are rejected."
+            ),
         ],
         "settings": {
             "timezone": "America/New_York",
             "entry_time": entry_time,
             "exit_time": exit_time,
-            "max_quote_age_seconds": float(max_quote_age_seconds),
+            "max_quote_age_seconds": (
+                None if max_quote_age_seconds is None else float(max_quote_age_seconds)
+            ),
             "fee_bps_per_side": float(fee_bps_per_side),
             "borrow_apr": float(borrow_apr),
             "starting_capital_usd": float(starting_capital),
@@ -480,6 +495,10 @@ def main() -> None:
     parser.add_argument("--entry-time", default="09:30:05")
     parser.add_argument("--exit-time", default="15:59:55")
     parser.add_argument("--max-quote-age-seconds", type=float, default=2.0)
+    parser.add_argument(
+        "--allow-persistent-nbbo", action="store_true",
+        help="carry the last valid TAQ quote state without an age cutoff (requires complete quote updates)",
+    )
     parser.add_argument("--replicates", type=int, default=10_000)
     parser.add_argument("--seed", type=int, default=20261227)
     args = parser.parse_args()
@@ -487,7 +506,9 @@ def main() -> None:
         positions_path=args.positions, quotes_path=args.quotes, output_path=args.output,
         starting_capital=args.starting_capital, fee_bps_per_side=args.fee_bps_per_side,
         borrow_apr=args.borrow_apr, entry_time=args.entry_time, exit_time=args.exit_time,
-        max_quote_age_seconds=args.max_quote_age_seconds, replicates=args.replicates,
+        max_quote_age_seconds=(
+            None if args.allow_persistent_nbbo else args.max_quote_age_seconds
+        ), replicates=args.replicates,
         seed=args.seed,
     )
     print(json.dumps(result["summary"], indent=2))

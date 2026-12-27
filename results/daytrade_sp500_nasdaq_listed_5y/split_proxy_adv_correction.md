@@ -444,11 +444,18 @@ The latest targeted run covered quote replay, TAQ normalization, and four
 existing execution/data stress modules: 52 tests passed (9 quote-replay, 9
 TAQ-adapter, and 34 existing tests). Both layers exclude updates timestamped
 exactly at an assumed order time because the hypothetical order has no matching
-feed sequence number. The full repository suite then passed in Python 3.11.13
-with CPU-only PyTorch 2.5.1, Gymnasium 0.29.1, NumPy 1.26.4, and pandas 2.2.3:
-179 tests passed in 33.92 seconds. It emitted four warnings: the expected
-missing FlashAttention notice and three pandas concatenation FutureWarnings in
-`tests/test_intraday_bar_validation.py`. CUDA was not used for this run.
+feed sequence number. The quote replay now also offers
+`--allow-persistent-nbbo` for a complete normalized TAQ stream: it carries the
+last firm quote state until a later update/cancel and disables the age cutoff.
+The default remains a conservative two-second cutoff. The persistent mode
+assumes the normalized feed contains all state changes and cancels.
+
+After that change, the full repository suite passed in Python 3.11.13 with
+CPU-only PyTorch 2.5.1, Gymnasium 0.29.1, NumPy 2.4.6, and pandas 3.1.2: 180
+tests passed in 17.84 seconds with one expected missing-FlashAttention warning.
+CUDA was not used for this run. The persistent-mode three-symbol CLI replay
+also completed at $3,000 under the no-age-cutoff setting, ending at $3,025.71;
+the result is still one session and has no Sharpe estimate.
 
 Normalize one or more official Daily TAQ NBBO files (or point `--input` at a
 directory tree with position-date files), then run the quote replay:

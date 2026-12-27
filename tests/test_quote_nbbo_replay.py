@@ -144,6 +144,30 @@ def test_quote_replay_rejects_stale_quotes_and_insufficient_displayed_size(tmp_p
     assert set(orders.status) == {"stale_quote", "insufficient_top_size"}
 
 
+def test_quote_replay_can_carry_persistent_nbbo_without_age_cutoff(tmp_path):
+    positions = [{
+        "fill_timestamp": "2024-01-02", "symbol": "PERSIST", "side": "long", "weight": 1.0,
+    }]
+    quotes = [
+        _quote("2024-01-02 09:30:01", "PERSIST", 9.0, 10.0),
+        _quote("2024-01-02 15:59:30", "PERSIST", 11.0, 12.0),
+    ]
+    positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
+    result = run(
+        positions_path=positions_path, quotes_path=quotes_path,
+        output_path=tmp_path / "persistent.json", max_quote_age_seconds=None,
+        starting_capital=1000.0, fee_bps_per_side=0.0, borrow_apr=0.0,
+        replicates=20,
+    )
+
+    assert result["summary"]["quote_complete"] is True
+    assert result["settings"]["max_quote_age_seconds"] is None
+    orders = pd.read_csv(tmp_path / "persistent_orders.csv")
+    assert orders.iloc[0].status == "ok"
+    assert orders.iloc[0].entry_quote_age_seconds == 4.0
+    assert orders.iloc[0].exit_quote_age_seconds == 25.0
+
+
 def test_quote_replay_validates_duplicate_sequence_and_time_configuration(tmp_path):
     positions = [{
         "fill_timestamp": "2024-01-02", "symbol": "AAA", "side": "long", "weight": 1.0,
