@@ -16,6 +16,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from stockfish_homonym.data_intraday import valid_ohlcv_mask
+
 
 TRADING_DAYS = 252.0
 
@@ -223,18 +225,25 @@ def intraday_adverse_excursion_summary(
             needed.add(f"{market_dates[market_index - 1]}|{row.symbol}")
             needed.add(f"{market_dates[market_index - 2]}|{row.symbol}")
     prices: dict[str, tuple[float, float, float, float]] = {}
+    loaded_keys: set[str] = set()
     for chunk in pd.read_csv(
         bars_path,
         usecols=["timestamp", "symbol", "open", "high", "low", "close"],
         dtype={"timestamp": "string", "symbol": "string"},
         chunksize=400_000,
     ):
+        chunk = chunk.loc[valid_ohlcv_mask(chunk)]
         chunk["symbol"] = chunk.symbol.str.upper().str.replace(".", "-", regex=False)
         keys = chunk.timestamp.str.slice(0, 10) + "|" + chunk.symbol
         keep = keys.isin(needed)
         if keep.any():
+            selected_keys = keys.loc[keep].astype(str)
+            selected_key_set = set(selected_keys)
+            if selected_keys.duplicated().any() or loaded_keys.intersection(selected_key_set):
+                raise ValueError("bar input contains duplicate selected symbol/date rows")
+            loaded_keys.update(selected_key_set)
             for key, row in zip(
-                keys.loc[keep].tolist(),
+                selected_keys.tolist(),
                 chunk.loc[keep, ["open", "high", "low", "close"]].itertuples(
                     index=False, name=None,
                 ),

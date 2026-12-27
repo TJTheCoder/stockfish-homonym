@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from stockfish_homonym.train.day_trade_meta_selector import (
+    _load_required_prices,
     load_candidate_panels,
     replay_candidate_positions,
     select_meta_policy,
@@ -16,6 +17,32 @@ from stockfish_homonym.train.day_trade_meta_selector import (
 
 
 class DayTradeMetaSelectorTests(unittest.TestCase):
+    def test_raw_position_price_loader_quarantines_impossible_ohlc(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            bars = Path(temp_dir) / "bars.csv"
+            pd.DataFrame([
+                {"timestamp": "2025-01-02", "symbol": "AAA", "open": 10.0,
+                 "high": 11.0, "low": 9.0, "close": 10.5, "volume": 100.0},
+                {"timestamp": "2025-01-03", "symbol": "AAA", "open": 10.0,
+                 "high": 9.0, "low": 8.0, "close": 8.5, "volume": 100.0},
+            ]).to_csv(bars, index=False)
+
+            prices = _load_required_prices(
+                bars, {"2025-01-02|AAA", "2025-01-03|AAA"},
+            )
+
+        self.assertEqual(prices, {"2025-01-02|AAA": (10.0, 10.5)})
+
+    def test_raw_position_price_loader_rejects_duplicate_selected_bars(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            bars = Path(temp_dir) / "bars.csv"
+            row = {"timestamp": "2025-01-02", "symbol": "AAA", "open": 10.0,
+                   "high": 11.0, "low": 9.0, "close": 10.5}
+            pd.DataFrame([row, row]).to_csv(bars, index=False)
+
+            with self.assertRaisesRegex(ValueError, "duplicate selected symbol/date"):
+                _load_required_prices(bars, {"2025-01-02|AAA"})
+
     def test_selection_uses_only_returns_before_current_session(self):
         dates = pd.date_range("2025-01-01", periods=6, freq="D")
         returns = pd.DataFrame({

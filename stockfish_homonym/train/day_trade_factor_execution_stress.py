@@ -13,6 +13,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from stockfish_homonym.data_intraday import valid_ohlcv_mask
+
 
 def _maximum_eligible_price(liquidity: dict) -> float:
     """Read an optional price ceiling; null/missing preserves the uncapped screen."""
@@ -289,6 +291,7 @@ def run(args: argparse.Namespace) -> dict:
     frame = frame.loc[frame.symbol.isin(wanted)].copy()
     if frame.duplicated(["timestamp", "symbol"]).any():
         raise ValueError("daily bar file contains duplicate timestamp/symbol rows")
+    frame = frame.loc[valid_ohlcv_mask(frame)].copy()
     symbols = sorted(set(frame.symbol) - {benchmark})
     if not symbols:
         raise ValueError("no roster symbols were found in the bar file")

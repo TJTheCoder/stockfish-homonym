@@ -159,6 +159,27 @@ class FrozenPortfolioRiskSizingTests(unittest.TestCase):
             self.assertAlmostEqual(result["base_size"]["maximum_pct"], 5.0)
             self.assertEqual(result["position_lag_sessions"], 1)
 
+    def test_intraday_adverse_summary_rejects_duplicate_selected_bars(self):
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            positions = root / "positions.csv"
+            bars = root / "bars.csv"
+            pd.DataFrame({
+                "fill_timestamp": ["2025-01-02"], "symbol": ["AAA"],
+                "side": ["short"], "weight": [0.5],
+            }).to_csv(positions, index=False)
+            row = {
+                "timestamp": "2025-01-02", "symbol": "AAA", "open": 10.0,
+                "high": 11.0, "low": 9.0, "close": 10.0,
+            }
+            pd.DataFrame([row, row]).to_csv(bars, index=False)
+
+            with self.assertRaisesRegex(ValueError, "duplicate selected symbol/date"):
+                intraday_adverse_excursion_summary(
+                    positions, bars, session_dates=["2025-01-02"],
+                    multipliers=np.ones(1), rule201_trigger_drop_pct=None,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

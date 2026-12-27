@@ -18,6 +18,40 @@ BAR_COLUMNS = ("open", "high", "low", "close", "volume")
 REQUIRED_COLUMNS = ("timestamp", "symbol", *BAR_COLUMNS)
 
 
+def valid_ohlcv_mask(frame: pd.DataFrame) -> pd.Series:
+    """Return rows with valid OHLC and, when present, volume values.
+
+    Raw CSV readers that work on selected symbols use this mask to apply the
+    same malformed-bar quarantine as the canonical intraday loader. Invalid
+    rows are omitted so downstream price lookups treat them as unavailable.
+    """
+    ohlc_columns = ("open", "high", "low", "close")
+    missing = sorted(set(ohlc_columns) - set(frame.columns))
+    if missing:
+        raise ValueError(f"OHLC frame is missing required columns: {missing}")
+    columns = list(ohlc_columns)
+    if "volume" in frame.columns:
+        columns.append("volume")
+    numeric = frame.loc[:, columns].apply(pd.to_numeric, errors="coerce")
+    values = numeric.to_numpy(dtype=np.float64)
+    finite = np.isfinite(values).all(axis=1)
+    signs = np.asarray(
+        (numeric["open"] > 0) & (numeric["high"] > 0) & (numeric["low"] > 0)
+        & (numeric["close"] > 0)
+    ).copy()
+    if "volume" in numeric:
+        signs &= (numeric["volume"] >= 0).to_numpy()
+    prices = numeric.loc[:, ["open", "high", "low", "close"]].to_numpy(dtype=np.float64)
+    tolerance = np.maximum(1.0, np.max(np.abs(prices), axis=1)) * 1e-12
+    expected_high = numeric.loc[:, ["open", "low", "close"]].max(axis=1).to_numpy()
+    expected_low = numeric.loc[:, ["open", "high", "close"]].min(axis=1).to_numpy()
+    bounds = (
+        (numeric["high"].to_numpy() + tolerance >= expected_high)
+        & (numeric["low"].to_numpy() - tolerance <= expected_low)
+    )
+    return pd.Series(finite & signs & bounds, index=frame.index)
+
+
 def _normalize_intraday_frame(frame: pd.DataFrame, *, timezone_name: str = "America/New_York",
                               regular_hours_only: bool = True) -> pd.DataFrame:
     missing = sorted(set(REQUIRED_COLUMNS) - set(frame.columns))
@@ -57,14 +91,7 @@ def _normalize_intraday_frame(frame: pd.DataFrame, *, timezone_name: str = "Amer
                    & (result["volume"] >= 0))
     dropped_invalid_signs = int((~valid_signs).sum())
     result = result.loc[valid_signs].copy()
-    prices = result.loc[:, ["open", "high", "low", "close"]].to_numpy(dtype=np.float64)
-    tolerance = np.maximum(1.0, np.max(np.abs(prices), axis=1)) * 1e-12
-    expected_high = result.loc[:, ["open", "low", "close"]].max(axis=1).to_numpy()
-    expected_low = result.loc[:, ["open", "high", "close"]].min(axis=1).to_numpy()
-    high = result["high"].to_numpy()
-    low = result["low"].to_numpy()
-    inconsistent_ohlc = ((high + tolerance < expected_high)
-                         | (low - tolerance > expected_low))
+    inconsistent_ohlc = ~valid_ohlcv_mask(result).to_numpy()
     dropped_impossible_ohlc = int(inconsistent_ohlc.sum())
     result = result.loc[~inconsistent_ohlc].copy()
     rows_before_session_filter = len(result)

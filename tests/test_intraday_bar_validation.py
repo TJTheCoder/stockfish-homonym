@@ -1,7 +1,11 @@
 import pandas as pd
 import pytest
 
-from stockfish_homonym.data_intraday import _normalize_intraday_frame, load_intraday_bars
+from stockfish_homonym.data_intraday import (
+    _normalize_intraday_frame,
+    load_intraday_bars,
+    valid_ohlcv_mask,
+)
 
 
 def _bar(**overrides):
@@ -38,6 +42,18 @@ def test_normalizer_quarantines_impossible_ohlc_bounds(overrides):
 def test_normalizer_rejects_non_finite_ohlcv():
     with pytest.raises(ValueError, match="non-finite OHLCV"):
         _normalize_intraday_frame(_bar(volume=float("inf")))
+
+
+def test_shared_ohlcv_mask_rejects_missing_sign_and_bound_violations():
+    frame = pd.concat([
+        _bar(),
+        _bar(close=None),
+        _bar(volume=-1.0),
+        _bar(high=10.5),
+        _bar(volume=float("inf")),
+    ], ignore_index=True)
+
+    assert valid_ohlcv_mask(frame).tolist() == [True, False, False, False, False]
 
 
 def test_normalizer_records_dropped_and_validated_row_counts():

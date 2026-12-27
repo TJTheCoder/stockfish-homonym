@@ -83,7 +83,7 @@ The day-trading path uses causal per-stock features, an AMAGO temporal policy, a
 
 For manager ablations, `--disable-identity-embeddings` suppresses learned ticker-ID effects in its timestep encoder, actor, and critic. `--momentum-prior-scale` adds a configurable multiple of the normalized causal 120-session momentum feature to each stock's actor logit; its default is zero.
 
-The canonical bar file is a long-form CSV with `timestamp,symbol,open,high,low,close,volume` columns. Keep OHLC prices consistently adjusted for splits and distributions across the supplied history; the Yahoo helper requests adjusted OHLC. The loader rejects non-finite values, quarantines individual bars with impossible high/low bounds, and records removed-row counts in its source manifest. Fetch five years of S&P 500 daily bars and train an open-to-close day-trading manager with:
+The canonical bar file is a long-form CSV with `timestamp,symbol,open,high,low,close,volume` columns. Keep OHLC prices consistently adjusted for splits and distributions across the supplied history; the Yahoo helper requests adjusted OHLC. The canonical loader rejects non-finite values, quarantines individual bars with impossible high/low bounds, and records removed-row counts in its source manifest. Direct CSV readers used by replay, stress, and capacity tools apply the same OHLC bounds check, reject duplicate selected symbol/date bars, and treat quarantined price rows as unavailable; invalid dates remain gaps in rolling ADV windows. Fetch five years of S&P 500 daily bars and train an open-to-close day-trading manager with:
 
 ```bash
 stockfish-intraday-fetch --universe sp500 --interval 1d --period 5y \

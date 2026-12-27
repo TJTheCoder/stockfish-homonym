@@ -11,6 +11,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from stockfish_homonym.data_intraday import valid_ohlcv_mask
+
 
 def read_actions(results_dir: Path, seeds: list[int]) -> tuple[dict[int, list[dict]], set[str]]:
     actions: dict[int, list[dict]] = {}
@@ -20,7 +22,15 @@ def read_actions(results_dir: Path, seeds: list[int]) -> tuple[dict[int, list[di
         rows = []
         with gzip.open(path, "rt", newline="") as handle:
             for row in csv.DictReader(handle):
-                row["weights"] = json.loads(row["target_weights_json"])
+                raw_weights = json.loads(row["target_weights_json"])
+                row["weights"] = {}
+                for raw_symbol, raw_weight in raw_weights.items():
+                    symbol = str(raw_symbol).upper().replace(".", "-")
+                    if symbol in row["weights"]:
+                        raise ValueError(
+                            f"Action row has duplicate normalized symbol {symbol}"
+                        )
+                    row["weights"][symbol] = float(raw_weight)
                 rows.append(row)
                 symbols.update(row["weights"])
         if not rows:
@@ -31,15 +41,28 @@ def read_actions(results_dir: Path, seeds: list[int]) -> tuple[dict[int, list[di
 
 def read_adv(bars: Path, symbols: set[str], chunksize: int) -> pd.Series:
     """Calculate 20-session mean adjusted close*volume for requested symbols."""
+    symbols = {str(symbol).upper().replace(".", "-") for symbol in symbols}
     pieces = []
+    market_dates: set[str] = set()
     for chunk in pd.read_csv(
-        bars, usecols=["timestamp", "symbol", "close", "volume"], chunksize=chunksize
+        bars,
+        usecols=["timestamp", "symbol", "open", "high", "low", "close", "volume"],
+        chunksize=chunksize,
     ):
-        chunk["symbol"] = chunk["symbol"].astype(str).str.upper()
+        timestamps = pd.to_datetime(chunk.timestamp, errors="coerce")
+        if timestamps.isna().any():
+            raise ValueError("bar input contains invalid timestamps")
+        market_dates.update(timestamps.dt.strftime("%Y-%m-%d").unique().tolist())
+        chunk["symbol"] = chunk["symbol"].astype(str).str.upper().str.replace(
+            ".", "-", regex=False,
+        )
         chunk = chunk.loc[chunk.symbol.isin(symbols)]
         if chunk.empty:
             continue
-        chunk["date"] = pd.to_datetime(chunk.timestamp).dt.strftime("%Y-%m-%d")
+        chunk = chunk.loc[valid_ohlcv_mask(chunk)].copy()
+        if chunk.empty:
+            continue
+        chunk["date"] = timestamps.loc[chunk.index].dt.strftime("%Y-%m-%d")
         chunk["dollar_volume"] = chunk.close * chunk.volume
         pieces.append(chunk[["date", "symbol", "dollar_volume"]])
     if not pieces:
@@ -47,10 +70,14 @@ def read_adv(bars: Path, symbols: set[str], chunksize: int) -> pd.Series:
     frame = pd.concat(pieces, ignore_index=True).sort_values(["symbol", "date"])
     if frame.duplicated(["symbol", "date"]).any():
         raise ValueError("Duplicate symbol/date rows prevent an unambiguous ADV calculation")
-    frame["adv20"] = frame.groupby("symbol", sort=False).dollar_volume.transform(
-        lambda values: values.rolling(20, min_periods=20).mean()
+    dates = sorted(market_dates)
+    symbols = sorted(symbols)
+    dollar_volume = frame.pivot(index="date", columns="symbol", values="dollar_volume").reindex(
+        index=dates, columns=symbols,
     )
-    return frame.set_index(["date", "symbol"]).adv20
+    adv20 = dollar_volume.rolling(20, min_periods=20).mean()
+    index = pd.MultiIndex.from_product([dates, symbols], names=["date", "symbol"])
+    return pd.Series(adv20.to_numpy().reshape(-1), index=index, name="adv20")
 
 
 def summarize_participation(ratios: np.ndarray) -> dict:

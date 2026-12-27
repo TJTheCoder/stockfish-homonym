@@ -9,6 +9,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from stockfish_homonym.data_intraday import valid_ohlcv_mask
+
 
 def _read_candidate(config: dict[str, Any], root: Path, include_test: bool) -> pd.DataFrame:
     parts = ["train", "validation"] + (["test"] if include_test else [])
@@ -113,17 +115,24 @@ def _load_required_prices(bars_path: Path, required: set[str]) -> dict[str, tupl
     if not required:
         return {}
     prices: dict[str, tuple[float, float]] = {}
-    columns = ["timestamp", "symbol", "open", "close"]
+    columns = ["timestamp", "symbol", "open", "high", "low", "close"]
+    loaded_keys: set[str] = set()
     for chunk in pd.read_csv(
         bars_path, usecols=columns, chunksize=400_000,
         dtype={"timestamp": "string", "symbol": "string"},
     ):
+        chunk = chunk.loc[valid_ohlcv_mask(chunk)]
         keys = chunk["timestamp"].str.slice(0, 10) + "|" + chunk["symbol"]
         keep = keys.isin(required)
         if not keep.any():
             continue
+        selected_keys = keys.loc[keep].astype(str)
+        selected_key_set = set(selected_keys)
+        if selected_keys.duplicated().any() or loaded_keys.intersection(selected_key_set):
+            raise ValueError("bar input contains duplicate selected symbol/date rows")
+        loaded_keys.update(selected_key_set)
         selected = chunk.loc[keep, ["open", "close"]].copy()
-        selected["key"] = keys.loc[keep].to_numpy()
+        selected["key"] = selected_keys.to_numpy()
         for row in selected.itertuples(index=False):
             prices[str(row.key)] = (float(row.open), float(row.close))
     return prices

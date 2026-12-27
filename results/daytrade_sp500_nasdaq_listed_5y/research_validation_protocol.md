@@ -80,7 +80,11 @@ normalized.
 
 The daily-bar loader now rejects non-finite OHLCV values and removes rows whose
 high/low do not bound the open and close, recording the removed counts in each
-data manifest. The cached S&P 500, S&P 500 plus Nasdaq 100, and listed-universe
+data manifest. Direct replay, risk, meta-selection, and capacity readers now
+apply the same OHLC check and fail on duplicate selected symbol/date rows; a
+rejected bar is unavailable to position replay, and capacity keeps that date
+as a missing observation rather than compressing the ADV window. The cached
+S&P 500, S&P 500 plus Nasdaq 100, and listed-universe
 panels contained 18, 17, and 239 impossible bars respectively; the larger
 count includes many current warrants. Replaying the frozen common-stock
 price-floor/$50M-ADV candidate after quarantine preserved its selected rule,
@@ -89,6 +93,14 @@ remained 2.135. The refreshed JSON and daily/position files record the new
 validation counts. This rules out those malformed rows as the cause of that
 candidate's result, but it does not repair survivorship, corporate-action, or
 execution-data limitations.
+
+I also replayed the price-floor/$50M-ADV factor stress and position-level
+cost/latency grid through the shared validator. The largest per-scenario
+Sharpe change was below `1.4e-15`; the frozen baseline reconciled within
+`5.6e-17`, and the 36 Rule 201-proxy scenario Sharpes matched exactly. These
+checks show that the selected positions did not depend on the quarantined
+bars. A synthetic capacity regression confirms that an invalid bar remains a
+missing session in the 20-session ADV window instead of being skipped over.
 
 The highest-value next work is data and validation quality, not an open-ended
 search for a larger Sharpe on those same dates:

@@ -1,11 +1,40 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from stockfish_homonym.train.frozen_position_cost_stress import (
+    _load_prices,
     _metrics,
     _replay,
     _required_price_keys,
 )
+
+
+def test_raw_price_loader_quarantines_impossible_ohlc_rows(tmp_path):
+    bars = tmp_path / "bars.csv"
+    pd.DataFrame([
+        {"timestamp": "2024-01-02", "symbol": "AAA", "open": 10.0,
+         "high": 11.0, "low": 9.0, "close": 10.5, "volume": 100.0},
+        {"timestamp": "2024-01-03", "symbol": "AAA", "open": 10.0,
+         "high": 9.0, "low": 8.0, "close": 8.5, "volume": 100.0},
+    ]).to_csv(bars, index=False)
+
+    prices = _load_prices(bars, {"2024-01-02|AAA", "2024-01-03|AAA"})
+
+    assert prices == {"2024-01-02|AAA": (10.0, 9.0, 10.5)}
+
+
+def test_raw_price_loader_rejects_duplicate_selected_bars(tmp_path):
+    bars = tmp_path / "bars.csv"
+    pd.DataFrame([
+        {"timestamp": "2024-01-02", "symbol": "AAA", "open": 10.0,
+         "high": 11.0, "low": 9.0, "close": 10.5},
+        {"timestamp": "2024-01-02", "symbol": "AAA", "open": 10.0,
+         "high": 11.0, "low": 9.0, "close": 10.5},
+    ]).to_csv(bars, index=False)
+
+    with pytest.raises(ValueError, match="duplicate selected symbol/date"):
+        _load_prices(bars, {"2024-01-02|AAA"})
 
 
 def test_replay_accounts_for_short_return_fee_and_borrow():

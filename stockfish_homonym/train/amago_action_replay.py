@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from stockfish_homonym.data_intraday import valid_ohlcv_mask
 from stockfish_homonym.train.day_trade_factor_execution_stress import (
     _bootstrap_sharpe,
     _future_split_factors,
@@ -176,7 +177,7 @@ def run(args: argparse.Namespace) -> dict:
     bars_path = Path(args.bars)
     bars = pd.read_csv(
         bars_path,
-        usecols=["timestamp", "symbol", "open", "close", "volume"],
+        usecols=["timestamp", "symbol", "open", "high", "low", "close", "volume"],
         dtype={"symbol": "string", "open": "float64", "close": "float64", "volume": "float64"},
         parse_dates=["timestamp"],
     )
@@ -184,6 +185,7 @@ def run(args: argparse.Namespace) -> dict:
     bars = bars.loc[bars.symbol.isin(symbols)].copy()
     if bars.duplicated(["timestamp", "symbol"]).any():
         raise ValueError("bar input contains duplicate timestamp/symbol rows")
+    bars = bars.loc[valid_ohlcv_mask(bars)].copy()
     timestamps = pd.DatetimeIndex(sorted(bars.timestamp.unique()))
     opens = bars.pivot(index="timestamp", columns="symbol", values="open").reindex(
         index=timestamps, columns=symbols,

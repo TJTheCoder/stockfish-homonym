@@ -15,6 +15,8 @@ from typing import Iterable
 import numpy as np
 import pandas as pd
 
+from stockfish_homonym.data_intraday import valid_ohlcv_mask
+
 
 def _metrics(values: np.ndarray, *, seed: int, replicates: int) -> dict:
     returns = np.asarray(values, dtype=np.float64)
@@ -89,15 +91,22 @@ def _position_map(frame: pd.DataFrame) -> dict[pd.Timestamp, list[tuple[str, flo
 
 def _load_prices(bars_path: Path, needed_keys: set[str]) -> dict[str, tuple[float, float, float]]:
     prices: dict[str, tuple[float, float, float]] = {}
+    loaded_keys: set[str] = set()
     for chunk in pd.read_csv(
-        bars_path, usecols=["timestamp", "symbol", "open", "low", "close"],
+        bars_path, usecols=["timestamp", "symbol", "open", "high", "low", "close"],
         chunksize=400_000, dtype={"timestamp": "string", "symbol": "string"},
     ):
+        chunk = chunk.loc[valid_ohlcv_mask(chunk)]
         keys = chunk["timestamp"].str.slice(0, 10) + "|" + chunk["symbol"]
         keep = keys.isin(needed_keys)
         if keep.any():
+            selected_keys = keys.loc[keep].astype(str)
+            selected_key_set = set(selected_keys)
+            if selected_keys.duplicated().any() or loaded_keys.intersection(selected_key_set):
+                raise ValueError("bar input contains duplicate selected symbol/date rows")
+            loaded_keys.update(selected_key_set)
             for key, row in zip(
-                keys.loc[keep].tolist(),
+                selected_keys.tolist(),
                 chunk.loc[keep, ["open", "low", "close"]].itertuples(index=False, name=None),
             ):
                 prices[str(key)] = (float(row[0]), float(row[1]), float(row[2]))
