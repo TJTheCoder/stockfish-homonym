@@ -278,6 +278,21 @@ could have been placed. FINRA's [current frequent-intraday-trading overview](htt
 also identifies trading costs and intraday margin as account-level variables;
 neither is reproduced by this end-of-day OHLC replay.
 
+I checked the workspace for CRSP/WRDS, Daily TAQ, NBBO, and historical quote
+files; none are present, and no market-data credentials are configured in the
+current process. NYSE describes Daily TAQ as consolidated US equity trades,
+quotes, and NBBO history from 1993 onward, available under a data license
+([product page](https://www.nyse.com/data-products/catalog/daily-taq)). The
+[Databento US equities catalog](https://databento.com/catalog/us-equities/)
+lists multi-venue history, with L1 quote/trade history depending on plan.
+CRSP's daily panel is also distributed under CRSP/WRDS subscription terms;
+the public dataset card is explicit about that
+([dataset details](https://huggingface.co/datasets/Hardy0102/quant-research-dataset#dataset-card)).
+These are possible data sources, not data available to this run. The next
+empirical gate is to load licensed, point-in-time security history and
+historical quote/trade records, then rerun universe, fill, spread, and borrow
+tests before treating any strategy metric as tradable evidence.
+
 ## Reproduction artifacts
 
 - Corrected 5 bp walk-forward: `factor_corrected_adv_price5_adv10m_frozen_5bp.json` and matching test positions/daily CSVs.
