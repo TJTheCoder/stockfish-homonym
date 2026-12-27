@@ -89,6 +89,22 @@ the $10,000 account scored 1.55, +70.8% return, -11.1% drawdown, and interval
 [0.22, 2.93]. The $1,000 point estimate misses 1.5 and the $10,000 interval
 remains below target at its lower end.
 
+| Starting capital | Sharpe | Return | Max drawdown | Orders filled | Five-session bootstrap 95% interval |
+|---:|---:|---:|---:|---:|---:|
+| $1,000 | 1.07 | 35.8% | -10.9% | 70.4% | [-0.26, 2.46] |
+| $5,000 | 1.36 | 55.8% | -10.8% | 82.5% | [0.01, 2.81] |
+| $10,000 | 1.55 | 70.8% | -11.1% | 87.7% | [0.22, 2.93] |
+| $25,000 | 1.86 | 100.1% | -11.1% | 90.2% | [0.59, 3.23] |
+| $50,000 | 2.06 | 121.4% | -11.1% | 91.6% | [0.78, 3.39] |
+| $100,000 | 2.00 | 121.4% | -11.1% | 93.2% | [0.72, 3.35] |
+| $250,000 | 1.97 | 123.6% | -11.1% | 94.5% | [0.67, 3.28] |
+| $500,000 | 1.95 | 126.8% | -13.5% | 95.9% | [0.58, 3.33] |
+| $999,000 | 1.87 | 122.1% | -14.7% | 96.5% | [0.55, 3.25] |
+
+Every account-size bootstrap lower bound remains below 1.5. Larger-account
+participation is still computed against daily ADV without a calibrated impact
+curve, so the increase in filled orders does not validate capacity.
+
 The corrected AMAGO seed-88 action audit also remains weak under the price and
 ADV mask. The logged unmasked targets had Sharpe 3.08, but rejecting the
 positions failing the corrected mask left 1.28 Sharpe (1,186 of 2,008
