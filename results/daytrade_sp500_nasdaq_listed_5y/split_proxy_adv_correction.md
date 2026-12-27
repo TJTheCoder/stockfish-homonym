@@ -77,6 +77,18 @@ whole-share returns reconcile to the continuous risk-targeted stream within
 conditional historical simulations; short locate, margin liquidation, live
 borrow, spread, impact, taxes, and queue position are not modeled.
 
+The cost-aligned 25 bp-per-side validation run selected the same range-reversal
+rule. Its frozen-rule test Sharpe was 1.68, with fold Sharpes 1.40 and 2.00,
+and maximum drawdown -64.1%. Applying the matching 63-session/20% risk cap
+reduced volatility to 23.6% and drawdown to -15.6%, with 1.84 Sharpe and fold
+Sharpes 1.77 and 1.95. The 10,000-draw five-session interval was [0.59, 3.34],
+the IID-moment PSR estimate at 1.5 was 0.678, and HAC-20 Sharpe was 1.73.
+After whole-share sizing, the $1,000 account scored 1.07 Sharpe, +35.8% return,
+-10.9% drawdown, and interval [-0.26, 2.46]; the $5,000 account scored 1.36;
+the $10,000 account scored 1.55, +70.8% return, -11.1% drawdown, and interval
+[0.22, 2.93]. The $1,000 point estimate misses 1.5 and the $10,000 interval
+remains below target at its lower end.
+
 The corrected AMAGO seed-88 action audit also remains weak under the price and
 ADV mask. The logged unmasked targets had Sharpe 3.08, but rejecting the
 positions failing the corrected mask left 1.28 Sharpe (1,186 of 2,008
@@ -110,10 +122,12 @@ neither is reproduced by this end-of-day OHLC replay.
 ## Reproduction artifacts
 
 - Corrected 5 bp walk-forward: `factor_corrected_adv_price5_adv10m_frozen_5bp.json` and matching test positions/daily CSVs.
+- Cost-aligned 25 bp walk-forward: `factor_corrected_adv_price5_adv10m_frozen_25bp.json` and matching test positions/daily CSVs.
 - Delay, fee, and borrow grid: `factor_corrected_adv_price5_adv10m_execution_stress.json`.
 - Statistical diagnostics: `factor_corrected_adv_price5_adv10m_statistical_evidence.json`.
 - Causal volatility cap: `factor_corrected_adv_price5_adv10m_volatility_controls.json` and its daily multiplier/return CSV.
 - Whole-share risk-cap replay: `factor_corrected_adv_price5_adv10m_vol20lb63_small_account_stress.json`.
+- Cost-aligned 25 bp risk-cap and whole-share replay: `factor_corrected_adv_price5_adv10m_25bp_volatility_controls.json`, `factor_corrected_adv_price5_adv10m_25bp_vol20lb63_statistical_evidence.json`, and `factor_corrected_adv_price5_adv10m_25bp_vol20lb63_small_account_stress.json`.
 - Corrected AMAGO action audits: `amago_seed88_corrected_adv_action_audit.json` and `amago_seed88_corrected_adv_lag1_action_audit.json`.
 
 The corrected factor selection and stress grid can be regenerated with:
@@ -146,6 +160,17 @@ stockfish-daytrade-factor-walkforward \
   --validation-warmup-output results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_validation_warmup_5bp.csv \
   --output results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_riskbase_5bp.json
 
+stockfish-daytrade-factor-walkforward \
+  --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
+  --symbols-file results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt \
+  --reverse-split-actions results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv \
+  --min-price 5 --max-price 10000 --min-dollar-adv 10000000 \
+  --side short_only --fee-bps 25 --borrow-apr 0.05 --gross-exposure 0.75 \
+  --freeze-first-fold-rule \
+  --validation-warmup-output results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_validation_warmup_25bp.csv \
+  --validation-warmup-fee-bps 25 \
+  --output results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_frozen_25bp.json
+
 python -m stockfish_homonym.train.frozen_portfolio_risk_sizing \
   --daily-csv results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_test_daily_folded.csv \
   --date-column timestamp --fold-column fold \
@@ -155,6 +180,16 @@ python -m stockfish_homonym.train.frozen_portfolio_risk_sizing \
   --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
   --output results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_volatility_controls.json
 
+python -m stockfish_homonym.train.frozen_portfolio_risk_sizing \
+  --daily-csv results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_test_daily_25bp_folded.csv \
+  --date-column timestamp --fold-column fold \
+  --warmup-daily-csv results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_validation_warmup_25bp.csv \
+  --lookback-days 63 --target-annual-volatility 0.20,0.25,0.30,0.35 \
+  --adverse-variant vol20pct_lb63 \
+  --positions-csv results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_frozen_25bp_test_positions.csv \
+  --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
+  --output results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_25bp_volatility_controls.json
+
 stockfish-small-account-share-stress \
   --positions results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_frozen_5bp_test_positions.csv \
   --daily results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_volatility_controls_daily.csv \
@@ -162,11 +197,25 @@ stockfish-small-account-share-stress \
   --risk-multiplier-column vol20pct_lb63_multiplier \
   --output results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_vol20lb63_small_account_stress.json
 
+stockfish-small-account-share-stress \
+  --positions results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_frozen_25bp_test_positions.csv \
+  --daily results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_25bp_volatility_controls_daily.csv \
+  --daily-return-column vol20pct_lb63_return \
+  --risk-multiplier-column vol20pct_lb63_multiplier \
+  --fee-bps-per-side 25 --borrow-apr 0.05 \
+  --output results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_25bp_vol20lb63_small_account_stress.json
+
 python -m stockfish_homonym.train.strategy_evidence \
   --daily-csv results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_volatility_controls_daily.csv \
   --daily-return-column vol20pct_lb63_return \
   --replicates 10000 --bootstrap-seed 20261226 \
   --output results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_vol20lb63_statistical_evidence.json
+
+python -m stockfish_homonym.train.strategy_evidence \
+  --daily-csv results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_25bp_volatility_controls_daily.csv \
+  --daily-return-column vol20pct_lb63_return \
+  --replicates 10000 --bootstrap-seed 20261226 \
+  --output results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_25bp_vol20lb63_statistical_evidence.json
 
 python -m stockfish_homonym.train.amago_action_replay \
   --actions results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed88_top4_reversalprior005_fee5/test_intraday_actions.csv.gz \

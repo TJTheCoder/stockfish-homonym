@@ -361,6 +361,9 @@ do not meet a statistically supported 1.5 threshold, and all use the same
 historically inspected test dates. The complete corrections, stress results,
 and artifacts are in the
 [split-proxy correction record](results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md).
+With fold-one rule selection aligned to 25 bp costs and the same risk cap,
+the $1,000 whole-share point Sharpe falls to 1.07; at $10,000 it is 1.55, but
+the five-session bootstrap interval is [0.22, 2.93].
 
 `stockfish-intraday-fetch --universe nasdaq_stocks --interval 1d --period 5y`
 uses the current Nasdaq Trader roster with its ETF flag and security names to
