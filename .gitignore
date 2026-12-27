@@ -6,3 +6,12 @@ __pycache__/
 build/
 artifacts/
 data/
+results/**/buffer/fifo/
+results/**/ckpts/training_states/
+results/**/ckpts/policy_weights/
+results/**/*.pt
+results/**/*.safetensors
+results/**/*.bin
+results/**/*.pkl
+results/**/*.npz
+results/**/*.csv.gz

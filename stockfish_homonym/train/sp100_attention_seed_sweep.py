@@ -43,7 +43,7 @@ def main():
     records=[]; daily_rows=[]; logs=[]
     python=sys.executable
     for seed in args.seeds:
-        for kind,label in (("entity","Entity-aware critic AMAGO"),
+        for kind,label in (("entity","Entity-aware critic Stockfish RL"),
                            ("entity_attention","Cross-sectional attention actor + critic")):
             tag=f"seed_{seed}_{kind}"
             rdir=work/tag/"results"; adir=work/tag/"artifacts"; log=work/f"{tag}.log"
@@ -69,7 +69,7 @@ def main():
     main_base=pd.read_csv(ROOT/"results/sp100_entity_critic_2026-12-13/metrics.csv",index_col=0)
     main_attn=pd.read_csv(MAIN_RESULTS/"metrics.csv",index_col=0)
     for seed,metrics,label,row_label,path in (
-        (7,main_base,"Entity-aware critic AMAGO","Entity critic AMAGO",ROOT/"results/sp100_entity_critic_2026-12-13/test_daily_actions.csv"),
+        (7,main_base,"Entity-aware critic Stockfish RL","Entity critic Stockfish RL",ROOT/"results/sp100_entity_critic_2026-12-13/test_daily_actions.csv"),
         (7,main_attn,"Cross-sectional attention actor + critic","Cross-sectional attention actor + critic",MAIN_RESULTS/"test_daily_actions.csv"),
     ):
         daily=pd.read_csv(path,index_col=0,parse_dates=True)

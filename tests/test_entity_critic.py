@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import torch
 
-from amago.nets.actor_critic import NCritics
+from stockfish_homonym.rl.nets.actor_critic import NCritics
 from stockfish_homonym.env.entity_critic import (
     EntityAwareCritic,
     decode_hierarchical_actions_torch,
@@ -135,7 +135,7 @@ def test_q_is_action_sensitive_and_action_gradients_are_finite_and_nonzero():
     assert any(p.grad is not None and torch.isfinite(p.grad).all() for p in critic.parameters())
 
 
-def test_original_amago_critic_does_not_guarantee_permutation_invariance():
+def test_original_rl_critic_does_not_guarantee_permutation_invariance():
     torch.manual_seed(5)
     critic = NCritics(state_dim=16, action_dim=129, discrete=False,
                       gammas=torch.tensor([0.9]), num_critics=3)

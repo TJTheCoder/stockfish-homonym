@@ -1,1 +1,1 @@
-"""AMAGO training entry points."""
+"""Stockfish RL training entry points."""

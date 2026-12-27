@@ -23,8 +23,9 @@ CONTROL_MARKERS = ("equal_weight", "random_topk", "momentum")
 
 def _family(path: str) -> str:
     name = path.lower()
-    if "amago_" in name:
-        return "amago"
+    # Existing result folders keep their historical names for reproducibility.
+    if "rl_" in name or "amago_" in name:
+        return "reinforcement_learning"
     if "factor_" in name:
         return "factor"
     if "side_" in name:

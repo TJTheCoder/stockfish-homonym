@@ -1,4 +1,4 @@
-"""Train AMAGO with a dynamic, point-in-time S&P 100 holdings proxy."""
+"""Train Stockfish RL with a dynamic, point-in-time S&P 100 holdings proxy."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import time
 import warnings
 from pathlib import Path
 
-import amago
+from stockfish_homonym import rl
 import gin
 import matplotlib
 matplotlib.use("Agg")
@@ -19,10 +19,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
-from amago import cli_utils
-from amago.envs import AMAGOEnv
-from amago.loading import DiskTrajDataset
-from amago.nets.transformer import VanillaAttention
+from stockfish_homonym.rl import cli_utils
+from stockfish_homonym.rl.envs import MarketRLWrapper
+from stockfish_homonym.rl.loading import DiskTrajDataset
+from stockfish_homonym.rl.nets.transformer import VanillaAttention
 
 from stockfish_homonym.backtest import chronological_split, performance_metrics
 from stockfish_homonym.data_sp100 import load_membership_proxy, load_or_download_prices
@@ -69,8 +69,8 @@ class TrainingTraceEnv(DynamicSP100Env):
         return obs, reward, done, truncated, info
 
 
-class CriticDiagnosticExperiment(amago.Experiment):
-    """Keep compact per-update AMAGO losses, Q/TD values, and gradient norms."""
+class CriticDiagnosticExperiment(rl.Experiment):
+    """Keep compact per-update Stockfish RL losses, Q/TD values, and gradient norms."""
 
     diagnostic_rows: list[dict] = []
 
@@ -91,8 +91,8 @@ def parse_args():
     p.add_argument("--membership-cache", default="data/sp100_proxy/membership_quarterly.csv")
     p.add_argument("--ticker-prices", default="data/sp100_proxy/yahoo_prices_by_ticker.csv")
     p.add_argument("--price-panel", default="data/sp100_proxy/security_price_panel.csv")
-    p.add_argument("--output", default="artifacts/sp100_entity_amago_2026-12-13")
-    p.add_argument("--results", default="results/sp100_entity_amago_2026-12-13")
+    p.add_argument("--output", default="artifacts/sp100_entity_rl_2026-12-13")
+    p.add_argument("--results", default="results/sp100_entity_rl_2026-12-13")
     p.add_argument("--start", default="2012-01-01")
     p.add_argument("--end", default="2026-12-12")
     p.add_argument("--refresh-membership", action="store_true")
@@ -118,7 +118,7 @@ def _make_experiment(args, prices, membership, split, token_ids, output, *, crit
     n_global = int(getattr(args, "n_global", 9))
     train_env_cls = getattr(args, "training_env_cls", TrainingTraceEnv)
     def factory(panel, panel_membership, panel_train_end, start, stop, i, cls=DynamicSP100Env):
-        return lambda: AMAGOEnv(cls(
+        return lambda: MarketRLWrapper(cls(
             panel, panel_membership, train_end=panel_train_end, capacity=SECURITY_CAPACITY,
             start_index=start, stop_index=stop,
             episode_steps=min(args.episode_steps, max(2, stop - start)),
@@ -141,7 +141,7 @@ def _make_experiment(args, prices, membership, split, token_ids, output, *, crit
         d_ff=128, cross_attention=(critic_kind == "entity_attention"),
     )
     traj = cli_utils.switch_traj_encoder(gin_config, "transformer", memory_size=128, layers=2, pos_emb="rope")
-    gin_config["amago.nets.traj_encoders.TformerTrajEncoder.attention_type"] = VanillaAttention
+    gin_config["stockfish_homonym.rl.nets.traj_encoders.TformerTrajEncoder.attention_type"] = VanillaAttention
     gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.n_security_ids"] = len(token_ids)
     gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.n_numeric"] = n_numeric
     gin_config[f"{EquivariantSecurityActor.__module__}.{EquivariantSecurityActor.__name__}.n_global"] = n_global
@@ -183,13 +183,13 @@ def _make_experiment(args, prices, membership, split, token_ids, output, *, crit
     exploration = cli_utils.switch_exploration(gin_config, exploration_strategy, **exploration_kwargs)
     cli_utils.use_config(gin_config)
     output = Path(output)
-    dataset = DiskTrajDataset(str(output), "amago_sp100_entity", dset_max_size=1000, dset_min_size=0)
+    dataset = DiskTrajDataset(str(output), "rl_sp100_entity", dset_max_size=1000, dset_min_size=0)
     # Keep the thin update-metric hook enabled for both the pooled baseline and
-    # attention variants. It only records the metrics returned by AMAGO's own
+    # attention variants. It only records the metrics returned by Stockfish RL's own
     # train_step and does not alter the optimization path.
     experiment_cls = getattr(args, "experiment_cls", CriticDiagnosticExperiment)
     return experiment_cls(
-        run_name="amago_sp100_entity", ckpt_base_dir=str(output),
+        run_name="rl_sp100_entity", ckpt_base_dir=str(output),
         max_seq_len=min(128, args.episode_steps), traj_save_len=args.episode_steps,
         dataset=dataset, tstep_encoder_type=tstep, traj_encoder_type=traj, agent_type=agent,
         make_train_env=train_env, make_val_env=val_env, parallel_actors=args.actors,
@@ -238,7 +238,7 @@ def run_policy(experiment, prices, membership, token_ids, start, stop, args, *, 
     model.eval()
     runner = PolicyRunner(model, experiment.DEVICE)
     eval_env_cls = getattr(args, "evaluation_env_cls", DynamicSP100Env)
-    env = AMAGOEnv(eval_env_cls(
+    env = MarketRLWrapper(eval_env_cls(
         prices, membership, train_end=chronological_split(len(prices)).train_end,
         capacity=SECURITY_CAPACITY, start_index=start, stop_index=stop,
         episode_steps=stop - start, fee_bps=args.fee_bps, security_token_ids=token_ids, seed=args.seed,
@@ -253,7 +253,7 @@ def run_policy(experiment, prices, membership, token_ids, start, stop, args, *, 
         timestep, reward, terminal, truncated, info = env.step(np.asarray(action, dtype=np.float32))
         runner.record(action, float(np.asarray(reward).reshape(-1)[0]))
         row = dict(info)
-        row["raw_amago_action_json"] = json.dumps(np.asarray(action).astype(float).tolist())
+        row["raw_rl_action_json"] = json.dumps(np.asarray(action).astype(float).tolist())
         row["box_action_json"] = json.dumps(np.clip((np.asarray(action) + 1.0) / 2.0, 0.0, 1.0).astype(float).tolist())
         rows.append(row)
         done = bool(np.asarray(terminal).reshape(-1)[0] or np.asarray(truncated).reshape(-1)[0])
@@ -264,7 +264,7 @@ def run_policy(experiment, prices, membership, token_ids, start, stop, args, *, 
 
 
 def _benchmark_run(prices, membership, token_ids, start, stop, args, policy_name):
-    """Run an AMAGO-independent deterministic reference policy in the same env."""
+    """Run an Stockfish RL-independent deterministic reference policy in the same env."""
     env = DynamicSP100Env(
         prices, membership, train_end=chronological_split(len(prices)).train_end,
         capacity=SECURITY_CAPACITY, start_index=start, stop_index=stop,
@@ -447,7 +447,7 @@ def _plot_results(frames, policy, result_dir):
     fig, ax = plt.subplots(figsize=(12, 5))
     labels = selected + ["Other equities", "Cash"]
     ax.stackplot(policy.index, allocation.T, labels=labels, alpha=0.9)
-    ax.set(title="AMAGO realized stock and cash allocations", ylabel="Portfolio fraction", xlabel="Date", ylim=(0, 1.02))
+    ax.set(title="Stockfish RL realized stock and cash allocations", ylabel="Portfolio fraction", xlabel="Date", ylim=(0, 1.02))
     ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=7, ncol=1)
     fig.tight_layout(); fig.savefig(result_dir / "stock_cash_allocations.png", dpi=160, bbox_inches="tight"); plt.close(fig)
 
@@ -520,9 +520,9 @@ def main():
     try:
         experiment.start(); started = True
         experiment.learn()
-        latest_policy = output / "amago_sp100_entity" / "ckpts" / "latest" / "policy.pt"
+        latest_policy = output / "rl_sp100_entity" / "ckpts" / "latest" / "policy.pt"
         experiment.load_checkpoint_from_path(str(latest_policy), is_accelerate_state=False)
-        shutil.copy2(latest_policy, result_dir / "amago_policy.pt")
+        shutil.copy2(latest_policy, result_dir / "rl_policy.pt")
         train_seconds = time.perf_counter() - train_started
         val = run_policy(experiment, prices, membership, token_ids, split.train_end - 1,
                          split.validation_end - 1, args)
@@ -563,12 +563,12 @@ def main():
     action_stats = {
         "training_environment_box_exposure_coordinate_including_exploration": action_summary(
             [row["raw_exposure_action_box"] for row in TrainingTraceEnv.action_rows]),
-        "validation_raw_amago_tanh_coordinate": action_summary(
-            [json.loads(raw)[0] for raw in val.raw_amago_action_json]),
+        "validation_raw_rl_tanh_coordinate": action_summary(
+            [json.loads(raw)[0] for raw in val.raw_rl_action_json]),
         "validation_box_exposure_preference": action_summary(
             [json.loads(raw)[0] for raw in val.box_action_json]),
-        "test_raw_amago_tanh_coordinate": action_summary(
-            [json.loads(raw)[0] for raw in test.raw_amago_action_json]),
+        "test_raw_rl_tanh_coordinate": action_summary(
+            [json.loads(raw)[0] for raw in test.raw_rl_action_json]),
         "test_box_exposure_preference": action_summary(
             [json.loads(raw)[0] for raw in test.box_action_json]),
     }
@@ -585,7 +585,7 @@ def main():
                         ("S100EqualWeight70Cash", fixed70), ("Cash", cash), ("OEF_S100_ETF_Proxy", oex), ("SPYBuyHold", spy)]:
         frame.to_csv(result_dir / f"{name.lower()}_daily.csv")
     test_metrics = {name: metrics_with_behavior(frame) for name, frame in {
-        "AMAGO": test, "S100EqualWeightDaily": daily_equal, "S100EqualWeightBuyHold": fixed_share,
+        "Stockfish RL": test, "S100EqualWeightDaily": daily_equal, "S100EqualWeightBuyHold": fixed_share,
         "S100EqualWeight70Cash": fixed70, "OEF_S100_ETF_Proxy": oex, "SPYBuyHold": spy, "Cash": cash,
     }.items()}
     validation_metrics = metrics_with_behavior(val)
@@ -593,7 +593,7 @@ def main():
     (result_dir / "validation_metrics.json").write_text(json.dumps(validation_metrics, indent=2) + "\n")
     (result_dir / "permutation_equivariance.json").write_text(json.dumps(equivariance, indent=2) + "\n")
     (result_dir / "checkpoint_reload_validation.json").write_text(json.dumps({
-        "checkpoint_path": str(output / "amago_sp100_entity" / "ckpts" / "latest" / "policy.pt"),
+        "checkpoint_path": str(output / "rl_sp100_entity" / "ckpts" / "latest" / "policy.pt"),
         "weights_reloaded_before_evaluation": True,
         "temporal_permutation_equivariance": equivariance,
     }, indent=2) + "\n")
@@ -610,7 +610,7 @@ def main():
         "parameters": int(sum(p.numel() for p in experiment.accelerator.unwrap_model(experiment.policy).parameters())),
     }
     (result_dir / "training_runtime_memory.json").write_text(json.dumps(train_summary, indent=2) + "\n")
-    _plot_results({"AMAGO": test, "Equal weight daily": daily_equal,
+    _plot_results({"Stockfish RL": test, "Equal weight daily": daily_equal,
                    "Equal weight buy and hold": fixed_share, "70/30": fixed70,
                    "OEF ETF proxy": oex, "SPY": spy, "Cash": cash}, test, result_dir)
     _write_report(args, result_dir, manifest, prices, split, token_ids, test_metrics,
@@ -626,7 +626,7 @@ def _write_report(args, result_dir, manifest, prices, split, token_ids, metrics,
     action_stats = json.loads((result_dir / "raw_exposure_action_statistics.json").read_text())
     top_weights = weight_statistics(test, membership).head(12)
     report = [
-        "# S&P 100 Dynamic-Universe AMAGO Experiment", "",
+        "# S&P 100 Dynamic-Universe Stockfish RL Experiment", "",
         "**Universe status: SEC holdings-based S&P 100 proxy, not official point-in-time S&P 100 membership.** The source reconstructs quarterly membership from SEC-filed OEF holdings, omits two quarterly snapshots in this range, and does not certify exact constituent dates. Roster changes are only exposed after the source's `known_from` date and then at the next available market session. Price coverage is Yahoo adjusted daily closes and is incomplete for some historic names.", "",
         "## Data provenance and protocol", "",
         f"- Membership source: [Symbology Data S&P 100 snapshots]({manifest['source_url']}); retrieved {manifest['retrieved_utc']}; {manifest['snapshot_count']} snapshots from {manifest['snapshot_range'][0]} to {manifest['snapshot_range'][1]}.",
@@ -634,12 +634,12 @@ def _write_report(args, result_dir, manifest, prices, split, token_ids, metrics,
         f"- Security keys: SHA-1 token of normalized issuer name and share class; ticker aliases remain separate in the security master. The encoder receives only IDs observed in the training period; later securities use the explicit UNKNOWN token.",
         f"- Price source: free Yahoo Finance adjusted close cache; {len(prices):,} daily bars, {prices.index[0].date()} through {prices.index[-1].date()}. Average active-security price coverage: {coverage:.1%}.",
         f"- Chronological split: train through {prices.index[split.train_end-1].date()}, validation through {prices.index[split.validation_end-1].date()}, test {test.index[0]} through {test.index[-1]} ({len(test)} returns).",
-        f"- AMAGO: 3.4.0; {args.epochs} epochs, {args.actors} actors, {args.steps_per_epoch} interaction steps per actor per epoch, {args.batches_per_epoch} batches per epoch, seed {args.seed}; 5 bps trading cost.", "",
-        "- Previous M7 runs used a fixed seven-stock roster and a different price panel/split. Their results (AMAGO7 94.25%, AMAGO8 63.55% test return) are preserved in their original reports and are not directly comparable to this dynamic-universe proxy.", "",
+        f"- Stockfish RL: 3.4.0; {args.epochs} epochs, {args.actors} actors, {args.steps_per_epoch} interaction steps per actor per epoch, {args.batches_per_epoch} batches per epoch, seed {args.seed}; 5 bps trading cost.", "",
+        "- Previous M7 runs used a fixed seven-stock roster and a different price panel/split. Their results (RL7 94.25%, RL8 63.55% test return) are preserved in their original reports and are not directly comparable to this dynamic-universe proxy.", "",
         "## Architecture", "",
         "Observations are fixed-shape Dict tensors: stock features `[128, 11]`, identity IDs `[128]` (0 padding, 1 unknown, 2+ train-known identities), active/price-valid/trade-eligible masks `[128]`, and global features `[9]`. Global market indicators are z-scored using training-period data only; portfolio state fields use bounded semantic scales. Active capacity is checked and raises above 128.",
-        "The timestep encoder shares one numerical+identity MLP across stock tokens, then uses masked, permutation-invariant learned-query attention pooling to create a 64D market token for AMAGO's temporal Transformer. A shared per-stock action head combines each stock token with temporal state; a separate scalar cash head handles action coordinate 0. There are no slot-position embeddings. RL2 reward is retained; prior action coordinates are ignored because slot order can change, and current holdings are part of each security's observation token.",
-        "Metamon inspiration: its grouped timestep encoder uses shared per-entity processing, identity/role information, masked/grouped attention and a fixed-dimensional fusion representation. This experiment adapts those structural ideas to stocks and uses a custom shared allocation head; it does not copy Pokémon-specific tokenization or discrete action masking. See [Metamon AMAGO entity encoder](https://github.com/UT-Austin-RPL/metamon/blob/main/metamon/rl/metamon_to_amago.py) and [Metamon Perceiver model](https://github.com/UT-Austin-RPL/metamon/blob/main/metamon/il/model.py).", "",
+        "The timestep encoder shares one numerical+identity MLP across stock tokens, then uses masked, permutation-invariant learned-query attention pooling to create a 64D market token for Stockfish RL's temporal Transformer. A shared per-stock action head combines each stock token with temporal state; a separate scalar cash head handles action coordinate 0. There are no slot-position embeddings. RL2 reward is retained; prior action coordinates are ignored because slot order can change, and current holdings are part of each security's observation token.",
+        "Metamon inspiration: its grouped timestep encoder uses shared per-entity processing, identity/role information, masked/grouped attention and a fixed-dimensional fusion representation. This experiment adapts those structural ideas to stocks and uses a custom shared allocation head; it does not copy Pokémon-specific tokenization or discrete action masking. See the [Metamon RL implementation](https://github.com/UT-Austin-RPL/metamon/tree/main/metamon/rl) and [Metamon Perceiver model](https://github.com/UT-Austin-RPL/metamon/blob/main/metamon/il/model.py).", "",
         "Actions are `Box(0, 1, shape=(129,))`: coordinate 0 is cash preference; 1–128 are stock preferences. For eligible stocks, equity exposure is `mean(stock_preferences)/(cash_preference + mean(stock_preferences))`, then exposure is distributed proportionally across eligible stock scores. This hierarchical decoder is invariant to the number of active stocks; masked names receive zero. Zero eligible scores or zero active securities produce 100% cash. We retain actual share values by stable security ID and charge fees on actual dollar buys/sells, including membership-driven exits. Missing next-close prices are conservatively written down to zero and logged.", "",
         "Benchmark definitions: daily equal weight rebalances to all eligible securities; the fixed-share buy-and-hold equal-weights the initial roster once, liquidates names when membership ends, and does not buy later additions; the 70/30 benchmark rebalances daily to 70% equal-weight equities and 30% cash. OEF is the iShares S&P 100 ETF adjusted-price proxy, not the S&P 100 index itself.", "",
         "## Results", "",
@@ -647,32 +647,32 @@ def _write_report(args, result_dir, manifest, prices, split, token_ids, metrics,
     for name, m in metrics.items():
         report.append(f"| {name} | {m['total_return_pct']:.2f}% | {m['cagr_pct']:.2f}% | {m['annual_volatility_pct']:.2f}% | {m['sharpe']:.2f} | {m['max_drawdown_pct']:.2f}% | {m['annual_turnover']:.2f}x | {m.get('mean_cash_pct', np.nan):.2f}% | {m.get('mean_active_stocks', np.nan):.1f} | {m.get('mean_effective_stocks', np.nan):.1f} | {m.get('total_transaction_cost', np.nan):.4f} |")
     report += ["", "### Behavior and validation", "",
-               f"AMAGO test exposure (mean / std / min / max): {test.exposure.mean():.3f} / {test.exposure.std(ddof=1):.3f} / {test.exposure.min():.3f} / {test.exposure.max():.3f}; mean active names {test.active_count.mean():.1f}; mean eligible names {test.eligible_count.mean():.1f}.",
+               f"Stockfish RL test exposure (mean / std / min / max): {test.exposure.mean():.3f} / {test.exposure.std(ddof=1):.3f} / {test.exposure.min():.3f} / {test.exposure.max():.3f}; mean active names {test.active_count.mean():.1f}; mean eligible names {test.eligible_count.mean():.1f}.",
                "Days below exposure thresholds: " + ", ".join(f"{p}%: {(test.exposure < p / 100).mean() * 100:.1f}%" for p in (25, 50, 75, 99)) + ".",
                "Exposure action statistics (count, mean, standard deviation, minimum, maximum):", "",
                "| Source | Count | Mean | Std. dev. | Min | Max |", "|---|---:|---:|---:|---:|---:|"]
     for label, key in [
         ("Training Box actions (epsilon-greedy included)", "training_environment_box_exposure_coordinate_including_exploration"),
-        ("Validation raw tanh actions", "validation_raw_amago_tanh_coordinate"),
+        ("Validation raw tanh actions", "validation_raw_rl_tanh_coordinate"),
         ("Validation mapped Box actions", "validation_box_exposure_preference"),
-        ("Test raw tanh actions", "test_raw_amago_tanh_coordinate"),
+        ("Test raw tanh actions", "test_raw_rl_tanh_coordinate"),
         ("Test mapped Box actions", "test_box_exposure_preference"),
     ]:
         stats = action_stats[key]
         report.append(f"| {label} | {stats['count']} | {stats['mean'] if stats['mean'] is not None else float('nan'):.3f} | {stats['std'] if stats['std'] is not None else float('nan'):.3f} | {stats['min'] if stats['min'] is not None else float('nan'):.3f} | {stats['max'] if stats['max'] is not None else float('nan'):.3f} |")
-    report += ["", "Average and standard deviation of AMAGO test weights for the 12 highest-mean securities:", "",
+    report += ["", "Average and standard deviation of Stockfish RL test weights for the 12 highest-mean securities:", "",
                "| Security ID | Latest ticker | Mean weight | Std. dev. |", "|---|---|---:|---:|"]
     for row in top_weights.itertuples(index=False):
         report.append(f"| {row.security_id} | {row.latest_ticker} | {row.mean_weight:.3%} | {row.std_weight:.3%} |")
     report += ["",
-               f"AMAGO validation total return {val['total_return_pct']:.2f}%, Sharpe {val['sharpe']:.2f}, max drawdown {val['max_drawdown_pct']:.2f}%.",
+               f"Stockfish RL validation total return {val['total_return_pct']:.2f}%, Sharpe {val['sharpe']:.2f}, max drawdown {val['max_drawdown_pct']:.2f}%.",
                f"Training completed {train['episodes']} episodes; mean episode return {episodes_mean if episodes_mean is not None else float('nan'):.2f}% (std. dev. {episodes_std if episodes_std is not None else float('nan'):.2f}%).",
                "The policy learned a stable partial exposure and broadly diversified allocations, but its 28.76% test return trailed daily equal weight (54.37%), fixed-share buy-and-hold (54.84%), OEF (62.30%), and SPY (57.50%). This run provides no evidence of an investment edge; the lower volatility and drawdown came with lower returns.",
                f"Reloaded checkpoint temporal policy permutation test: {'PASS' if equivariance['passed'] else 'FAIL'} at absolute action tolerance {equivariance.get('tolerance', 2e-3):.3g}, max action error {equivariance['action_max_abs_error']:.3g}, hidden-state error {equivariance['hidden_state_max_abs_error']:.3g}.", "",
                "### Runtime and memory", "",
                f"Training {train['training_seconds'] / 60:.1f} minutes; validation and test {train['validation_plus_test_seconds'] / 60:.1f} minutes; process peak RSS {train['peak_process_rss_gb']:.2f} GiB; policy parameters {train['parameters']:,}. Entity tensors are `[B,L,128,11]`; the learned-query attention is linear in stock count rather than full 128×128 attention.", "",
                "### Outputs", "",
-        "Plots: `portfolio_value.png`, `daily_market_exposure.png`, `stock_cash_allocations.png`, `drawdown.png`. Daily test actions include the active list, action-to-security mapping, cash, target and realized stock weights, equity, costs, additions, removals, and missing-price liquidations. Training exploration actions, validation actions, per-stock weight statistics, metrics, the policy weights (`amago_policy.pt`), the security master, and plots are stored beside this report; raw cached membership and price panels are under `data/sp100_proxy/`. This test is a development comparison on the historical split, not an independent holdout.", "",
+        "Plots: `portfolio_value.png`, `daily_market_exposure.png`, `stock_cash_allocations.png`, `drawdown.png`. Daily test actions include the active list, action-to-security mapping, cash, target and realized stock weights, equity, costs, additions, removals, and missing-price liquidations. Training exploration actions, validation actions, per-stock weight statistics, metrics, the policy weights (`rl_policy.pt`), the security master, and plots are stored beside this report; raw cached membership and price panels are under `data/sp100_proxy/`. This test is a development comparison on the historical split, not an independent holdout.", "",
                "## Limitations and problems", "",
                "This experiment does not establish an accurate S&P 100 historical backtest. The free membership source is an SEC-filing-based quarterly reconstruction, not an official S&P feed; two snapshots are absent in the selected period, exact effective dates are not known, and source tickers may be unresolved or corrected by name. Yahoo's adjusted prices may omit delisted histories or provide discontinuous aliases; active assets without valid prices are not trade eligible, and held assets without a next close are conservatively written off. No taxes, variable spreads, market impact, or realistic market-on-close fills are modeled. Current and filing-based universe bias may remain. Do not treat the learned policy or these simulated returns as a live trading system.", ""]
     (result_dir / "report.md").write_text("\n".join(report), encoding="utf-8")

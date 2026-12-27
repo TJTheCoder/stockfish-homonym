@@ -12,7 +12,7 @@ import gymnasium as gym
 import gin
 import numpy as np
 from gymnasium import spaces
-from amago.envs.exploration import ExplorationWrapper, register_exploration
+from stockfish_homonym.rl.envs.exploration import ExplorationWrapper, register_exploration
 
 from stockfish_homonym.env.dynamic_sp100_env import DynamicSP100Env
 
@@ -168,8 +168,8 @@ class ManagerCycleEnv(gym.Env):
             "market_equity": self.market._equity,
         }
         if terminated:
-            info["AMAGO_LOG_METRIC episode_return"] = float(self.market._equity - 1.0)
-            info["AMAGO_LOG_METRIC manager_selected_count"] = float(len(self.selection))
+            info["RL_LOG_METRIC episode_return"] = float(self.market._equity - 1.0)
+            info["RL_LOG_METRIC manager_selected_count"] = float(len(self.selection))
         return _manager_observation(self.market, self.selection, self.days_left, self.cycle_days), reward, terminated, False, info
 
     def close(self):
@@ -376,7 +376,7 @@ class DynamicMaskedAllocatorEnv(DynamicSP100Env):
 
 
 class StructuredBinaryExploration:
-    """Action-space exploration helper; can be used inside an AMAGO wrapper."""
+    """Action-space exploration helper; can be used inside an Stockfish RL wrapper."""
 
     def __init__(self, n_actions: int, *, seed: int = 0, eps_start: float = 0.5, eps_end: float = 0.05, anneal_steps: int = 100_000, cardinalities=(0, 4, 8, 16, 32)):
         self.n_actions, self.rng = int(n_actions), np.random.default_rng(seed)
@@ -416,13 +416,13 @@ class StructuredBinaryExploration:
 
 @gin.configurable
 @register_exploration("stockfish_binary")
-class AMAGOBinaryExploration(ExplorationWrapper):
-    """AMAGO-compatible structured exploration for MultiBinary selections."""
+class RLBinaryExploration(ExplorationWrapper):
+    """Stockfish RL-compatible structured exploration for MultiBinary selections."""
 
-    def __init__(self, amago_env, seed: int = 0, eps_start: float = 0.5,
+    def __init__(self, rl_env, seed: int = 0, eps_start: float = 0.5,
                  eps_end: float = 0.05, steps_anneal: int = 100_000,
                  cardinalities=(0, 4, 8, 16, 32)):
-        super().__init__(amago_env)
+        super().__init__(rl_env)
         self.binary = StructuredBinaryExploration(
             self.env.action_space.n, seed=seed, eps_start=eps_start,
             eps_end=eps_end, anneal_steps=steps_anneal,

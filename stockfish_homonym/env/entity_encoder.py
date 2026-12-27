@@ -1,4 +1,4 @@
-"""Permutation-equivariant per-security encoder and masked actor head for AMAGO."""
+"""Permutation-equivariant per-security encoder and masked actor head for Stockfish RL."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from amago.nets import actor_critic, tstep_encoders
-from amago.nets.policy_dists import PolicyOutput, TanhGaussian
+from stockfish_homonym.rl.nets import actor_critic, tstep_encoders
+from stockfish_homonym.rl.nets.policy_dists import PolicyOutput, TanhGaussian
 
 
 class CrossSectionalSelfAttention(nn.Module):
@@ -62,7 +62,7 @@ class EntitySetEncoder(nn.Module):
     There are no slot embeddings. `active_mask` is the attention eligibility
     mask: active names can provide context even when price/trade masks are false.
     A learned global query still pools contextualized tokens into a symmetric
-    market summary for AMAGO's temporal Transformer.
+    market summary for Stockfish RL's temporal Transformer.
     """
 
     def __init__(
@@ -168,7 +168,7 @@ class EntitySetEncoder(nn.Module):
 
 @gin.configurable
 class SecuritySetTstepEncoder(tstep_encoders.TstepEncoder):
-    """AMAGO timestep encoder for dynamic security sets.
+    """Stockfish RL timestep encoder for dynamic security sets.
 
     RL2 action coordinates are intentionally omitted here because their slot
     order can change when membership changes. The invariant scalar reward is
@@ -208,7 +208,7 @@ class SecuritySetTstepEncoder(tstep_encoders.TstepEncoder):
 
 @gin.configurable
 class EquivariantSecurityActor(actor_critic.Actor):
-    """AMAGO continuous actor with a scalar cash head and shared stock scorer."""
+    """Stockfish RL continuous actor with a scalar cash head and shared stock scorer."""
 
     def __init__(
         self, state_dim: int, action_dim: int, discrete: bool, gammas: torch.Tensor,

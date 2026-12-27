@@ -1,4 +1,4 @@
-"""Train and evaluate an AMAGO sequence policy on real daily stock history."""
+"""Train and evaluate an Stockfish RL sequence policy on real daily stock history."""
 
 from __future__ import annotations
 
@@ -8,16 +8,16 @@ import random
 import warnings
 from pathlib import Path
 
-import amago
+from stockfish_homonym import rl
 import gin
 import numpy as np
 import pandas as pd
 import torch
-from amago import cli_utils
-from amago.nets.transformer import VanillaAttention
-from amago.envs import AMAGOEnv
-from amago.loading import DiskTrajDataset
-from amago.envs.exploration import EpsilonGreedy, register_exploration
+from stockfish_homonym.rl import cli_utils
+from stockfish_homonym.rl.nets.transformer import VanillaAttention
+from stockfish_homonym.rl.envs import MarketRLWrapper
+from stockfish_homonym.rl.loading import DiskTrajDataset
+from stockfish_homonym.rl.envs.exploration import EpsilonGreedy, register_exploration
 
 from stockfish_homonym.backtest import (
     benchmark_spy,
@@ -35,7 +35,7 @@ from stockfish_homonym.env.baseline_7d import BaselineSevenActionEnv
 @register_exploration("audit_egreedy")
 @gin.configurable
 class AuditEpsilonGreedy(EpsilonGreedy):
-    """Same epsilon-greedy exploration as AMAGO, with action trace collection."""
+    """Same epsilon-greedy exploration as Stockfish RL, with action trace collection."""
 
     trace_rows: list[dict] = []
     next_actor_id = 0
@@ -100,9 +100,9 @@ class TrainingAuditStockEnv(DailyStockEnv):
 
 
 def parse_args():
-    p = argparse.ArgumentParser(description="Train AMAGO on daily stock history and run an out-of-sample backtest.")
+    p = argparse.ArgumentParser(description="Train Stockfish RL on daily stock history and run an out-of-sample backtest.")
     p.add_argument("--data", default="data/daily_adjusted_close.csv")
-    p.add_argument("--output", default="artifacts/magnificent7_amago")
+    p.add_argument("--output", default="artifacts/magnificent7_rl")
     p.add_argument("--start", default="2010-01-01")
     p.add_argument("--end", default=None)
     p.add_argument("--refresh-data", action="store_true")
@@ -113,12 +113,12 @@ def parse_args():
     p.add_argument("--episode-steps", type=int, default=252)
     p.add_argument("--fee-bps", type=float, default=5.0)
     p.add_argument("--seed", type=int, default=7)
-    p.add_argument("--evaluate-only", action="store_true", help="Backtest the latest saved AMAGO policy without training it again.")
+    p.add_argument("--evaluate-only", action="store_true", help="Backtest the latest saved Stockfish RL policy without training it again.")
     return p.parse_args()
 
 
 class PolicyRunner:
-    """Run a loaded AMAGO policy through AMAGO's official environment adapter."""
+    """Run a loaded Stockfish RL policy through Stockfish RL's official environment adapter."""
 
     def __init__(self, policy, device, action_dim: int = 8):
         self.policy = policy
@@ -154,7 +154,7 @@ def policy_test_backtest(experiment, prices, symbols, start, stop, fee_bps, acti
     model.eval()
     action_dim = 8 if issubclass(action_env_cls, DailyStockEnv) else 7
     runner = PolicyRunner(model, experiment.DEVICE, action_dim=action_dim)
-    env = AMAGOEnv(
+    env = MarketRLWrapper(
         action_env_cls(prices, symbols=symbols, start_index=start, stop_index=stop,
                        episode_steps=stop - start, fee_bps=fee_bps),
         env_name="DailyStocksTest",
@@ -178,10 +178,10 @@ def policy_test_backtest(experiment, prices, symbols, start, stop, fee_bps, acti
     return pd.DataFrame(rows).set_index("date")
 
 
-def _make_experiment(args, prices, split, symbols, *, output=None, action_env_cls=DailyStockEnv, run_name="amago_daily_stocks"):
+def _make_experiment(args, prices, split, symbols, *, output=None, action_env_cls=DailyStockEnv, run_name="rl_daily_stocks"):
     output = Path(output or args.output)
     train_env = [
-        lambda i=i: AMAGOEnv(
+        lambda i=i: MarketRLWrapper(
             action_env_cls(prices, symbols=symbols, start_index=0,
                           stop_index=split.train_end, episode_steps=args.episode_steps,
                           fee_bps=args.fee_bps, seed=args.seed + i),
@@ -190,7 +190,7 @@ def _make_experiment(args, prices, split, symbols, *, output=None, action_env_cl
         for i in range(args.actors)
     ]
     val_env = [
-        lambda i=i: AMAGOEnv(
+        lambda i=i: MarketRLWrapper(
             action_env_cls(prices, symbols=symbols, start_index=split.train_end,
                           stop_index=split.validation_end,
                           episode_steps=min(args.episode_steps, split.validation_end - split.train_end),
@@ -202,15 +202,15 @@ def _make_experiment(args, prices, split, symbols, *, output=None, action_env_cl
     gin_config = {}
     tstep = cli_utils.switch_tstep_encoder(gin_config, "ff", n_layers=2, d_hidden=128, d_output=64, normalize_inputs=False)
     traj = cli_utils.switch_traj_encoder(gin_config, "transformer", memory_size=128, layers=2, pos_emb="rope")
-    # FlashAttention is an optional CUDA extension; AMAGO's native PyTorch path keeps
+    # FlashAttention is an optional CUDA extension; Stockfish RL's native PyTorch path keeps
     # this workflow installable and runnable on a free CPU-only setup.
-    gin_config["amago.nets.traj_encoders.TformerTrajEncoder.attention_type"] = VanillaAttention
+    gin_config["stockfish_homonym.rl.nets.traj_encoders.TformerTrajEncoder.attention_type"] = VanillaAttention
     agent = cli_utils.switch_agent(gin_config, "agent", reward_multiplier=1.0, gamma=0.99, tau=0.005)
     exploration_name = "audit_egreedy" if issubclass(action_env_cls, DailyStockEnv) else "egreedy"
     exploration = cli_utils.switch_exploration(gin_config, exploration_name, eps_start=0.5, eps_end=0.05, steps_anneal=max(1000, args.epochs * args.steps_per_epoch))
     cli_utils.use_config(gin_config)
-    dataset = DiskTrajDataset(str(output), "amago_daily_stocks", dset_max_size=1000, dset_min_size=0)
-    return amago.Experiment(
+    dataset = DiskTrajDataset(str(output), "rl_daily_stocks", dset_max_size=1000, dset_min_size=0)
+    return rl.Experiment(
         run_name=run_name,
         ckpt_base_dir=str(output),
         max_seq_len=min(128, args.episode_steps),

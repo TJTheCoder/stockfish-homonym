@@ -6,7 +6,7 @@ import pandas as pd
 
 from stockfish_homonym.data import MAGNIFICENT_7
 from stockfish_homonym.env.market_env import DailyStockEnv, decode_exposure_preferences
-from amago.envs import AMAGOEnv
+from stockfish_homonym.rl.envs import MarketRLWrapper
 
 
 class ExposureDecoderTest(unittest.TestCase):
@@ -90,8 +90,8 @@ class DailyStockEnvTest(unittest.TestCase):
         self.assertGreater(info["daily_return"], -0.01)
         env.close()
 
-    def test_amago_continuous_action_wrapper_maps_normalized_actions(self):
-        env = AMAGOEnv(DailyStockEnv(self.make_prices(), symbols=MAGNIFICENT_7,
+    def test_rl_continuous_action_wrapper_maps_normalized_actions(self):
+        env = MarketRLWrapper(DailyStockEnv(self.make_prices(), symbols=MAGNIFICENT_7,
                                      start_index=200, stop_index=450, episode_steps=10))
         self.assertEqual(env.action_space.shape, (8,))
         np.testing.assert_array_equal(env.action_space.low, np.full(8, -1.0))

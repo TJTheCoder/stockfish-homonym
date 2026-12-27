@@ -179,7 +179,7 @@ def analyze_return_stream(
 
 
 def _read_daily_returns(results_dir: Path, seed: int) -> np.ndarray:
-    directory = results_dir / f"amago_common_seed{seed}"
+    directory = results_dir / f"rl_common_seed{seed}"
     compressed = directory / "test_daily_policy.csv.gz"
     plain = directory / "test_daily_policy.csv"
     path = compressed if compressed.exists() else plain

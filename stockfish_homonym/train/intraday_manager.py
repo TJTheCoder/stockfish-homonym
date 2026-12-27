@@ -1,4 +1,4 @@
-"""Train and backtest an AMAGO intraday stock-selection agent.
+"""Train and backtest an Stockfish RL intraday stock-selection agent.
 
 Input is a long-form, regular-session OHLCV CSV. The manager chooses up to K
 stocks at every bar; the environment invests a fixed sleeve equally in those
@@ -13,15 +13,15 @@ import random
 from collections import Counter
 from pathlib import Path
 
-import amago
+from stockfish_homonym import rl
 import gin
 import numpy as np
 import pandas as pd
 import torch
-from amago import cli_utils
-from amago.envs import AMAGOEnv
-from amago.loading import DiskTrajDataset
-from amago.nets.transformer import VanillaAttention
+from stockfish_homonym.rl import cli_utils
+from stockfish_homonym.rl.envs import MarketRLWrapper
+from stockfish_homonym.rl.loading import DiskTrajDataset
+from stockfish_homonym.rl.nets.transformer import VanillaAttention
 
 from stockfish_homonym.backtest import performance_metrics
 from stockfish_homonym.data_intraday import (
@@ -29,7 +29,7 @@ from stockfish_homonym.data_intraday import (
     load_intraday_bars,
     load_symbol_list,
 )
-from stockfish_homonym.env.hierarchy import AMAGOBinaryExploration, ManagerCycleEnv, equal_weight_action
+from stockfish_homonym.env.hierarchy import RLBinaryExploration, ManagerCycleEnv, equal_weight_action
 from stockfish_homonym.env.intraday_env import IntradayPortfolioEnv, make_static_membership
 from stockfish_homonym.env.day_trade_env import DayTradePortfolioEnv
 from stockfish_homonym.env.manager_agent import EntityManagerAgent
@@ -99,7 +99,7 @@ def _make_market(prices, bars, membership, token_ids, *, train_end, start, stop,
             security_token_ids=token_ids, seed=seed,
         )
     if side != "long":
-        raise ValueError("Short-side AMAGO training currently requires daily OHLCV bars")
+        raise ValueError("Short-side Stockfish RL training currently requires daily OHLCV bars")
     return IntradayPortfolioEnv(
         prices, bars, membership, train_end=train_end, capacity=capacity,
         start_index=start, stop_index=stop,
@@ -293,7 +293,7 @@ def train(args):
         source_manifest["symbol_filter"] = symbol_filter_manifest
     if (args.side == "short"
             and source_manifest.get("fetch_manifest", {}).get("interval") != "1d"):
-        raise ValueError("Short-side AMAGO training currently requires daily OHLCV bars")
+        raise ValueError("Short-side Stockfish RL training currently requires daily OHLCV bars")
     symbols = sorted(set(frame.symbol) - {args.benchmark.upper()})
     if not symbols:
         raise ValueError("Input bars must contain stocks as well as the benchmark")
@@ -369,7 +369,7 @@ def train(args):
     )
     cli_utils.use_config(config)
 
-    train_factories = [lambda seed=args.seed+i: AMAGOEnv(ManagerCycleEnv(
+    train_factories = [lambda seed=args.seed+i: MarketRLWrapper(ManagerCycleEnv(
         _make_market(prices, panels, membership, token_ids, train_end=train_end,
                      start=0, stop=train_end-1, capacity=capacity,
                      episode_bars=args.episode_bars, fee_bps=args.fee_bps, seed=seed,
@@ -378,7 +378,7 @@ def train(args):
                      min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions),
         cycle_days=1, exposure=args.exposure, daily_gamma=0.99), env_name="IntradayTrain")
         for i in range(args.actors)]
-    val_factories = [lambda seed=args.seed+10_000+i: AMAGOEnv(ManagerCycleEnv(
+    val_factories = [lambda seed=args.seed+10_000+i: MarketRLWrapper(ManagerCycleEnv(
         _make_market(prices, panels, membership, token_ids, train_end=train_end,
                      start=max(0, train_end-1), stop=val_end-1, capacity=capacity,
                      episode_bars=min(args.episode_bars, val_end-train_end),
@@ -388,7 +388,7 @@ def train(args):
                      adv_sessions=args.adv_sessions),
         cycle_days=1, exposure=args.exposure, daily_gamma=0.99), env_name="IntradayValidation")
         for i in range(args.actors)]
-    experiment = amago.Experiment(
+    experiment = rl.Experiment(
         run_name="intraday_manager", ckpt_base_dir=str(output),
         max_seq_len=min(args.max_seq_len, args.episode_bars), traj_save_len=args.episode_bars,
         dataset=DiskTrajDataset(
@@ -656,7 +656,7 @@ def main():
     parser.add_argument("--steps-per-epoch", type=int, default=256)
     parser.add_argument("--batches-per-epoch", type=int, default=16)
     parser.add_argument("--batch-size", type=int, default=2,
-                        help="AMAGO replay batch size; lower it for wide stock universes with limited VRAM")
+                        help="Stockfish RL replay batch size; lower it for wide stock universes with limited VRAM")
     parser.add_argument("--max-seq-len", type=int, default=128,
                         help="Maximum replay sequence length; lower it to reduce activation memory")
     parser.add_argument("--episode-bars", type=int, default=780)

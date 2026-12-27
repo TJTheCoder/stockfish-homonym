@@ -1,4 +1,4 @@
-"""Train and evaluate the AMAGO MultiBinary manager on the cached S&P 500 panel."""
+"""Train and evaluate the Stockfish RL MultiBinary manager on the cached S&P 500 panel."""
 from __future__ import annotations
 
 import argparse
@@ -6,7 +6,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-import amago
+from stockfish_homonym import rl
 import gin
 import numpy as np
 import pandas as pd
@@ -14,15 +14,15 @@ import torch
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from amago import cli_utils
-from amago.envs import AMAGOEnv
-from amago.loading import DiskTrajDataset
-from amago.nets.transformer import VanillaAttention
+from stockfish_homonym.rl import cli_utils
+from stockfish_homonym.rl.envs import MarketRLWrapper
+from stockfish_homonym.rl.loading import DiskTrajDataset
+from stockfish_homonym.rl.nets.transformer import VanillaAttention
 
 from stockfish_homonym.backtest import performance_metrics
 from stockfish_homonym.data_large_universe import load_or_download_large_universe
 from stockfish_homonym.env.dynamic_sp100_env import DynamicSP100Env
-from stockfish_homonym.env.hierarchy import AMAGOBinaryExploration, ManagerCycleEnv
+from stockfish_homonym.env.hierarchy import RLBinaryExploration, ManagerCycleEnv
 from stockfish_homonym.env.manager_agent import EntityManagerAgent
 from stockfish_homonym.env.manager_model import EntitySelectionCritic, EquivariantManagerActor
 from stockfish_homonym.env.entity_encoder import SecuritySetTstepEncoder
@@ -171,13 +171,13 @@ def train(args):
         steps_anneal=args.epochs * args.steps_per_epoch,
     )
     cli_utils.use_config(config)
-    tr_envs = [lambda s=args.seed+i: AMAGOEnv(make_env(
+    tr_envs = [lambda s=args.seed+i: MarketRLWrapper(make_env(
         prices, membership, token_ids, train_end=train_end, start=250,
         stop=train_end, seed=s, episode_days=args.episode_days), env_name="SP500ManagerTrain") for i in range(args.actors)]
-    va_envs = [lambda s=args.seed+1000+i: AMAGOEnv(make_env(
+    va_envs = [lambda s=args.seed+1000+i: MarketRLWrapper(make_env(
         prices, membership, token_ids, train_end=train_end, start=train_end,
         stop=val_end, seed=s, episode_days=min(args.episode_days, val_end-train_end)), env_name="SP500ManagerValidation") for i in range(args.actors)]
-    exp = amago.Experiment(
+    exp = rl.Experiment(
         run_name="sp500_entity_manager", ckpt_base_dir=str(out),
         max_seq_len=64, traj_save_len=64,
         dataset=DiskTrajDataset(str(out), "sp500_entity_manager", dset_max_size=500, dset_min_size=0),
@@ -279,7 +279,7 @@ def train(args):
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2)+"\n")
     (out / "data_manifest.json").write_text(json.dumps(data_manifest, indent=2)+"\n")
     fig, axes = plt.subplots(2, 1, figsize=(12, 8), sharex=True, constrained_layout=True)
-    for frame, label in ((test_topk_frame, "AMAGO learned scores, deterministic top 8"),
+    for frame, label in ((test_topk_frame, "Stockfish RL learned scores, deterministic top 8"),
                          (factor_frame, "12–1 month momentum top 8"),
                          (equal75_frame, "S&P 500 current members equal weight, 75%")):
         axes[0].plot(pd.to_datetime(frame.index), frame.equity,
@@ -312,7 +312,7 @@ def main():
     p.add_argument("--selection-persistence-prior", type=float, default=0.0)
     p.add_argument("--no-cardinality-calibration", dest="cardinality_calibration", action="store_false")
     p.set_defaults(cardinality_calibration=True)
-    p.add_argument("--checkpoint", help="Evaluate an existing AMAGO policy state dictionary without training")
+    p.add_argument("--checkpoint", help="Evaluate an existing Stockfish RL policy state dictionary without training")
     p.add_argument("--seed", type=int, default=19)
     train(p.parse_args())
 

@@ -1,20 +1,20 @@
 # Stockfish Homonym
 
-Stockfish Homonym is a stock portfolio research and backtesting project. It preserves the daily AMAGO experiments and now includes an intraday, session-flat stock-selection path that reads OHLCV bars and uses the same vendored AMAGO training infrastructure.
+Stockfish Homonym is a stock portfolio research and backtesting project. Its daily and intraday experiments use the integrated reinforcement-learning runtime in `stockfish_homonym/rl/`.
 
 ## What changed
 
-The original project trained a recurrent agent in a hand-built C++ market simulator. Its task was to buy a fixed number of shares over a short episode and compete with TWAP on execution shortfall. It did not read historical prices or choose a long-term stock portfolio. The vendored learning code was based on an older AMAGO snapshot and the `~/amago` checkout was not installed in the project environment.
+The original project trained a recurrent agent in a hand-built C++ market simulator. Its task was to buy a fixed number of shares over a short episode and compete with TWAP on execution shortfall. It did not read historical prices or choose a stock portfolio. The learning runtime now lives inside this repository and installs with the project.
 
 The preserved Magnificent Seven experiment uses AAPL, MSFT, NVDA, AMZN, GOOGL, META, and TSLA, with an eight-dimensional action: total exposure plus seven relative stock preferences. See the original M7 reports and the controlled exposure comparison below.
 
-The data is split chronologically: first 60% for AMAGO training, next 20% for validation, and final 20% for the reported test. Feature windows only look backward. The final test interval is replayed once as a contiguous period, so metrics include all available unseen test dates. Episodes sample contiguous windows from the training split. Portfolio exposure is unlevered; the daily day-trading manager also supports a short-only simulation with modeled borrow cost, but does not implement margin accounting, a locate feed, or live order routing.
+The data is split chronologically: first 60% for Stockfish RL training, next 20% for validation, and final 20% for the reported test. Feature windows only look backward. The final test interval is replayed once as a contiguous period, so metrics include all available unseen test dates. Episodes sample contiguous windows from the training split. Portfolio exposure is unlevered; the daily day-trading manager also supports a short-only simulation with modeled borrow cost, but does not implement margin accounting, a locate feed, or live order routing.
 
 The day-trading path supports daily open-to-close trades and hourly or sub-hour bars. Its daily Yahoo panel reaches five years and simulates long or short positions from the next session open through that session close; the hourly path is available for shorter intraday experiments. Yahoo data is not an exchange-grade consolidated feed.
 
 ## Setup
 
-AMAGO requires Python 3.10+ and supports Gymnasium through 0.29. Create or update the Conda environment, then install this repository:
+The project requires Python 3.10+ and supports Gymnasium through 0.29. Create or update the Conda environment, then install this repository:
 
 ```bash
 conda env update -n stockfish-homonym -f environment.yml --prune
@@ -22,7 +22,7 @@ conda activate stockfish-homonym
 pip install -e '.[test]'
 ```
 
-AMAGO 3.4.0 is vendored in the repository at upstream commit `54c25ab6da9371614c47352f569a56c0fe938d3b` and ships in this project's installable distribution. Its upstream MIT license and revision are recorded in `third_party/amago/`; there is no separate AMAGO install or runtime package dependency. Training can run on CPU, though broad-universe experiments are faster with a GPU.
+The reinforcement-learning runtime, environment wrappers, replay storage, and policy networks are packaged under `stockfish_homonym/rl/`. They require no separate install or runtime package. The integrated code retains its MIT license notice at `stockfish_homonym/rl/LICENSE`. Training can run on CPU, though broad-universe experiments are faster with a GPU.
 
 ## Run the controlled exposure experiment
 
@@ -33,7 +33,7 @@ stockfish-run
 The command downloads/caches daily adjusted prices from 2010 onward, trains a fresh 8D policy with the original training budget and seed, replays the existing 7D checkpoint, and compares both on the same test range. It writes to new isolated run folders so prior results are retained:
 
 - `data/daily_adjusted_close.csv` — downloaded price cache
-- `artifacts/magnificent7_exposure8_2026-12-13/` — new AMAGO checkpoint and replay buffer
+- `artifacts/magnificent7_exposure8_2026-12-13/` — new Stockfish RL checkpoint and replay buffer
 - `results/magnificent7_exposure8_2026-12-13/report.md` — controlled comparison and behavior statistics
 - `results/magnificent7_exposure8_2026-12-13/` — metrics, daily action traces, training/validation performance, and plots
 
@@ -53,33 +53,33 @@ The first run may take several minutes on CPU. The dataset must have at least 1,
 python -m stockfish_homonym.train.sp100_experiment
 ```
 
-This experiment uses a 128-slot observation and a 129-dimensional cash-plus-stock action. Shared per-stock encoders and action heads preserve permutation equivariance; identity IDs track issuers and share classes across ticker changes, and masks distinguish padding, active names, valid prices, and trade eligibility. The market representation feeds AMAGO's temporal Transformer. The cash-first hierarchical decoder produces long-only weights summing to one. Point-in-time security values and membership-driven liquidations are tracked by stable security IDs, with 5 basis-point costs on actual trades.
+This experiment uses a 128-slot observation and a 129-dimensional cash-plus-stock action. Shared per-stock encoders and action heads preserve permutation equivariance; identity IDs track issuers and share classes across ticker changes, and masks distinguish padding, active names, valid prices, and trade eligibility. The market representation feeds Stockfish RL's temporal Transformer. The cash-first hierarchical decoder produces long-only weights summing to one. Point-in-time security values and membership-driven liquidations are tracked by stable security IDs, with 5 basis-point costs on actual trades.
 
 The free historical membership source reconstructs quarterly S&P 100 rosters from SEC-filed OEF ETF holdings. It is **not official point-in-time S&P 100 constituent history** and has missing snapshots and approximate effective dates. The report labels this as a proxy, delays each roster until its recorded public date, and records incomplete Yahoo price coverage. OEF is used as an ETF proxy for the capitalization-weighted S&P 100, not as an index series.
 
 The default run uses the 20-epoch, 4-actor, 252-steps-per-actor, 16-batch budget and seed 7. It writes new files without replacing the previous M7 experiments:
 
 - `data/sp100_proxy/` — membership cache, ticker prices, and stable-ID price panel
-- `artifacts/sp100_entity_amago_2026-12-13/` — AMAGO checkpoint and replay buffer
+- `artifacts/sp100_entity_amago_2026-12-13/` — Stockfish RL checkpoint and replay buffer
 - `results/sp100_entity_amago_2026-12-13/report.md` — protocol, metrics, behavior, and limitations
 - `results/sp100_entity_amago_2026-12-13/` — daily actions, benchmark curves, metrics, training traces, and plots
 
 The historical test interval has already been used by earlier work and is a development comparison, not a fresh independent holdout. The trained policy was lower-return than the simple portfolio and ETF benchmarks in this run; it should not be treated as having found an investment edge.
 
-## Broad S&P 500 and AMAGO manager research
+## Broad S&P 500 and Stockfish RL manager research
 
-The free broad-universe research loader caches adjusted daily closes for current S&P 500 constituents and SPY/QQQ reference series. Run the causal factor controls first, then the five-day AMAGO selection manager:
+The free broad-universe research loader caches adjusted daily closes for current S&P 500 constituents and SPY/QQQ reference series. Run the causal factor controls first, then the five-day Stockfish RL selection manager:
 
 ```bash
 stockfish-factor-research --data data/us_large_universe --output results/large_universe_factor
 stockfish-large-manager --data data/us_large_universe --output results/large_universe_manager
 ```
 
-The constituent roster is the current roster, applied to historical prices, so backtests have survivorship bias. The cached December 2026 panel contains the S&P 500 roster and QQQ reference; the live Nasdaq 100 roster endpoint timed out during this download. The manager uses AMAGO MultiBinary training. Its optional deterministic top-eight evaluation projects learned Bernoulli scores to exactly eight names, so that result is separate from the trained Bernoulli action distribution.
+The constituent roster is the current roster, applied to historical prices, so backtests have survivorship bias. The cached December 2026 panel contains the S&P 500 roster and QQQ reference; the live Nasdaq 100 roster endpoint timed out during this download. The manager uses Stockfish RL MultiBinary training. Its optional deterministic top-eight evaluation projects learned Bernoulli scores to exactly eight names, so that result is separate from the trained Bernoulli action distribution.
 
-## Intraday AMAGO manager and cooperative GPU queue
+## Intraday Stockfish RL manager and cooperative GPU queue
 
-The day-trading path uses causal per-stock features, an AMAGO temporal policy, a permutation-equivariant MultiBinary security scorer, an action-conditioned entity critic, and a fixed-exposure equal-weight sleeve over the manager's top-ranked names. With daily OHLC it observes the prior close, enters at the next session open, and exits at that session close, so it carries no overnight equity. Hourly and sub-hour files use completed-bar signals and next-open fills. It charges the configured turnover cost. The fetch default requests the current S&P 500 plus Nasdaq 100; use `--universe sp500` for only the S&P 500, `--universe nasdaq_listed` for the full current Nasdaq symbol directory plus S&P 500, or `--universe nasdaq_stocks` for the directory with ETFs and named warrants, rights, units, preferred securities, and debt instruments removed. These are static current rosters across historical dates and have survivorship bias. The trainer auto-sizes set capacity to the supplied universe, with a 768-slot floor; `--capacity` can override it.
+The day-trading path uses causal per-stock features, an Stockfish RL temporal policy, a permutation-equivariant MultiBinary security scorer, an action-conditioned entity critic, and a fixed-exposure equal-weight sleeve over the manager's top-ranked names. With daily OHLC it observes the prior close, enters at the next session open, and exits at that session close, so it carries no overnight equity. Hourly and sub-hour files use completed-bar signals and next-open fills. It charges the configured turnover cost. The fetch default requests the current S&P 500 plus Nasdaq 100; use `--universe sp500` for only the S&P 500, `--universe nasdaq_listed` for the full current Nasdaq symbol directory plus S&P 500, or `--universe nasdaq_stocks` for the directory with ETFs and named warrants, rights, units, preferred securities, and debt instruments removed. These are static current rosters across historical dates and have survivorship bias. The trainer auto-sizes set capacity to the supplied universe, with a 768-slot floor; `--capacity` can override it.
 
 For manager ablations, `--disable-identity-embeddings` suppresses learned ticker-ID effects in its timestep encoder, actor, and critic. `--momentum-prior-scale` adds a configurable multiple of the normalized causal 120-session momentum feature to each stock's actor logit; its default is zero.
 
@@ -97,7 +97,7 @@ The default research gate requires 750 sessions. Train/validation/test are chron
 
 ### Intraday execution-lag and cost stress
 
-The cached hourly panel covers about two years, not five. Use it to stress the fixed-rule baseline before relying on any AMAGO result:
+The cached hourly panel covers about two years, not five. Use it to stress the fixed-rule baseline before relying on any Stockfish RL result:
 
 ```bash
 stockfish-intraday-execution-stress \
@@ -247,7 +247,7 @@ reach 1.5. Exact replay artifacts are under
 The expanded current S&P 500 plus Nasdaq 100 panel contains 518 stocks plus
 SPY and 638,334 daily bars across the same five-year period. On that panel, the
 validation-selected daily factor has a test Sharpe of 0.68. Four independent
-30-epoch AMAGO runs (seeds 7, 19, 31, and 43) produced test Sharpes -1.30,
+30-epoch Stockfish RL runs (seeds 7, 19, 31, and 43) produced test Sharpes -1.30,
 -1.44, 0.29, and -1.58; none reached 1.5. Their report is
 `results/daytrade_sp500_nasdaq100_5y/amago_seed_summary.json`.
 
@@ -264,14 +264,14 @@ a stable 1.5+ result across execution assumptions. Exact artifacts are under
 `results/intraday_sp500_hourly_seed19_eval/` and
 `results/intraday_sp500_nasdaq100_60m_execution_stress*`.
 
-The AMAGO seed-31 checkpoint, metrics, and scheduler log are under
+The Stockfish RL seed-31 checkpoint, metrics, and scheduler log are under
 `results/daytrade_sp500_nasdaq100_5y_seed31/` and
 `results/daytrade_sp500_nasdaq100_5y_seed31_logs/`. Seed-specific folders for
 the other three runs are in `results/`; their shared scheduler log is under
 `results/daytrade_sp500_nasdaq100_5y_replication_logs/`. The daily factor run
 is under `results/daytrade_sp500_nasdaq100_5y/`.
 
-A separate 30-epoch AMAGO run trained on the current S&P 500 plus Nasdaq 100
+A separate 30-epoch Stockfish RL run trained on the current S&P 500 plus Nasdaq 100
 60-minute panel (two years, 518 stocks plus SPY, seed 59). Its validation
 Sharpe was -5.88 and held-out Sharpe was -4.97 at 5 bp all-in turnover cost,
 with -23.45% total return and a five-session bootstrap interval of [-8.61,
@@ -295,11 +295,11 @@ basket-size sweep selected two names, but its repeated holdout replay scored
 Full protocol and artifacts are in
 [`results/intraday_sp500_nasdaq100_60m_amago_seed59_report.md`](results/intraday_sp500_nasdaq100_60m_amago_seed59_report.md).
 
-The newest 5 bp AMAGO run uses the volume feature and the cooperative GPU
+The newest 5 bp Stockfish RL run uses the volume feature and the cooperative GPU
 queue. The queue paused its process when GPU utilization reached 76% and
 resumed below the 50% threshold; the job then completed with exit code 0. Its
 validation-selected checkpoint had -0.83 validation Sharpe and -0.70 test
-Sharpe, so this AMAGO training run did not reach the target. Its metrics and
+Sharpe, so this Stockfish RL training run did not reach the target. Its metrics and
 scheduler log are under
 `results/daytrade_sp500_nasdaq100_5y/amago_volume_seed19_5bp/` and
 `results/daytrade_sp500_nasdaq100_5y/amago_volume_scheduler_logs/`.
@@ -488,7 +488,7 @@ Add `--weighting inverse_vol20` to allocate less weight to names with high
 trailing 20-session open-to-close volatility. The default remains equal
 weighting.
 
-The AMAGO daily manager now supports a learned short-only basket as well as
+The Stockfish RL daily manager now supports a learned short-only basket as well as
 long-only selection. Short PnL reverses the next-session open-to-close return,
 charges entry and cover costs, and applies a daily share of the configured
 annual borrow rate. Price and trailing-dollar-ADV filters are applied before a
@@ -522,7 +522,7 @@ corrected seed-73 replay reached total loss, while seed 75's 3.53 test Sharpe
 and 87x simulated growth came from a test block reused throughout strategy
 development.
 The current seed-by-seed outcome and saved run artifacts are documented in the
-[AMAGO short-side results](results/daytrade_sp500_nasdaq_listed_5y/amago_short_seed_results.md).
+[Stockfish RL short-side results](results/daytrade_sp500_nasdaq_listed_5y/amago_short_seed_results.md).
 The evidence gate, relevant trading research, and prospective-validation
 protocol are in the
 [research validation protocol](results/daytrade_sp500_nasdaq_listed_5y/research_validation_protocol.md).
@@ -581,7 +581,7 @@ All three were negative at 25 bp. The screen definitions, chosen rules, and
 full fee/latency outputs are in the
 [`split-aware liquidity stress report`](results/daytrade_sp500_nasdaq_listed_5y/split_aware_liquidity_stress_report.md).
 
-A five-year daily AMAGO run on the same 518-stock S&P 500 plus Nasdaq 100 panel
+A five-year daily Stockfish RL run on the same 518-stock S&P 500 plus Nasdaq 100 panel
 used a persistence prior and a replay cap. Validation-only sweeps selected
 four names and a 0.025 prior, but the 251-session test scored -1.32 Sharpe and
 -16.95% return at 5 bp. Its bootstrap interval was [-3.51, 0.75], none of 189
@@ -591,17 +591,17 @@ and -0.58 Sharpe; none of the three seeds reached 1.5. Full protocol, seed
 summary, and artifacts are in
 [`results/daytrade_sp500_nasdaq100_5y_amago_seed59_report.md`](results/daytrade_sp500_nasdaq100_5y_amago_seed59_report.md).
 
-The AMAGO manager also trained on the full current NASDAQ-listed plus S&P 500
+The Stockfish RL manager also trained on the full current NASDAQ-listed plus S&P 500
 panel (5,910 assets after preparation). With replay batch size 1 and sequence
 length 32, it completed under the GPU queue's 25% VRAM cap. Validation selected
 an epoch with 1.60 Sharpe, but test Sharpe was -1.65 with -31.0% return and
 -42.1% max drawdown; the same eight names were selected on every test session.
 Two additional seeds scored -2.48 and -2.67 test Sharpe, so none of the three
-full-universe AMAGO seeds reproduced their validation performance. The seed-59
+full-universe Stockfish RL seeds reproduced their validation performance. The seed-59
 95% five-session bootstrap interval was [-4.04, 0.60]. These runs do not meet
 the target; their current-roster daily data and test year also overlap prior
 research. Full details and the compact three-seed table are in the
-[`full NASDAQ-listed AMAGO report`](results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_seq32_report.md).
+[`full NASDAQ-listed Stockfish RL report`](results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_seq32_report.md).
 Suppressing learned security identities in a matched seed-59 ablation scored
 -6.30 test Sharpe, -94.1% return, and chose the same eight names every test
 session; removing the ID embedding did not fix the policy's generalization.
@@ -635,14 +635,14 @@ zero, as detailed in the
 [`meta-policy stress report`](results/daytrade_sp500_nasdaq_listed_5y_meta_selector_report.md).
 
 The latest Rule 201 follow-up tested short replacement, long-only, long-short,
-and an AMAGO policy trained at 25 bp per side. Replacement of blocked shorts
+and an Stockfish RL policy trained at 25 bp per side. Replacement of blocked shorts
 scored 0.63 combined Sharpe; long-only scored -2.52 and long-short 0.44. The
-cost-aligned AMAGO policy scored -3.70 on its 502-session test replay and
+cost-aligned Stockfish RL policy scored -3.70 on its 502-session test replay and
 -3.82 after the Rule 201 OHLC proxy. A test-only volatility-grid choice
 reached 1.51 Sharpe, but the validation-selected 40% target scored 1.34, with
 a five-session bootstrap interval of [-0.15, 3.18]. The exploratory grid does
 not establish repeatable performance. One stale session reduced the
-reallocated factor result to -1.52 Sharpe; two sessions scored 0.52. The AMAGO
+reallocated factor result to -1.52 Sharpe; two sessions scored 0.52. The Stockfish RL
 policy fell to -4.74 after one stale session. Full metrics, artifacts, assumptions,
 and limitations are in the [updated split-proxy and Rule 201 report](results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md).
 
@@ -737,7 +737,7 @@ The summary checks that runs used the same data hash and test window and reports
 
 ## Reported metrics
 
-Total return, CAGR, annualized daily-return volatility, annualized Sharpe ratio, maximum drawdown, annualized turnover, and observation count are reported for both AMAGO policies, fixed-share equal-weight buy-and-hold, daily-rebalanced equal-weight, SPY buy-and-hold, an SPY 200-day trend filter, and cash. Exposure and per-stock allocation distributions are included for the 8D policy. The original 7D environment and checkpoint are preserved as a development baseline. The shared test dates were already examined in the 7D experiment, so this controlled comparison is not a fresh independent test. Cash earns zero. Metrics are descriptive backtest results, not evidence of expected future returns.
+Total return, CAGR, annualized daily-return volatility, annualized Sharpe ratio, maximum drawdown, annualized turnover, and observation count are reported for both Stockfish RL policies, fixed-share equal-weight buy-and-hold, daily-rebalanced equal-weight, SPY buy-and-hold, an SPY 200-day trend filter, and cash. Exposure and per-stock allocation distributions are included for the 8D policy. The original 7D environment and checkpoint are preserved as a development baseline. The shared test dates were already examined in the 7D experiment, so this controlled comparison is not a fresh independent test. Cash earns zero. Metrics are descriptive backtest results, not evidence of expected future returns.
 
 The December 2026 reports and checkpoints for each experiment are written to separate folders under `results/` and `artifacts/`.
 
@@ -745,4 +745,4 @@ The December 2026 reports and checkpoints for each experiment are written to sep
 
 This is research code, not an investment recommendation or a live trading bot. Historical US equities contain survivorship and data-vendor biases; the fixed ticker list was selected in advance, does not model delisted stocks, and does not include taxes, dividends as cash flows, market impact, bid/ask spread variation, or order execution. Adjusted closes account for splits and dividends in the price series, but the simple return and cost model is not a full brokerage simulator. Results depend on the selected interval, tickers, random seed, training budget, and assumptions. Compare the learned policy with passive references and inspect the full equity curve before drawing conclusions.
 
-AMAGO is the upstream [UT Austin RPL project](https://github.com/UT-Austin-RPL/amago), licensed under MIT. Market data is downloaded from [Yahoo Finance](https://finance.yahoo.com/).
+Market data is downloaded from [Yahoo Finance](https://finance.yahoo.com/).

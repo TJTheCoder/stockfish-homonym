@@ -1,4 +1,4 @@
-"""Causal, long-only factor controls for broad-universe AMAGO research.
+"""Causal, long-only factor controls for broad-universe Stockfish RL research.
 
 These are benchmark/diagnostic policies. The RL policy is evaluated against
 them with identical daily prices, date splits, and transaction-cost accounting.

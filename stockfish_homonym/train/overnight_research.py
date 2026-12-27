@@ -1,7 +1,7 @@
-"""Resumable overnight diagnostics for synthetic markets and longer AMAGO runs.
+"""Resumable overnight diagnostics for synthetic markets and longer Stockfish RL runs.
 
 This module deliberately reuses the production observation schema, entity actor,
-portfolio decoder, critic, replay dataset and AMAGO 3.4.0 training loop. Synthetic
+portfolio decoder, critic, replay dataset and Stockfish RL 3.4.0 training loop. Synthetic
 prices are generated locally and require no network access.
 """
 from __future__ import annotations
@@ -22,13 +22,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-import amago
+from stockfish_homonym import rl
 import gin
 import gymnasium as gym
 import numpy as np
 import pandas as pd
 import torch
-from amago.envs.exploration import EpsilonGreedy, register_exploration
+from stockfish_homonym.rl.envs.exploration import EpsilonGreedy, register_exploration
 
 from stockfish_homonym.backtest import chronological_split, performance_metrics
 from stockfish_homonym.env.dynamic_sp100_env import DynamicSP100Env
@@ -55,19 +55,19 @@ _EXPLORATION_INSTANCE = 0
 @gin.configurable
 @register_exploration("stockfish_seeded_egreedy")
 class StockfishSeededEpsilonGreedy(EpsilonGreedy):
-    """AMAGO epsilon-Gaussian exploration with reproducibly seeded RNG streams.
+    """Stockfish RL epsilon-Gaussian exploration with reproducibly seeded RNG streams.
 
     Noise distribution, clipping, epsilon endpoints, and random per-rollout
-    multipliers match AMAGO's EpsilonGreedy. Only RNG seeding is made explicit.
+    multipliers match Stockfish RL's EpsilonGreedy. Only RNG seeding is made explicit.
     """
 
-    def __init__(self, amago_env, seed: int = 0, **kwargs):
+    def __init__(self, rl_env, seed: int = 0, **kwargs):
         global _EXPLORATION_INSTANCE
         self.seed = int(seed)
         self.instance_id = _EXPLORATION_INSTANCE
         _EXPLORATION_INSTANCE += 1
         self.reset_count = 0
-        super().__init__(amago_env, **kwargs)
+        super().__init__(rl_env, **kwargs)
 
     def reset(self, *args, **kwargs):
         out = self.env.reset(*args, **kwargs)
@@ -206,12 +206,12 @@ class ShuffledSyntheticEvalEnv(_ShuffledSlotsMixin, DynamicSP100Env):
 
 
 class OvernightExperiment(CriticDiagnosticExperiment):
-    """Stream AMAGO metrics and run exact fixed-window validation callbacks."""
+    """Stream Stockfish RL metrics and run exact fixed-window validation callbacks."""
 
     def attach_research(self, *, run_dir: Path, callback: Callable, resume: bool):
         self.research_run_dir = run_dir
         self.research_callback = callback
-        self.metrics_path = run_dir / "logs" / "amago_metrics.jsonl"
+        self.metrics_path = run_dir / "logs" / "rl_metrics.jsonl"
         self.diagnostic_path = run_dir / "logs" / "update_diagnostics.jsonl"
         mode = "a" if resume else "w"
         self._metric_stream = self.metrics_path.open(mode, buffering=1)
@@ -348,7 +348,7 @@ def synthetic_market(spec: SyntheticSpec) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def synthetic_oracle_action(task: str, observation: dict, capacity: int = SECURITY_CAPACITY):
-    """Causal rule baseline, returned in AMAGO's [-1, 1] action coordinates."""
+    """Causal rule baseline, returned in Stockfish RL's [-1, 1] action coordinates."""
     box = np.zeros(capacity + 1, dtype=np.float32)
     eligible = observation["trade_eligible_mask"].astype(bool)
     features = observation["stock_features"]
@@ -396,8 +396,8 @@ def _run_synthetic_oracle(task, prices, membership, split, token_ids, args, *, i
     obs, _ = env.reset(seed=args.seed, options={"start_index": start})
     rows, done = [], False
     while not done:
-        amago_action = synthetic_oracle_action(task, obs)
-        box_action = np.clip((amago_action + 1.0) / 2.0, 0.0, 1.0)
+        rl_action = synthetic_oracle_action(task, obs)
+        box_action = np.clip((rl_action + 1.0) / 2.0, 0.0, 1.0)
         obs, _, term, trunc, info = env.step(box_action)
         rows.append(info)
         done = term or trunc
@@ -460,12 +460,12 @@ def _write_manifest(run_dir: Path, *, mode: str, seed: int, arch: str, epochs: i
         "steps_per_actor_per_epoch": args.steps_per_epoch,
         "actors": args.actors, "episode_steps": args.episode_steps,
         "base_fee_bps": args.fee_bps,
-        "exploration": {"type": "AMAGO EpsilonGreedy with deterministically seeded RNG",
+        "exploration": {"type": "Stockfish RL EpsilonGreedy with deterministically seeded RNG",
                         "eps_start": 0.5, "eps_end": 0.05,
                         "steps_anneal_per_actor": args.fixed_exploration_steps,
                         "randomize_eps_per_rollout": True,
                         "schedule_note": "fixed to the original 20-epoch run's 5,040 actor steps for all duration comparisons"},
-        "action_semantics": {"amago_box": "[0, 1] with 129 coordinates",
+        "action_semantics": {"rl_box": "[0, 1] with 129 coordinates",
                              "coordinate_0": "cash preference, not direct equity exposure",
                              "coordinates_1_to_128": "per-security relative preferences",
                              "decoded_exposure": "stock preference mean / (cash preference + stock preference mean)"},
@@ -543,12 +543,12 @@ def _compress_jsonl(path: Path):
 def _versions():
     from importlib.metadata import PackageNotFoundError, version
     out = {}
-    for package in ("amago", "torch", "numpy", "pandas", "gymnasium", "accelerate"):
+    for package in ("stockfish-homonym", "torch", "numpy", "pandas", "gymnasium", "accelerate"):
         try:
             out[package] = version(package)
         except PackageNotFoundError:
-            if package == "amago":
-                out[package] = getattr(amago, "__version__", "vendored source")
+            if package == "stockfish-homonym":
+                out[package] = getattr(rl, "__version__", "integrated source")
             else:
                 out[package] = "not-installed"
     return out
@@ -561,11 +561,11 @@ def _load_prices_from_synthetic(task: str, seed: int, n_securities: int = 4,
 
 
 def _latest_resume_epoch(output: Path):
-    states = output / "amago_sp100_entity" / "ckpts" / "training_states"
+    states = output / "rl_sp100_entity" / "ckpts" / "training_states"
     if not states.exists():
         return None
     found = []
-    for path in states.glob("amago_sp100_entity_epoch_*"):
+    for path in states.glob("rl_sp100_entity_epoch_*"):
         match = re.search(r"epoch_(\d+)$", path.name)
         if match:
             found.append(int(match.group(1)))
@@ -578,7 +578,7 @@ def run_experiment(*, mode: str, task: str | None, arch: str, seed: int,
                    batches_per_epoch: int = 16, episode_steps: int = 252,
                    fee_bps: float = 5.0, n_securities: int = 4, val_interval: int = 10,
                    checkpoint_interval: int = 10, test_milestones=MILESTONES):
-    """Train and evaluate a resumable AMAGO run. Returns the completed metadata."""
+    """Train and evaluate a resumable Stockfish RL run. Returns the completed metadata."""
     _set_all_seeds(seed)
     run_dir, output_dir = Path(run_dir), Path(output_dir)
     if not resume and (run_dir.exists() and any(run_dir.iterdir()) or output_dir.exists() and any(output_dir.iterdir())):
@@ -704,7 +704,7 @@ def run_experiment(*, mode: str, task: str | None, arch: str, seed: int,
         last_epoch = _latest_resume_epoch(output_dir) if resume else None
         if last_epoch is not None:
             exp.load_checkpoint(last_epoch, resume_training_state=True)
-            # AMAGO stores the zero-based epoch after finishing it. Continue at
+            # Stockfish RL stores the zero-based epoch after finishing it. Continue at
             # the following epoch so data collection/optimizer updates are not repeated.
             exp.epoch = last_epoch + 1
             print(f"RESUMED {run_dir.name} from completed_epoch={last_epoch + 1}", flush=True)
@@ -712,7 +712,7 @@ def run_experiment(*, mode: str, task: str | None, arch: str, seed: int,
             torch.save(exp.accelerator.unwrap_model(exp.policy).state_dict(),
                        run_dir / "checkpoints" / "initial_policy.pt")
         exp.learn()
-        # AMAGO's periodic cadence is zero-based, so also write a full resume
+        # Stockfish RL's periodic cadence is zero-based, so also write a full resume
         # state at the last completed epoch (even when the run ends between
         # periodic checkpoint boundaries).
         if getattr(exp, "epoch", -1) >= 0:
@@ -781,13 +781,13 @@ def run_experiment(*, mode: str, task: str | None, arch: str, seed: int,
             selected_test.to_csv(run_dir / "selected_test_daily.csv.gz", compression="gzip")
             result = synthetic_benchmarks(task, test_prices, test_membership, split, token_ids, args,
                                           run_dir, interval="test")
-            result["AMAGO validation-selected policy on test"] = metrics_with_behavior(selected_test)
+            result["Stockfish RL validation-selected policy on test"] = metrics_with_behavior(selected_test)
             (run_dir / "synthetic_benchmarks.json").write_text(json.dumps(result, indent=2, default=float) + "\n")
             validation_refs = synthetic_benchmarks(
                 task, validation_prices, validation_membership, split, token_ids, args,
                 run_dir, interval="validation",
             )
-            validation_refs["AMAGO validation selected"] = metrics_with_behavior(
+            validation_refs["Stockfish RL validation selected"] = metrics_with_behavior(
                 pd.read_csv(run_dir / "validation" / "best_validation_daily.csv.gz", index_col=0)
             )
             (run_dir / "validation_benchmarks.json").write_text(

@@ -1,7 +1,7 @@
 """Held-out intraday execution-lag and all-in trading-cost stress study.
 
 This module intentionally depends only on the data loader, NumPy, and pandas;
-it can audit execution assumptions without loading a GPU policy or AMAGO.
+it can audit execution assumptions without loading a GPU policy or Stockfish RL.
 """
 from __future__ import annotations
 

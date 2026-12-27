@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "stockfish-homonym"
 version = "0.3.0"
-description = "Vendored AMAGO reinforcement learning and chronological daily and intraday stock backtesting"
+description = "Integrated reinforcement learning and chronological daily and intraday stock backtesting"
 requires-python = ">=3.10"
 dependencies = [
   "gymnasium>=0.26,<=0.29.1",
@@ -55,8 +55,9 @@ stockfish-gpu-queue = "stockfish_homonym.train.gpu_scheduler:main"
 
 [tool.setuptools.package-data]
 stockfish_homonym = ["configs/*.yaml"]
+"stockfish_homonym.rl" = ["LICENSE"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["stockfish_homonym*", "amago*"]
+include = ["stockfish_homonym*"]
 exclude = ["tests*"]

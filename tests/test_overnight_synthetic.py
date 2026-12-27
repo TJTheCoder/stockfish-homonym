@@ -1,6 +1,6 @@
 import json
 
-import amago
+from stockfish_homonym import rl
 import numpy as np
 import pytest
 
@@ -14,8 +14,8 @@ from stockfish_homonym.train.overnight_research import (
 from stockfish_homonym.backtest import chronological_split
 
 
-def test_manifest_records_the_vendored_amago_version():
-    assert _versions()["amago"] == amago.__version__
+def test_manifest_records_the_integrated_rl_version():
+    assert _versions()["stockfish-homonym"] == rl.__version__
 
 
 def _daily_log_returns(prices):

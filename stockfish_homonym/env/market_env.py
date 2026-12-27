@@ -1,4 +1,4 @@
-"""Historical daily-bar portfolio environment for AMAGO."""
+"""Historical daily-bar portfolio environment for Stockfish RL."""
 
 from __future__ import annotations
 
@@ -215,5 +215,5 @@ class DailyStockEnv(gym.Env):
             info[f"target_weight_{ticker}"] = float(target_weight)
             info[f"weight_{ticker}"] = float(actual_weight)
         if terminated:
-            info["AMAGO_LOG_METRIC episode_return"] = self._equity - 1.0
+            info["RL_LOG_METRIC episode_return"] = self._equity - 1.0
         return self._obs(), float(np.log1p(daily_return) * 100.0), terminated, False, info

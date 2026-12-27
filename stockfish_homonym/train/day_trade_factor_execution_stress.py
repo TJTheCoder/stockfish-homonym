@@ -1,6 +1,6 @@
 """Replay selected daily factor rules with stale signals and trading frictions.
 
-This research utility uses only NumPy and pandas. It does not import AMAGO or
+This research utility uses only NumPy and pandas. It does not import Stockfish RL or
 PyTorch and does not refit or reselect a rule on the test dates.
 """
 from __future__ import annotations

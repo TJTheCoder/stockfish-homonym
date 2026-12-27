@@ -1,4 +1,4 @@
-"""AMAGO MultiBinary manager agent using replay-filtered policy regression."""
+"""Stockfish RL MultiBinary manager agent using replay-filtered policy regression."""
 from __future__ import annotations
 
 import gin
@@ -6,13 +6,13 @@ import torch
 from torch.nn import functional as F
 from einops import rearrange, repeat
 
-from amago import agent as amago_agent
-from amago.agent import MultiTaskAgent
-from amago.loading import Batch
+from stockfish_homonym.rl import agent as rl_agent
+from stockfish_homonym.rl.agent import MultiTaskAgent
+from stockfish_homonym.rl.loading import Batch
 
 
 class DeterministicMultiBinaryActions:
-    """Mixin correcting deterministic Bernoulli action selection in AMAGO 3.4.0."""
+    """Mixin correcting deterministic Bernoulli action selection in Stockfish RL 3.4.0."""
 
     def get_actions(self, obs, rl2s, time_idxs, hidden_state=None, sample=True):
         embedded, hidden_state = self.get_state_embedding(obs, rl2s, time_idxs, hidden_state)
@@ -26,11 +26,11 @@ class DeterministicMultiBinaryActions:
 
 
 @gin.configurable
-@amago_agent.register_agent("entity_manager")
+@rl_agent.register_agent("entity_manager")
 class EntityManagerAgent(DeterministicMultiBinaryActions, MultiTaskAgent):
-    """MultiBinary AMAGO agent with entity-conditioned critic calls.
+    """MultiBinary Stockfish RL agent with entity-conditioned critic calls.
 
-    ``offline_coeff`` is AMAGO's name for its advantage-filtered behavior
+    ``offline_coeff`` is Stockfish RL's name for its advantage-filtered behavior
     regression term. Its samples still come from the online replay buffer, so
     setting ``online_coeff=0`` only disables the differentiable DPG objective;
     it does not stop learning from newly collected trajectories.
@@ -39,7 +39,7 @@ class EntityManagerAgent(DeterministicMultiBinaryActions, MultiTaskAgent):
     def get_actions(self, obs, rl2s, time_idxs, hidden_state=None, sample=True):
         """Use hard Bernoulli decisions during deterministic evaluation.
 
-        AMAGO 3.4.0's generic ``get_actions(sample=False)`` uses distribution
+        Stockfish RL 3.4.0's generic ``get_actions(sample=False)`` uses distribution
         means and casts them to integers for MultiBinary spaces. For Bernoulli,
         that truncates probabilities to zero; this method thresholds at 0.5.
         """
@@ -58,7 +58,7 @@ class EntityManagerAgent(DeterministicMultiBinaryActions, MultiTaskAgent):
         return actions.to(torch.int64), hidden_state
 
     def forward(self, batch: Batch, log_step: bool) -> torch.Tensor:
-        """AMAGO MultiTask update with action-conditioned set-critic inputs."""
+        """Stockfish RL MultiTask update with action-conditioned set-critic inputs."""
         self.update_info = {}
         active_log_dict = self.update_info if log_step else None
         obs = batch.obs
@@ -132,11 +132,11 @@ class EntityManagerAgent(DeterministicMultiBinaryActions, MultiTaskAgent):
             logp = (logp * valid).sum(-1, keepdim=True) / valid.sum(-1, keepdim=True).clamp_min(1.0)
             actor_loss += self.offline_coeff * -(filt.detach() * logp[:, :-1])
         if self.online_coeff > 0:
-            raise RuntimeError("Bernoulli manager actions cannot use AMAGO's differentiable online loss")
+            raise RuntimeError("Bernoulli manager actions cannot use Stockfish RL's differentiable online loss")
         return self._compute_loss(batch, actor_loss, critic_loss, state_mask)
 
 
 @gin.configurable
-@amago_agent.register_agent("multibinary")
+@rl_agent.register_agent("multibinary")
 class DeterministicMultiBinaryAgent(DeterministicMultiBinaryActions, MultiTaskAgent):
-    """AMAGO MultiTaskAgent with correct deterministic Bernoulli thresholding."""
+    """Stockfish RL MultiTaskAgent with correct deterministic Bernoulli thresholding."""

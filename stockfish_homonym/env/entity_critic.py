@@ -1,9 +1,9 @@
-"""Entity-aware AMAGO critic and a thin AMAGO Agent extension.
+"""Entity-aware Stockfish RL critic and a thin Stockfish RL Agent extension.
 
-The custom Agent forward follows AMAGO 3.4.0's Agent.forward update, adding the
+The custom Agent forward follows Stockfish RL 3.4.0's Agent.forward update, adding the
 matching structured observation to each Q call. Ensembles, PopArt, REDQ target
 reduction, replay actions, multi-gamma returns, actor losses, and target updates
-remain owned by AMAGO.
+remain owned by Stockfish RL.
 """
 from __future__ import annotations
 
@@ -15,9 +15,9 @@ from torch import nn
 from torch.nn import functional as F
 from einops import repeat
 
-from amago import agent as amago_agent
-from amago.loading import Batch
-from amago.nets import actor_critic
+from stockfish_homonym.rl import agent as rl_agent
+from stockfish_homonym.rl.loading import Batch
+from stockfish_homonym.rl.nets import actor_critic
 
 from stockfish_homonym.env.entity_encoder import EntitySetEncoder
 
@@ -29,7 +29,7 @@ def decode_hierarchical_actions_torch(
     capacity: int = 128,
     eps: float = 1e-12,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Map AMAGO [-1,1] outputs to env Box [0,1] and decode economic weights.
+    """Map Stockfish RL [-1,1] outputs to env Box [0,1] and decode economic weights.
 
     `raw_actions` supports any leading axes, ending in cash + stock preferences;
     `eligible_mask` has matching observation axes and a final stock axis. For
@@ -40,7 +40,7 @@ def decode_hierarchical_actions_torch(
         raise ValueError(f"Expected {capacity + 1} actions, received {raw_actions.shape[-1]}")
     if eligible_mask.shape[-1] != capacity:
         raise ValueError(f"Expected an eligibility mask of length {capacity}")
-    # AMAGOEnv's ContinuousActionWrapper maps tanh actions [-1,1] to env [0,1].
+    # MarketRLWrapper's ContinuousActionWrapper maps tanh actions [-1,1] to env [0,1].
     box = (raw_actions.clamp(-1.0, 1.0) + 1.0) * 0.5
     prefs = box[..., 1:]
     mask = eligible_mask.bool()
@@ -197,7 +197,7 @@ class EntityAwareCritic(actor_critic.BaseCriticHead):
             self._expand_k_g(current_exposure, K, G),
             self._expand_k_g(active_n / self.capacity, K, G),
         ), dim=-1)
-        # Include effective gamma just as AMAGO's NCritics does.
+        # Include effective gamma just as Stockfish RL's NCritics does.
         gammas = self.gammas.to(state.device).clamp(max=1.0 - 1e-6)
         gamma_feature = torch.log1p(1.0 / (1.0 - gammas)).view(1, 1, 1, G, 1)
         gamma_feature = gamma_feature.expand(K, B, L, G, 1)
@@ -221,20 +221,20 @@ class EntityAwareCritic(actor_critic.BaseCriticHead):
 
 
 @gin.configurable
-@amago_agent.register_agent("entity_critic")
-class EntityAwareCriticAgent(amago_agent.Agent):
-    """AMAGO Agent update with obs-aware critic calls; all loss math stays upstream-compatible."""
+@rl_agent.register_agent("entity_critic")
+class EntityAwareCriticAgent(rl_agent.Agent):
+    """Stockfish RL agent update with observation-aware critic calls."""
 
     def init_actor_critic(self) -> None:
         super().init_actor_critic()
         # The actor objective differentiates through the frozen maximized critic
-        # to sampled actions. Target nets are evaluated under no_grad in AMAGO.
+        # to sampled actions. Target nets are evaluated under no_grad in Stockfish RL.
         self.maximized_critics.requires_grad_(False)
         self.target_critics.requires_grad_(False)
         self.target_actor.requires_grad_(False)
 
     def forward(self, batch: Batch, log_step: bool) -> torch.Tensor:
-        # This is AMAGO 3.4.0 Agent.forward with three obs-aware critic calls:
+        # This is Stockfish RL 3.4.0 Agent.forward with three obs-aware critic calls:
         # current replay actions, online actor samples, and next-state target actions.
         self.update_info = {}
         active_log_dict = self.update_info if log_step else None
@@ -340,7 +340,7 @@ class EntityAwareCriticAgent(amago_agent.Agent):
 
     @torch.no_grad()
     def get_values(self, batch: Batch) -> dict[str, torch.Tensor]:
-        """Obs-aware AMAGO diagnostics for replay actions and current actor value."""
+        """Obs-aware Stockfish RL diagnostics for replay actions and current actor value."""
         obs = batch.obs
         o = self.tstep_encoder(obs=obs, rl2s=batch.rl2s)
         B, L, _ = o.shape

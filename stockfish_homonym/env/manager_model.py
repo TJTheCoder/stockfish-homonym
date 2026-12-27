@@ -1,4 +1,4 @@
-"""Permutation-aware Bernoulli manager networks built on AMAGO 3.4.0 heads."""
+"""Permutation-aware Bernoulli manager networks built on Stockfish RL 3.4.0 heads."""
 from __future__ import annotations
 
 from typing import Optional, Type
@@ -9,8 +9,8 @@ from torch import nn
 from torch.nn import functional as F
 from torch.distributions import Categorical
 
-from amago.nets import actor_critic
-from amago.nets.policy_dists import Multibinary, PolicyOutput
+from stockfish_homonym.rl.nets import actor_critic
+from stockfish_homonym.rl.nets.policy_dists import Multibinary, PolicyOutput
 
 from stockfish_homonym.env.entity_encoder import EntitySetEncoder
 
@@ -70,7 +70,7 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
         eligible = straight_from_obs["trade_eligible_mask"].bool()
         if self.momentum_prior_scale:
             # DynamicSP100Env channel 4 is causal, training-normalized
-            # 120-session momentum. This term is a policy prior; AMAGO still
+            # 120-session momentum. This term is a policy prior; Stockfish RL still
             # learns the per-security residual through its normal actor loss.
             momentum_120 = straight_from_obs["stock_features"][..., 4].clamp(-6.0, 6.0)
             scores = scores + self.momentum_prior_scale * momentum_120
@@ -136,7 +136,7 @@ class EntitySelectionCritic(actor_critic.NCriticsTwoHot):
             output_bins=output_bins, use_symlog=use_symlog,
             label_type=label_type, sigma=sigma, init_value=init_value,
         )
-        # Replace AMAGO's generic flattened action MLP with a shared entity-pair
+        # Replace Stockfish RL's generic flattened action MLP with a shared entity-pair
         # encoder while retaining its categorical value support and target math.
         del self.net
         self.n_global = int(n_global)

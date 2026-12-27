@@ -175,12 +175,12 @@ def test_dynamic_env_membership_publication_fees_and_missing_price_writeoff():
     env.close()
 
 
-def test_amago_continuous_action_wrapper_roundtrip():
-    from amago.envs import AMAGOEnv
+def test_rl_continuous_action_wrapper_roundtrip():
+    from stockfish_homonym.rl.envs import MarketRLWrapper
     prices, membership, _ = synthetic_market(n=10)
     # Reduce roster to ten names for a quick wrapper smoke check.
     membership = membership[membership.security_id.str.startswith("SEC00")]
-    env = AMAGOEnv(DynamicSP100Env(prices, membership, train_end=180, capacity=128,
+    env = MarketRLWrapper(DynamicSP100Env(prices, membership, train_end=180, capacity=128,
                                    start_index=0, stop_index=299, episode_steps=10))
     timestep, _ = env.reset(seed=4, options={"start_index": 150})
     assert timestep.obs["stock_features"].shape[-2:] == (128, 11)

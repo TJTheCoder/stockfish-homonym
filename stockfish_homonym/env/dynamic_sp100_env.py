@@ -364,5 +364,5 @@ class DynamicSP100Env(gym.Env):
             "missing_price_writeoff_pct_of_pretrade_equity": missing_writeoff_value / pretrade_equity,
         }
         if terminated:
-            info["AMAGO_LOG_METRIC episode_return"] = self._equity - 1.0
+            info["RL_LOG_METRIC episode_return"] = self._equity - 1.0
         return self._obs(), reward, terminated, False, info

@@ -1,4 +1,4 @@
-"""Session-aware intraday portfolio environment using AMAGO-compatible sets."""
+"""Session-aware intraday portfolio environment using Stockfish RL-compatible sets."""
 from __future__ import annotations
 
 import json
@@ -25,7 +25,7 @@ class IntradayPortfolioEnv(DynamicSP100Env):
     """Long-only intraday portfolio with no overnight exposure.
 
     Observations retain the dynamic S&P 100 environment's set-shaped contract,
-    so the existing AMAGO security-set encoder, actor, manager, and critic can
+    so the existing Stockfish RL security-set encoder, actor, manager, and critic can
     be reused. Features use only bars through the current close. Existing
     holdings are marked from that close to the next open, target weights trade
     at the next open, and the new holdings are marked to the next close. Orders
@@ -277,5 +277,5 @@ class IntradayPortfolioEnv(DynamicSP100Env):
             "missing_price_writeoff_pct_of_pretrade_equity": missing_writeoff_value / pretrade_equity,
         }
         if terminated:
-            info["AMAGO_LOG_METRIC episode_return"] = self._equity - 1.0
+            info["RL_LOG_METRIC episode_return"] = self._equity - 1.0
         return self._obs(), reward, terminated, False, info

@@ -192,10 +192,10 @@ def main():
         exp.learn()
         train_seconds = time.perf_counter() - train_started
         if torch.cuda.is_available(): gpu_peak_bytes = int(torch.cuda.max_memory_allocated(exp.DEVICE))
-        ckpt = artifacts / "amago_sp100_entity" / "ckpts/latest/policy.pt"
+        ckpt = artifacts / "rl_sp100_entity" / "ckpts/latest/policy.pt"
         exp.load_checkpoint_from_path(str(ckpt), is_accelerate_state=False)
         import shutil
-        shutil.copy2(ckpt, out / "amago_policy.pt")
+        shutil.copy2(ckpt, out / "rl_policy.pt")
         validation = run_policy(exp, prices, membership, token_ids, split.train_end-1, split.validation_end-1, args)
         agent = run_policy(exp, prices, membership, token_ids, test_start, test_stop, args)
         torch.save(exp.accelerator.unwrap_model(exp.policy).state_dict(), out / "policy_state_dict.pt")
@@ -208,12 +208,12 @@ def main():
     original = pd.read_csv(previous_dir / "test_daily_actions.csv", index_col=0, parse_dates=True)
     original = original.loc[agent.index]
     orig_metrics_df = pd.read_csv(previous_dir / "metrics.csv", index_col=0)
-    original_actor_dir = ROOT / "results/sp100_entity_amago_2026-12-13"
+    original_actor_dir = ROOT / "results/sp100_entity_rl_2026-12-13"
     original_actor = pd.read_csv(original_actor_dir / "test_daily_actions.csv",
                                  index_col=0, parse_dates=True).loc[agent.index]
-    policy_label = "Cross-sectional attention actor + critic" if args.critic_kind == "entity_attention" else "Entity-aware critic AMAGO"
-    frames = {policy_label: agent, "Previous AMAGO critic": original,
-              "Original entity actor and AMAGO critic": original_actor}
+    policy_label = "Cross-sectional attention actor + critic" if args.critic_kind == "entity_attention" else "Entity-aware critic Stockfish RL"
+    frames = {policy_label: agent, "Previous Stockfish RL critic": original,
+              "Original entity actor and Stockfish RL critic": original_actor}
     benchmarks = {}
     for name, policy in (("S100EqualWeightDaily", "S100EqualWeightDaily"),
                          ("S100EqualWeightBuyHold", "S100EqualWeightBuyHold"),
@@ -240,13 +240,13 @@ def main():
     weight_statistics(agent, membership).to_csv(out / "stock_weight_statistics.csv", index=False)
 
     metrics = {name: _extended_metrics(frame) for name, frame in frames.items()}
-    metrics["Previous AMAGO critic"] = orig_metrics_df.iloc[0].to_dict() | metrics["Previous AMAGO critic"]
+    metrics["Previous Stockfish RL critic"] = orig_metrics_df.iloc[0].to_dict() | metrics["Previous Stockfish RL critic"]
     original_actor_metrics = pd.read_csv(original_actor_dir / "test_metrics.csv", index_col=0)
-    metrics["Original entity actor and AMAGO critic"] = original_actor_metrics.iloc[0].to_dict() | metrics["Original entity actor and AMAGO critic"]
+    metrics["Original entity actor and Stockfish RL critic"] = original_actor_metrics.iloc[0].to_dict() | metrics["Original entity actor and Stockfish RL critic"]
     pd.DataFrame(metrics).T.to_csv(out / "metrics.csv")
     paired_results = {}
     paired_daily = {}
-    for label in ("EqualWeight_ExactDailyExposure", "EqualWeight_ConstantExposureMatched_ExPost", "Previous AMAGO critic"):
+    for label in ("EqualWeight_ExactDailyExposure", "EqualWeight_ConstantExposureMatched_ExPost", "Previous Stockfish RL critic"):
         paired_results[label], paired_daily[label] = _paired_daily_inference(agent, frames[label], label=label)
         paired_daily[label].to_csv(out / f"paired_daily_difference_{label.lower()}.csv")
     (out / "paired_return_uncertainty.json").write_text(json.dumps(paired_results,indent=2)+"\n")
@@ -283,25 +283,25 @@ def main():
     (out / "compute_performance.json").write_text(json.dumps(compute, indent=2)+"\n")
     action_summary = {
         "train_exploration_box_exposure": np.asarray([r["raw_exposure_action_box"] for r in TrainingTraceEnv.action_rows]).tolist(),
-        "validation_box_exposure": ((np.asarray([json.loads(x)[0] for x in validation.raw_amago_action_json])+1)/2).tolist(),
-        "test_box_exposure": ((np.asarray([json.loads(x)[0] for x in agent.raw_amago_action_json])+1)/2).tolist(),
+        "validation_box_exposure": ((np.asarray([json.loads(x)[0] for x in validation.raw_rl_action_json])+1)/2).tolist(),
+        "test_box_exposure": ((np.asarray([json.loads(x)[0] for x in agent.raw_rl_action_json])+1)/2).tolist(),
     }
     (out / "raw_exposure_actions.json").write_text(json.dumps(action_summary)+"\n")
     _plots(frames, agent, out)
 
     results = pd.DataFrame(metrics).T
     def pct(n): return f"{n:.2f}%"
-    report = [("# Cross-sectional attention AMAGO experiment" if args.critic_kind == "entity_attention" else "# Entity-aware AMAGO critic comparison"), "",
+    report = [("# Cross-sectional attention Stockfish RL experiment" if args.critic_kind == "entity_attention" else "# Entity-aware Stockfish RL critic comparison"), "",
         "## Protocol and implementation", "",
-        f"AMAGO 3.4.0, {args.epochs} epochs, {args.actors} actors, {args.steps_per_epoch} interaction steps/epoch, {args.batches_per_epoch} batches/epoch, seed {args.seed}; same cached SEC OEF holdings-derived S&P 100 proxy, price panel, chronological train/validation/test boundaries, entity actor, transformer, reward, hierarchical decoder, and 5 bps base fee as the prior run. The test interval was previously examined and is development data, not an independent holdout.", "",
-        "AMAGO's default continuous `NCritics` consumes temporal state, gamma encoding, and a fixed-coordinate action vector. It does not receive per-security features or IDs; coordinate-specific MLP weights assign action meaning by slot. Simultaneous security/action permutations therefore have no architectural invariance guarantee, and critic action gradients can favor slot coordinates. AMAGO's update uses replay actions for TD loss, sampled actor actions for the actor objective, target actor/critics for bootstrapping, REDQ-style ensemble reduction, PopArt, multiple gammas and the same replay masks.", "",
-        "The replacement critic decodes policy actions differentiably into actual cash and stock weights using the existing hierarchical cash/equity semantics. It encodes each security from numeric features, identity and masks, shares an action-conditioned pair network across securities, then masked mean/max pools the whole portfolio. It combines those pooled entities with cash, current portfolio state, exposure, turnover, concentration, global features, temporal state and gamma. The custom Agent only extends AMAGO's critic call signature to pass aligned observations; replay, losses, targets, discounts, ensemble, PopArt and optimization remain the AMAGO 3.4.0 path. Target critic parameters are frozen during actor gradient evaluation.", "",
+        f"Stockfish RL 3.4.0, {args.epochs} epochs, {args.actors} actors, {args.steps_per_epoch} interaction steps/epoch, {args.batches_per_epoch} batches/epoch, seed {args.seed}; same cached SEC OEF holdings-derived S&P 100 proxy, price panel, chronological train/validation/test boundaries, entity actor, transformer, reward, hierarchical decoder, and 5 bps base fee as the prior run. The test interval was previously examined and is development data, not an independent holdout.", "",
+        "Stockfish RL's default continuous `NCritics` consumes temporal state, gamma encoding, and a fixed-coordinate action vector. It does not receive per-security features or IDs; coordinate-specific MLP weights assign action meaning by slot. Simultaneous security/action permutations therefore have no architectural invariance guarantee, and critic action gradients can favor slot coordinates. Stockfish RL's update uses replay actions for TD loss, sampled actor actions for the actor objective, target actor/critics for bootstrapping, REDQ-style ensemble reduction, PopArt, multiple gammas and the same replay masks.", "",
+        "The replacement critic decodes policy actions differentiably into actual cash and stock weights using the existing hierarchical cash/equity semantics. It encodes each security from numeric features, identity and masks, shares an action-conditioned pair network across securities, then masked mean/max pools the whole portfolio. It combines those pooled entities with cash, current portfolio state, exposure, turnover, concentration, global features, temporal state and gamma. The custom Agent only extends Stockfish RL's critic call signature to pass aligned observations; replay, losses, targets, discounts, ensemble, PopArt and optimization remain the Stockfish RL 3.4.0 path. Target critic parameters are frozen during actor gradient evaluation.", "",
         "## Performance", "",
         "| Strategy | Return | CAGR | Volatility | Sharpe | Sortino | Max DD | Calmar | Annual turnover | Costs | Mean exposure |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for name, m in metrics.items():
         report.append(f"| {name} | {pct(m.get('total_return_pct', np.nan))} | {pct(m.get('cagr_pct', np.nan))} | {pct(m.get('annual_volatility_pct', np.nan))} | {m.get('sharpe', np.nan):.2f} | {m.get('sortino', np.nan):.2f} | {pct(m.get('max_drawdown_pct', np.nan))} | {m.get('calmar', np.nan):.2f} | {m.get('annual_turnover', np.nan):.2f}x | {m.get('total_transaction_cost', np.nan):.4f} | {pct(m.get('mean_exposure', np.nan)*100)} |")
     report += ["", "## Learning diagnostics", "",
-        f"The untrained policy's test-period simulation returned {val_summary['initial_test']['total_return_pct']:.2f}% (diagnostic only); final returned {metrics[policy_label]['total_return_pct']:.2f}%. Validation return was {val_summary['validation']['total_return_pct']:.2f}%. Training produced {len(TrainingTraceEnv.episode_rows)} episodes and {len(CriticDiagnosticExperiment.diagnostic_rows)} logged update rows. See `critic_training_diagnostics.csv` for actor/critic losses, Q distributions, TD errors, critic disagreement and gradient norms where AMAGO reports them.", "",
+        f"The untrained policy's test-period simulation returned {val_summary['initial_test']['total_return_pct']:.2f}% (diagnostic only); final returned {metrics[policy_label]['total_return_pct']:.2f}%. Validation return was {val_summary['validation']['total_return_pct']:.2f}%. Training produced {len(TrainingTraceEnv.episode_rows)} episodes and {len(CriticDiagnosticExperiment.diagnostic_rows)} logged update rows. See `critic_training_diagnostics.csv` for actor/critic losses, Q distributions, TD errors, critic disagreement and gradient norms where Stockfish RL reports them.", "",
         f"The exposure-matched equal-weight benchmark uses constant {matched:.2%} equity exposure estimated from this same test interval, so it is explicitly ex-post. Exact daily exposure equal weight reproduces the agent's daily target exposure under the same environment and fee model. These isolate security selection from exposure timing.", "",
         "## Risk, cost, and interpretation", "",
         "`fee_sensitivity.csv` reruns the deterministic actor at 5, 10, and 25 bps. Missing next prices liquidate/write off the affected position; aggregate writeoff amounts are present in daily records. The historical roster is an SEC OEF holdings reconstruction, not verified official S&P 100 membership. Daily Yahoo adjusted prices, stale/missing observations, holdings publication timing, survivorship, corporate action adjustments, and simple close-to-close execution are material limitations. This backtest is simulated and does not establish live trading readiness.", "",

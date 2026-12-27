@@ -1,4 +1,4 @@
-"""Controlled seven-action versus eight-action M7 AMAGO comparison."""
+"""Controlled seven-action versus eight-action M7 Stockfish RL comparison."""
 
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ def _draw_plots(frames, learned, results_dir):
         equity = np.r_[1.0, frame.equity.to_numpy()]
         dates = pd.to_datetime(frame.index)
         dates = [dates[0] - pd.Timedelta(days=1), *dates]
-        plt.plot(dates, equity, label=name, linewidth=1.6 if name in ("AMAGO8", "AMAGO7Baseline") else 1.0)
+        plt.plot(dates, equity, label=name, linewidth=1.6 if name in ("RL8", "RL7Baseline") else 1.0)
     plt.title("M7 portfolio value on the shared test period")
     plt.ylabel("Portfolio value (initial = 1)")
     plt.xlabel("Date")
@@ -90,7 +90,7 @@ def _draw_plots(frames, learned, results_dir):
 
     fig, ax = plt.subplots(figsize=(11, 4))
     for name, frame in frames.items():
-        ax.plot(frame.index, frame.drawdown, label=name, linewidth=1.3 if name.startswith("AMAGO") else 0.9)
+        ax.plot(frame.index, frame.drawdown, label=name, linewidth=1.3 if name.startswith("Stockfish RL") else 0.9)
     ax.set(title="Test-period drawdown", ylabel="Drawdown", xlabel="Date")
     ax.grid(alpha=0.25)
     ax.legend(ncol=2)
@@ -100,8 +100,9 @@ def _draw_plots(frames, learned, results_dir):
 
 
 def _baseline_eval(args, prices, split, symbols):
+    # The saved seven-action checkpoint keeps its original on-disk location.
     old_output = Path("artifacts/magnificent7_amago")
-    checkpoint = old_output / "amago_daily_stocks" / "ckpts" / "latest" / "policy.pt"
+    checkpoint = old_output / "rl_daily_stocks" / "ckpts" / "latest" / "policy.pt"
     if not checkpoint.exists():
         raise FileNotFoundError(f"Existing seven-dimensional baseline checkpoint missing: {checkpoint}")
     baseline_args = argparse.Namespace(**vars(args))
@@ -155,14 +156,17 @@ def main():
     print(f"Split: train through {prices.index[split.train_end - 1].date()}, validation through {prices.index[split.validation_end - 1].date()}, test returns through {prices.index[-1].date()}")
 
     if args.finalize_only:
-        def read_frame(filename):
-            frame = pd.read_csv(results_dir / filename, index_col=0, parse_dates=True)
+        def read_frame(filename, legacy_filename):
+            path = results_dir / filename
+            if not path.exists():
+                path = results_dir / legacy_filename
+            frame = pd.read_csv(path, index_col=0, parse_dates=True)
             frame.index.name = "date"
             return frame
-        test8 = read_frame("amago8_test_daily_actions.csv")
-        test7 = read_frame("amago7_baseline_test_daily_actions.csv")
-        val8 = read_frame("amago8_validation_daily_actions.csv")
-        val7 = read_frame("amago7_baseline_validation_daily_actions.csv")
+        test8 = read_frame("rl8_test_daily_actions.csv", "amago8_test_daily_actions.csv")
+        test7 = read_frame("rl7_baseline_test_daily_actions.csv", "amago7_baseline_test_daily_actions.csv")
+        val8 = read_frame("rl8_validation_daily_actions.csv", "amago8_validation_daily_actions.csv")
+        val7 = read_frame("rl7_baseline_validation_daily_actions.csv", "amago7_baseline_validation_daily_actions.csv")
     else:
         market.AuditEpsilonGreedy.trace_rows.clear()
         market.AuditEpsilonGreedy.next_actor_id = 0
@@ -170,7 +174,7 @@ def main():
         market.TrainingAuditStockEnv.step_rows.clear()
         experiment = market._make_experiment(args, prices, split, symbols,
                                              action_env_cls=market.TrainingAuditStockEnv,
-                                             run_name="amago_m7_exposure8")
+                                             run_name="rl_m7_exposure8")
         started = False
         try:
             experiment.start()
@@ -186,8 +190,8 @@ def main():
         val7, test7 = _baseline_eval(args, prices, split, symbols)
     start, stop = split.validation_end, split.test_end - 1
     benchmarks = {
-        "AMAGO8": test8,
-        "AMAGO7Baseline": test7,
+        "RL8": test8,
+        "RL7Baseline": test7,
         "EqualWeightBuyHold": buy_and_hold(prices, symbols, start, stop, args.fee_bps),
         "DailyRebalancedEqualWeight": run_target_exposures(prices, symbols, start, stop, np.ones(stop - start), args.fee_bps),
         "SPYBuyHold": benchmark_spy(prices, start, stop, args.fee_bps),
@@ -195,16 +199,16 @@ def main():
         "Cash": pd.DataFrame({"equity": 1.0, "daily_return": 0.0, "turnover": 0.0, "drawdown": 0.0}, index=test8.index),
     }
     if not args.finalize_only:
-        test8.to_csv(results_dir / "amago8_test_daily_actions.csv")
-        test7.to_csv(results_dir / "amago7_baseline_test_daily_actions.csv")
-        val8.to_csv(results_dir / "amago8_validation_daily_actions.csv")
-        val7.to_csv(results_dir / "amago7_baseline_validation_daily_actions.csv")
+        test8.to_csv(results_dir / "rl8_test_daily_actions.csv")
+        test7.to_csv(results_dir / "rl7_baseline_test_daily_actions.csv")
+        val8.to_csv(results_dir / "rl8_validation_daily_actions.csv")
+        val7.to_csv(results_dir / "rl7_baseline_validation_daily_actions.csv")
         pd.DataFrame(market.AuditEpsilonGreedy.trace_rows).to_csv(results_dir / "training_policy_and_exploration_actions.csv", index=False)
         pd.DataFrame(market.TrainingAuditStockEnv.step_rows).to_csv(results_dir / "training_exploration_daily_steps.csv", index=False)
         pd.DataFrame(market.TrainingAuditStockEnv.episode_rows).to_csv(results_dir / "training_episode_performance.csv", index=False)
 
     metrics = {name: performance_metrics(frame) for name, frame in benchmarks.items()}
-    val_metrics = {"AMAGO8": _frame_summary(val8), "AMAGO7Baseline": _frame_summary(val7)}
+    val_metrics = {"RL8": _frame_summary(val8), "RL7Baseline": _frame_summary(val7)}
     pd.DataFrame(metrics).T.to_csv(results_dir / "test_metrics.csv")
     pd.DataFrame(val_metrics).T.to_csv(results_dir / "validation_metrics.csv")
     exposure = test8.exposure.astype(float)
@@ -238,13 +242,13 @@ def main():
     _draw_plots(benchmarks, test8, results_dir)
 
     report = [
-        "# Controlled AMAGO market-exposure experiment", "",
-        "**Status:** Eight-dimensional AMAGO was trained from scratch and evaluated on the same historical test period used by the seven-dimensional baseline. This is a development comparison, not an independent held-out test.", "",
+        "# Controlled Stockfish RL market-exposure experiment", "",
+        "**Status:** Eight-dimensional Stockfish RL was trained from scratch and evaluated on the same historical test period used by the seven-dimensional baseline. This is a development comparison, not an independent held-out test.", "",
         "## Protocol", "",
         f"- Data: {len(prices):,} synchronized daily bars, {prices.index[0].date()} through {prices.index[-1].date()}; M7 plus SPY.",
         f"- Split: train through {prices.index[split.train_end - 1].date()}, validation through {prices.index[split.validation_end - 1].date()}, shared test returns {test8.index[0]} through {test8.index[-1]} ({len(test8):,} days).",
-        f"- AMAGO budget and seed: {args.epochs} epochs, {args.actors} actors, {args.steps_per_epoch} steps per actor per epoch, {args.batches_per_epoch} batches per epoch, seed {args.seed}; 5 bps transaction cost.",
-        "- Action: `Box(0, 1, shape=(8,))`; first coordinate is exposure, next seven are relative stock preferences. AMAGO's continuous wrapper was verified to map actor `[-1, 1]` outputs back into the environment `[0, 1]` Box.", "",
+        f"- Stockfish RL budget and seed: {args.epochs} epochs, {args.actors} actors, {args.steps_per_epoch} steps per actor per epoch, {args.batches_per_epoch} batches per epoch, seed {args.seed}; 5 bps transaction cost.",
+        "- Action: `Box(0, 1, shape=(8,))`; first coordinate is exposure, next seven are relative stock preferences. Stockfish RL's continuous wrapper was verified to map actor `[-1, 1]` outputs back into the environment `[0, 1]` Box.", "",
         "## Shared test-period comparison", "",
         "| Strategy | Total return | CAGR | Annual volatility | Sharpe | Max drawdown | Annual turnover |", "|---|---:|---:|---:|---:|---:|---:|",
     ]
@@ -262,8 +266,8 @@ def main():
         report.append(f"| {ticker} | {stats['mean_weight_pct']:.2f}% | {stats['std_weight_pct']:.2f}% |")
     report += ["", "## Training and validation", "",
                f"Training completed {training_metrics['completed_episodes']} episodes; episode total return mean/std/min/max: {training_metrics['total_return_pct_mean']:.2f}% / {training_metrics['total_return_pct_std']:.2f}% / {training_metrics['total_return_pct_min']:.2f}% / {training_metrics['total_return_pct_max']:.2f}%.",
-               f"Validation AMAGO8: {val_metrics['AMAGO8']['total_return_pct']:.2f}% total return, Sharpe {val_metrics['AMAGO8']['sharpe']:.2f}, max drawdown {val_metrics['AMAGO8']['max_drawdown_pct']:.2f}%; baseline AMAGO7: {val_metrics['AMAGO7Baseline']['total_return_pct']:.2f}%, Sharpe {val_metrics['AMAGO7Baseline']['sharpe']:.2f}, max drawdown {val_metrics['AMAGO7Baseline']['max_drawdown_pct']:.2f}%.", "",
-               "Raw normalized policy and exploration-perturbed actions are recorded by training step. Deterministic validation and test raw outputs and mapped Box actions are in the corresponding daily action CSVs. The AMAGO exploration wrapper uses the same epsilon-greedy schedule as the prior run.", "",
+               f"Validation RL8: {val_metrics['RL8']['total_return_pct']:.2f}% total return, Sharpe {val_metrics['RL8']['sharpe']:.2f}, max drawdown {val_metrics['RL8']['max_drawdown_pct']:.2f}%; baseline RL7: {val_metrics['RL7Baseline']['total_return_pct']:.2f}%, Sharpe {val_metrics['RL7Baseline']['sharpe']:.2f}, max drawdown {val_metrics['RL7Baseline']['max_drawdown_pct']:.2f}%.", "",
+               "Raw normalized policy and exploration-perturbed actions are recorded by training step. Deterministic validation and test raw outputs and mapped Box actions are in the corresponding daily action CSVs. The Stockfish RL exploration wrapper uses the same epsilon-greedy schedule as the prior run.", "",
                "## Plots", "",
                "- `cumulative_portfolio_value.png`", "- `daily_market_exposure.png`", "- `stock_and_cash_allocations.png`", "- `drawdown.png`", "",
                "## Files", "",

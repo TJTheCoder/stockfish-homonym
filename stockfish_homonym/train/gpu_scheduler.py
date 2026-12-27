@@ -1,4 +1,4 @@
-"""Cooperative GPU job admission and utilization sharing for AMAGO runs.
+"""Cooperative GPU job admission and utilization sharing for Stockfish RL runs.
 
 The scheduler starts at most one managed job per GPU. A managed job is paused
 when utilization on that GPU rises above the configured ceiling (80% by

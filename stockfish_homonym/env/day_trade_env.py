@@ -233,5 +233,5 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             "missing_price_writeoff_pct_of_pretrade_equity": 0.0,
         }
         if terminated:
-            info["AMAGO_LOG_METRIC episode_return"] = equity_after - 1.0
+            info["RL_LOG_METRIC episode_return"] = equity_after - 1.0
         return self._obs(), reward, terminated, False, info
