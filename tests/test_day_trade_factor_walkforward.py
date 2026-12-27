@@ -43,3 +43,26 @@ def test_position_audit_keeps_unblocked_short_selection():
 
     assert positions.symbol.tolist() == ["AAA"]
     assert positions.weight.tolist() == [0.75]
+
+
+def test_position_audit_reallocates_blocked_short_to_next_candidate():
+    timestamps = pd.date_range("2026-01-02", periods=2, freq="B")
+    symbols = ["AAA", "BBB", "CCC"]
+    opens = np.full((2, 3), 100.0)
+    closes = np.array([[100.0, 100.0, 100.0], [90.0, 80.0, 110.0]])
+    eligible = np.ones((2, 3), dtype=bool)
+    signal = np.array([[0.0, 1.0, 2.0], [0.0, 1.0, 2.0]])
+    excluded = np.zeros_like(eligible)
+    excluded[1, 0] = True
+
+    positions = _position_audit(
+        timestamps, symbols, opens, closes, eligible, signal,
+        pd.Series([100.0, 100.0]), first_fill=1, stop_fill=2,
+        top_k=1, gate_window=0, gross_exposure=0.75,
+        fee_bps=0.0, borrow_apr=0.0, factor="range_mean_20",
+        side="short_only", short_entry_excluded=excluded,
+        reallocate_rule201_blocked_shorts=True,
+    )
+
+    assert positions.symbol.tolist() == ["BBB"]
+    assert positions.weight.tolist() == [0.75]

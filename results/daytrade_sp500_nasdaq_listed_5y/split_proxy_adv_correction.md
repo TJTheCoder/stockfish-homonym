@@ -160,6 +160,47 @@ positions by side scored 0.78. With one additional stale session, the cash-mask
 variant scored 0.31. This is a post-hoc replay of logged actions, not fresh
 policy inference under corrected observations.
 
+## Reallocation and portfolio-side controls
+
+The selected short-only rule was rerun with an execution-aware Rule 201 proxy
+that replaces a blocked name with the next-ranked eligible short. This
+reallocation sensitivity performed worse: combined test Sharpe was 0.63,
+fold Sharpes were 0.13 and 1.22, total return was +32.6%, and maximum drawdown
+was -62.2%. Its five-session bootstrap interval was [-0.63, 2.25]. Applying
+the validation-selected 40% volatility target reduced the test Sharpe to
+0.52; the five-session HAC-adjusted Sharpe was 0.57 and the bootstrap
+probability of Sharpe at least 1.5 was 0.11. Whole-share account Sharpes
+ranged from -0.32 at $1,000 to 0.59 at $999,000, with bootstrap intervals
+crossing zero at both endpoints. Reallocation therefore does not repair the
+short strategy's fold instability.
+
+Two alternative portfolio-side controls were run through the same frozen
+25 bp/side, 5% borrow, split-proxy and Rule 201-proxy walk-forward. The
+long-only rule scored -2.52 combined Sharpe, -99.6% return and -99.7% maximum
+drawdown. The long-short rule scored 0.44 Sharpe, +19.1% return and -36.9%
+maximum drawdown. Neither control improves on the short-only result.
+
+On the no-reallocation short stream, test-only 10% and 15% volatility targets
+showed combined point Sharpes of 1.51 and 1.51, respectively, with -10.6% and
+-15.6% maximum drawdowns. These targets were found by inspecting the held-out
+test grid, while the validation-only grid selected 40%; they are exploratory
+sensitivities and cannot replace the 1.34 validation-selected test result.
+Even the point estimates above 1.5 have weak support: the 10% target's fold
+Sharpes were 1.55 and 1.49, and the saved 40% target's five-session
+bootstrap interval was [-0.15, 3.18].
+
+A cost-aligned AMAGO short policy was trained with 25 bp per-side fees and 5%
+borrow. Its saved 502-session test replay scored -3.70 Sharpe, -78.3% return,
+and -80.2% maximum drawdown. Adding the Rule 201 OHLC proxy rejected 35 of
+2,008 proposed positions and scored -3.82 Sharpe, -78.1% return, and -79.6%
+drawdown; the five-session bootstrap interval was [-5.41, -2.44]. Side
+rescaling did not help (-3.81 Sharpe). This is a post-hoc action mask, not a
+policy rerun with corrected observations.
+
+The full test suite passed after the Rule 201 replay and reallocation changes:
+160 tests passed, with one expected warning that FlashAttention is not
+installed. This establishes code-path consistency, not strategy performance.
+
 ## Limits
 
 The correction does not make the split action history complete. The snapshot
@@ -196,6 +237,9 @@ neither is reproduced by this end-of-day OHLC replay.
 - Validation-selected Rule 201 risk cap: `factor_corrected_adv_price5_adv10m_25bp_rule201_validation_risk_grid.json`, the filtered test risk grid and daily stream `factor_corrected_adv_price5_adv10m_25bp_rule201_volatility_grid_zero_lag.json` / `_daily.csv`, and `factor_corrected_adv_price5_adv10m_25bp_rule201_vol40lb63_statistical_evidence.json`.
 - Rule 201 risk-cap whole-share account replay: `factor_corrected_adv_price5_adv10m_rule201_25bp_vol40lb63_account_daily.csv` and `factor_corrected_adv_price5_adv10m_rule201_25bp_vol40lb63_small_account_stress.json`.
 - Corrected AMAGO action audits: `amago_seed88_corrected_adv_action_audit.json` and `amago_seed88_corrected_adv_lag1_action_audit.json`.
+- Rule 201 short reallocation sensitivity: `factor_corrected_adv_price5_adv10m_rule201_reallocated_frozen_25bp.json`, its test daily/position files and validation warm-up, plus the validation/test risk grids and whole-share replay.
+- Long-only and long-short controls: `factor_corrected_adv_price5_adv10m_longonly_frozen_25bp.json` and `factor_corrected_adv_price5_adv10m_longshort_frozen_25bp.json`, with matching test daily, position, and warm-up files.
+- Cost-aligned AMAGO seed-89 Rule 201 replay: `amago_seed89_fee25_rule201_action_audit.json` and `_daily.csv`; logged targets are in `amago_common_short_seed89_fee25/test_intraday_actions.csv.gz`.
 
 The corrected factor selection and stress grid can be regenerated with:
 

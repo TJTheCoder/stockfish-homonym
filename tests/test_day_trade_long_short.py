@@ -156,3 +156,24 @@ def test_returns_for_rule_drops_rule201_blocked_short_without_reallocation():
 
     assert returns[0] == pytest.approx(0.0)
     assert turnover[0] == pytest.approx(0.0)
+
+
+def test_returns_for_rule_reallocates_rule201_blocked_short_to_next_candidate():
+    predictions = np.array([[0.0, 1.0, 2.0], [0.0, 1.0, 2.0]])
+    opens = np.full((2, 3), 100.0)
+    closes = np.array([[100.0, 100.0, 100.0], [90.0, 80.0, 110.0]])
+    liquidity = np.ones((2, 3), dtype=bool)
+    benchmark = pd.Series([100.0, 100.0])
+    excluded = np.zeros_like(liquidity)
+    excluded[1, 0] = True
+
+    returns, turnover = _returns_for_rule(
+        predictions, opens, closes, liquidity, benchmark,
+        start=0, stop=1, top_k=1, gate_window=0,
+        gross_exposure=0.75, fee_bps=0.0, borrow_apr=0.0,
+        side="short_only", short_entry_excluded=excluded,
+        reallocate_rule201_blocked_shorts=True,
+    )
+
+    assert returns[0] == pytest.approx(0.15)
+    assert turnover[0] == pytest.approx(1.35)

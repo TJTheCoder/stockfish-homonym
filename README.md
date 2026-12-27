@@ -634,6 +634,16 @@ estimate was concentrated in five sessions and its bootstrap interval crossed
 zero, as detailed in the
 [`meta-policy stress report`](results/daytrade_sp500_nasdaq_listed_5y_meta_selector_report.md).
 
+The latest Rule 201 follow-up tested short replacement, long-only, long-short,
+and an AMAGO policy trained at 25 bp per side. Replacement of blocked shorts
+scored 0.63 combined Sharpe; long-only scored -2.52 and long-short 0.44. The
+cost-aligned AMAGO policy scored -3.70 on its 502-session test replay and
+-3.82 after the Rule 201 OHLC proxy. A test-only volatility-grid choice
+reached 1.51 Sharpe, but the validation-selected 40% target scored 1.34, with
+a five-session bootstrap interval of [-0.15, 3.18]. The exploratory grid does
+not establish repeatable performance. Full metrics, artifacts, assumptions,
+and limitations are in the [updated split-proxy and Rule 201 report](results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md).
+
 Run the validation-only meta-policy sweep with:
 
 ```bash

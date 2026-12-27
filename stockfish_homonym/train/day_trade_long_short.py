@@ -28,7 +28,8 @@ def _returns_for_rule(predictions: np.ndarray, opens: np.ndarray, closes: np.nda
                       latency_sessions: int = 0,
                       position_weights: np.ndarray | None = None,
                       ranked_candidates: list[np.ndarray] | None = None,
-                      short_entry_excluded: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+                      short_entry_excluded: np.ndarray | None = None,
+                      reallocate_rule201_blocked_shorts: bool = False) -> tuple[np.ndarray, np.ndarray]:
     if side not in {"long_short", "long_only", "short_only"}:
         raise ValueError(f"unsupported portfolio side: {side}")
     if int(latency_sessions) < 0:
@@ -38,6 +39,11 @@ def _returns_for_rule(predictions: np.ndarray, opens: np.ndarray, closes: np.nda
         short_entry_excluded = np.asarray(short_entry_excluded, dtype=bool)
         if short_entry_excluded.shape != opens.shape:
             raise ValueError("short entry exclusion mask must match the price panels")
+    if reallocate_rule201_blocked_shorts:
+        if side != "short_only":
+            raise ValueError("Rule 201 reallocation is supported only for short-only portfolios")
+        if short_entry_excluded is None:
+            raise ValueError("Rule 201 reallocation requires the short-entry exclusion mask")
     gate_mean = (spy.rolling(gate_window, min_periods=gate_window).mean().to_numpy()
                  if gate_window else None)
     gross_each_side = float(gross_exposure) / (2.0 if side == "long_short" else 1.0)
@@ -60,6 +66,8 @@ def _returns_for_rule(predictions: np.ndarray, opens: np.ndarray, closes: np.nda
             ]
         else:
             candidates = ranked_candidates[decision]
+        if reallocate_rule201_blocked_shorts:
+            candidates = candidates[~short_entry_excluded[t + 1, candidates]]
         max_count = len(candidates) // 2 if side == "long_short" else len(candidates)
         count = min(int(top_k), max_count)
         if count < 1:

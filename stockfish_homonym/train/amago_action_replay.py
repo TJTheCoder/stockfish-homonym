@@ -51,6 +51,7 @@ def replay_target_weights(
     closes: np.ndarray,
     *,
     eligibility: np.ndarray | None = None,
+    short_entry_excluded: np.ndarray | None = None,
     banned_symbols: frozenset[str] = frozenset(),
     fee_bps_per_side: float = 5.0,
     borrow_apr: float = 0.05,
@@ -70,6 +71,8 @@ def replay_target_weights(
         raise ValueError("open/close panels must align with the symbol list")
     if eligibility is not None and eligibility.shape != opens.shape:
         raise ValueError("eligibility panel must match the price panels")
+    if short_entry_excluded is not None and short_entry_excluded.shape != opens.shape:
+        raise ValueError("short-entry exclusion panel must match the price panels")
     symbol_index = {symbol: index for index, symbol in enumerate(symbols)}
     fee_rate = float(fee_bps_per_side) / 10_000.0
     daily_borrow = float(borrow_apr) / 252.0
@@ -96,6 +99,8 @@ def replay_target_weights(
             executable = (
                 symbol not in banned_symbols
                 and (eligibility is None or bool(eligibility[int(decision), column]))
+                and (weight >= 0.0 or short_entry_excluded is None
+                     or not bool(short_entry_excluded[int(fill), column]))
                 and np.isfinite(opens[int(fill), column])
                 and opens[int(fill), column] > 0.0
                 and np.isfinite(closes[int(fill), column])
@@ -194,6 +199,9 @@ def run(args: argparse.Namespace) -> dict:
     closes = bars.pivot(index="timestamp", columns="symbol", values="close").reindex(
         index=timestamps, columns=symbols,
     ).to_numpy(dtype=np.float64)
+    lows = bars.pivot(index="timestamp", columns="symbol", values="low").reindex(
+        index=timestamps, columns=symbols,
+    ).to_numpy(dtype=np.float64)
     volumes = bars.pivot(index="timestamp", columns="symbol", values="volume").reindex(
         index=timestamps, columns=symbols,
     ).to_numpy(dtype=np.float64)
@@ -218,6 +226,14 @@ def run(args: argparse.Namespace) -> dict:
         & np.isfinite(adv)
         & (adv >= args.min_dollar_adv)
     )
+    short_entry_excluded = np.zeros_like(eligibility)
+    if args.rule201_trigger_proxy and len(timestamps) >= 3:
+        prior_low = lows[1:-1]
+        prior_close = closes[:-2]
+        short_entry_excluded[2:] = (
+            np.isfinite(prior_low) & np.isfinite(prior_close)
+            & (prior_close > 0.0) & (prior_low <= prior_close * 0.90)
+        )
     reconciliation_fee = (
         args.fee_bps_per_side if args.reconciliation_fee_bps_per_side is None
         else args.reconciliation_fee_bps_per_side
@@ -249,6 +265,20 @@ def run(args: argparse.Namespace) -> dict:
         eligibility=eligibility, reallocate_by_side=True,
         fee_bps_per_side=args.fee_bps_per_side, borrow_apr=args.borrow_apr,
     )
+    rule201_cash = rule201_rescaled = None
+    rule201_cash_counts = rule201_rescaled_counts = None
+    if args.rule201_trigger_proxy:
+        rule201_cash, rule201_cash_counts = replay_target_weights(
+            targets, replay_decision_indices, fill_indices, symbols, opens, closes,
+            eligibility=eligibility, short_entry_excluded=short_entry_excluded,
+            fee_bps_per_side=args.fee_bps_per_side, borrow_apr=args.borrow_apr,
+        )
+        rule201_rescaled, rule201_rescaled_counts = replay_target_weights(
+            targets, replay_decision_indices, fill_indices, symbols, opens, closes,
+            eligibility=eligibility, short_entry_excluded=short_entry_excluded,
+            reallocate_by_side=True,
+            fee_bps_per_side=args.fee_bps_per_side, borrow_apr=args.borrow_apr,
+        )
     split_symbols = frozenset(
         str(symbol).upper().replace(".", "-") for symbol in split_actions.symbol
     )
@@ -269,12 +299,22 @@ def run(args: argparse.Namespace) -> dict:
             "counts": no_split_counts, **_metrics(no_split_names),
         },
     }
+    if rule201_cash is not None and rule201_rescaled is not None:
+        scenarios["rule201_proxy_mask_rejected_shorts_to_cash"] = {
+            "counts": rule201_cash_counts, **_metrics(rule201_cash),
+        }
+        scenarios["rule201_proxy_mask_rescale_survivors_by_side"] = {
+            "counts": rule201_rescaled_counts, **_metrics(rule201_rescaled),
+        }
     result = {
         "protocol": (
             "Replay saved AMAGO target weights at their logged next-open fills; "
             f"apply an additional {args.lag_sessions}-session signal delay when requested "
             "and split-proxy price/ADV eligibility on each signal date. "
-            "The policy is not rerun under modified observations."
+            + ("Skip short entries if the prior session's low was at least 10% below "
+               "the close two market sessions earlier; report cash and side-rescaled variants. "
+               if args.rule201_trigger_proxy else "")
+            + "The policy is not rerun under modified observations."
         ),
         "data": {
             "actions_path": str(action_path),
@@ -287,6 +327,8 @@ def run(args: argparse.Namespace) -> dict:
             "reverse_split_symbols": int(len(split_symbols)),
             "target_symbols": int(len(symbols)),
             "signal_lag_sessions": int(args.lag_sessions),
+            "rule201_trigger_proxy": bool(args.rule201_trigger_proxy),
+            "rule201_trigger_drop_pct": 10.0,
             "fee_bps_per_side": float(args.fee_bps_per_side),
             "reconciliation_fee_bps_per_side": float(reconciliation_fee),
             "start": str(actions.date.min().date()),
@@ -313,6 +355,7 @@ def run(args: argparse.Namespace) -> dict:
             "This is a post-hoc action mask, not policy inference using corrected historical observations.",
             "The reverse-split snapshot is incomplete and uses future-known actions retrospectively.",
             "Current roster survivorship, quote spreads, market impact, live borrow, and broker fills remain unmodeled.",
+            "The optional Rule 201 trigger is a daily OHLC proxy, not an order-level price-test determination.",
             "Reallocation changes the logged portfolio and is a sensitivity, not an observed policy result.",
         ],
     }
@@ -326,6 +369,10 @@ def run(args: argparse.Namespace) -> dict:
         "split_proxy_mask_cash_daily_return": masked,
         "split_proxy_mask_rescaled_daily_return": reallocated,
         "future_split_names_excluded_daily_return": no_split_names,
+        **({
+            "rule201_proxy_cash_daily_return": rule201_cash,
+            "rule201_proxy_rescaled_daily_return": rule201_rescaled,
+        } if rule201_cash is not None and rule201_rescaled is not None else {}),
     })
     daily.to_csv(output.with_name(output.stem + "_daily.csv"), index=False)
     print(json.dumps({"output": str(output), "reconciliation": result["reconciliation"],
@@ -348,6 +395,8 @@ def main() -> None:
     parser.add_argument("--borrow-apr", type=float, default=0.05)
     parser.add_argument("--lag-sessions", type=int, default=0,
                         help="use targets from this many prior fill sessions")
+    parser.add_argument("--rule201-trigger-proxy", action="store_true",
+                        help="apply a prior-session low/close 10% short-sale price-test proxy")
     parser.add_argument("--reconciliation-tolerance", type=float, default=1e-8)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

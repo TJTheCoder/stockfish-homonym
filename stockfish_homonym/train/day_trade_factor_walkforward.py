@@ -90,12 +90,18 @@ def _position_audit(timestamps: pd.DatetimeIndex, symbols: list[str], opens: np.
                     side: str = "long_short",
                     latency_sessions: int = 0,
                     position_weights: np.ndarray | None = None,
-                    short_entry_excluded: np.ndarray | None = None) -> pd.DataFrame:
+                    short_entry_excluded: np.ndarray | None = None,
+                    reallocate_rule201_blocked_shorts: bool = False) -> pd.DataFrame:
     """Return position-level PnL and cost rows that reconcile to portfolio returns."""
     if short_entry_excluded is not None:
         short_entry_excluded = np.asarray(short_entry_excluded, dtype=bool)
         if short_entry_excluded.shape != opens.shape:
             raise ValueError("short entry exclusion mask must match the price panels")
+    if reallocate_rule201_blocked_shorts:
+        if side != "short_only":
+            raise ValueError("Rule 201 reallocation is supported only for short-only portfolios")
+        if short_entry_excluded is None:
+            raise ValueError("Rule 201 reallocation requires the short-entry exclusion mask")
     gate_mean = (spy.rolling(gate_window, min_periods=gate_window).mean().to_numpy()
                  if gate_window else None)
     fee_rate = float(fee_bps) / 10_000.0
@@ -110,6 +116,8 @@ def _position_audit(timestamps: pd.DatetimeIndex, symbols: list[str], opens: np.
         ):
             continue
         candidates = np.flatnonzero(eligible[decision] & np.isfinite(signal[decision]))
+        if reallocate_rule201_blocked_shorts:
+            candidates = candidates[~short_entry_excluded[fill_index, candidates]]
         max_count = len(candidates) // 2 if side == "long_short" else len(candidates)
         count = min(int(top_k), max_count)
         if count < 1:
@@ -146,6 +154,7 @@ def _position_audit(timestamps: pd.DatetimeIndex, symbols: list[str], opens: np.
         ):
             for index, position_weight in zip(indices, weights):
                 if (position_side == "short" and short_entry_excluded is not None
+                        and not reallocate_rule201_blocked_shorts
                         and short_entry_excluded[fill_index, index]):
                     continue
                 open_price = float(opens[fill_index, index])
@@ -313,6 +322,9 @@ def run(args: argparse.Namespace) -> dict:
                                 position_weights=position_weights,
                                 ranked_candidates=ranked_candidates,
                                 short_entry_excluded=short_entry_excluded,
+                                reallocate_rule201_blocked_shorts=(
+                                    args.reallocate_rule201_blocked_shorts
+                                ),
                             )
                             metrics, _ = _daily_stats(returns, turnover)
                             row = {
@@ -367,6 +379,7 @@ def run(args: argparse.Namespace) -> dict:
                 position_weights=position_weights,
                 ranked_candidates=test_ranked,
                 short_entry_excluded=short_entry_excluded,
+                reallocate_rule201_blocked_shorts=args.reallocate_rule201_blocked_shorts,
             )
             warmup_dates = timestamps[validation_start:validation_stop]
             if len(warmup_returns) != len(warmup_dates):
@@ -389,6 +402,7 @@ def run(args: argparse.Namespace) -> dict:
             position_weights=position_weights,
             ranked_candidates=test_ranked,
             short_entry_excluded=short_entry_excluded,
+            reallocate_rule201_blocked_shorts=args.reallocate_rule201_blocked_shorts,
         )
         metrics, daily = _daily_stats(returns, turnover)
         daily.index = timestamps[test_start:test_stop]
@@ -402,6 +416,7 @@ def run(args: argparse.Namespace) -> dict:
             latency_sessions=args.latency_sessions,
             position_weights=position_weights,
             short_entry_excluded=short_entry_excluded,
+            reallocate_rule201_blocked_shorts=args.reallocate_rule201_blocked_shorts,
         )
         if not position_frame.empty:
             position_frame["fold"] = fold_id
@@ -409,8 +424,20 @@ def run(args: argparse.Namespace) -> dict:
         audit_daily = (position_frame.groupby("fill_timestamp").net_return_contribution.sum()
                        if not position_frame.empty else pd.Series(dtype=float))
         reconciled = audit_daily.reindex(daily.index, fill_value=0.0).to_numpy()
-        if not np.allclose(reconciled, daily.daily_return.to_numpy(), rtol=0.0, atol=1e-10):
-            raise RuntimeError(f"Fold {fold_id} position-level PnL does not match daily returns")
+        expected = daily.daily_return.to_numpy()
+        mismatch = np.abs(reconciled - expected)
+        if not np.allclose(reconciled, expected, rtol=0.0, atol=1e-10):
+            first = int(np.argmax(mismatch))
+            date_positions = position_frame.loc[
+                position_frame.fill_timestamp == daily.index[first],
+                ["symbol", "side", "weight", "net_return_contribution"],
+            ] if not position_frame.empty else pd.DataFrame()
+            raise RuntimeError(
+                f"Fold {fold_id} position-level PnL mismatch on {daily.index[first]}: "
+                f"max_abs_diff={mismatch[first]:.12g}, "
+                f"audit={reconciled[first]:.12g}, daily={expected[first]:.12g}, "
+                f"positions={date_positions.to_dict(orient='records')}"
+            )
         daily_parts.append(daily)
         fold_results.append({
             "training_end": str(sessions[train_day - 1]),
@@ -450,7 +477,8 @@ def run(args: argparse.Namespace) -> dict:
         "borrow_apr": args.borrow_apr,
         "rule201_trigger_proxy": (
             "skip a selected short entry when the prior session low is at least 10% below "
-            "the close two market sessions earlier; no reallocation; applied in validation, "
+            "the close two market sessions earlier; "
+            f"{'reallocate to next-ranked eligible short' if args.reallocate_rule201_blocked_shorts else 'no reallocation'}; applied in validation, "
             "test returns, saved positions, and validation warm-up"
         ),
         "liquidity": {"min_price": args.min_price, "min_dollar_adv": args.min_dollar_adv,
@@ -532,6 +560,10 @@ def main() -> None:
                         help="equal weights or inverse trailing 20-session open-to-close volatility")
     parser.add_argument("--freeze-first-fold-rule", action="store_true",
                         help="select on fold-one validation, then freeze that rule across both test folds")
+    parser.add_argument(
+        "--reallocate-rule201-blocked-shorts", action="store_true",
+        help="for short-only rules, replace blocked short selections with the next unblocked ranked stock",
+    )
     parser.add_argument("--validation-warmup-output", default=None,
                         help="optional CSV path for fold-one validation returns under the selected rule and Rule 201 OHLC proxy")
     parser.add_argument("--validation-warmup-fee-bps", type=float, default=None,
@@ -553,6 +585,8 @@ def main() -> None:
             or not 0 < args.gross_exposure <= 1 or args.fee_bps < 0 or args.borrow_apr < 0
             or args.latency_sessions < 0):
         parser.error("liquidity, exposure, cost, and borrow assumptions are invalid")
+    if args.reallocate_rule201_blocked_shorts and args.side != "short_only":
+        parser.error("Rule 201 reallocation is supported only for --side short_only")
     run(args)
 
 

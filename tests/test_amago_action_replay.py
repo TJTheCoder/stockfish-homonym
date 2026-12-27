@@ -80,6 +80,45 @@ class AmagoActionReplayTests(unittest.TestCase):
         self.assertEqual(counts["rejected_positions"], 1)
         self.assertEqual(counts["executed_positions"], 2)
 
+    def test_rule201_proxy_rejects_short_on_fill_session_and_leaves_cash(self):
+        excluded = np.zeros((2, 2), dtype=bool)
+        excluded[1, 0] = True
+        returns, counts = replay_target_weights(
+            [{"AAA": -0.5, "BBB": -0.25}],
+            np.array([0]),
+            np.array([1]),
+            ["AAA", "BBB"],
+            np.full((2, 2), 10.0),
+            np.array([[10.0, 10.0], [11.0, 9.0]]),
+            short_entry_excluded=excluded,
+            fee_bps_per_side=0.0,
+            borrow_apr=0.0,
+        )
+
+        self.assertAlmostEqual(float(returns[0]), 0.025, places=12)
+        self.assertEqual(counts["rejected_positions"], 1)
+        self.assertEqual(counts["executed_positions"], 1)
+
+    def test_rule201_proxy_rescaling_restores_surviving_short_weight(self):
+        excluded = np.zeros((2, 2), dtype=bool)
+        excluded[1, 0] = True
+        returns, counts = replay_target_weights(
+            [{"AAA": -0.5, "BBB": -0.25}],
+            np.array([0]),
+            np.array([1]),
+            ["AAA", "BBB"],
+            np.full((2, 2), 10.0),
+            np.array([[10.0, 10.0], [11.0, 9.0]]),
+            short_entry_excluded=excluded,
+            fee_bps_per_side=0.0,
+            borrow_apr=0.0,
+            reallocate_by_side=True,
+        )
+
+        self.assertAlmostEqual(float(returns[0]), 0.075, places=12)
+        self.assertEqual(counts["rejected_positions"], 1)
+        self.assertEqual(counts["executed_positions"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
