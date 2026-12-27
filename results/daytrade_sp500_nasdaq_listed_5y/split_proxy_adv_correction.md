@@ -293,6 +293,51 @@ empirical gate is to load licensed, point-in-time security history and
 historical quote/trade records, then rerun universe, fill, spread, and borrow
 tests before treating any strategy metric as tradable evidence.
 
+### Normalized NBBO replay gate
+
+`stockfish-nbbo-replay` now replays the frozen position log against a normalized
+consolidated-quote update file. Its required CSV columns are `timestamp`,
+`symbol`, `sequence`, `bid`, `bid_size`, `ask`, `ask_size`, `firm`, and `luld`.
+The file must be sorted by normalized `symbol`, timestamp, and sequence;
+timestamps without offsets are interpreted as New York time, and sizes must be
+whole shares. Each row must carry the full current NBBO snapshot after that
+update, rather than only the changed side. A vendor-specific adapter still has
+to map quote conditions and LULD state into the explicit boolean flags before
+this replay; prefiltering to the required symbols and date range keeps input
+time manageable.
+
+By default, the replay takes the latest quote at or before 09:30:05 ET for
+entry and 15:59:55 ET for exit, with a two-second maximum quote age. Longs buy
+at ask and sell at bid; shorts sell at bid and cover at ask. It sizes whole
+shares from compounded account equity and the saved position weights, checks
+displayed size at both quote snapshots, then applies the configured per-side
+fee and one session of short borrow. A newer nonfirm, LULD, crossed, or
+zero-size update invalidates the order; it does not fall back to an older
+quote. Missing, stale, or too-small quotes make the run unscored and suppress
+the Sharpe calculation. Quote rows are processed in chunks to keep memory use
+bounded.
+
+This is an NBBO-touch counterfactual, not observed broker execution. A top-size
+snapshot does not model queue priority, depth, replenishment, market impact,
+auction execution, buying power, margin, locate availability, recalls, or
+broker rejects. The order times are explicit assumptions and need to match a
+predeclared execution protocol. No quote file exists in this workspace, so the
+new tool has only synthetic unit coverage; it has not improved or validated
+any reported market Sharpe. Eight quote-replay tests and 47 existing data/execution stress tests
+passed in the current environment. The full repository suite could not collect
+because this interpreter lacks `gymnasium`, `torch`, and `gin`; those dependency
+errors occurred before tests ran.
+
+Example command after preparing the normalized, licensed quote input:
+
+```bash
+stockfish-nbbo-replay \
+  --positions results/daytrade_sp500_nasdaq_listed_5y/factor_corrected_adv_price5_adv10m_rule201_frozen_25bp_test_positions.csv \
+  --quotes /path/to/normalized_nbbo_updates.csv \
+  --output results/daytrade_sp500_nasdaq_listed_5y/rule201_nbbo_counterfactual.json \
+  --starting-capital 10000 --fee-bps-per-side 25 --borrow-apr 0.05
+```
+
 ## Reproduction artifacts
 
 - Corrected 5 bp walk-forward: `factor_corrected_adv_price5_adv10m_frozen_5bp.json` and matching test positions/daily CSVs.
