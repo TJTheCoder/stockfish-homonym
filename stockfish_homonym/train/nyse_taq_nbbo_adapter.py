@@ -47,7 +47,12 @@ HEADER_ALIASES = {
     "luld": {"nbboluldindicator"},
     "security_status": {"securitystatusindicator"},
 }
-GOOD_QUOTE_CONDITIONS = {"", "R", "O", "C", "F"}
+GOOD_QUOTE_CONDITIONS = {
+    # Use continuous-market quotes only. Quote-condition meanings are
+    # tape-specific: CTA F is a slow quote; UTP F means fast trading.
+    "C": {"", "R"},
+    "N": {"", "R", "F"},
+}
 DIRECT_NBBO_INDICATORS = {"C": "G", "N": "4"}
 APPENDAGE_NBBO_INDICATORS = {"C": {"T", "U"}, "N": {"2", "3"}}
 NO_NBBO_INDICATORS = {"C": "O", "N": "1"}
@@ -121,8 +126,8 @@ def _update_side(state: dict, price_value: object, size_value: object, *, side: 
     return True
 
 
-def _condition_ok(value: object) -> bool:
-    return str(value).strip().upper() in GOOD_QUOTE_CONDITIONS
+def _condition_ok(value: object, source: str) -> bool:
+    return str(value).strip().upper() in GOOD_QUOTE_CONDITIONS[source]
 
 
 def _empty_state() -> dict:
@@ -150,12 +155,14 @@ def _apply_record(record: tuple, indexes: dict[str, int], state: dict) -> dict:
         )
         if not (bid_changed or ask_changed):
             raise ValueError("TAQ direct NBBO record has no bid or offer values")
-        common_firm = _condition_ok(record[indexes["condition"]])
+        common_firm = _condition_ok(record[indexes["condition"]], source)
         state["bid_firm"] = common_firm and _condition_ok(
             record[indexes["best_bid_condition"]],
+            source,
         )
         state["ask_firm"] = common_firm and _condition_ok(
             record[indexes["best_ask_condition"]],
+            source,
         )
     elif indicator in APPENDAGE_NBBO_INDICATORS[source]:
         bid_changed = _update_side(
@@ -168,9 +175,9 @@ def _apply_record(record: tuple, indexes: dict[str, int], state: dict) -> dict:
         ask_condition = str(record[indexes["best_ask_condition"]]).strip()
         overall_condition = record[indexes["condition"]]
         if bid_changed or bid_condition:
-            state["bid_firm"] = _condition_ok(bid_condition or overall_condition)
+            state["bid_firm"] = _condition_ok(bid_condition or overall_condition, source)
         if ask_changed or ask_condition:
-            state["ask_firm"] = _condition_ok(ask_condition or overall_condition)
+            state["ask_firm"] = _condition_ok(ask_condition or overall_condition, source)
     else:
         raise ValueError(f"unsupported TAQ NBBO indicator {indicator!r} for source {source!r}")
 

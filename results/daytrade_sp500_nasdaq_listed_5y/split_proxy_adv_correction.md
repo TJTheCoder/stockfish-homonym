@@ -354,10 +354,20 @@ merge the separate odd-lot quote or Best Odd Lot Bid/Offer (BOLO) files, so
 small-account executable prices and displayed size can differ from this
 counterfactual ([NYSE v4.4 odd-lot quotes](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=27),
 [BOLO definitions](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=28)).
-Eight quote-replay tests, seven TAQ-adapter tests, and 47 existing data/execution
-stress tests passed in the current environment. The full repository suite
-could not collect because this interpreter lacks `gymnasium`, `torch`, and
-`gin`; those dependency errors occurred before tests ran.
+The TAQ adapter accepts regular continuous-market quotes, plus UTP `F` (fast
+trading), when both BBO side conditions are otherwise accepted. It rejects CTA
+`F` because that means a slow offer quote, and rejects the special opening and
+closing conditions on both tapes. These tape-specific rules are covered by a
+regression test against the NYSE v4.4 condition definitions
+([Daily TAQ Client Specification, pp. 29–30](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=30)).
+This fixes interpretation of a synthetic fixture; there is still no licensed
+TAQ file in the workspace to validate the adapter against production records.
+
+The latest targeted run covered quote replay, TAQ normalization, and four
+existing execution/data stress modules: 50 tests passed (8 quote-replay, 8
+TAQ-adapter, and 34 existing tests). The full repository suite could not
+collect because this active interpreter lacks `gymnasium`, `torch`, and `gin`;
+those dependency errors occur before tests run.
 
 Normalize one or more official Daily TAQ NBBO files (or point `--input` at a
 directory tree with position-date files), then run the quote replay:

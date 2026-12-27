@@ -97,6 +97,31 @@ def test_taq_maps_nonfirm_and_luld_updates_to_nonexecutable_snapshots(tmp_path):
     assert quotes.iloc[1].ask == 12.0
 
 
+def test_taq_fast_trading_condition_is_tape_specific(tmp_path):
+    positions, taq = _input_files(tmp_path, [
+        _record(
+            "093004000000000", source="C", indicator="G", sequence=1,
+            condition="F",
+        ),
+        _record(
+            "155954000000000", source="N", indicator="4", sequence=2,
+            condition="F", bid="11", ask="12",
+        ),
+    ])
+    normalized = tmp_path / "normalized.csv"
+    result = normalize_taq(
+        positions_path=positions, input_path=taq, output_path=normalized,
+    )
+
+    assert result["summary"]["quote_snapshots_selected"] == 2
+    quotes = pd.read_csv(normalized)
+    assert quotes.iloc[0].firm == False
+    assert quotes.iloc[1].firm == True
+    assert not taq_adapter._condition_ok("C", "C")
+    assert not taq_adapter._condition_ok("O", "C")
+    assert not taq_adapter._condition_ok("O", "N")
+
+
 def test_taq_adapter_rejects_unrecognized_header_and_bad_message_indicator(tmp_path):
     incomplete_header = [column for column in HEADER if column != "Best Bid Size"]
     positions, taq = _input_files(
