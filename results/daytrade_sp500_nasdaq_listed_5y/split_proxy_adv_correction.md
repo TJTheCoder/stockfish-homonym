@@ -431,6 +431,24 @@ They remain NBBO-touch counterfactuals, not confirmed fills; this single
 public date cannot establish a strategy edge, a real-money capacity limit, or
 multi-year performance.
 
+The displayed-size checks have another bound: NYSE's v4.4 specification says
+the NBBO file does not provide the total size quoted across every venue at the
+best price; calculating that requires matching the consolidated quote file
+and summing venue quotes. Therefore `insufficient_top_size` here means the
+recorded NBBO setter's displayed size was too small, not that no routed order
+could have filled across venues. Passing the check also does not prove a fill
+([NYSE Daily TAQ v4.4 specification, p. 29](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=29)).
+
+Multi-year quote coverage remains the major unfinished input. NYSE lists
+Daily TAQ history from 1993 onward and charges commercial subscription and
+back-history fees; its current pricing sheet lists a $3,800 monthly access
+fee with a 12-month minimum, plus separate back-history charges. Academic
+pricing is handled separately
+([NYSE Daily TAQ product](https://beta.nyse.com/data-products/catalog/daily-taq),
+[NYSE historical pricing](https://www.nyse.com/publicdocs/nyse/data/NYSE_Historical_Market_Data_Pricing.pdf)).
+The repository has no licensed multi-year quote files, so this work uses the
+free one-day sample only for parser and execution plumbing checks.
+
 The TAQ adapter accepts regular continuous-market quotes, plus UTP `F` (fast
 trading), when both BBO side conditions are otherwise accepted. It rejects CTA
 `F` because that means a slow offer quote, and rejects the special opening and
