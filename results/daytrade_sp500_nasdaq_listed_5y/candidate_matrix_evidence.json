@@ -77,29 +77,35 @@
     {
       "contiguous_blocks": 8,
       "partitions": 70,
+      "in_sample_tie_partition_count": 0,
       "pbo_selected_is_winner_below_oos_median": 0.0,
       "fraction_selected_is_winner_with_negative_oos_sharpe": 0.0,
       "median_selected_oos_annualized_sharpe": 3.7516525665220417,
       "median_selected_oos_relative_rank_best_is_one": 0.8916666666666667,
-      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5"
+      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5",
+      "in_sample_tie_policy": "equal weight over exact in-sample Sharpe ties"
     },
     {
       "contiguous_blocks": 12,
       "partitions": 924,
+      "in_sample_tie_partition_count": 0,
       "pbo_selected_is_winner_below_oos_median": 0.007575757575757576,
       "fraction_selected_is_winner_with_negative_oos_sharpe": 0.007575757575757576,
       "median_selected_oos_annualized_sharpe": 3.8266874414901566,
       "median_selected_oos_relative_rank_best_is_one": 0.9083333333333333,
-      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5"
+      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5",
+      "in_sample_tie_policy": "equal weight over exact in-sample Sharpe ties"
     },
     {
       "contiguous_blocks": 16,
       "partitions": 12870,
+      "in_sample_tie_partition_count": 0,
       "pbo_selected_is_winner_below_oos_median": 0.010411810411810413,
       "fraction_selected_is_winner_with_negative_oos_sharpe": 0.00777000777000777,
       "median_selected_oos_annualized_sharpe": 3.6294173442721647,
       "median_selected_oos_relative_rank_best_is_one": 0.8916666666666667,
-      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5"
+      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5",
+      "in_sample_tie_policy": "equal weight over exact in-sample Sharpe ties"
     }
   ],
   "candidates_sorted_by_full_sample_sharpe": [

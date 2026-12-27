@@ -117,7 +117,8 @@ def cscv_pbo(candidate_returns: list[list[float]], block_count: int) -> dict:
     """Calculate CSCV PBO for even, contiguous blocks and a common return panel.
 
     PBO is the fraction of complementary half-sample splits where the
-    in-sample Sharpe winner ranks below the OOS median. Ties receive mid-ranks.
+    in-sample Sharpe winner ranks below the OOS median. OOS ties receive
+    mid-ranks; exact in-sample winner ties are averaged with equal weight.
     """
     if block_count < 2 or block_count % 2:
         raise ValueError("block_count must be an even integer of at least two")
@@ -128,35 +129,43 @@ def cscv_pbo(candidate_returns: list[list[float]], block_count: int) -> dict:
     stats = [_block_stats(values, block_count) for values in candidate_returns]
     half = block_count // 2
     partitions = 0
-    below_median = 0
+    below_median = 0.0
     selected_oos = []
-    selected_oos_negative = 0
+    selected_oos_negative = 0.0
     selected_oos_rank = []
+    in_sample_tie_partitions = 0
     for in_blocks in combinations(range(block_count), half):
         in_set = set(in_blocks)
         out_blocks = tuple(index for index in range(block_count) if index not in in_set)
         in_sample = [_sharpe_from_blocks(item, in_blocks) for item in stats]
         out_sample = [_sharpe_from_blocks(item, out_blocks) for item in stats]
-        winner = max(range(len(in_sample)), key=lambda index: in_sample[index])
-        chosen_oos = out_sample[winner]
-        less = sum(value < chosen_oos for value in out_sample)
-        ties = sum(value == chosen_oos for value in out_sample)
-        relative_rank = (less + 0.5 * ties) / len(out_sample)  # 1 is best
-        below_median += relative_rank < 0.5
-        selected_oos.append(chosen_oos)
-        selected_oos_negative += chosen_oos < 0
-        selected_oos_rank.append(relative_rank)
+        best_in_sample = max(in_sample)
+        winners = [index for index, value in enumerate(in_sample) if value == best_in_sample]
+        in_sample_tie_partitions += int(len(winners) > 1)
+        relative_ranks = []
+        for chosen_oos in out_sample:
+            less = sum(value < chosen_oos for value in out_sample)
+            ties = sum(value == chosen_oos for value in out_sample)
+            relative_ranks.append((less + 0.5 * ties) / len(out_sample))
+        selected_oos.append(sum(out_sample[index] for index in winners) / len(winners))
+        selected_oos_negative += sum(out_sample[index] < 0 for index in winners) / len(winners)
+        selected_oos_rank.append(
+            sum(relative_ranks[index] for index in winners) / len(winners)
+        )
+        below_median += sum(relative_ranks[index] < 0.5 for index in winners) / len(winners)
         partitions += 1
     sorted_oos = sorted(selected_oos)
     sorted_ranks = sorted(selected_oos_rank)
     return {
         "contiguous_blocks": block_count,
         "partitions": partitions,
+        "in_sample_tie_partition_count": in_sample_tie_partitions,
         "pbo_selected_is_winner_below_oos_median": below_median / partitions,
         "fraction_selected_is_winner_with_negative_oos_sharpe": selected_oos_negative / partitions,
         "median_selected_oos_annualized_sharpe": median(sorted_oos),
         "median_selected_oos_relative_rank_best_is_one": median(sorted_ranks),
         "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5",
+        "in_sample_tie_policy": "equal weight over exact in-sample Sharpe ties",
     }
 
 

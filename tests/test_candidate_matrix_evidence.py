@@ -34,6 +34,17 @@ class CandidateMatrixEvidenceTests(unittest.TestCase):
         self.assertEqual(result["pbo_selected_is_winner_below_oos_median"], 0.0)
         self.assertGreater(result["median_selected_oos_annualized_sharpe"], 0.0)
 
+    def test_cscv_averages_exact_in_sample_winner_ties(self):
+        first = [0.010, 0.009, 0.011, 0.010]
+        second = [0.010, 0.009, -0.050, -0.050]
+
+        result = cscv_pbo([first, second], block_count=4)
+
+        self.assertGreater(result["in_sample_tie_partition_count"], 0)
+        self.assertEqual(
+            result["in_sample_tie_policy"], "equal weight over exact in-sample Sharpe ties",
+        )
+
     def test_loader_aligns_dates_and_collapses_duplicate_return_streams(self):
         with tempfile.TemporaryDirectory() as temporary:
             results = Path(temporary)

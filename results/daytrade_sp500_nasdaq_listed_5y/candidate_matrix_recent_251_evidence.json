@@ -114,29 +114,35 @@
     {
       "contiguous_blocks": 8,
       "partitions": 70,
+      "in_sample_tie_partition_count": 0,
       "pbo_selected_is_winner_below_oos_median": 0.05714285714285714,
       "fraction_selected_is_winner_with_negative_oos_sharpe": 0.04285714285714286,
       "median_selected_oos_annualized_sharpe": 6.075802632746325,
       "median_selected_oos_relative_rank_best_is_one": 0.9954128440366973,
-      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5"
+      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5",
+      "in_sample_tie_policy": "equal weight over exact in-sample Sharpe ties"
     },
     {
       "contiguous_blocks": 12,
       "partitions": 924,
+      "in_sample_tie_partition_count": 0,
       "pbo_selected_is_winner_below_oos_median": 0.05411255411255411,
       "fraction_selected_is_winner_with_negative_oos_sharpe": 0.046536796536796536,
       "median_selected_oos_annualized_sharpe": 4.719989597098889,
       "median_selected_oos_relative_rank_best_is_one": 0.9770642201834863,
-      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5"
+      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5",
+      "in_sample_tie_policy": "equal weight over exact in-sample Sharpe ties"
     },
     {
       "contiguous_blocks": 16,
       "partitions": 12870,
+      "in_sample_tie_partition_count": 0,
       "pbo_selected_is_winner_below_oos_median": 0.025485625485625486,
       "fraction_selected_is_winner_with_negative_oos_sharpe": 0.02292152292152292,
       "median_selected_oos_annualized_sharpe": 5.756538174621365,
       "median_selected_oos_relative_rank_best_is_one": 0.9954128440366973,
-      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5"
+      "rank_definition": "mid-rank divided by candidate count; 1 is best; PBO counts ranks below 0.5",
+      "in_sample_tie_policy": "equal weight over exact in-sample Sharpe ties"
     }
   ],
   "candidates_sorted_by_full_sample_sharpe": [

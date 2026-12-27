@@ -21,7 +21,9 @@ in [`candidate_matrix_evidence.json`](candidate_matrix_evidence.json) and
 
 Every included return file now must have unique, strictly chronological date
 labels before its stream can enter CSCV. All streams in these regenerated
-panels passed that check.
+panels passed that check. The CSCV implementation also averages exact
+in-sample winner ties rather than choosing one candidate by filename; neither
+current panel had an in-sample winner tie for the tested block counts.
 
 The combinatorially symmetric cross-validation (CSCV) diagnostic on the
 two-year panel gave PBO 0.000, 0.0076, and 0.0104 using 8, 12, and 16
