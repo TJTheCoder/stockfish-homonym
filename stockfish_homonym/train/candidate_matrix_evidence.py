@@ -57,6 +57,8 @@ def _read_candidate(path: Path) -> tuple[list[str], list[float]]:
             returns.append(value)
     if len(dates) < 2 or len(set(dates)) != len(dates):
         raise ValueError("candidate must have at least two unique dated returns")
+    if dates != sorted(dates):
+        raise ValueError("candidate dates must be strictly chronological")
     return dates, returns
 
 

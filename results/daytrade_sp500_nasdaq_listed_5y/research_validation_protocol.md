@@ -247,9 +247,10 @@ DSR-style figures are explicitly trial-count sensitivity probes rather than a
 formal DSR because the saved candidate return matrix is still incomplete.
 
 The candidate-matrix loader now includes plain and compressed daily-return
-files. The canonical 502-session panel contains 53 unique streams after
-deduplication; exploratory CSCV PBO is 0.000, 0.0076, and 0.0108 across 8, 12,
-and 16 blocks. A wider repository search aligns 102 unique streams on the
+files and rejects streams whose unique date labels are not chronological. The
+canonical 502-session panel contains 60 unique streams after deduplication;
+exploratory CSCV PBO is 0.000, 0.0076, and 0.0104 across 8, 12, and 16 blocks.
+A wider repository search aligns 109 unique streams on the
 trailing 251 sessions; its CSCV PBO is 0.0571, 0.0541, and 0.0255, and
 2.3%–4.7% of selected in-sample winners have negative complementary-block
 Sharpe. Both panels mix strategy families, universes, fees, and execution
@@ -261,8 +262,8 @@ calculations are in the [candidate-matrix report](candidate_matrix_evidence.md),
 the [two-year JSON](candidate_matrix_evidence.json), and the
 [repository-wide trailing-year JSON](candidate_matrix_recent_251_evidence.json).
 
-The trailing-year panel contains 31 AMAGO streams: 4/31 reach Sharpe 1.5, 9/31
-finish positive, and the median Sharpe is -0.70. Among the common-stock fixed
+The trailing-year panel contains 36 AMAGO streams: 5/36 reach Sharpe 1.5, 12/36
+finish positive, and the median Sharpe is -0.64. Among the common-stock fixed
 seed runs 70–84, 14 have complete data for this trailing year; 3/14 reach 1.5
 and 7/14 finish positive. Seed 73 is ruined after 346 sessions and is not in
 the complete-window CSCV matrix. This is descriptive because the runs share

@@ -5,12 +5,27 @@ import unittest
 from pathlib import Path
 
 from stockfish_homonym.train.candidate_matrix_evidence import (
+    _read_candidate,
     analyze_candidate_files,
     cscv_pbo,
 )
 
 
 class CandidateMatrixEvidenceTests(unittest.TestCase):
+    def test_candidate_loader_rejects_non_chronological_returns(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "shuffled_test_daily.csv"
+            with path.open("w", newline="", encoding="utf-8") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["date", "daily_return"])
+                writer.writerows([
+                    ("2025-01-02", 0.01),
+                    ("2025-01-01", -0.01),
+                ])
+
+            with self.assertRaisesRegex(ValueError, "strictly chronological"):
+                _read_candidate(path)
+
     def test_cscv_stable_is_winner_ranks_above_oos_median(self):
         positive = [0.010, 0.009, 0.011, 0.010] * 4
         negative = [-value for value in positive]

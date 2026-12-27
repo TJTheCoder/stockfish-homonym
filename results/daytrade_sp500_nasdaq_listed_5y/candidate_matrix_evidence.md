@@ -7,11 +7,11 @@ date-aligned candidate panels:
 
 | Panel | Parsed candidate files | Common-date files | Unique return streams | Families |
 |---|---:|---:|---:|---|
-| Canonical two-year panel, 2024-12-24–2026-12-24 | 78 | 54 | 53 | 19 AMAGO, 17 factor, 17 side-only |
-| Repository-wide trailing year, 2025-12-26–2026-12-24 | 154 | 110 | 102 | 31 AMAGO, 21 factor, 17 side-only, 24 ridge/MLP, 9 other |
+| Canonical two-year panel, 2024-12-24–2026-12-24 | 86 | 62 | 60 | 24 AMAGO, 17 factor, 19 side-only |
+| Repository-wide trailing year, 2025-12-26–2026-12-24 | 162 | 118 | 109 | 36 AMAGO, 21 factor, 19 side-only, 24 ridge/MLP, 9 other |
 
-The two-year panel collapses one exact duplicate. The trailing-year panel
-truncates longer streams to their last 251 sessions, collapses eight exact
+The two-year panel collapses two exact duplicates. The trailing-year panel
+truncates longer streams to their last 251 sessions, collapses nine exact
 duplicates, leaves 44 files on shorter or different date panels out, and
 excludes one multi-scenario execution-stress table because it repeats session
 dates for different scenarios. Duplicate groups, source paths, return-stream
@@ -19,27 +19,36 @@ hashes, and per-candidate statistics are recorded
 in [`candidate_matrix_evidence.json`](candidate_matrix_evidence.json) and
 [`candidate_matrix_recent_251_evidence.json`](candidate_matrix_recent_251_evidence.json).
 
+Every included return file now must have unique, strictly chronological date
+labels before its stream can enter CSCV. All streams in these regenerated
+panels passed that check.
+
 The combinatorially symmetric cross-validation (CSCV) diagnostic on the
-two-year panel gave PBO 0.000, 0.0076, and 0.0108 using 8, 12, and 16
+two-year panel gave PBO 0.000, 0.0076, and 0.0104 using 8, 12, and 16
 contiguous blocks. On the repository-wide trailing-year panel, PBO was 0.0571,
 0.0541, and 0.0255 for 70, 924, and 12,870 complementary half-sample
 partitions. The median Sharpe of the trailing-year in-sample winner on
-complementary blocks ranged from 4.73 to 6.08; 2.3%–4.7% of selected winners
+complementary blocks ranged from 4.72 to 6.08; 2.3%–4.7% of selected winners
 had negative complementary-block Sharpe. These are low exploratory CSCV
 overfit rates within saved candidate subsets, not a complete search ledger or
 probabilities of future success.
 
-The RL subset is weaker than the cross-family winner: among 31 AMAGO streams
-on the trailing-year panel, 4 reach Sharpe 1.5 and 9 finish positive; median
-Sharpe is -0.70. Within the fixed common-stock seed series 70–84, 14 have a
+The RL subset is weaker than the cross-family winner: among 36 AMAGO streams
+on the trailing-year panel, 5 reach Sharpe 1.5 and 12 finish positive; median
+Sharpe is -0.64. Within the fixed common-stock seed series 70–84, 14 have a
 complete trailing-year return stream: 3 reach 1.5 and 7 finish positive.
 Seed 73 is absent from that complete-window count because its account is
 ruined on session 346. These runs share the same dates and include differing
 model configurations, so this is a descriptive consistency check rather than
 an independent-seed success probability.
 
-On the trailing-year panel the same factor candidate is the best on both
-halves: Sharpe 7.13 on the first 125 sessions and 5.77 on the final 126. The
+On the full two-year panel, the first-half winner is now
+`factor_common_stock_walkforward_5bp_audit_test_daily.csv` (Sharpe 5.03; its
+second-half Sharpe is 4.00), while the second-half winner is
+`factor_long_short_walkforward_10bp_test_daily.csv` (Sharpe 6.37; its
+first-half Sharpe is 3.46). On the trailing-year panel this 10 bp long/short
+factor stream remains best on both halves: Sharpe 7.13 on the first 125
+sessions and 5.77 on the final 126. The
 full two-year result is Sharpe 4.69, terminal return +4,134%, and maximum
 drawdown -28.1%. These large measurements remain conditional on a repeatedly
 inspected window and the strategy's data and execution assumptions. The best
@@ -49,7 +58,7 @@ consistently reaches 1.5.
 ## Why this does not pass the evidence gate
 
 These are exploratory CSCV diagnostics on saved, date-aligned subsets, not a
-formal estimate for the entire research search. The 102 trailing-year columns
+formal estimate for the entire research search. The 109 trailing-year columns
 mix strategy families, universes, costs, and execution settings; 44 files on
 other date panels and runs absent from the repository are not included. The
 test dates and many candidate rules had already been examined. CSCV does not
