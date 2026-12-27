@@ -113,7 +113,7 @@ def _read_quotes(path: Path, targets: list[dict]) -> dict[int, dict | None]:
     def flush(symbol: str, latest: pd.Series | None) -> None:
         remaining = pending.get(symbol, [])
         for target in remaining:
-            if latest is not None and latest["timestamp"] <= target["timestamp"]:
+            if latest is not None and latest["timestamp"] < target["timestamp"]:
                 resolved[int(target["order_id"])] = record(latest)
             else:
                 resolved[int(target["order_id"])] = None
@@ -191,7 +191,7 @@ def _read_quotes(path: Path, targets: list[dict]) -> dict[int, dict | None]:
                     ready_ids = {int(target["order_id"]) for target in ready}
                     for target in ready:
                         row_index = int(np.searchsorted(
-                            combined_times, target["timestamp"].value, side="right",
+                            combined_times, target["timestamp"].value, side="left",
                         ) - 1)
                         resolved[int(target["order_id"])] = (
                             record(combined.iloc[row_index]) if row_index >= 0 else None
@@ -222,7 +222,7 @@ def _validate_quote(
     quote: dict | None, target: pd.Timestamp, max_age_seconds: float,
 ) -> tuple[dict | None, str]:
     if quote is None:
-        return None, "no_quote_at_or_before_order_time"
+        return None, "no_quote_before_order_time"
     age = float((target - quote["timestamp"]).total_seconds())
     if age < 0.0:
         return None, "future_quote"
@@ -429,7 +429,7 @@ def run(
     }
     result = {
         "protocol": (
-            "For each saved position, use the latest normalized consolidated NBBO snapshot at or before "
+            "For each saved position, use the latest normalized consolidated NBBO snapshot strictly before "
             "the configured New York entry/exit timestamps. Longs buy at ask and sell at bid; shorts "
             "sell at bid and cover at ask. Reject stale, nonfirm, LULD, crossed, zero-size, or insufficient "
             "top-size orders. Charge the configured fee per side and one session of short borrow. "

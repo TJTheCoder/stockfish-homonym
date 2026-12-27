@@ -248,7 +248,7 @@ def _extract_day(
         target_times = targets[active_symbol]
         while target_index < len(target_times):
             target = target_times[target_index]
-            if last_snapshot is not None and last_snapshot["timestamp"] <= target:
+            if last_snapshot is not None and last_snapshot["timestamp"] < target:
                 outputs.append({**last_snapshot, "symbol": active_symbol})
             target_index += 1
 
@@ -286,7 +286,7 @@ def _extract_day(
                 last_snapshot = None
 
             target_times = targets[str(symbol)]
-            while target_index < len(target_times) and target_times[target_index] < timestamp:
+            while target_index < len(target_times) and target_times[target_index] <= timestamp:
                 if last_snapshot is not None:
                     outputs.append({**last_snapshot, "symbol": str(symbol)})
                 target_index += 1
@@ -362,7 +362,7 @@ def run(
     result = {
         "protocol": (
             "Read NYSE Daily TAQ NBBO records sorted by symbol/time/sequence, maintain each symbol's "
-            "consolidated BBO state, and export the latest state at or before each saved position's "
+            "consolidated BBO state, and export the latest state strictly before each saved position's "
             "entry and exit times. CTA/UTP direct-NBBO and appendage indicators are handled separately."
         ),
         "limitations": [

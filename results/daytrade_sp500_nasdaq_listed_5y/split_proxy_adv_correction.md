@@ -332,8 +332,10 @@ and LULD state into the explicit flags; prefiltering to required symbols and
 dates keeps the normalized output small, though the TAQ source files still
 need to be streamed.
 
-By default, the replay takes the latest quote at or before 09:30:05 ET for
-entry and 15:59:55 ET for exit, with a two-second maximum quote age. Longs buy
+By default, the replay takes the latest quote strictly before 09:30:05 ET for
+entry and 15:59:55 ET for exit, with a two-second maximum quote age. A quote
+stamped exactly at the assumed order time is excluded because the normalized
+feed does not provide a comparable hypothetical-order sequence. Longs buy
 at ask and sell at bid; shorts sell at bid and cover at ask. It sizes whole
 shares from compounded account equity and the saved position weights, checks
 displayed size at both quote snapshots, then applies the configured per-side
@@ -364,10 +366,12 @@ This fixes interpretation of a synthetic fixture; there is still no licensed
 TAQ file in the workspace to validate the adapter against production records.
 
 The latest targeted run covered quote replay, TAQ normalization, and four
-existing execution/data stress modules: 50 tests passed (8 quote-replay, 8
-TAQ-adapter, and 34 existing tests). The full repository suite could not
-collect because this active interpreter lacks `gymnasium`, `torch`, and `gin`;
-those dependency errors occur before tests run.
+existing execution/data stress modules: 52 tests passed (9 quote-replay, 9
+TAQ-adapter, and 34 existing tests). Both layers exclude updates timestamped
+exactly at an assumed order time because the hypothetical order has no matching
+feed sequence number. The full repository suite could not collect because this
+active interpreter lacks `gymnasium`, `torch`, and `gin`; those dependency
+errors occur before tests run.
 
 Normalize one or more official Daily TAQ NBBO files (or point `--input` at a
 directory tree with position-date files), then run the quote replay:

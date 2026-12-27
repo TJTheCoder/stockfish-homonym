@@ -34,15 +34,17 @@ def test_quote_replay_uses_side_correct_nbbo_and_asof_without_future_leak(tmp_pa
         {"fill_timestamp": "2024-01-03", "symbol": "BBB", "side": "short", "weight": 0.5},
     ]
     quotes = [
-        _quote("2024-01-02 09:30:05", "AAA", 9.0, 10.0),
+        _quote("2024-01-02 09:30:04", "AAA", 9.0, 10.0),
+        _quote("2024-01-02 09:30:05", "AAA", 48.0, 49.0),  # exact-time quote is too late
         _quote("2024-01-02 09:30:06", "AAA", 49.0, 50.0),  # must not leak backward
-        _quote("2024-01-02 15:59:55", "AAA", 11.0, 12.0),
-        _quote("2024-01-02 09:30:05", "BBB", 20.0, 21.0),
-        _quote("2024-01-02 15:59:55", "BBB", 18.0, 19.0),
-        _quote("2024-01-03 09:30:05", "AAA", 19.0, 20.0),
-        _quote("2024-01-03 15:59:55", "AAA", 18.0, 19.0),
-        _quote("2024-01-03 09:30:05", "BBB", 10.0, 11.0),
-        _quote("2024-01-03 15:59:55", "BBB", 11.0, 12.0),
+        _quote("2024-01-02 15:59:54", "AAA", 11.0, 12.0),
+        _quote("2024-01-02 15:59:55", "AAA", 98.0, 99.0),  # exact-time quote is too late
+        _quote("2024-01-02 09:30:04", "BBB", 20.0, 21.0),
+        _quote("2024-01-02 15:59:54", "BBB", 18.0, 19.0),
+        _quote("2024-01-03 09:30:04", "AAA", 19.0, 20.0),
+        _quote("2024-01-03 15:59:54", "AAA", 18.0, 19.0),
+        _quote("2024-01-03 09:30:04", "BBB", 10.0, 11.0),
+        _quote("2024-01-03 15:59:54", "BBB", 11.0, 12.0),
     ]
     positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
     output = tmp_path / "replay.json"
@@ -58,6 +60,8 @@ def test_quote_replay_uses_side_correct_nbbo_and_asof_without_future_leak(tmp_pa
     first_short = orders.loc[orders.symbol.eq("BBB") & orders.date.eq("2024-01-02")].iloc[0]
     assert first_long.entry_price == 10.0
     assert first_long.exit_price == 11.0
+    assert first_long.entry_quote_time_et.endswith("09:30:04-05:00")
+    assert first_long.exit_quote_time_et.endswith("15:59:54-05:00")
     assert first_long.shares == 50
     assert first_short.entry_price == 20.0
     assert first_short.exit_price == 19.0
@@ -65,6 +69,25 @@ def test_quote_replay_uses_side_correct_nbbo_and_asof_without_future_leak(tmp_pa
     daily = pd.read_csv(tmp_path / "replay_daily.csv")
     assert daily.iloc[0].daily_return == pytest.approx(0.075)
     assert json.loads(output.read_text())["summary"]["quote_complete"] is True
+
+
+def test_quote_replay_rejects_quotes_stamped_exactly_at_order_time(tmp_path):
+    positions = [{
+        "fill_timestamp": "2024-01-02", "symbol": "AAA", "side": "long", "weight": 1.0,
+    }]
+    quotes = [
+        _quote("2024-01-02 09:30:05", "AAA", 9.0, 10.0, sequence=1),
+        _quote("2024-01-02 15:59:55", "AAA", 10.0, 11.0, sequence=2),
+    ]
+    positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
+    result = run(
+        positions_path=positions_path, quotes_path=quotes_path,
+        output_path=tmp_path / "replay.json", replicates=20,
+    )
+
+    assert result["summary"]["status"] == "unscored_incomplete_quote_coverage"
+    orders = pd.read_csv(tmp_path / "replay_orders.csv")
+    assert orders.iloc[0].status == "no_quote_before_order_time"
 
 
 @pytest.mark.parametrize(
@@ -106,8 +129,8 @@ def test_quote_replay_rejects_stale_quotes_and_insufficient_displayed_size(tmp_p
     quotes = [
         _quote("2024-01-02 09:29:59", "STALE", 9.0, 10.0),
         _quote("2024-01-02 15:59:55", "STALE", 10.0, 11.0),
-        _quote("2024-01-02 09:30:05", "SMALL", 9.0, 10.0, bid_size=1, ask_size=1),
-        _quote("2024-01-02 15:59:55", "SMALL", 10.0, 11.0, bid_size=1, ask_size=1),
+        _quote("2024-01-02 09:30:04", "SMALL", 9.0, 10.0, bid_size=1, ask_size=1),
+        _quote("2024-01-02 15:59:54", "SMALL", 10.0, 11.0, bid_size=1, ask_size=1),
     ]
     positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
     result = run(
@@ -158,7 +181,7 @@ def test_quote_replay_carries_asof_state_across_csv_chunk_boundaries(tmp_path, m
     quotes = [
         _quote("2024-01-02 09:30:02", "AAA", 9.0, 10.0, sequence=1),
         _quote("2024-01-02 09:30:04", "AAA", 9.5, 10.5, sequence=2),
-        _quote("2024-01-02 15:59:55", "AAA", 11.0, 12.0, sequence=3),
+        _quote("2024-01-02 15:59:54", "AAA", 11.0, 12.0, sequence=3),
     ]
     positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
     result = run(

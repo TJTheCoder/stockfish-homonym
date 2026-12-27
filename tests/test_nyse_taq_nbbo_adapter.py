@@ -74,6 +74,38 @@ def test_taq_appendage_reconstruction_replays_asof_entry_and_exit_quotes(tmp_pat
     assert daily.iloc[0].daily_return == pytest.approx(0.10)
 
 
+def test_taq_normalizer_excludes_updates_at_exact_order_timestamps(tmp_path):
+    positions, taq = _input_files(tmp_path, [
+        _record("093004999999999", sequence=1, bid="9", ask="10",
+                bid_size="100000", ask_size="100000"),
+        _record("093005000000000", sequence=2, bid="19", ask="20",
+                bid_size="100000", ask_size="100000"),
+        _record("155954999999999", sequence=3, bid="11", ask="12",
+                bid_size="100000", ask_size="100000"),
+        _record("155955000000000", sequence=4, bid="21", ask="22",
+                bid_size="100000", ask_size="100000"),
+    ])
+    normalized = tmp_path / "normalized.csv"
+    result = normalize_taq(
+        positions_path=positions, input_path=taq, output_path=normalized,
+    )
+
+    assert result["summary"]["quote_snapshots_selected"] == 2
+    quotes = pd.read_csv(normalized)
+    assert quotes.iloc[0].bid == 9.0
+    assert quotes.iloc[0].ask == 10.0
+    assert quotes.iloc[1].bid == 11.0
+    assert quotes.iloc[1].ask == 12.0
+    replay = replay_quotes(
+        positions_path=positions, quotes_path=normalized,
+        output_path=tmp_path / "quote_replay.json", fee_bps_per_side=0,
+        borrow_apr=0, replicates=20,
+    )
+    assert replay["summary"]["quote_complete"] is True
+    daily = pd.read_csv(tmp_path / "quote_replay_daily.csv")
+    assert daily.iloc[0].daily_return == pytest.approx(0.10)
+
+
 def test_taq_maps_nonfirm_and_luld_updates_to_nonexecutable_snapshots(tmp_path):
     positions, taq = _input_files(tmp_path, [
         _record("093004000000000", source="N", indicator="4", condition="N"),
