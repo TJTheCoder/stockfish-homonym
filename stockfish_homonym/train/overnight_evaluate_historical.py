@@ -17,6 +17,7 @@ from stockfish_homonym.train.sp100_experiment import (
     _benchmark_run, _external_buyhold, _make_experiment, make_security_token_ids,
     metrics_with_behavior, run_policy,
 )
+from stockfish_homonym.train.gpu_scheduler import configure_torch_gpu_budget
 
 
 def _exposure_equal_policy(schedule, *, constant=None):
@@ -71,6 +72,7 @@ def _paired_block_bootstrap(agent, benchmark, *, seed=20261214, block=5, reps=50
 
 
 def evaluate(run_dir: Path, output_dir: Path, architecture: str, epochs: int, seed: int = 7):
+    configure_torch_gpu_budget()
     run_dir, output_dir = Path(run_dir), Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     prices, membership, split, token_ids = _load_cached_data()

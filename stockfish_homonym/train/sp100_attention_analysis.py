@@ -19,6 +19,7 @@ from stockfish_homonym.train.sp100_experiment import (
     PolicyRunner, SECURITY_CAPACITY, make_security_token_ids, run_policy,
     metrics_with_behavior, _make_experiment,
 )
+from stockfish_homonym.train.gpu_scheduler import configure_torch_gpu_budget
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -194,6 +195,7 @@ def _scaling_benchmark(device, out, n_security_ids):
 
 
 def main():
+    configure_torch_gpu_budget()
     import argparse
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--panel",default="data/sp100_proxy/security_price_panel.csv")

@@ -18,6 +18,7 @@ from stockfish_homonym.env.entity_encoder import hierarchical_cash_equity_weight
 from stockfish_homonym.train.sp100_experiment import (
     PolicyRunner, SECURITY_CAPACITY, _make_experiment, make_security_token_ids,
 )
+from stockfish_homonym.train.gpu_scheduler import configure_torch_gpu_budget
 
 
 def _hypothetical_step(env, box_action):
@@ -47,6 +48,7 @@ def _hypothetical_step(env, box_action):
 
 
 def main():
+    configure_torch_gpu_budget()
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--panel", default="data/sp100_proxy/security_price_panel.csv")
     p.add_argument("--membership", default="data/sp100_proxy/membership_quarterly.csv")

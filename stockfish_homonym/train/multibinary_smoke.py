@@ -25,6 +25,7 @@ from amago.nets.transformer import VanillaAttention
 
 from stockfish_homonym.env.hierarchy import AMAGOBinaryExploration
 from stockfish_homonym.env.manager_agent import DeterministicMultiBinaryAgent
+from stockfish_homonym.train.gpu_scheduler import configure_torch_gpu_budget
 
 
 class KnownOptimalBinaryEnv(gym.Env):
@@ -149,6 +150,7 @@ def run_dimension(n: int, out: Path, *, epochs: int, seed: int):
 
 
 def main():
+    configure_torch_gpu_budget()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("results/hrl_2026-12-14/native_multibinary_smoke"))
     parser.add_argument("--epochs", type=int, default=60)

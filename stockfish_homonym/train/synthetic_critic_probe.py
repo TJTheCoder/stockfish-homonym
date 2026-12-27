@@ -18,6 +18,7 @@ from stockfish_homonym.train.overnight_research import SyntheticSpec, synthetic_
 from stockfish_homonym.train.sp100_experiment import (
     PolicyRunner, SECURITY_CAPACITY, _make_experiment, make_security_token_ids,
 )
+from stockfish_homonym.train.gpu_scheduler import configure_torch_gpu_budget
 
 
 def _portfolio_rewards(env, weights, horizon: int, gamma: float) -> float:
@@ -102,6 +103,7 @@ def _scenario_actions(obs, actor_raw, winner_id, rng):
 
 def run_probe(*, task: str, seed: int, n_securities: int, architecture: str,
               checkpoint: Path, output: Path, sample_every: int = 25):
+    configure_torch_gpu_budget()
     train_prices, membership = synthetic_market(SyntheticSpec(
         task=task, seed=seed, n_securities=n_securities, winner_seed=seed if task == "A" else None
     ))

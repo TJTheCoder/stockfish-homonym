@@ -1,8 +1,11 @@
 import json
+import sys
 from types import SimpleNamespace
 
 from stockfish_homonym.train import gpu_scheduler
-from stockfish_homonym.train.gpu_scheduler import RunningJob, _load_jobs, build_parser
+from stockfish_homonym.train.gpu_scheduler import (
+    RunningJob, _load_jobs, build_parser, configure_torch_gpu_budget,
+)
 
 
 def test_gpu_scheduler_defaults_allow_two_jobs_with_eighty_percent_cap():
@@ -55,3 +58,21 @@ def test_missing_telemetry_pauses_then_interrupts_job_to_release_vram(monkeypatc
         (4321, gpu_scheduler.signal.SIGCONT),
         (4321, gpu_scheduler.signal.SIGINT),
     ]
+
+
+def test_torch_gpu_budget_helper_applies_fraction_to_cuda_device(monkeypatch):
+    applied = []
+    fake_torch = SimpleNamespace(
+        cuda=SimpleNamespace(
+            is_available=lambda: True,
+            set_per_process_memory_fraction=lambda fraction, device: applied.append(
+                (fraction, device)
+            ),
+        )
+    )
+    monkeypatch.setenv("STOCKFISH_GPU_MEMORY_FRACTION", "0.25")
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+
+    configure_torch_gpu_budget()
+
+    assert applied == [(0.25, 0)]
