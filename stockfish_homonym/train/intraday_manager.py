@@ -123,7 +123,8 @@ class ManagerRunner:
 
 def _make_market(prices, bars, membership, token_ids, *, train_end, start, stop,
                  capacity, episode_bars, fee_bps, seed, side="long", borrow_apr=0.05,
-                 downside_risk_aversion=0.0,
+                 downside_risk_aversion=0.0, intraday_stop_loss=0.0,
+                 stop_slippage_bps=10.0,
                  excluded_symbols=None,
                  min_price=0.0, max_price=float("inf"), min_dollar_adv=0.0,
                  adv_sessions=20, rule201_trigger_drop_pct=None,
@@ -142,6 +143,8 @@ def _make_market(prices, bars, membership, token_ids, *, train_end, start, stop,
             episode_steps=min(episode_bars, max(2, stop - start)),
             fee_bps=fee_bps, side=side, borrow_apr=borrow_apr,
             downside_risk_aversion=downside_risk_aversion,
+            intraday_stop_loss=intraday_stop_loss,
+            stop_slippage_bps=stop_slippage_bps,
             rule201_trigger_drop_pct=rule201_trigger_drop_pct,
             rule201_open_gap_drop_pct=rule201_open_gap_drop_pct,
             min_price=min_price, max_price=max_price,
@@ -181,7 +184,8 @@ def _daily_metrics(frame: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
 def _evaluate_policy(model, device, prices, bars, membership, token_ids, *, start, stop,
                      train_end, capacity, top_k, exposure, fee_bps, seed,
                      side="long", borrow_apr=0.05, min_price=0.0,
-                     downside_risk_aversion=0.0,
+                     downside_risk_aversion=0.0, intraday_stop_loss=0.0,
+                     stop_slippage_bps=10.0,
                      selection_probability_threshold=0.0,
                      excluded_symbols=None,
                      signal_lag_sessions=0,
@@ -196,6 +200,8 @@ def _evaluate_policy(model, device, prices, bars, membership, token_ids, *, star
         capacity=capacity, episode_bars=stop-decision_start, fee_bps=fee_bps, seed=seed,
         side=side, borrow_apr=borrow_apr,
         downside_risk_aversion=downside_risk_aversion,
+        intraday_stop_loss=intraday_stop_loss,
+        stop_slippage_bps=stop_slippage_bps,
         excluded_symbols=excluded_symbols,
         min_price=min_price, max_price=max_price,
         min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
@@ -412,6 +418,9 @@ def train(args):
         args.bars, symbols=requested_symbols, regular_hours_only=True
     )
     is_intraday_panel = _has_intraday_bars(frame)
+    if (args.intraday_stop_loss_pct > 0.0
+            and source_manifest.get("fetch_manifest", {}).get("interval") != "1d"):
+        raise ValueError("OHLC intraday stops currently require daily bars")
     vol_adjusted_78bar_prior_scale = float(args.vol_adjusted_78bar_prior_scale)
     _validate_prior_bar_compatibility(
         momentum_prior_scale=args.momentum_prior_scale,
@@ -560,6 +569,8 @@ def train(args):
                      episode_bars=args.episode_bars, fee_bps=args.fee_bps, seed=seed,
                      side=args.side, borrow_apr=args.borrow_apr,
                      downside_risk_aversion=downside_risk_aversion,
+                     intraday_stop_loss=args.intraday_stop_loss_pct / 100.0,
+                     stop_slippage_bps=args.stop_slippage_bps,
                      excluded_symbols=excluded_symbols,
                      min_price=args.min_price, max_price=args.max_price,
                      min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
@@ -574,6 +585,8 @@ def train(args):
                      episode_bars=min(args.episode_bars, val_end-train_end),
                      fee_bps=args.fee_bps, seed=seed, side=args.side,
                      downside_risk_aversion=downside_risk_aversion,
+                     intraday_stop_loss=args.intraday_stop_loss_pct / 100.0,
+                     stop_slippage_bps=args.stop_slippage_bps,
                      excluded_symbols=excluded_symbols,
                      borrow_apr=args.borrow_apr, min_price=args.min_price,
                      max_price=args.max_price, min_dollar_adv=args.min_dollar_adv,
@@ -647,6 +660,8 @@ def train(args):
             top_k=args.top_k, exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+20_000,
             side=args.side, borrow_apr=args.borrow_apr,
             downside_risk_aversion=downside_risk_aversion,
+            intraday_stop_loss=args.intraday_stop_loss_pct / 100.0,
+            stop_slippage_bps=args.stop_slippage_bps,
             excluded_symbols=excluded_symbols,
             signal_lag_sessions=args.signal_lag_sessions,
             selection_probability_threshold=args.selection_probability_threshold,
@@ -676,12 +691,14 @@ def train(args):
         # that the screen can be audited with dependence-aware diagnostics.
         # Re-run the single selected checkpoint on validation only; this never
         # reads or evaluates the later test block.
-        _, selected_decisions, _, selected_daily = _evaluate_policy(
+        selected_raw, selected_decisions, _, selected_daily = _evaluate_policy(
             model, experiment.DEVICE, prices, panels, membership, token_ids,
             start=train_end, stop=val_end-1, train_end=train_end, capacity=capacity,
             top_k=args.top_k, exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+20_000,
             side=args.side, borrow_apr=args.borrow_apr,
             downside_risk_aversion=downside_risk_aversion,
+            intraday_stop_loss=args.intraday_stop_loss_pct / 100.0,
+            stop_slippage_bps=args.stop_slippage_bps,
             excluded_symbols=excluded_symbols,
             signal_lag_sessions=args.signal_lag_sessions,
             selection_probability_threshold=args.selection_probability_threshold,
@@ -692,6 +709,10 @@ def train(args):
         )
         daily_path = output / "validation_selected_daily_returns.csv"
         selected_daily.reset_index().to_csv(daily_path, index=False)
+        selected_raw.to_csv(
+            output / "validation_selected_intraday_actions.csv.gz",
+            index=False, compression="gzip",
+        )
         selected_decisions.to_csv(output / "validation_selected_decisions.csv", index=False)
         from stockfish_homonym.train.strategy_evidence import analyze_return_stream
 
@@ -708,6 +729,12 @@ def train(args):
         )
         selected_counts = selected_decisions.selected_count.to_numpy(dtype=np.int64)
         count_values, count_frequencies = np.unique(selected_counts, return_counts=True)
+        stop_triggered_count = int(sum(
+            len(json.loads(value))
+            for value in selected_raw.get(
+                "stop_triggered_security_ids_json", pd.Series(dtype=str)
+            ).fillna("[]")
+        ))
         metrics = {
             "protocol": "validation-only checkpoint replay; no test interval evaluated",
             "selected_validation_checkpoint": str(selected_path) if selected_path is not None else "final_in_memory_policy",
@@ -740,6 +767,8 @@ def train(args):
             "side": args.side,
             "borrow_apr": args.borrow_apr,
             "downside_risk_aversion": downside_risk_aversion,
+            "intraday_stop_loss_pct": args.intraday_stop_loss_pct,
+            "stop_slippage_bps": args.stop_slippage_bps,
             "rule201_trigger_drop_pct": args.rule201_trigger_drop_pct,
             "rule201_open_gap_drop_pct": args.rule201_open_gap_drop_pct,
             "rule201_trigger_proxy_disabled": bool(args.disable_rule201_trigger_proxy),
@@ -755,6 +784,7 @@ def train(args):
                 "no_trade_decisions": int(np.count_nonzero(selected_counts == 0)),
                 "no_trade_decision_fraction": float(np.mean(selected_counts == 0)),
                 "mean_selected_names_per_decision": float(np.mean(selected_counts)),
+                "stopped_position_count": stop_triggered_count,
                 "selected_count_histogram": {
                     str(int(count)): int(frequency)
                     for count, frequency in zip(count_values, count_frequencies)
@@ -777,6 +807,8 @@ def train(args):
         top_k=args.top_k, exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+30_000,
         side=args.side, borrow_apr=args.borrow_apr,
         downside_risk_aversion=downside_risk_aversion,
+        intraday_stop_loss=args.intraday_stop_loss_pct / 100.0,
+        stop_slippage_bps=args.stop_slippage_bps,
         signal_lag_sessions=args.signal_lag_sessions,
         selection_probability_threshold=args.selection_probability_threshold,
         min_price=args.min_price, max_price=args.max_price,
@@ -826,6 +858,8 @@ def train(args):
             top_k=args.top_k, exposure=args.exposure, fee_bps=fee, seed=args.seed+30_000,
             side=args.side, borrow_apr=args.borrow_apr,
             downside_risk_aversion=downside_risk_aversion,
+            intraday_stop_loss=args.intraday_stop_loss_pct / 100.0,
+            stop_slippage_bps=args.stop_slippage_bps,
             signal_lag_sessions=args.signal_lag_sessions,
             selection_probability_threshold=args.selection_probability_threshold,
             min_price=args.min_price, max_price=args.max_price,
@@ -891,6 +925,8 @@ def train(args):
         "exposure": args.exposure, "all_in_turnover_cost_bps": args.fee_bps,
         "side": args.side, "borrow_apr": args.borrow_apr,
         "downside_risk_aversion": downside_risk_aversion,
+        "intraday_stop_loss_pct": args.intraday_stop_loss_pct,
+        "stop_slippage_bps": args.stop_slippage_bps,
         "selection_probability_threshold": args.selection_probability_threshold,
         "cardinality_calibration": not args.disable_cardinality_calibration,
         "use_trade_gate": not args.disable_trade_gate,
@@ -948,6 +984,10 @@ def main():
                         help="Annual borrow charge applied to short gross exposure per session")
     parser.add_argument("--downside-risk-aversion", type=float, default=0.0,
                         help="Penalty per squared negative daily return in the training reward; 0 keeps log-growth reward")
+    parser.add_argument("--intraday-stop-loss-pct", type=float, default=0.0,
+                        help="OHLC stop distance from the session open, as a percent; short positions trigger on the session high")
+    parser.add_argument("--stop-slippage-bps", type=float, default=10.0,
+                        help="Adverse fill slippage applied after an OHLC stop is triggered")
     parser.add_argument("--rule201-trigger-drop-pct", type=float, default=None,
                         help="For daily short runs, block a name after its prior-session low is this percent below the preceding close; OHLC proxy only")
     parser.add_argument("--rule201-open-gap-drop-pct", type=float, default=None,
@@ -1042,6 +1082,11 @@ def main():
         parser.error("selection-probability-threshold must be in [0, 1]")
     if not np.isfinite(args.downside_risk_aversion) or args.downside_risk_aversion < 0:
         parser.error("downside-risk-aversion must be finite and non-negative")
+    if not np.isfinite(args.intraday_stop_loss_pct) or not 0.0 <= args.intraday_stop_loss_pct < 100.0:
+        parser.error("intraday-stop-loss-pct must be finite and in [0, 100)")
+    if (not np.isfinite(args.stop_slippage_bps)
+            or not 0.0 <= args.stop_slippage_bps < 10_000.0):
+        parser.error("stop-slippage-bps must be finite and in [0, 10000)")
     if not np.isfinite(args.trade_gate_initial_logit):
         parser.error("trade-gate-initial-logit must be finite")
     if args.disable_rule201_trigger_proxy and args.rule201_trigger_drop_pct is not None:

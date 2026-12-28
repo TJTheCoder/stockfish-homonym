@@ -69,8 +69,6 @@ class DayTradePortfolioEnv(DynamicSP100Env):
         if (self.min_price < 0 or self.max_price < self.min_price
                 or self.min_dollar_adv < 0 or self.adv_sessions < 1):
             raise ValueError("price/ADV eligibility settings are invalid")
-        if self.side == "short" and self.intraday_stop_loss > 0:
-            raise ValueError("short-side intraday stops require high-price data")
         if (self.rule201_trigger_drop_pct is not None
                 and (not np.isfinite(self.rule201_trigger_drop_pct)
                      or not 0.0 < self.rule201_trigger_drop_pct < 100.0)):
@@ -83,10 +81,16 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             )
         if self.rule201_trigger_drop_pct is not None and self._source_lows is None:
             raise ValueError("Daily low prices are required for the Rule 201 trigger proxy")
-        if not 0.0 <= self.intraday_stop_loss < 1.0 or self.stop_slippage_rate < 0:
-            raise ValueError("Intraday stop loss must be in [0, 1) and slippage non-negative")
-        if self.intraday_stop_loss > 0.0 and self._source_lows is None:
-            raise ValueError("Daily low prices are required when intraday stops are enabled")
+        if (not 0.0 <= self.intraday_stop_loss < 1.0
+                or not 0.0 <= self.stop_slippage_rate < 1.0):
+            raise ValueError("Intraday stop loss and stop slippage rate must be in [0, 1)")
+        if self.intraday_stop_loss > 0.0:
+            required_stop_prices = self._source_highs if self.side == "short" else self._source_lows
+            required_name = "high" if self.side == "short" else "low"
+            if required_stop_prices is None:
+                raise ValueError(
+                    f"Daily {required_name} prices are required when intraday stops are enabled"
+                )
         super().__init__(
             closes, membership, train_end=train_end, capacity=capacity,
             benchmark=benchmark, start_index=start_index, stop_index=stop_index,
@@ -97,6 +101,11 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             index=self.dates, columns=self.security_ids
         ).to_numpy(dtype=np.float64)
         self._close_prices = closes.reindex(index=self.dates, columns=self.security_ids).to_numpy(dtype=np.float64)
+        self._high_prices = (
+            None if self._source_highs is None else self._source_highs.reindex(
+                index=self.dates, columns=self.security_ids
+            ).to_numpy(dtype=np.float64)
+        )
         self._low_prices = (
             None if self._source_lows is None else self._source_lows.reindex(
                 index=self.dates, columns=self.security_ids
@@ -235,6 +244,7 @@ class DayTradePortfolioEnv(DynamicSP100Env):
 
         open_prices = self._open_prices[fill_index]
         close_prices = self._close_prices[fill_index]
+        high_prices = None if self._high_prices is None else self._high_prices[fill_index]
         low_prices = None if self._low_prices is None else self._low_prices[fill_index]
         executable = (np.isfinite(open_prices) & (open_prices > 0)
                       & np.isfinite(close_prices) & (close_prices > 0))
@@ -267,11 +277,17 @@ class DayTradePortfolioEnv(DynamicSP100Env):
         for sid, weight in target_weights.items():
             column = self._active_columns[sid]
             exit_price = close_prices[column]
-            if self.intraday_stop_loss > 0.0 and low_prices is not None:
-                stop_price = open_prices[column] * (1.0 - self.intraday_stop_loss)
-                if np.isfinite(low_prices[column]) and low_prices[column] <= stop_price:
-                    exit_price = stop_price * (1.0 - self.stop_slippage_rate)
-                    stop_triggered.append(sid)
+            if self.intraday_stop_loss > 0.0:
+                if self.side == "short" and high_prices is not None:
+                    stop_price = open_prices[column] * (1.0 + self.intraday_stop_loss)
+                    if np.isfinite(high_prices[column]) and high_prices[column] >= stop_price:
+                        exit_price = stop_price * (1.0 + self.stop_slippage_rate)
+                        stop_triggered.append(sid)
+                elif self.side == "long" and low_prices is not None:
+                    stop_price = open_prices[column] * (1.0 - self.intraday_stop_loss)
+                    if np.isfinite(low_prices[column]) and low_prices[column] <= stop_price:
+                        exit_price = stop_price * (1.0 - self.stop_slippage_rate)
+                        stop_triggered.append(sid)
             close_ratio = exit_price / open_prices[column]
             gross_close_value += equity_before * weight * close_ratio
             gross_short_pnl += equity_before * weight * (1.0 - close_ratio)

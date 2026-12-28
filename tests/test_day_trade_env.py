@@ -9,6 +9,7 @@ from stockfish_homonym.env.hierarchy import ManagerCycleEnv
 
 def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False,
             rule201_trigger_drop_pct=None, downside_risk_aversion=0.0,
+            intraday_stop_loss=0.0, stop_slippage_bps=10.0,
             highs=None, lows=None, excluded_symbols=None,
             rule201_open_gap_drop_pct=None, eligibility_closes=None,
             min_price=0.0):
@@ -39,6 +40,8 @@ def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False,
         start_index=140, stop_index=145, episode_steps=2,
         fee_bps=0.0, side=side, borrow_apr=borrow_apr,
         downside_risk_aversion=downside_risk_aversion,
+        intraday_stop_loss=intraday_stop_loss,
+        stop_slippage_bps=stop_slippage_bps,
         rule201_trigger_drop_pct=rule201_trigger_drop_pct,
         rule201_open_gap_drop_pct=rule201_open_gap_drop_pct,
         excluded_symbols=excluded_symbols,
@@ -122,7 +125,24 @@ def test_day_trade_downside_reward_penalty_does_not_change_positive_pnl():
     env.close()
 
 
-def test_short_side_rejects_long_only_intraday_stop_logic():
+def test_short_side_intraday_stop_caps_loss_using_high_and_adverse_slippage():
+    dates = pd.bdate_range("2021-01-04", periods=200)
+    highs = pd.DataFrame({"A": np.full(200, 100.0), "B": np.full(200, 100.0),
+                          "SPY": np.linspace(300.0, 400.0, 200)}, index=dates)
+    highs.loc[dates[141], "A"] = 120.0
+    env = _market("short", highs=highs, intraday_stop_loss=0.1,
+                  stop_slippage_bps=100.0)
+
+    _, _, _, _, info = env.step(np.array([0.5, 1.0, 0.0], dtype=np.float32))
+
+    assert info["stop_triggered_security_ids_json"] == '["A"]'
+    assert info["daily_return"] == pytest.approx(-0.0555)
+    assert info["intraday_stop_loss"] == pytest.approx(0.1)
+    assert info["stop_slippage_bps"] == pytest.approx(100.0)
+    env.close()
+
+
+def test_short_side_intraday_stop_requires_high_price_data():
     dates = pd.bdate_range("2021-01-04", periods=200)
     close = pd.DataFrame({"A": np.full(200, 100.0), "SPY": np.linspace(300.0, 400.0, 200)},
                          index=dates)
@@ -131,7 +151,7 @@ def test_short_side_rejects_long_only_intraday_stop_logic():
         "snapshot_date": [dates[0] - pd.Timedelta(days=1)],
         "known_from": [dates[0] - pd.Timedelta(days=1)],
     })
-    with pytest.raises(ValueError, match="short-side intraday stops require high-price data"):
+    with pytest.raises(ValueError, match="Daily high prices are required"):
         DayTradePortfolioEnv(
             close, close, membership, train_end=140, capacity=1,
             start_index=140, stop_index=145, episode_steps=2,
