@@ -69,7 +69,73 @@
   },
   "cleanup_manifests": [
     "../../hourly_factorprior025_seed207_cleanup_20261228.json",
-    "../../hourly_factorprior025_seed208_cleanup_20261228.json"
+    "../../hourly_factorprior025_seed208_cleanup_20261228.json",
+    "../../hourly_factorcontrol_seed207_cleanup_20261228.json",
+    "../../hourly_factorcontrol_seed208_cleanup_20261228.json",
+    "../../hourly_factorreplay_prior_seed207_fee050_cleanup_20261228.json",
+    "../../hourly_factorreplay_prior_seed207_fee0_cleanup_20261228.json",
+    "../../hourly_factorreplay_prior_seed207_fee1_cleanup_20261228.json",
+    "../../hourly_factorreplay_prior_seed207_fee25_cleanup_20261228.json",
+    "../../hourly_factorreplay_prior_seed208_fee050_cleanup_20261228.json",
+    "../../hourly_factorreplay_prior_seed208_fee0_cleanup_20261228.json",
+    "../../hourly_factorreplay_prior_seed208_fee1_cleanup_20261228.json",
+    "../../hourly_factorreplay_prior_seed208_fee25_cleanup_20261228.json",
+    "../../hourly_factorreplay_zero_prior_seed207_fee050_cleanup_20261228.json",
+    "../../hourly_factorreplay_zero_prior_seed207_fee0_cleanup_20261228.json",
+    "../../hourly_factorreplay_zero_prior_seed207_fee1_cleanup_20261228.json",
+    "../../hourly_factorreplay_zero_prior_seed207_fee25_cleanup_20261228.json",
+    "../../hourly_factorreplay_zero_prior_seed208_fee050_cleanup_20261228.json",
+    "../../hourly_factorreplay_zero_prior_seed208_fee0_cleanup_20261228.json",
+    "../../hourly_factorreplay_zero_prior_seed208_fee1_cleanup_20261228.json",
+    "../../hourly_factorreplay_zero_prior_seed208_fee25_cleanup_20261228.json",
+    "../../hourly_factorlag1_prior_seed207_fee050_cleanup_20261228.json",
+    "../../hourly_factorlag1_prior_seed208_fee050_cleanup_20261228.json",
+    "../../hourly_factorlag1_zero_prior_seed207_fee050_cleanup_20261228.json",
+    "../../hourly_factorlag1_zero_prior_seed208_fee050_cleanup_20261228.json"
   ],
-  "report": "../rl_hourly_factorprior025_report.md"
+  "report": "../rl_hourly_factorprior025_report.md",
+  "zero_prior_controls": {
+    "207": {
+      "directory": "zero_prior/seed207",
+      "selected_epoch": 40,
+      "sharpe": -3.693974507861797,
+      "return_pct": -23.202615342333978,
+      "max_drawdown_pct": -24.917929665616654,
+      "hac20_sharpe": -5.128929637955806,
+      "selected_policy": "zero_prior/seed207/selected_policy.pt",
+      "selected_policy_sha256": "b26d322790909f8a7c88fb8a9d0add1b53aec874fb1ae8f793f22e3cb72b8633"
+    },
+    "208": {
+      "directory": "zero_prior/seed208",
+      "selected_epoch": 10,
+      "sharpe": -7.3020399950023585,
+      "return_pct": -27.21567235906962,
+      "max_drawdown_pct": -27.21567235906962,
+      "hac20_sharpe": -10.774619602297546,
+      "selected_policy": "zero_prior/seed208/selected_policy.pt",
+      "selected_policy_sha256": "7479298f4f2c02d12d82cc37be2f683c3a0b9faf4b49be8534cbd128db78cce8"
+    }
+  },
+  "paired_comparison": "paired_comparison.json",
+  "fee_sensitivity": {
+    "fee_bps_per_one_way_traded_notional": [
+      0,
+      1,
+      2.5,
+      5,
+      10
+    ],
+    "summary": "fee_sensitivity/fee_grid_summary.csv",
+    "scheduler_jobs_0_1_2_5bp": "fee_sensitivity/scheduler_jobs_feegrid.json",
+    "scheduler_policy_0_1_2_5bp": "fee_sensitivity/scheduler_policy_feegrid.json",
+    "five_bp_replays": "fee_sensitivity/{prior,zero_prior}/seed{207,208}_fee050/"
+  },
+  "execution_stress": {
+    "extra_lag_steps": 1,
+    "hourly_interpretation": "one additional completed 60-minute bar before next-open execution",
+    "fee_bps_per_one_way_traded_notional": 5,
+    "directory": "execution_stress/signal_lag_1bar",
+    "paired_difference": "execution_stress/signal_lag_1bar/paired_lag_difference.json"
+  },
+  "full_test_suite": "244 passed"
 }

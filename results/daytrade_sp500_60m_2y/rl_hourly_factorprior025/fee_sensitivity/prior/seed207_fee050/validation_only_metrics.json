@@ -1,0 +1,158 @@
+{
+  "protocol": "validation-only checkpoint replay; no test interval evaluated",
+  "selected_validation_checkpoint": "/home/tanuj/stockfish-homonym/results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/seed207/selected_policy.pt",
+  "selected_validation_checkpoint_sha256": "fb9f275613379f295d85ea3f1259a337264adf2b85885888338f802e7fd7cd04",
+  "validation_selected_daily_returns_sha256": "3acd04b479b3275ccecb9b495374472aec835cf16a7ebd1bbe5588f1ed48326c",
+  "selected_validation_metrics": {
+    "checkpoint": "/home/tanuj/stockfish-homonym/results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/seed207/selected_policy.pt",
+    "validation_sharpe": 0.12572583223515818,
+    "validation_total_return_pct": 0.314996439480808,
+    "validation_max_drawdown_pct": -9.192340140949828
+  },
+  "selection_persistence_prior": 0.0,
+  "momentum_prior_scale": 0.0,
+  "vol_adjusted_78bar_prior_scale": 0.25,
+  "return_reversal_prior_scale": 0.0,
+  "intraday_momentum_prior_scale": 0.0,
+  "range_reversal_prior_scale": 0.0,
+  "excluded_symbols_file": null,
+  "excluded_symbol_count": 0,
+  "reverse_split_actions_file": null,
+  "reverse_split_actions_count": 0,
+  "reverse_split_actions_sha256": null,
+  "signal_lag_sessions": 0,
+  "selection_probability_threshold": 0.0,
+  "cardinality_calibration": true,
+  "use_trade_gate": true,
+  "trade_gate_initial_logit": 2.0,
+  "use_identity_embeddings": false,
+  "all_in_turnover_cost_bps": 5.0,
+  "side": "long",
+  "borrow_apr": 0.05,
+  "downside_risk_aversion": 0.0,
+  "rule201_trigger_drop_pct": null,
+  "rule201_open_gap_drop_pct": null,
+  "rule201_trigger_proxy_disabled": false,
+  "train_fraction": 0.6,
+  "validation_fraction": 0.2,
+  "train_end": "2026-03-11 00:00:00",
+  "validation_end": "2026-08-04 00:00:00",
+  "seed": 207,
+  "validation_daily_returns_file": "/tmp/stockfish-hourly-factorreplay-prior-seed207-fee050/validation_selected_daily_returns.csv",
+  "validation_statistical_evidence": {
+    "observations": 100,
+    "target_annualized_sharpe": 1.5,
+    "annualized_sharpe": 0.12572583223515818,
+    "hac_lag20_annualized_sharpe": 0.12205231000541883,
+    "iid_psr_probability_sharpe_above_zero": 0.5313762692000118,
+    "iid_psr_probability_sharpe_at_least_target": 0.19473616468242388,
+    "terminal_return_pct": 0.314996439480808,
+    "max_drawdown_pct": -9.192340140949828,
+    "annualized_volatility_pct": 11.69630106052584,
+    "sortino_ratio": 0.1729844119990323,
+    "profit_factor": 1.0213519052295834,
+    "positive_day_fraction": 0.55,
+    "worst_day_return_pct": -2.5083391101351493,
+    "best_day_return_pct": 2.293044001011113,
+    "skewness": -0.22777740764186347,
+    "pearson_kurtosis": 4.16580375047736,
+    "ruined": false,
+    "block_bootstrap": {
+      "1": {
+        "replicates": 5000,
+        "block_days": 1,
+        "sharpe_ci95": [
+          -2.9513959210391967,
+          3.357781568088334
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.1986,
+        "bootstrap_probability_positive_terminal_return": 0.5294,
+        "terminal_return_ci95_pct": [
+          -13.232145549273062,
+          15.685014495821578
+        ]
+      },
+      "5": {
+        "replicates": 5000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          -2.4563612050245136,
+          3.6263351473350927
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.2586,
+        "bootstrap_probability_positive_terminal_return": 0.6038,
+        "terminal_return_ci95_pct": [
+          -11.188097089834777,
+          16.95958726888766
+        ]
+      },
+      "20": {
+        "replicates": 5000,
+        "block_days": 20,
+        "sharpe_ci95": [
+          -2.3239873659750927,
+          3.9689871490078934
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.3348,
+        "bootstrap_probability_positive_terminal_return": 0.6668,
+        "terminal_return_ci95_pct": [
+          -10.609709860756222,
+          20.0129603779827
+        ]
+      }
+    },
+    "method_notes": {
+      "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+      "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+      "hac": "Newey-West/Bartlett long-run variance through 20 daily lags."
+    },
+    "rolling_63_session_sharpe": {
+      "window_sessions": 63,
+      "windows": 38,
+      "fraction_at_or_above_target": 0.34210526315789475,
+      "minimum": -0.5670784612541778,
+      "median": 1.1209170471969108
+    }
+  },
+  "validation_action_summary": {
+    "sessions": 700,
+    "no_trade_sessions": 0,
+    "no_trade_fraction": 0.0,
+    "mean_selected_names": 7.0,
+    "selected_count_histogram": {
+      "7": 700
+    }
+  },
+  "data_manifest": {
+    "source_file": "/home/tanuj/stockfish-homonym/data/intraday_sp500_60m_2y.csv",
+    "created_utc": "2026-12-28T09:32:16.288384+00:00",
+    "timezone": "America/New_York",
+    "regular_hours_only": true,
+    "start": "2024-12-24 10:30:00",
+    "end": "2026-12-24 10:30:00",
+    "symbols": 504,
+    "rows": 1728370,
+    "sha256": "78820594a2848c3442dd9cb45ec38ce26dd2198be1255c4315f9c081e10e0bd4",
+    "bar_validation": {
+      "input_rows": 1728370,
+      "missing_numeric_rows_dropped": 0,
+      "nonpositive_price_or_negative_volume_rows_dropped": 0,
+      "impossible_ohlc_rows_dropped": 0,
+      "outside_regular_hours_rows_dropped": 0,
+      "validated_rows": 1728370
+    },
+    "fetch_manifest": {
+      "provider": "Yahoo Finance via yfinance",
+      "price_adjustment": "auto-adjusted OHLCV",
+      "interval": "60m",
+      "period_requested": "2y",
+      "symbols_requested": 504,
+      "symbols_returned": 504,
+      "rows": 1728370,
+      "start": "2024-12-24 10:30:00",
+      "end": "2026-12-24 10:30:00",
+      "universe": "sp500",
+      "limitations": "Yahoo hourly history is limited to about two years; current roster and vendor bars are not exchange-grade"
+    }
+  }
+}

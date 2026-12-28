@@ -1,0 +1,68 @@
+{
+  "experiment": "paired frozen-checkpoint hourly fee sensitivity",
+  "condition": "zero_prior",
+  "seed": 208,
+  "fee_bps_per_one_way_traded_notional": 2.5,
+  "source_output": "/tmp/stockfish-hourly-factorreplay-zero_prior-seed208-fee25",
+  "archived_artifacts": 7,
+  "source_files_removed": 7,
+  "removed_bytes": 111895,
+  "files": [
+    {
+      "source": "/tmp/stockfish-hourly-factorreplay-zero_prior-seed208-fee25/intraday_manager/ckpts/config.txt",
+      "source_relative": "intraday_manager/ckpts/config.txt",
+      "size_bytes": 6315,
+      "sha256": "670a414d394deae6d4088968e32c4fb0c6d57b7f3b121c00e0dee70b5e9cf854",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/fee_sensitivity/zero_prior/seed208_fee25/model_config.txt",
+      "disposition": "archived"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorreplay-zero_prior-seed208-fee25/run_config.json",
+      "source_relative": "run_config.json",
+      "size_bytes": 1544,
+      "sha256": "b47fa7985a2fa0c5104d0159580d7f8b741543537d19476c32b88136fa6e23de",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/fee_sensitivity/zero_prior/seed208_fee25/run_config.json",
+      "disposition": "archived"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorreplay-zero_prior-seed208-fee25/validation_checkpoint_scores.csv",
+      "source_relative": "validation_checkpoint_scores.csv",
+      "size_bytes": 268,
+      "sha256": "5f9ddc963a68bbc13d00b6dc4d8d9ab393e7f3d42e6d3013d365a815d1afe20a",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/fee_sensitivity/zero_prior/seed208_fee25/validation_checkpoint_scores.csv",
+      "disposition": "archived"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorreplay-zero_prior-seed208-fee25/validation_only_metrics.json",
+      "source_relative": "validation_only_metrics.json",
+      "size_bytes": 5939,
+      "sha256": "1b6a1e025638d8d06f3adc1a723cee1e86d49c73287c380e414811fa42084c99",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/fee_sensitivity/zero_prior/seed208_fee25/validation_only_metrics.json",
+      "disposition": "archived"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorreplay-zero_prior-seed208-fee25/validation_selected_daily_returns.csv",
+      "source_relative": "validation_selected_daily_returns.csv",
+      "size_bytes": 13799,
+      "sha256": "09499ffb240c0b8c7bea10e057262ed733be2192cf877d087a82d450ade1d4c8",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/fee_sensitivity/zero_prior/seed208_fee25/validation_selected_daily_returns.csv",
+      "disposition": "archived"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorreplay-zero_prior-seed208-fee25/validation_selected_decisions.csv",
+      "source_relative": "validation_selected_decisions.csv",
+      "size_bytes": 81614,
+      "sha256": "6710734f117ba54bc80112bd6367f0b3c4bba355be7f07a23fa112ab7839d89d",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/fee_sensitivity/zero_prior/seed208_fee25/validation_selected_decisions.csv",
+      "disposition": "archived"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorreplay-zero_prior-seed208-fee25/validation_selected_statistical_evidence.json",
+      "source_relative": "validation_selected_statistical_evidence.json",
+      "size_bytes": 2416,
+      "sha256": "574fcb490b3b8531d8cb9b82903e07b6e5b3af63a9ca4844df2f06acd8450fef",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/fee_sensitivity/zero_prior/seed208_fee25/validation_selected_statistical_evidence.json",
+      "disposition": "archived"
+    }
+  ]
+}

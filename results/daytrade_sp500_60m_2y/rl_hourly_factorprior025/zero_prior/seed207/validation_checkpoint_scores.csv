@@ -1,0 +1,6 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/policy_weights/policy_epoch_10.pt,-10.262698939708372,-40.67745543453394,-41.032070535142196
+/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/policy_weights/policy_epoch_20.pt,-8.851777789119248,-34.222812940024674,-34.345478634159086
+/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/policy_weights/policy_epoch_30.pt,-7.902775684734246,-36.55861962622343,-37.47497363505582
+/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/policy_weights/policy_epoch_40.pt,-3.693974507861797,-23.202615342333978,-24.917929665616654
+/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/latest/policy.pt,-6.934246681714554,-32.04560735299702,-32.47804293778652

@@ -1,0 +1,31 @@
+{
+  "extra_lag_bars": 1,
+  "fee_bps": 5,
+  "replicates": 10000,
+  "results": {
+    "207": {
+      "prior_sharpe": -1.1176567721488264,
+      "zero_prior_sharpe": -3.0416512938756823,
+      "sharpe_difference": 1.923994521726856,
+      "prior_return_pct": -5.37885338729871,
+      "zero_prior_return_pct": -21.615141029713335,
+      "paired_5day_sharpe_difference_ci95": [
+        -0.7640233543148303,
+        5.541304740856135
+      ],
+      "probability_prior_sharpe_higher": 0.9323
+    },
+    "208": {
+      "prior_sharpe": -1.0632932194620572,
+      "zero_prior_sharpe": -2.773586746802232,
+      "sharpe_difference": 1.7102935273401747,
+      "prior_return_pct": -5.198788455580505,
+      "zero_prior_return_pct": -11.67620956184373,
+      "paired_5day_sharpe_difference_ci95": [
+        -1.3767356921298917,
+        5.64741727767022
+      ],
+      "probability_prior_sharpe_higher": 0.8817
+    }
+  }
+}

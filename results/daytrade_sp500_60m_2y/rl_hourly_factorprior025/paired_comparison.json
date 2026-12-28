@@ -1,0 +1,224 @@
+{
+  "fee_bps": [
+    0,
+    1,
+    2.5,
+    5,
+    10
+  ],
+  "block_days": 5,
+  "replicates": 10000,
+  "bootstrap_note": "Shared moving-block resamples paired by date within each seed; unadjusted and conditional on each policy checkpoint having been selected on this same validation interval.",
+  "results": {
+    "0": {
+      "207": {
+        "prior_sharpe": 1.8381671320612425,
+        "zero_prior_sharpe": 1.6536311672362647,
+        "sharpe_difference": 0.1845359648249778,
+        "prior_cumulative_return_pct": 8.58057115838764,
+        "zero_prior_cumulative_return_pct": 11.4244944349847,
+        "paired_5day_block_bootstrap": {
+          "replicates": 10000,
+          "sharpe_difference_ci95": [
+            -3.154256324178754,
+            4.194989024715721
+          ],
+          "probability_prior_sharpe_higher": 0.6057,
+          "mean_daily_return_difference_bp_ci95": [
+            -22.54956580596997,
+            19.44819990618481
+          ],
+          "probability_prior_mean_return_higher": 0.4517
+        }
+      },
+      "208": {
+        "prior_sharpe": 1.8036294290422896,
+        "zero_prior_sharpe": 2.3570188866826833,
+        "sharpe_difference": -0.5533894576403937,
+        "prior_cumulative_return_pct": 8.420443946063028,
+        "zero_prior_cumulative_return_pct": 11.107695069998336,
+        "paired_5day_block_bootstrap": {
+          "replicates": 10000,
+          "sharpe_difference_ci95": [
+            -3.535212294619174,
+            2.925202374333041
+          ],
+          "probability_prior_sharpe_higher": 0.4351,
+          "mean_daily_return_difference_bp_ci95": [
+            -16.899978805033243,
+            12.403135027047936
+          ],
+          "probability_prior_mean_return_higher": 0.4151
+        }
+      }
+    },
+    "1": {
+      "207": {
+        "prior_sharpe": 1.4970979276088152,
+        "zero_prior_sharpe": 1.1329045587690112,
+        "sharpe_difference": 0.364193368839804,
+        "prior_cumulative_return_pct": 6.886873735403198,
+        "zero_prior_cumulative_return_pct": 7.664902536485441,
+        "paired_5day_block_bootstrap": {
+          "replicates": 10000,
+          "sharpe_difference_ci95": [
+            -2.9831739687756142,
+            4.391901715857428
+          ],
+          "probability_prior_sharpe_higher": 0.6446,
+          "mean_daily_return_difference_bp_ci95": [
+            -21.167223333395192,
+            21.78925663434328
+          ],
+          "probability_prior_mean_return_higher": 0.5207
+        }
+      },
+      "208": {
+        "prior_sharpe": 1.491850307760182,
+        "zero_prior_sharpe": 1.336901368377268,
+        "sharpe_difference": 0.15494893938291399,
+        "prior_cumulative_return_pct": 6.881572042083728,
+        "zero_prior_cumulative_return_pct": 5.983951746847271,
+        "paired_5day_block_bootstrap": {
+          "replicates": 10000,
+          "sharpe_difference_ci95": [
+            -2.6163714254115544,
+            3.542669425305463
+          ],
+          "probability_prior_sharpe_higher": 0.6061,
+          "mean_daily_return_difference_bp_ci95": [
+            -12.366208564351119,
+            15.315879722089354
+          ],
+          "probability_prior_mean_return_higher": 0.5991
+        }
+      }
+    },
+    "2.5": {
+      "207": {
+        "prior_sharpe": 0.9756177502611743,
+        "zero_prior_sharpe": 0.43013958833736,
+        "sharpe_difference": 0.5454781619238143,
+        "prior_cumulative_return_pct": 4.34282473613028,
+        "zero_prior_cumulative_return_pct": 2.467497131486329,
+        "paired_5day_block_bootstrap": {
+          "replicates": 10000,
+          "sharpe_difference_ci95": [
+            -2.687834609864235,
+            4.6518712731890055
+          ],
+          "probability_prior_sharpe_higher": 0.681,
+          "mean_daily_return_difference_bp_ci95": [
+            -18.270554009742476,
+            24.95921908783732
+          ],
+          "probability_prior_mean_return_higher": 0.6084
+        }
+      },
+      "208": {
+        "prior_sharpe": 0.9811782515810036,
+        "zero_prior_sharpe": -0.06060860482135928,
+        "sharpe_difference": 1.041786856402363,
+        "prior_cumulative_return_pct": 4.384402133468623,
+        "zero_prior_cumulative_return_pct": -0.5247752221239743,
+        "paired_5day_block_bootstrap": {
+          "replicates": 10000,
+          "sharpe_difference_ci95": [
+            -1.8116670862924529,
+            4.499766302147278
+          ],
+          "probability_prior_sharpe_higher": 0.7997,
+          "mean_daily_return_difference_bp_ci95": [
+            -8.781629461558946,
+            19.26689648665208
+          ],
+          "probability_prior_mean_return_higher": 0.7902
+        }
+      }
+    },
+    "5": {
+      "207": {
+        "prior_sharpe": 0.12572583223514572,
+        "zero_prior_sharpe": -0.8341501643267566,
+        "sharpe_difference": 0.9598759965619024,
+        "prior_cumulative_return_pct": 0.31499643948091904,
+        "zero_prior_cumulative_return_pct": -6.37827079281058,
+        "paired_5day_block_bootstrap": {
+          "replicates": 10000,
+          "sharpe_difference_ci95": [
+            -2.3328648921284216,
+            5.098231987289604
+          ],
+          "probability_prior_sharpe_higher": 0.7605,
+          "mean_daily_return_difference_bp_ci95": [
+            -13.617370663094041,
+            30.45182273205518
+          ],
+          "probability_prior_mean_return_higher": 0.7698
+        }
+      },
+      "208": {
+        "prior_sharpe": 0.13346252146467216,
+        "zero_prior_sharpe": -2.396487235262555,
+        "sharpe_difference": 2.529949756727227,
+        "prior_cumulative_return_pct": 0.35140330027509936,
+        "zero_prior_cumulative_return_pct": -10.242102898236515,
+        "paired_5day_block_bootstrap": {
+          "replicates": 10000,
+          "sharpe_difference_ci95": [
+            -0.3765289797816465,
+            6.170180999022376
+          ],
+          "probability_prior_sharpe_higher": 0.9574,
+          "mean_daily_return_difference_bp_ci95": [
+            -2.120241220777953,
+            25.72184751755994
+          ],
+          "probability_prior_mean_return_higher": 0.9531
+        }
+      }
+    },
+    "10": {
+      "207": {
+        "prior_sharpe": -1.5777392891436697,
+        "zero_prior_sharpe": -3.6939745078617916,
+        "sharpe_difference": 2.116235218718122,
+        "prior_cumulative_return_pct": -7.367845603318179,
+        "zero_prior_cumulative_return_pct": -23.202615342333754,
+        "paired_5day_block_bootstrap": {
+          "replicates": 10000,
+          "sharpe_difference_ci95": [
+            -1.3905466291601039,
+            6.345584191730871
+          ],
+          "probability_prior_sharpe_higher": 0.8984,
+          "mean_daily_return_difference_bp_ci95": [
+            -1.9617516555448462,
+            42.436779523256824
+          ],
+          "probability_prior_mean_return_higher": 0.9629
+        }
+      },
+      "208": {
+        "prior_sharpe": -1.54848740999598,
+        "zero_prior_sharpe": -7.302039995002338,
+        "sharpe_difference": 5.753552585006358,
+        "prior_cumulative_return_pct": -7.255269348690197,
+        "zero_prior_cumulative_return_pct": -27.215672359069444,
+        "paired_5day_block_bootstrap": {
+          "replicates": 10000,
+          "sharpe_difference_ci95": [
+            2.560076346886681,
+            9.875619194524976
+          ],
+          "probability_prior_sharpe_higher": 0.9997,
+          "mean_daily_return_difference_bp_ci95": [
+            10.908290590920213,
+            38.13840787335008
+          ],
+          "probability_prior_mean_return_higher": 0.9995
+        }
+      }
+    }
+  }
+}

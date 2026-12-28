@@ -1,0 +1,658 @@
+{
+  "experiment": "hourly zero-prior same-seed control for 78-bar actor-prior scale 0.25",
+  "seed": 207,
+  "source_output": "/tmp/stockfish-hourly-factorcontrol-seed207",
+  "archived_artifacts": 8,
+  "source_files_removed": 81,
+  "removed_bytes": 1394258307,
+  "files": [
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_067cca78_1798449804.3197234.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_067cca78_1798449804.3197234.npz",
+      "size_bytes": 40833440,
+      "sha256": "f3f3c041cccea32a7874cd32dd36f852e8935c75abd2514b9c8e5b87a8571f32",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_0856a611_1798449529.4941587.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_0856a611_1798449529.4941587.npz",
+      "size_bytes": 37225913,
+      "sha256": "7b33c0dae42ffd2d0e44e8b6bc11bc8c99d96991579be10d0cabd3671fb837c6",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_0afbe94d_1798449637.6178808.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_0afbe94d_1798449637.6178808.npz",
+      "size_bytes": 4130774,
+      "sha256": "6b572208b7e309b130d6b755efc07984bbc90a28e8bd73da5f3cd556da53a97b",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_0fb277b7_1798449938.4118931.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_0fb277b7_1798449938.4118931.npz",
+      "size_bytes": 1934888,
+      "sha256": "9c3b2cc2c4f740bffe8a187ebf93377bc5b4dff3e7e0e371eae62b36aba6fa26",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_163450ce_1798449901.293559.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_163450ce_1798449901.293559.npz",
+      "size_bytes": 40833440,
+      "sha256": "ebfb6ed1a6b618ecfa9ffeb42397509b741d4e1a6dfff34f23ccbca721b337ca",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_20ef0309_1798449689.196853.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_20ef0309_1798449689.196853.npz",
+      "size_bytes": 1725756,
+      "sha256": "7d741ae3f5d958defa3b625d704760214cfc9b406c65139af8aa1db401b78398",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_29913d36_1798449399.196147.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_29913d36_1798449399.196147.npz",
+      "size_bytes": 40101478,
+      "sha256": "f16748b923399a3ecb6cf6f3edeaa0ad8b96d796e524f9de1c7ca45154589dfc",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_368f72a2_1798449740.316022.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_368f72a2_1798449740.316022.npz",
+      "size_bytes": 40833440,
+      "sha256": "ad1e03b765927e688a852dbac20320139e6410abcf67d5334190ad02d0b72b3a",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_4150dd74_1798450043.3791504.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_4150dd74_1798450043.3791504.npz",
+      "size_bytes": 3869359,
+      "sha256": "4a3748d6411a9b44d39ce6a412c8c7474968d2fa12a180f37edd156713c6e7c8",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_4177ba51_1798449535.2971408.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_4177ba51_1798449535.2971408.npz",
+      "size_bytes": 2039454,
+      "sha256": "aa0462dcaa7ae1bca861fd398993026a5b12fe487ec634999842b2b0e2d3b225",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_4466eee1_1798449436.4221616.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_4466eee1_1798449436.4221616.npz",
+      "size_bytes": 784662,
+      "sha256": "51a87f43bceae3f42a8e3dd50424d552e611984f74020c260b53bd71f4d3ca0e",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_47dbfe73_1798449901.2973528.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_47dbfe73_1798449901.2973528.npz",
+      "size_bytes": 5333283,
+      "sha256": "b49ecfb0cb2f5da99b5662850167ad113c9a2e359873828f042f5b4bc242d82c",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_49b7e515_1798449850.5349197.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_49b7e515_1798449850.5349197.npz",
+      "size_bytes": 34873178,
+      "sha256": "db419afbc269ab94d1baa5b42d241b9cb3e971564b622cd014716dac2726a3b0",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_4abe3c66_1798449398.663121.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_4abe3c66_1798449398.663121.npz",
+      "size_bytes": 38428422,
+      "sha256": "43769e2a439cc0331bea02e49825e0cb42fb22ce4866973ad5e1fac65b006a8a",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_4b92d4ec_1798449594.7907991.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_4b92d4ec_1798449594.7907991.npz",
+      "size_bytes": 40833440,
+      "sha256": "d4bb82712129ae10b245e4ed29fdbdbc2cf56e32099844c022e586fd56edafbe",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_4f8c534b_1798449938.4152458.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_4f8c534b_1798449938.4152458.npz",
+      "size_bytes": 40833440,
+      "sha256": "03e0614b178a43dc275b0cfbde9c2dfc586e7bb1b74b93c2ee0a37ae5d2e6b37",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_5007240d_1798450087.575222.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_5007240d_1798450087.575222.npz",
+      "size_bytes": 38898969,
+      "sha256": "98934c9b3e1177c53c9a998d8ed0a342bf8fdd7dca7c272c3f4e88d13e2dbe9b",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_5c6b60d1_1798449992.1744716.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_5c6b60d1_1798449992.1744716.npz",
+      "size_bytes": 39003535,
+      "sha256": "f7dec8e216a78534c51bc0162beaa52b193568c75699109492fd060c6b2ca348",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_5dc2ddd1_1798449688.5020647.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_5dc2ddd1_1798449688.5020647.npz",
+      "size_bytes": 39160384,
+      "sha256": "66ccf61dfd16317e403b4d860ac7bf0a67cab6f40bbf3da89456b092de4f59d1",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_6a15ba2b_1798449502.5505664.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_6a15ba2b_1798449502.5505664.npz",
+      "size_bytes": 40833440,
+      "sha256": "529abab54dacbdd48a7a67ffedba6ea28fffb9e39504b1274e190496fad6908a",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_6c390689_1798449637.6215289.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_6c390689_1798449637.6215289.npz",
+      "size_bytes": 3607944,
+      "sha256": "4c3f45e53e20e8c34d313a6789766ddd0415fa0fa78b9109e7f51774b71a0343",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_6e553dd6_1798449899.4603157.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_6e553dd6_1798449899.4603157.npz",
+      "size_bytes": 35552857,
+      "sha256": "64618eea2442d4d973e6f4c5eb086bd87fb197376e83069359ff8d29a033897f",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_781227cc_1798449436.4251046.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_781227cc_1798449436.4251046.npz",
+      "size_bytes": 2457718,
+      "sha256": "0fa937d12312bf857da81874bcf78db16b37d4b74e9ceab3d0e463d406a04c4a",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_796cd647_1798449850.3798258.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_796cd647_1798449850.3798258.npz",
+      "size_bytes": 34507197,
+      "sha256": "774f48f8dbf333bf0a28b6f51e2c4aa7dd606053bf4a8cddf267a270e756bee6",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_806e9a8a_1798449992.8636405.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_806e9a8a_1798449992.8636405.npz",
+      "size_bytes": 1882605,
+      "sha256": "9d4380753588b7b1b76e0f048c0baedc772e743a6a0f955e3c16daa3eb21824e",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_8c64dd05_1798450088.2633896.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_8c64dd05_1798450088.2633896.npz",
+      "size_bytes": 1987171,
+      "sha256": "340bce5b465f73683057ade7fe4f5e963ab90043a36948e698aee87b1e7b3bf9",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_9130d795_1798450043.3744018.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_9130d795_1798450043.3744018.npz",
+      "size_bytes": 40833440,
+      "sha256": "cd86b624ca7d8a19d27927bbd83c4d488b046946819c19e0600105d5b1b23d70",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_91754490_1798449635.974191.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_91754490_1798449635.974191.npz",
+      "size_bytes": 36755366,
+      "sha256": "813f75ce031f897581c919a953778e83bd70a0314d519f0b5c1b8b46db856b5e",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_93833606_1798449992.8597488.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_93833606_1798449992.8597488.npz",
+      "size_bytes": 104983,
+      "sha256": "c25a0b978c05a4ed0a592ae4a8e9257cd75cf78c7b0b643ea2ce8902348b21d0",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_94751945_1798449534.6031861.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_94751945_1798449534.6031861.npz",
+      "size_bytes": 38846686,
+      "sha256": "54307cc1a075151a0bf60275406d64adcd73ae6d077d41a224cc93e7330d0b5b",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_9c610bf3_1798449636.203806.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_9c610bf3_1798449636.203806.npz",
+      "size_bytes": 37278196,
+      "sha256": "6f9b93eabcd743a5f57ff75a545d6e9dd31c3418222ee0a489e4ca6df0ba6919",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_a243881c_1798449937.651441.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_a243881c_1798449937.651441.npz",
+      "size_bytes": 38951252,
+      "sha256": "ced3f8339766bc88c349c42be0fc4a6954d1d7df8b1351bec42e04e42451dd8c",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_a63c6db6_1798449689.1931717.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_a63c6db6_1798449689.1931717.npz",
+      "size_bytes": 40833440,
+      "sha256": "9873712915955e77ff4d33947f637504bb8d60a54e3d44dfd373a71b28a7b9fb",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_ae5fe05d_1798450041.9173374.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_ae5fe05d_1798450041.9173374.npz",
+      "size_bytes": 37016781,
+      "sha256": "18aa0f11bc87b663c090158b3b764177c53a8a1ba474e47a0f135810fb9e9898",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_b25bf84c_1798449594.7879379.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_b25bf84c_1798449594.7879379.npz",
+      "size_bytes": 40833440,
+      "sha256": "85f8adeb85633532b5bb3f767ebd56b6ba6c8d2c0252449369face2d2157d235",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_bb996baf_1798449477.3473458.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_bb996baf_1798449477.3473458.npz",
+      "size_bytes": 40833440,
+      "sha256": "a78f6aaf7bfd4b27eff0945878b86c36b447cee0568470f579ce28801c1ed2a4",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_bcf78a03_1798449853.133643.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_bcf78a03_1798449853.133643.npz",
+      "size_bytes": 6378943,
+      "sha256": "8dc58d22fad841ee96345a6845467245aada536fafe84082e4e1b0ffc99e258f",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_c697ac7a_1798449992.8396454.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_c697ac7a_1798449992.8396454.npz",
+      "size_bytes": 40781157,
+      "sha256": "9d25cd5e20f7333cf03b39faa50f262aefe641fa0ae6c3f1957c4faaf07c75d8",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_c95562dc_1798449740.0634606.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_c95562dc_1798449740.0634606.npz",
+      "size_bytes": 40258327,
+      "sha256": "a3bf16671b844adb89ba601ef2880b2aa1e4b8899aa17e0d30a35ca478128bea",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_ca1173bb_1798449564.1381.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_ca1173bb_1798449564.1381.npz",
+      "size_bytes": 40833440,
+      "sha256": "538c165644272a2605183a10932c109b0045da7a2fe1a436cc5a51878a8f98ff",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_d359987a_1798449477.3501537.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_d359987a_1798449477.3501537.npz",
+      "size_bytes": 40833440,
+      "sha256": "6453f74e9cdfb24b56fad70add6b08d7f57b3fb8f70874bb0e59f36d09732146",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_d4fe7054_1798450087.41715.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_d4fe7054_1798450087.41715.npz",
+      "size_bytes": 38480705,
+      "sha256": "2cfec82b51bb48c212139e4be2b0f232af32b75981e97b736a78f0be301aad4a",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_df394163_1798449804.313359.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_df394163_1798449804.313359.npz",
+      "size_bytes": 40833440,
+      "sha256": "3f00ae95b399fd29200e0a64bf4b57370a0c7dc51299d58a0873eeb689f05a4f",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_e0be227f_1798449853.13755.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_e0be227f_1798449853.13755.npz",
+      "size_bytes": 6012962,
+      "sha256": "eeb9ceacd7ffe7f4f3d1f50961f0bcbd0da70871682c00ef8bf62ea5c9216c3b",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_e589a205_1798449740.3115947.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_e589a205_1798449740.3115947.npz",
+      "size_bytes": 627813,
+      "sha256": "cde347d77f399f9e5a9ba06e932d6d0b92d0a073e373a71865e4ef9c779196e4",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_ee0ab98c_1798450088.266839.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_ee0ab98c_1798450088.266839.npz",
+      "size_bytes": 2405435,
+      "sha256": "4a0c3f1c2873afa98810aad0c9fcfa3d6c04c44526b206b4e146f807b5906d9a",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_f0ab01b5_1798449564.1419744.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_f0ab01b5_1798449564.1419744.npz",
+      "size_bytes": 40833440,
+      "sha256": "c070cb901ab917c714ef2c6ca2f7cc0ea81ecf4567960c9eb0c35cb96051e58d",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_faa5cb09_1798449535.3003633.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_faa5cb09_1798449535.3003633.npz",
+      "size_bytes": 3660227,
+      "sha256": "47eaba7358d527b272daca48ae1b66d2fe456578d6ef794dbffa586d6eda8c6c",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/buffer/fifo/IntradayTrain_fc4f3bd4_1798449502.5535147.npz",
+      "source_relative": "intraday_manager/buffer/fifo/IntradayTrain_fc4f3bd4_1798449502.5535147.npz",
+      "size_bytes": 40833440,
+      "sha256": "90e3252677ec1467dc216dfbec3cce79b4a45c5b22eb5c5851ca092ae9a5f77f",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/config.txt",
+      "source_relative": "intraday_manager/ckpts/config.txt",
+      "size_bytes": 6315,
+      "sha256": "6e13664d3447c2ee40848fb477204f89f7f0ff7b16de0f524e9af4059a8a3573",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/zero_prior/seed207/model_config.txt",
+      "disposition": "archived"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/latest/policy.pt",
+      "source_relative": "intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6438033,
+      "sha256": "b5ac45d988193880e7636f4bec95daefd79546fee71ee9fd63445ff7cd27d34f",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/policy_weights/policy_epoch_10.pt",
+      "source_relative": "intraday_manager/ckpts/policy_weights/policy_epoch_10.pt",
+      "size_bytes": 6446028,
+      "sha256": "4d6c2f758f7456aa8080d8ee0b4715f983564f83d94af32e418bbee2c7f6bf46",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/policy_weights/policy_epoch_20.pt",
+      "source_relative": "intraday_manager/ckpts/policy_weights/policy_epoch_20.pt",
+      "size_bytes": 6446028,
+      "sha256": "bb09b06cf398c26f29df648d20d0857aeb2a6e40bc13b125576fd2e9fe293c9c",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/policy_weights/policy_epoch_30.pt",
+      "source_relative": "intraday_manager/ckpts/policy_weights/policy_epoch_30.pt",
+      "size_bytes": 6446028,
+      "sha256": "9b73bba4077d58225bb5c99dae5f231815d6d6b11594971372edd1c57e13b8af",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/policy_weights/policy_epoch_40.pt",
+      "source_relative": "intraday_manager/ckpts/policy_weights/policy_epoch_40.pt",
+      "size_bytes": 6446028,
+      "sha256": "b26d322790909f8a7c88fb8a9d0add1b53aec874fb1ae8f793f22e3cb72b8633",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/zero_prior/seed207/selected_policy.pt",
+      "disposition": "archived"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/custom_checkpoint_0.pkl",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_10/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "677e62af621aa5f65cd34ce45e743dc4fe06d41040ead27f52a9d0630c7ef00a",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/model.safetensors",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_10/model.safetensors",
+      "size_bytes": 6365164,
+      "sha256": "90ef35c471276be5bc7f4ec278b1dfcbc8ec37df4ca74025d845712b3eb5c02d",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/optimizer.bin",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_10/optimizer.bin",
+      "size_bytes": 7206138,
+      "sha256": "e99a0fda2b5fe06ed35a74151e722690e7cb987fc7c7d3fb21988074f5fc883b",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/random_states_0.pkl",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_10/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "8b76980619ab66be50e5d8d54d22bae7174bde9b5362ef2beb98966cf7b374c8",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/scheduler.bin",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_10/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "1e86da36ba8f94b365b52fb7382f4548644cfb248eb1f2e8e90abd1badb7fe2f",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/custom_checkpoint_0.pkl",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_20/custom_checkpoint_0.pkl",
+      "size_bytes": 1104,
+      "sha256": "2ceebda5a034f78331d86e7de03cba9b677798f9123e4790d7ddd2f48dec5f36",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/model.safetensors",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_20/model.safetensors",
+      "size_bytes": 6365164,
+      "sha256": "876ea1b6887ebd4d412a8a3e2b978c6237b44a6452ae629e556080bfe84c2bc7",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/optimizer.bin",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_20/optimizer.bin",
+      "size_bytes": 7206138,
+      "sha256": "d2560d3be318b73442e4258a7c29c66a62a30d2484911134d950210abfc4a42e",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/random_states_0.pkl",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_20/random_states_0.pkl",
+      "size_bytes": 14344,
+      "sha256": "30a0cea85de942ebbb58084e40b592ab11ebfe3d5a327530305e5fbfcfa66308",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/scheduler.bin",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_20/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "1d28bed39fc26078ba09dc3d9cf886736d0b384ee9192ef055dbdbca330875e1",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/custom_checkpoint_0.pkl",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_30/custom_checkpoint_0.pkl",
+      "size_bytes": 1104,
+      "sha256": "15072a40df5f5e54b558e6fe8ca10270cc2b8f1b0259f461fa8bd48070c74e50",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/model.safetensors",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_30/model.safetensors",
+      "size_bytes": 6365164,
+      "sha256": "4a008c461658fb44734f77d47d34efcfa28192c572234a27630df51d05229fdb",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/optimizer.bin",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_30/optimizer.bin",
+      "size_bytes": 7206138,
+      "sha256": "088fad0ed64b260111fc2dc34657e0089b4ee90079091735fc0d3ae1fa9a7583",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/random_states_0.pkl",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_30/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "2702237bf23b486fd4222c076e5e4846bfcb82a7ba3b8e82c64fec4b39ae5678",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/scheduler.bin",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_30/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "1f7d7f2931a9a987a32e4c5145008750fc02a15df80a120ae20375940c52c12b",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/custom_checkpoint_0.pkl",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_40/custom_checkpoint_0.pkl",
+      "size_bytes": 1104,
+      "sha256": "26f5f24247bbe31f9ca1fe941cab9f8719850a0bf3e45a55a07f194141d2318b",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/model.safetensors",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_40/model.safetensors",
+      "size_bytes": 6365164,
+      "sha256": "5e0f23734536cd3b30a78d7d07822ef8a495ff92d48a6e02909a223a14189fda",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/optimizer.bin",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_40/optimizer.bin",
+      "size_bytes": 7206138,
+      "sha256": "3f5dc4c9d87123540e6d44bba70d7f1551663b721722616003f0f4f2b72db93e",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/random_states_0.pkl",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_40/random_states_0.pkl",
+      "size_bytes": 14344,
+      "sha256": "e28c48483ca9154426465281fb6cea93d8bf2630d5f5b4745fcdc0a9a0aa0a34",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/scheduler.bin",
+      "source_relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_40/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "e737e777b612be8c37daa8b399ec052e3003f58f91af170c91d0917e938e4d42",
+      "archive": null,
+      "disposition": "discarded completed training state, replay buffer, or non-selected checkpoint"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/run_config.json",
+      "source_relative": "run_config.json",
+      "size_bytes": 1408,
+      "sha256": "c2fd9612e9da06576eb5c507b8186990b511552d782ac4d95cf9a1e45c5c8ead",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/zero_prior/seed207/run_config.json",
+      "disposition": "archived"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/validation_checkpoint_scores.csv",
+      "source_relative": "validation_checkpoint_scores.csv",
+      "size_bytes": 864,
+      "sha256": "eb054fa99d55cb91cddb67a33641d1911095173aa9bd1a5a9692ae471d880bc4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/zero_prior/seed207/validation_checkpoint_scores.csv",
+      "disposition": "archived"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/validation_only_metrics.json",
+      "source_relative": "validation_only_metrics.json",
+      "size_bytes": 5877,
+      "sha256": "34c06d692f54c6436fd337946575e71f205c8a032983821412ac72c3f15405c4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/zero_prior/seed207/validation_only_metrics.json",
+      "disposition": "archived"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/validation_selected_daily_returns.csv",
+      "source_relative": "validation_selected_daily_returns.csv",
+      "size_bytes": 13886,
+      "sha256": "9d245a7cc04e0601e2ac8144e7e06e4b319c11859bccb65d3f0e3497e7e82d4f",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/zero_prior/seed207/validation_selected_daily_returns.csv",
+      "disposition": "archived"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/validation_selected_decisions.csv",
+      "source_relative": "validation_selected_decisions.csv",
+      "size_bytes": 88354,
+      "sha256": "788c5c2c4a81c1ae7ed2581fbae6caa3dce31b37d20454d04a47bad8add8d27a",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/zero_prior/seed207/validation_selected_decisions.csv",
+      "disposition": "archived"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorcontrol-seed207/validation_selected_statistical_evidence.json",
+      "source_relative": "validation_selected_statistical_evidence.json",
+      "size_bytes": 2414,
+      "sha256": "5dc180d27770628e127c4a314149b8169351c12c644b359d6dbdb226d50e14d5",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/zero_prior/seed207/validation_selected_statistical_evidence.json",
+      "disposition": "archived"
+    }
+  ]
+}

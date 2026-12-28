@@ -1,0 +1,13 @@
+{
+  "max_gpu_utilization_pct": 80,
+  "resume_gpu_utilization_pct": 50,
+  "max_managed_jobs": 2,
+  "memory_fraction": 0.25,
+  "memory_stop_grace_seconds": 10,
+  "poll_seconds": 2,
+  "gpu_assignments": {
+    "factorcontrol-seed207": "2",
+    "factorcontrol-seed208": "3"
+  },
+  "min_free_memory_gib": 8
+}
