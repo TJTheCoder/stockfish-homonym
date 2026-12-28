@@ -6,7 +6,7 @@ All installable Python code is under `stockfish_homonym/`. The reinforcement-lea
 
 The runtime contains the sequence encoders, actor and critic networks, replay dataset, environment adapters, experiment runner, and command-line helpers used by the trading experiments. The market-specific modules implement portfolio allocation, daily and intraday execution, universe handling, and cost-aware backtests.
 
-## Research status on 2026-12-27
+## Research status on 2026-12-28
 
 The most recent [three-seed manager report](../results/daytrade_sp500_nasdaq_listed_5y/rl_seed59_61_statistical_evidence.json) uses the same 251-session test block for every seed and models 5 basis points of turnover cost. Test Sharpe was -1.65, -2.48, and -2.67; terminal returns were -31.0%, -46.1%, and -57.2%. All three runs failed to carry their validation results into the test period. These are negative results and are retained as evidence; they do not support the requested 1.5 Sharpe target.
 
@@ -81,6 +81,8 @@ A fixed-checkpoint confidence threshold was then tested at 0.05–0.90 on strict
 
 A separate long-only screen used eight positions, 50% exposure, a $20 price floor, $100M trailing ADV, a modest 0.25 momentum prior, and no learned ticker embeddings. Seeds 120 and 121 selected -1.070 and -0.646 validation Sharpe, respectively, with -14.2% and -15.3% returns. Five-session bootstrap probabilities of Sharpe ≥ 1.5 were 0.12% and 0.26%; neither checkpoint was tested on the repeatedly reused later block. The [long-only validation report](../results/daytrade_sp500_nasdaq_listed_5y/rl_long_momentum_split_aware_validation_report.md) and per-seed archives preserve the results.
 
+A separate hourly screen used the available 2024-12-24–2026-12-24 S&P 500 panel (504 current-roster symbols), with a 100-session validation interval and a later 100-session block left unevaluated. Two frozen long-only RL seeds scored -7.03 and -9.54 Sharpe after 10 bp per-side costs; their exact-checkpoint zero-cost replays scored 0.29 and -0.80. A fixed volatility-adjusted hourly momentum rule scored 0.45, while two reversal rules lost. This evidence rejects the current hourly policies and does not establish executable performance; the [hourly report](../results/daytrade_sp500_60m_2y/rl_hourly_validation_report.md) contains the protocol, costs, confidence intervals, threshold replays, and archived return streams.
+
 The repository already contains a normalized NBBO replay and a NYSE Daily TAQ adapter. The workspace has no licensed multi-year NBBO files or market-data credentials; the free one-day TAQ sample only validates parsing. The [TAQ and execution-data review](../results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md) records the data gap and the quote-level acceptance criteria, so the next execution improvement requires licensed historical quotes rather than another OHLC-only score adjustment.
 
 ## Broker and regulatory execution gaps
@@ -96,3 +98,7 @@ The latest pass also removed 46 orphaned training-state fragments (354,600 bytes
 On 2026-12-28, six completed, validation-rejected temporary runs (short seeds 110, 111, 114, and 115; long-momentum seeds 120 and 121) were removed after byte-for-byte verification of their five compact archived result files. This removed 276 temporary files totaling 3,311,909,935 bytes, including replay buffers and model/optimizer checkpoints; the [temporary-run cleanup manifest](../results/training_temp_cleanup_20261228.json) records each path, size, hash, and archive destination.
 
 The same day, fourteen completed confidence-threshold validation replays were archived byte-for-byte and their 98 temporary output files (638,673 bytes) were removed. Their configs, checkpoint scores, decisions, selected return streams, and evidence remain in the [threshold archive](../results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/); the [cleanup manifest](../results/confidence_gate_temp_cleanup_20261228.json) records file hashes and destinations.
+
+The hourly seed 201/202 runs were then archived and their 162 temporary files (2,788,507,692 bytes) were removed after SHA-256 verification of every preserved artifact. This removed replay buffers, optimizer states, and redundant checkpoints; selected policies, validation returns, decisions, metrics, configs, hourly factor streams, and threshold replays remain in the [hourly archive](../results/daytrade_sp500_60m_2y/rl_hourly_validation/). The [hourly cleanup manifest](../results/hourly_rl_temp_cleanup_20261228.json) records each original path, size, hash, and archive destination where retained.
+
+The same cleanup removed the 152 temporary threshold/factor replay files and helper scripts (1,925,563 bytes) after matching each archived output to its recorded SHA-256. The [replay cleanup manifest](../results/hourly_replay_temp_cleanup_20261228.json) lists the retained archive path for every removed replay result.

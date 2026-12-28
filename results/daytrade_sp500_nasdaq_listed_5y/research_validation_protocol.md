@@ -20,6 +20,13 @@ not rescue either checkpoint: the zero-threshold baseline remained best by
 Sharpe and return, while larger thresholds caused losses or all-cash periods.
 The complete 14-run comparison is in the
 [confidence-threshold report](rl_confidence_gate_price20_adv100_report.md).
+An additional hourly S&P 500 RL screen trained two 50-epoch seeds on the
+available two-year, 60-minute panel. At the 10 bp one-way cost, validation
+Sharpes were -7.03 and -9.54; the same frozen policies at zero modeled cost
+scored 0.29 and -0.80. A fixed 78-bar momentum comparator scored 0.45, and
+both tested hourly reversal rules lost. The later block was not evaluated;
+see the [hourly report](../daytrade_sp500_60m_2y/rl_hourly_validation_report.md)
+and its archived return streams.
 
 The repository does not yet contain a real-money-ready strategy. Older manager
 seeds vary widely, factor results depend on reverse-split handling and timing,

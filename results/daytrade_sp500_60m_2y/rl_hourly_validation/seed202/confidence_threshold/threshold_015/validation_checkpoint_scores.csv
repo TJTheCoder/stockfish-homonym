@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/policy_weights/policy_epoch_40.pt,-9.540078081139002,-25.183593745037637,-25.888204016095617

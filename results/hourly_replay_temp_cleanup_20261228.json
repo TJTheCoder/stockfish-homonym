@@ -1,0 +1,1072 @@
+{
+  "created_utc": "2026-12-28",
+  "reason": "Remove completed hourly validation replay outputs and temporary analysis scripts after exact archived-result verification. No running training output is included.",
+  "files_removed": 152,
+  "bytes_removed": 1925563,
+  "files": [
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold005/run_config.json",
+      "size_bytes": 1446,
+      "sha256": "5ee221b090bb358279bdc94e9bb1e2275b5c1c3f09d05a47a41476cbfdfcba74",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_05/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold005/validation_checkpoint_scores.csv",
+      "size_bytes": 167,
+      "sha256": "02a8716147be1502309df28f517dbba229c08d022164ac712da520844cfec413",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_05/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold005/validation_only_metrics.json",
+      "size_bytes": 5329,
+      "sha256": "c2639754c8b68ab30aad42eb689029cda96cbc4c98181ba5146c90283b727b1a",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_05/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold005/validation_selected_daily_returns.csv",
+      "size_bytes": 3980,
+      "sha256": "bbc8af023a16466cb4dd35dae336754bc4721c6439ef6f5d82e8fe3aa4424d3e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_05/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold005/validation_selected_decisions.csv",
+      "size_bytes": 35691,
+      "sha256": "4590422b1346152c3a42c85ade9937de5aba9f67dc1a3135cb872e4914d170eb",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_05/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold005/validation_selected_statistical_evidence.json",
+      "size_bytes": 2005,
+      "sha256": "bba8bfcce134e9862b17d9b2836b5ed46791fb2743e11d989e69e90cc42317c0",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_05/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold01/run_config.json",
+      "size_bytes": 1444,
+      "sha256": "5bd4f4efc6230d3ab3c2205ef6dac54d49e22d8d3f63405d221b41b247b61387",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_10/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold01/validation_checkpoint_scores.csv",
+      "size_bytes": 167,
+      "sha256": "02a8716147be1502309df28f517dbba229c08d022164ac712da520844cfec413",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_10/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold01/validation_only_metrics.json",
+      "size_bytes": 5327,
+      "sha256": "763a6efa0470af722b0be90d4b7f9010668348c43d926945dc8681fa8682d274",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_10/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold01/validation_selected_daily_returns.csv",
+      "size_bytes": 3980,
+      "sha256": "bbc8af023a16466cb4dd35dae336754bc4721c6439ef6f5d82e8fe3aa4424d3e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_10/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold01/validation_selected_decisions.csv",
+      "size_bytes": 35691,
+      "sha256": "4590422b1346152c3a42c85ade9937de5aba9f67dc1a3135cb872e4914d170eb",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_10/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold01/validation_selected_statistical_evidence.json",
+      "size_bytes": 2005,
+      "sha256": "bba8bfcce134e9862b17d9b2836b5ed46791fb2743e11d989e69e90cc42317c0",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_10/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold025/run_config.json",
+      "size_bytes": 1446,
+      "sha256": "d7982868798f35937418e3eb6dfc9a52da5a5071857e9e6784b50d81e532036a",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_25/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold025/validation_checkpoint_scores.csv",
+      "size_bytes": 167,
+      "sha256": "02a8716147be1502309df28f517dbba229c08d022164ac712da520844cfec413",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_25/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold025/validation_only_metrics.json",
+      "size_bytes": 5329,
+      "sha256": "26f1e1b47aa07c6ac2860c4dfa24ea022c07e7dc14ca9f941ab152d092b01f9e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_25/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold025/validation_selected_daily_returns.csv",
+      "size_bytes": 3980,
+      "sha256": "bbc8af023a16466cb4dd35dae336754bc4721c6439ef6f5d82e8fe3aa4424d3e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_25/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold025/validation_selected_decisions.csv",
+      "size_bytes": 35691,
+      "sha256": "4590422b1346152c3a42c85ade9937de5aba9f67dc1a3135cb872e4914d170eb",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_25/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed201-threshold025/validation_selected_statistical_evidence.json",
+      "size_bytes": 2005,
+      "sha256": "bba8bfcce134e9862b17d9b2836b5ed46791fb2743e11d989e69e90cc42317c0",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_25/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0001/run_config.json",
+      "size_bytes": 1448,
+      "sha256": "77074ee37b7a641a2d8eb6a25234107f030b1507c12593ecea38cfdaa69d35be",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0001/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0001/validation_checkpoint_scores.csv",
+      "size_bytes": 212,
+      "sha256": "0e541c7b39cd6dd75e9430eda84c6552be17a945d7393f2112b159e76807c7aa",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0001/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0001/validation_only_metrics.json",
+      "size_bytes": 5775,
+      "sha256": "2d97b50bd8a72985e4b6609e64877d7cf18355ac56417dc54a33ec282d079c0b",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0001/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0001/validation_selected_daily_returns.csv",
+      "size_bytes": 13942,
+      "sha256": "2064509fb749f00c5bd2857ec1a7e2cf4d1362c0548dbd7388aacd5a63afdd87",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0001/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0001/validation_selected_decisions.csv",
+      "size_bytes": 79760,
+      "sha256": "b0ef17513959e4c681251eed021b581d863d9f7dfea5d8d7a7ed50f088cdefbe",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0001/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0001/validation_selected_statistical_evidence.json",
+      "size_bytes": 2406,
+      "sha256": "7e12673cd6fc4f1dfef1083069440dee147b24ea32b53bebea844e9278d054bd",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0001/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0002/run_config.json",
+      "size_bytes": 1448,
+      "sha256": "96dec9702c2f81356e011239ad48856eccdcfc4097c9cf67dde769efd0a0ec84",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0002/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0002/validation_checkpoint_scores.csv",
+      "size_bytes": 212,
+      "sha256": "0e541c7b39cd6dd75e9430eda84c6552be17a945d7393f2112b159e76807c7aa",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0002/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0002/validation_only_metrics.json",
+      "size_bytes": 5775,
+      "sha256": "629fdec7ec4caa4141d4010e399b0517bdc8eb728d1a2c2fa95f37d30e604335",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0002/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0002/validation_selected_daily_returns.csv",
+      "size_bytes": 13949,
+      "sha256": "3b8301d8813382960b3924a7dce0f8eca5531bea4eb8962ad38d57fceb8b5a53",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0002/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0002/validation_selected_decisions.csv",
+      "size_bytes": 79760,
+      "sha256": "b0ef17513959e4c681251eed021b581d863d9f7dfea5d8d7a7ed50f088cdefbe",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0002/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0002/validation_selected_statistical_evidence.json",
+      "size_bytes": 2406,
+      "sha256": "7e12673cd6fc4f1dfef1083069440dee147b24ea32b53bebea844e9278d054bd",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0002/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0005/run_config.json",
+      "size_bytes": 1448,
+      "sha256": "a7e9d5fbbc90f0ce9debddf3859269f253cfaa55f021cbe46b49ac2f980c891b",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0005/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0005/validation_checkpoint_scores.csv",
+      "size_bytes": 212,
+      "sha256": "0e541c7b39cd6dd75e9430eda84c6552be17a945d7393f2112b159e76807c7aa",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0005/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0005/validation_only_metrics.json",
+      "size_bytes": 5775,
+      "sha256": "83d398b3b54551f6deb50030eb383cb1d8562ebb9e88b76a83ccdc5c2289acfa",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0005/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0005/validation_selected_daily_returns.csv",
+      "size_bytes": 13950,
+      "sha256": "8e7749be5573c8aadaffb20a9d8a8ee53087618f7c0fe417a19f61caefff6195",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0005/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0005/validation_selected_decisions.csv",
+      "size_bytes": 79760,
+      "sha256": "b0ef17513959e4c681251eed021b581d863d9f7dfea5d8d7a7ed50f088cdefbe",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0005/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0005/validation_selected_statistical_evidence.json",
+      "size_bytes": 2406,
+      "sha256": "7e12673cd6fc4f1dfef1083069440dee147b24ea32b53bebea844e9278d054bd",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0005/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0010/run_config.json",
+      "size_bytes": 1447,
+      "sha256": "b1b50a51a8c917961e9a9d3763802fd0a436649e9d84db16756a08b30b0dfbcd",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0010/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0010/validation_checkpoint_scores.csv",
+      "size_bytes": 212,
+      "sha256": "0e541c7b39cd6dd75e9430eda84c6552be17a945d7393f2112b159e76807c7aa",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0010/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0010/validation_only_metrics.json",
+      "size_bytes": 5774,
+      "sha256": "231891a455f12f03ef8dda2634311144caeb1cf76f5619849408085117863a63",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0010/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0010/validation_selected_daily_returns.csv",
+      "size_bytes": 13951,
+      "sha256": "5a89b6c2bfd7087cd54a4f7ad7b89da24649d7e87fba5975eddf1e01982e87ea",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0010/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0010/validation_selected_decisions.csv",
+      "size_bytes": 79760,
+      "sha256": "b0ef17513959e4c681251eed021b581d863d9f7dfea5d8d7a7ed50f088cdefbe",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0010/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed201-threshold0010/validation_selected_statistical_evidence.json",
+      "size_bytes": 2406,
+      "sha256": "7e12673cd6fc4f1dfef1083069440dee147b24ea32b53bebea844e9278d054bd",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_0010/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed201-threshold002/run_config.json",
+      "size_bytes": 1444,
+      "sha256": "412cdb6d1a617466bbe74556faf4a1e41c70d874db8a9fcd5617c79d49fb336b",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_02/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed201-threshold002/validation_checkpoint_scores.csv",
+      "size_bytes": 215,
+      "sha256": "de1f808cbbcb3766d3a1755695899bba265ddacae34c77b192da14bf70cf708e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_02/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed201-threshold002/validation_only_metrics.json",
+      "size_bytes": 5852,
+      "sha256": "2975dbf4d68a212add54c20abb5e133d68fbb6fe504f998ddcf8c2ec90a89686",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_02/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed201-threshold002/validation_selected_daily_returns.csv",
+      "size_bytes": 9251,
+      "sha256": "b2509c45f08a3212ffd5c2da5572d3ede1d4134aacef796355c5c70033ec10eb",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_02/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed201-threshold002/validation_selected_decisions.csv",
+      "size_bytes": 36964,
+      "sha256": "aa028e2d0f32261dacf89404586e5b82806573920cdb2cf46879b274125b98b4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_02/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed201-threshold002/validation_selected_statistical_evidence.json",
+      "size_bytes": 2420,
+      "sha256": "1fa36026a67c063c6ccd9a3192c9f59e51061c499fe9dcea1cf57454c732ebef",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_02/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed201-threshold004/run_config.json",
+      "size_bytes": 1444,
+      "sha256": "d0ed34f182397e312d5004d51536528e606d27cfc491ccc186a3d15d990532af",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_04/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed201-threshold004/validation_checkpoint_scores.csv",
+      "size_bytes": 167,
+      "sha256": "02a8716147be1502309df28f517dbba229c08d022164ac712da520844cfec413",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_04/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed201-threshold004/validation_only_metrics.json",
+      "size_bytes": 5327,
+      "sha256": "37ec266348147614440dbf4c77225ae442712aa6c5926929909fabc14d6234c4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_04/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed201-threshold004/validation_selected_daily_returns.csv",
+      "size_bytes": 3980,
+      "sha256": "bbc8af023a16466cb4dd35dae336754bc4721c6439ef6f5d82e8fe3aa4424d3e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_04/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed201-threshold004/validation_selected_decisions.csv",
+      "size_bytes": 35691,
+      "sha256": "4590422b1346152c3a42c85ade9937de5aba9f67dc1a3135cb872e4914d170eb",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_04/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed201-threshold004/validation_selected_statistical_evidence.json",
+      "size_bytes": 2005,
+      "sha256": "bba8bfcce134e9862b17d9b2836b5ed46791fb2743e11d989e69e90cc42317c0",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_04/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed201-threshold0015/run_config.json",
+      "size_bytes": 1447,
+      "sha256": "e0a0e98af5b9afb2c57ef1b1d679f494ac4b043ffbb353feff759add2932c23a",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_015/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed201-threshold0015/validation_checkpoint_scores.csv",
+      "size_bytes": 212,
+      "sha256": "0e541c7b39cd6dd75e9430eda84c6552be17a945d7393f2112b159e76807c7aa",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_015/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed201-threshold0015/validation_only_metrics.json",
+      "size_bytes": 5774,
+      "sha256": "0d9fb9d0542c0e97ba34d6a628955130804dcf27a72bbe91f1b4ee074b3b77b1",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_015/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed201-threshold0015/validation_selected_daily_returns.csv",
+      "size_bytes": 13958,
+      "sha256": "97d24077f044cfa5a8b520ca80acb3777c1bf372bdab1a85108984100b2284e1",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_015/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed201-threshold0015/validation_selected_decisions.csv",
+      "size_bytes": 79760,
+      "sha256": "b0ef17513959e4c681251eed021b581d863d9f7dfea5d8d7a7ed50f088cdefbe",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_015/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed201-threshold0015/validation_selected_statistical_evidence.json",
+      "size_bytes": 2406,
+      "sha256": "7e12673cd6fc4f1dfef1083069440dee147b24ea32b53bebea844e9278d054bd",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_015/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed201-threshold0030/run_config.json",
+      "size_bytes": 1446,
+      "sha256": "da474fd7a93ee1478f084e9409f3bcf1b8efbb44ec68c00da5ce78031bd1abee",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_03/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed201-threshold0030/validation_checkpoint_scores.csv",
+      "size_bytes": 167,
+      "sha256": "02a8716147be1502309df28f517dbba229c08d022164ac712da520844cfec413",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_03/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed201-threshold0030/validation_only_metrics.json",
+      "size_bytes": 5329,
+      "sha256": "e9da28d4d247f8cc07857f60d0314aa34b2920dccd06e95d529af573cfd754b3",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_03/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed201-threshold0030/validation_selected_daily_returns.csv",
+      "size_bytes": 3980,
+      "sha256": "bbc8af023a16466cb4dd35dae336754bc4721c6439ef6f5d82e8fe3aa4424d3e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_03/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed201-threshold0030/validation_selected_decisions.csv",
+      "size_bytes": 35691,
+      "sha256": "4590422b1346152c3a42c85ade9937de5aba9f67dc1a3135cb872e4914d170eb",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_03/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed201-threshold0030/validation_selected_statistical_evidence.json",
+      "size_bytes": 2005,
+      "sha256": "bba8bfcce134e9862b17d9b2836b5ed46791fb2743e11d989e69e90cc42317c0",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/confidence_threshold/threshold_03/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-zero-cost-seed201/run_config.json",
+      "size_bytes": 1431,
+      "sha256": "e7719797b500d2430e298d2a89309c5078e523cff8a8f679f5173e4bd4846b84",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/zero_cost/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-zero-cost-seed201/validation_checkpoint_scores.csv",
+      "size_bytes": 214,
+      "sha256": "119ff9698757e233b62478eab775262dc257eab3d6579c887385fa770c6fe2b6",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/zero_cost/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-zero-cost-seed201/validation_only_metrics.json",
+      "size_bytes": 5779,
+      "sha256": "a88043cf2394092ab92ae7024b4e550538349090d3073c4e4f9ddc51b52e3dc7",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/zero_cost/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-zero-cost-seed201/validation_selected_daily_returns.csv",
+      "size_bytes": 10412,
+      "sha256": "db5c4134a34a968df130f0a66e68a054f7479dfb41e3eb96ccc09887ed7a9eb0",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/zero_cost/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-zero-cost-seed201/validation_selected_decisions.csv",
+      "size_bytes": 79807,
+      "sha256": "a2658da7e729d756a7fed5f75c2897195903748c18ea2339fc28fbe2a751e7e3",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/zero_cost/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-zero-cost-seed201/validation_selected_statistical_evidence.json",
+      "size_bytes": 2425,
+      "sha256": "c3b8fd62c30c13167f5d6f9ad3f85bfd45de4bd00e1ee5b8011ecf77ca8f5512",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/zero_cost/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold005/run_config.json",
+      "size_bytes": 1463,
+      "sha256": "1c76957a70f5382c9a5ec159f06752dfe67eaca83ca56fe931e5d94f0b2c0f75",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_05/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold005/validation_checkpoint_scores.csv",
+      "size_bytes": 184,
+      "sha256": "0eacb95c921e8f607b82254ee392f101114d6e35a2c87b9e3915c8060d0daa8f",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_05/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold005/validation_only_metrics.json",
+      "size_bytes": 5363,
+      "sha256": "d586b1a4873d3fe55d7fb253cb18f80aab9f9cd4c576f0e828335bbb84d947dc",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_05/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold005/validation_selected_daily_returns.csv",
+      "size_bytes": 3980,
+      "sha256": "bbc8af023a16466cb4dd35dae336754bc4721c6439ef6f5d82e8fe3aa4424d3e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_05/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold005/validation_selected_decisions.csv",
+      "size_bytes": 35691,
+      "sha256": "4590422b1346152c3a42c85ade9937de5aba9f67dc1a3135cb872e4914d170eb",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_05/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold005/validation_selected_statistical_evidence.json",
+      "size_bytes": 2005,
+      "sha256": "bba8bfcce134e9862b17d9b2836b5ed46791fb2743e11d989e69e90cc42317c0",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_05/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold01/run_config.json",
+      "size_bytes": 1461,
+      "sha256": "8075b535dc447fa77eea686ee2c90ce0e7cf620be30da2f9829e9f2f19d2a9a6",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_10/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold01/validation_checkpoint_scores.csv",
+      "size_bytes": 184,
+      "sha256": "0eacb95c921e8f607b82254ee392f101114d6e35a2c87b9e3915c8060d0daa8f",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_10/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold01/validation_only_metrics.json",
+      "size_bytes": 5361,
+      "sha256": "78d480b16d1b4e754327129da50775607fad708eb1dbf2d1f08aa728f8f9a2e5",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_10/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold01/validation_selected_daily_returns.csv",
+      "size_bytes": 3980,
+      "sha256": "bbc8af023a16466cb4dd35dae336754bc4721c6439ef6f5d82e8fe3aa4424d3e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_10/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold01/validation_selected_decisions.csv",
+      "size_bytes": 35691,
+      "sha256": "4590422b1346152c3a42c85ade9937de5aba9f67dc1a3135cb872e4914d170eb",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_10/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold01/validation_selected_statistical_evidence.json",
+      "size_bytes": 2005,
+      "sha256": "bba8bfcce134e9862b17d9b2836b5ed46791fb2743e11d989e69e90cc42317c0",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_10/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold025/run_config.json",
+      "size_bytes": 1463,
+      "sha256": "4666be4fd1d942351061eefa8f63396aa39674d8947d5ad6f081c6f0f87a88c3",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_25/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold025/validation_checkpoint_scores.csv",
+      "size_bytes": 184,
+      "sha256": "0eacb95c921e8f607b82254ee392f101114d6e35a2c87b9e3915c8060d0daa8f",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_25/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold025/validation_only_metrics.json",
+      "size_bytes": 5363,
+      "sha256": "be7e8ec28af60a7565abde25e2f7497c0b018ce25fb543480d96dae54e0e6206",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_25/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold025/validation_selected_daily_returns.csv",
+      "size_bytes": 3980,
+      "sha256": "bbc8af023a16466cb4dd35dae336754bc4721c6439ef6f5d82e8fe3aa4424d3e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_25/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold025/validation_selected_decisions.csv",
+      "size_bytes": 35691,
+      "sha256": "4590422b1346152c3a42c85ade9937de5aba9f67dc1a3135cb872e4914d170eb",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_25/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-threshold-seed202-threshold025/validation_selected_statistical_evidence.json",
+      "size_bytes": 2005,
+      "sha256": "bba8bfcce134e9862b17d9b2836b5ed46791fb2743e11d989e69e90cc42317c0",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_25/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0001/run_config.json",
+      "size_bytes": 1465,
+      "sha256": "362ce97ce24c27589e3b34dcaff5c3c4061af503b89177f79a49a78d5809f660",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0001/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0001/validation_checkpoint_scores.csv",
+      "size_bytes": 231,
+      "sha256": "d4b9ff211cb9c9164a7d4296bb8df39b8b631e79d1ccbc6f1c20ee266223b3c4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0001/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0001/validation_only_metrics.json",
+      "size_bytes": 5817,
+      "sha256": "02d0f04f5329b5a07f605fe9205c6b2317f67283e5ab4d804ac2a36e5c95e1b5",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0001/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0001/validation_selected_daily_returns.csv",
+      "size_bytes": 13914,
+      "sha256": "b60c8b63e0ae873fd8d774fbc7ad47d2a2a87128fcbdb5d8b34c985c8b71c3c2",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0001/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0001/validation_selected_decisions.csv",
+      "size_bytes": 88178,
+      "sha256": "296a212ab66d69891b6a646496590169542ddaf751b08ce9f01d6c96b95d68d4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0001/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0001/validation_selected_statistical_evidence.json",
+      "size_bytes": 2412,
+      "sha256": "7bce2b99e70a90cd8cb0e3f3186e243cf63d94064eed3738a2037edfad8d8e3c",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0001/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0002/run_config.json",
+      "size_bytes": 1465,
+      "sha256": "285df3ab06f2347e8aba9e2e712d2749d6cb6018a1bab9b6ef2e14ea6d4608c0",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0002/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0002/validation_checkpoint_scores.csv",
+      "size_bytes": 231,
+      "sha256": "d4b9ff211cb9c9164a7d4296bb8df39b8b631e79d1ccbc6f1c20ee266223b3c4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0002/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0002/validation_only_metrics.json",
+      "size_bytes": 5817,
+      "sha256": "dd5d14f33381b11f227156b7cf2882a18fe3bfb337f9650c0617e1e3e466f5aa",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0002/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0002/validation_selected_daily_returns.csv",
+      "size_bytes": 13924,
+      "sha256": "5f9f0f909b220accb000335b65e9ac7f9ce239d78dee2b29227df4d4ce0915c4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0002/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0002/validation_selected_decisions.csv",
+      "size_bytes": 88178,
+      "sha256": "296a212ab66d69891b6a646496590169542ddaf751b08ce9f01d6c96b95d68d4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0002/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0002/validation_selected_statistical_evidence.json",
+      "size_bytes": 2412,
+      "sha256": "7bce2b99e70a90cd8cb0e3f3186e243cf63d94064eed3738a2037edfad8d8e3c",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0002/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0005/run_config.json",
+      "size_bytes": 1465,
+      "sha256": "eb6e2965effee533e6c123673793ade718c094a0c6f33c124ba9f563dcce1c94",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0005/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0005/validation_checkpoint_scores.csv",
+      "size_bytes": 231,
+      "sha256": "d4b9ff211cb9c9164a7d4296bb8df39b8b631e79d1ccbc6f1c20ee266223b3c4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0005/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0005/validation_only_metrics.json",
+      "size_bytes": 5817,
+      "sha256": "1ea2196ba2b0ac0c08846fcd988f1df76f21af015c474104fe167d37c5e33d2e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0005/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0005/validation_selected_daily_returns.csv",
+      "size_bytes": 13911,
+      "sha256": "316c36fc8c28919c7bd657ef136b4b455136e380e49d46594690d1803764972b",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0005/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0005/validation_selected_decisions.csv",
+      "size_bytes": 88178,
+      "sha256": "296a212ab66d69891b6a646496590169542ddaf751b08ce9f01d6c96b95d68d4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0005/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0005/validation_selected_statistical_evidence.json",
+      "size_bytes": 2412,
+      "sha256": "7bce2b99e70a90cd8cb0e3f3186e243cf63d94064eed3738a2037edfad8d8e3c",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0005/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0010/run_config.json",
+      "size_bytes": 1464,
+      "sha256": "639558fc3babbb95a9f0900f5cd033708ac6130f491c140a5dea7308efaef07d",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0010/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0010/validation_checkpoint_scores.csv",
+      "size_bytes": 231,
+      "sha256": "d4b9ff211cb9c9164a7d4296bb8df39b8b631e79d1ccbc6f1c20ee266223b3c4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0010/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0010/validation_only_metrics.json",
+      "size_bytes": 5816,
+      "sha256": "4c41fc8467d37ba8f51199e9f8119f9089b0e08c18dd5b77a5da472a32f34bd6",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0010/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0010/validation_selected_daily_returns.csv",
+      "size_bytes": 13931,
+      "sha256": "4a56202e1cc3e8b2411dc457b046a48e2a44bbf03f4bb73ac6e48f1bc9da4f00",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0010/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0010/validation_selected_decisions.csv",
+      "size_bytes": 88178,
+      "sha256": "296a212ab66d69891b6a646496590169542ddaf751b08ce9f01d6c96b95d68d4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0010/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-smallgate-seed202-threshold0010/validation_selected_statistical_evidence.json",
+      "size_bytes": 2412,
+      "sha256": "7bce2b99e70a90cd8cb0e3f3186e243cf63d94064eed3738a2037edfad8d8e3c",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_0010/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed202-threshold002/run_config.json",
+      "size_bytes": 1461,
+      "sha256": "b65d86203aa9eeeb1ec292936e488c917e1e1309c6af7d7df1eb24a1a014f7fc",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_02/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed202-threshold002/validation_checkpoint_scores.csv",
+      "size_bytes": 184,
+      "sha256": "0eacb95c921e8f607b82254ee392f101114d6e35a2c87b9e3915c8060d0daa8f",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_02/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed202-threshold002/validation_only_metrics.json",
+      "size_bytes": 5361,
+      "sha256": "89553605abbfb223ed9ceeb835eeff3b6eb46fb90d5d2bbfc0ddc2981d99d4fe",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_02/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed202-threshold002/validation_selected_daily_returns.csv",
+      "size_bytes": 3980,
+      "sha256": "bbc8af023a16466cb4dd35dae336754bc4721c6439ef6f5d82e8fe3aa4424d3e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_02/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed202-threshold002/validation_selected_decisions.csv",
+      "size_bytes": 35691,
+      "sha256": "4590422b1346152c3a42c85ade9937de5aba9f67dc1a3135cb872e4914d170eb",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_02/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed202-threshold002/validation_selected_statistical_evidence.json",
+      "size_bytes": 2005,
+      "sha256": "bba8bfcce134e9862b17d9b2836b5ed46791fb2743e11d989e69e90cc42317c0",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_02/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed202-threshold004/run_config.json",
+      "size_bytes": 1461,
+      "sha256": "6a8f3040ac9717f5e9ed8b26e8c19af9076980c7aef922abe9492f56da6633d2",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_04/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed202-threshold004/validation_checkpoint_scores.csv",
+      "size_bytes": 184,
+      "sha256": "0eacb95c921e8f607b82254ee392f101114d6e35a2c87b9e3915c8060d0daa8f",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_04/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed202-threshold004/validation_only_metrics.json",
+      "size_bytes": 5361,
+      "sha256": "20c8b5a17c91eb462749fb50ea6b95d9dc5181f3570dad9957cf4148926baac9",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_04/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed202-threshold004/validation_selected_daily_returns.csv",
+      "size_bytes": 3980,
+      "sha256": "bbc8af023a16466cb4dd35dae336754bc4721c6439ef6f5d82e8fe3aa4424d3e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_04/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed202-threshold004/validation_selected_decisions.csv",
+      "size_bytes": 35691,
+      "sha256": "4590422b1346152c3a42c85ade9937de5aba9f67dc1a3135cb872e4914d170eb",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_04/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-midgate-seed202-threshold004/validation_selected_statistical_evidence.json",
+      "size_bytes": 2005,
+      "sha256": "bba8bfcce134e9862b17d9b2836b5ed46791fb2743e11d989e69e90cc42317c0",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_04/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed202-threshold0015/run_config.json",
+      "size_bytes": 1464,
+      "sha256": "b682063452bcc6918adffc76e29045ea45db6d156bdf1c3f8ab4b45c4ca8c39b",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_015/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed202-threshold0015/validation_checkpoint_scores.csv",
+      "size_bytes": 231,
+      "sha256": "001a08c88cce5fad8f62e1bf7839395841ef58079a55644a87e793c83328b8ba",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_015/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed202-threshold0015/validation_only_metrics.json",
+      "size_bytes": 5814,
+      "sha256": "f9214e2036220a88b38032ebd39f09fa831a904b995f74447b76c0e39866a406",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_015/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed202-threshold0015/validation_selected_daily_returns.csv",
+      "size_bytes": 13914,
+      "sha256": "d6e7fe388d4f1bd6ba3df0d6901606edff4a480ac50e993a12e82199ea503216",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_015/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed202-threshold0015/validation_selected_decisions.csv",
+      "size_bytes": 88178,
+      "sha256": "296a212ab66d69891b6a646496590169542ddaf751b08ce9f01d6c96b95d68d4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_015/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed202-threshold0015/validation_selected_statistical_evidence.json",
+      "size_bytes": 2410,
+      "sha256": "b8a259f9516060f565ba5f1b03a01d3f4ce2027a9497095c3a07a30fa44f0e7b",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_015/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed202-threshold0030/run_config.json",
+      "size_bytes": 1463,
+      "sha256": "2990353fe252a9b6d0a87c41f87063a066c7a68c1b7bd12aaa26998d8d713fcf",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_03/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed202-threshold0030/validation_checkpoint_scores.csv",
+      "size_bytes": 184,
+      "sha256": "0eacb95c921e8f607b82254ee392f101114d6e35a2c87b9e3915c8060d0daa8f",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_03/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed202-threshold0030/validation_only_metrics.json",
+      "size_bytes": 5363,
+      "sha256": "66f8a9113bbedbb6f0b4d58a07a5a51d206fbed39dd217fbd84cff2dac74c242",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_03/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed202-threshold0030/validation_selected_daily_returns.csv",
+      "size_bytes": 3980,
+      "sha256": "bbc8af023a16466cb4dd35dae336754bc4721c6439ef6f5d82e8fe3aa4424d3e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_03/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed202-threshold0030/validation_selected_decisions.csv",
+      "size_bytes": 35691,
+      "sha256": "4590422b1346152c3a42c85ade9937de5aba9f67dc1a3135cb872e4914d170eb",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_03/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-finegate-seed202-threshold0030/validation_selected_statistical_evidence.json",
+      "size_bytes": 2005,
+      "sha256": "bba8bfcce134e9862b17d9b2836b5ed46791fb2743e11d989e69e90cc42317c0",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/confidence_threshold/threshold_03/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-zero-cost-seed202/run_config.json",
+      "size_bytes": 1448,
+      "sha256": "84ffbb09b34415b7914875d70fd7f86efbf0de6bb3ad56eee669bfbf35a3d680",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/zero_cost/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-zero-cost-seed202/validation_checkpoint_scores.csv",
+      "size_bytes": 230,
+      "sha256": "6a2f9ffaf99aa6d9028e125a41ee7b95cb8dda14e1faf8116e17576bb49173ce",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/zero_cost/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-zero-cost-seed202/validation_only_metrics.json",
+      "size_bytes": 5806,
+      "sha256": "731c76ede981cb4355c65c269a3d9659cee17586fbeae179d0cb5aca5889393a",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/zero_cost/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-zero-cost-seed202/validation_selected_daily_returns.csv",
+      "size_bytes": 10421,
+      "sha256": "81e5ab60a5463724e145402f431796d3fdeb07ae0cbad171006b1513ffe476e6",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/zero_cost/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-zero-cost-seed202/validation_selected_decisions.csv",
+      "size_bytes": 88198,
+      "sha256": "0c66f63d9a8cbde2a6e3ed46485a19ba7a8f89a027548fa0f287690f2db0fc80",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/zero_cost/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-zero-cost-seed202/validation_selected_statistical_evidence.json",
+      "size_bytes": 2419,
+      "sha256": "2f4c2ad087a997461c9c3df4dd544d9900e48cb312de04912f9710ec1affe250",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/zero_cost/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish_hourly_factor_validation.json",
+      "size_bytes": 4323,
+      "sha256": "0be8cb8d71203687a4c9f983f8531144a9c477868e1cedfc180fc588b877bc6a",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/factor_baselines/vol_adjusted_78bar/metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish_hourly_factor_validation_daily.csv",
+      "size_bytes": 9112,
+      "sha256": "c893ffe0ea329802914d36a92fbdc96db464df96f9e3b164979d1273ed6c6a9c",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/factor_baselines/vol_adjusted_78bar/daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish_hourly_factor_grid_validation.json",
+      "size_bytes": 7613,
+      "sha256": "6ce9cb3e28775a895fd34216309f15be746a7d3fa4827415747e4162f789c6c2",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/factor_baselines/reversal_rules/metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish_hourly_short_reversal_validation_daily.csv",
+      "size_bytes": 9156,
+      "sha256": "62c07827b95be4e6216e999a6d076d3153a59902753ce7d611543c80564bc6f0",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/factor_baselines/reversal_rules/short_reversal_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish_hourly_range_reversal_validation_daily.csv",
+      "size_bytes": 9208,
+      "sha256": "5e1304db3715521cd82ce4f38e10c3a80e791c2c25f6c9d4888471c13c1afd9d",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/factor_baselines/reversal_rules/range_reversal_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish_hourly_factor_validation.py",
+      "size_bytes": 2590,
+      "sha256": "390920893e06bb724607acaae49a2c89d3ddace18949437ca528d5b5fad2ef09",
+      "archive": null,
+      "disposition": "temporary analysis/helper script; all resulting evaluation artifacts are preserved in the hourly archive"
+    },
+    {
+      "source": "/tmp/stockfish_hourly_factor_grid_validation.py",
+      "size_bytes": 2533,
+      "sha256": "7ab4a452308cd26f96a35d4f21f398eb40babf00dc7a7160896d3d7de9117317",
+      "archive": null,
+      "disposition": "temporary analysis/helper script; all resulting evaluation artifacts are preserved in the hourly archive"
+    },
+    {
+      "source": "/tmp/archive_hourly_study.py",
+      "size_bytes": 3254,
+      "sha256": "d05411a18f248a02e4581df6edd5972a732ec39d1c64d0816758546045987c2f",
+      "archive": null,
+      "disposition": "temporary analysis/helper script; all resulting evaluation artifacts are preserved in the hourly archive"
+    }
+  ]
+}

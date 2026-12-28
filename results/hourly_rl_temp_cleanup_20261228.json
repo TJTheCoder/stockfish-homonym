@@ -1,0 +1,1147 @@
+{
+  "created_utc": "2026-12-28",
+  "scope": [
+    "/tmp/stockfish-hourly-seed201",
+    "/tmp/stockfish-hourly-seed202"
+  ],
+  "reason": "Both hourly RL validation runs completed; all compact evaluation artifacts were verified in the repository archive. Replay buffers, optimizer/training states, and redundant checkpoints were temporary and no longer needed.",
+  "verified_source_files": 162,
+  "verified_archived_files": 16,
+  "removed_bytes": 2788507692,
+  "files": [
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_0c7ad5dd_1798442852.5472872.npz",
+      "size_bytes": 5699264,
+      "sha256": "f743a8430a1ad5f0b514bc9e2adfffe1d27bf7de6ffae5d95eb60c79311789cb",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_16a10c0e_1798442770.1046174.npz",
+      "size_bytes": 39996912,
+      "sha256": "c7e41348099e0b8cfea232f14d79f78c267a70159924f73504245e59f2b88c56",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_19ee959b_1798442770.5706642.npz",
+      "size_bytes": 40833440,
+      "sha256": "5175aa710a08ba0ddf13fa85244ee35e70c1153313786494b42816787aac55e8",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_212e2132_1798442725.8731737.npz",
+      "size_bytes": 1202926,
+      "sha256": "1a1ff21c9090ab57022ed63290895deaf54a9b06f6ab3859d306d85583f8f67f",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_243d829e_1798442512.885375.npz",
+      "size_bytes": 34925461,
+      "sha256": "1d175adb7b1406f4f09906b8d098a6b99434accd6f76e0c50786ae59fb358e64",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_2c61e1e6_1798442669.050469.npz",
+      "size_bytes": 40833440,
+      "sha256": "6cca1141eab66c98ce1a36b24293624c865c13ee16b7053dbd1f5d75fadf5fcd",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_2cbbf957_1798442416.7882824.npz",
+      "size_bytes": 40833440,
+      "sha256": "1a89ab86b6c7005831d4c0cb381db3e7caf5620a9655ab8fb32f0501b9158b0b",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_317a3b3f_1798442817.0660377.npz",
+      "size_bytes": 4026208,
+      "sha256": "e691d071d32fcabc521bddfe61141b7c0db768c3b940e50ec181f3f80ec8167b",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_3723e49b_1798442885.7539177.npz",
+      "size_bytes": 4653604,
+      "sha256": "3d0c0eba7f7f6f61936d64c2c630c824198d627cf774496b1c8bf606b0c18e90",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_3786eb6a_1798442339.823756.npz",
+      "size_bytes": 40833440,
+      "sha256": "70d76bf53c6265ddb93434abf368491fc68f4a7ed1c06950241bf5cf2ad95813",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_3ae49a5e_1798442815.0429668.npz",
+      "size_bytes": 34454914,
+      "sha256": "0f127d6341f25c1fe7cabe326d024ee2e79de815b48b73d540b55a9f3e114e76",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_3d878ee3_1798442817.0621667.npz",
+      "size_bytes": 6431226,
+      "sha256": "51d693ccee9a6657fe63d6dc01f5c641a0a99ff0d57c9c76e7e934a871f2cbee",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_3fcd0b36_1798442416.7854602.npz",
+      "size_bytes": 470964,
+      "sha256": "047613d218ec8503d6fb5a080e57d4c08989ff957e5b9d3ea4e22af836ac344b",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_4f0c6b39_1798442580.063621.npz",
+      "size_bytes": 40833440,
+      "sha256": "78fafe936fbb9d78541d2e76560f1203a08e368b59aa225ea7afe3997596c696",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_500abe4b_1798442448.600812.npz",
+      "size_bytes": 40833440,
+      "sha256": "09669a6b9c65c372410d8864933eaf0f886b4c76bc551160a77eff8acc2e74e8",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_528cd066_1798442381.1275978.npz",
+      "size_bytes": 40049195,
+      "sha256": "8251b4ab3e18e5d7dc3842ea3dfaa0d4d3f4b0e3259fb34053e227928d09d423",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_535a2e9b_1798442935.4021523.npz",
+      "size_bytes": 366398,
+      "sha256": "10149959ba61a60f59b0967814568dfcb85a205eedb42494a11162f868abbe96",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_53c8e23b_1798442935.256847.npz",
+      "size_bytes": 40310610,
+      "sha256": "2052a7240791a850a01653bd5ff844efe326d00ff8b80737f852ce639d1ec135",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_60fd8fdb_1798442815.7847764.npz",
+      "size_bytes": 36859932,
+      "sha256": "43bfc6ab17aeddf75de212df9399c947d5ffe023f85f886bcbabf56a625771bd",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_6a446007_1798442909.5185935.npz",
+      "size_bytes": 37330479,
+      "sha256": "9ea6367a1adb45fa948218e681b9f809c1bfc4cc7c2176adc0a9d72b69178913",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_6bae5f60_1798442381.5484316.npz",
+      "size_bytes": 836945,
+      "sha256": "11bce4a67ad90c5061a79de9f4c0bca8ee9eb81597650dbc2afd8062a0ed7052",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_6cce99ee_1798442381.5460134.npz",
+      "size_bytes": 5856113,
+      "sha256": "53d3599931e5f23264e045b6d114d8e64a13984561fc5ff31474cec1c755f5a1",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_768a8012_1798442910.5207422.npz",
+      "size_bytes": 889228,
+      "sha256": "10ab0ded7780b06380cbac16fffb078ba3c74a9b221a30bb2a86fe6f3aa9cc09",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_7938d9d5_1798442580.056559.npz",
+      "size_bytes": 5699264,
+      "sha256": "eb1f199b2507e47347cd1ebe96e6e9e9156701669a14ecc739aaa74d18649744",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_7e7115f2_1798442339.8207893.npz",
+      "size_bytes": 4915019,
+      "sha256": "5797ddcac0010622475a36d9e7f4d4ab8a150eb28462a67c8432dcb649dd728f",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_840e84e3_1798442935.318527.npz",
+      "size_bytes": 40519742,
+      "sha256": "f0390454af8a29cc6da6b390e57d56f501b89f884442b4e3028ba5ae855fbcd7",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_89e86f41_1798442448.5972278.npz",
+      "size_bytes": 40833440,
+      "sha256": "ff4d4e85515106caadeb7bf71a3e521e107cd883eae092f210ea8e45ddfcda64",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_8a43134c_1798442567.852438.npz",
+      "size_bytes": 35186876,
+      "sha256": "af4db637d47dbefa84ead4a9e201ee556193802665cec58d522fe3b7f4edd506",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_8f5f360e_1798442288.4580812.npz",
+      "size_bytes": 35971121,
+      "sha256": "ab03c9bb851d61eed043a0fb063953c76a2a9169728b7d615dd6021e66077007",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_9128f480_1798442523.211809.npz",
+      "size_bytes": 5960679,
+      "sha256": "9bdff3254819545375421e7d6eaf5b7cbc3e473228c6d7c6a363042f8a54d369",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_9351f2bf_1798442481.7178583.npz",
+      "size_bytes": 40833440,
+      "sha256": "17719012b1a85e8a6e02073df31782f9a2451fb21fbd94f53fbb8926b4b930b7",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_a2a527e8_1798442884.8666003.npz",
+      "size_bytes": 37801026,
+      "sha256": "9846b89f5fe81d57e8d0cbe5844354f04a5798323e7372acce13f8ff75556c7d",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_aaeee0c2_1798442725.3900602.npz",
+      "size_bytes": 39683214,
+      "sha256": "bd2bcbf660d8c4c6c76247f1c8a0302ec2c3033363a85c29f137baeeeb417b82",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_b9dcf04b_1798442623.292444.npz",
+      "size_bytes": 40833440,
+      "sha256": "670ab334b75e078b30c1a71fe1a4f3febb9c28c555def8ce0cea2ae47de15953",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_bc55df95_1798442374.0317812.npz",
+      "size_bytes": 35030027,
+      "sha256": "0cfba87080cf856f3950c59efe3eda5d7ce3cfee7bf86e78bc914909883d4196",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_bd88ac72_1798442910.51662.npz",
+      "size_bytes": 3555661,
+      "sha256": "c89e37010f64d1ba0a84b392fe0246668e36de30626b86002b69d27d74787eaf",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_c405b2ab_1798442935.3991342.npz",
+      "size_bytes": 575530,
+      "sha256": "cc1e17410e8fceda8eeb1246bda4ec2bc9fbb22456b6d6b6643d51f0d8317acb",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_d85cbef4_1798442723.3394544.npz",
+      "size_bytes": 34611763,
+      "sha256": "90635322c36a6186735641e3d1f2c838336c16ca95320bb9ba644accdc988cec",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_d8ba9f3c_1798442884.4090538.npz",
+      "size_bytes": 36232536,
+      "sha256": "0f3eff50305e33b61166e1b72890ca314444249c0feb9a6e092b049cefde6ca2",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_d98fa7ff_1798442852.5501842.npz",
+      "size_bytes": 575530,
+      "sha256": "b55637abf938580baa5351aa8292def4476ab5d3698e3bb516d0d968d50ca47f",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_db430f18_1798442852.4089084.npz",
+      "size_bytes": 40310610,
+      "sha256": "bb53cbc162563439a690a021cdeaecf6d423b9a2ba5ce8b6273181dbd9e98acb",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_dbd606c0_1798442770.5652537.npz",
+      "size_bytes": 889228,
+      "sha256": "72bddd4fea4749d58d2103e2fe9560f81abcee7b0fd5602a5f1ce070e4e32a0a",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_df47da4d_1798442623.295706.npz",
+      "size_bytes": 40833440,
+      "sha256": "3e7435c33e75572c01145895bd834ade5bf8a28cbc8204b50945b1982d70eddd",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_e85ad9fc_1798442481.714113.npz",
+      "size_bytes": 40833440,
+      "sha256": "95a8ccf116d387da25008e4566a3c1df3c812994cd9a88d34a6a068cb1f230de",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_ea80ba23_1798442725.869315.npz",
+      "size_bytes": 6274377,
+      "sha256": "f7a607ab9fe7cd1bd14060d34b34fdc4d5463faa0224212c78f441aa16731aa1",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_eb31c778_1798442523.2235823.npz",
+      "size_bytes": 3137397,
+      "sha256": "f11ac2ddc837d7bca19abe5fc2cdd82a50f9463b190623d42b0eb0b0fad89eee",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_f0e8d5b9_1798442850.949555.npz",
+      "size_bytes": 35186876,
+      "sha256": "337df291585afa05466edfc4eb3da50ae4c95b9039416f1c9d23417e1ee74a56",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_f5acbd36_1798442416.6747868.npz",
+      "size_bytes": 40415176,
+      "sha256": "8afa52fbefe4527feef9991e6e50fa261f3cab69f91d720c2cc953dd149fa610",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_fcfd4723_1798442669.0466716.npz",
+      "size_bytes": 40833440,
+      "sha256": "e28c8382862fb607b488621716d4bdba7b6164f98385cb18155a5b7cb49faaa8",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_fd1533ec_1798442910.2785661.npz",
+      "size_bytes": 39996912,
+      "sha256": "66a7a0ae15fec79e330f1725e69a5fcc8448cb28a201026c80dbed41da13a94d",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_fd53f82f_1798442885.7569175.npz",
+      "size_bytes": 3085114,
+      "sha256": "4c1bfb717862721be9874983d078a25af718cb3e04f2bf1f5ec39968ac9ce2c1",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/buffer/fifo/IntradayTrain_fd979ad6_1798442521.6352196.npz",
+      "size_bytes": 37748743,
+      "sha256": "ed76de5576e6a525e9857b2fb85c612aa8a94925fc4937c8a358f71e9e31aaf7",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/config.txt",
+      "size_bytes": 6251,
+      "sha256": "ccb7106cecff90993923c29c305e4594166d9d62eae7c50f791164ab51565e6b",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/model_config.txt",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6438033,
+      "sha256": "26c58a8a12da7810c31d2d6557f3f52264ccd1064023903bff777c3868d8f9a4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/selected_policy.pt",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/policy_weights/policy_epoch_10.pt",
+      "size_bytes": 6446028,
+      "sha256": "21e511fbf39086b50fa2590a7d064ec1edd7bbad1741264c24ebd5ac2e68a06e",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/policy_weights/policy_epoch_20.pt",
+      "size_bytes": 6446028,
+      "sha256": "1d9ab38f277c35670b1e4de683e1760fae19472c7a55fdbb2ad8279e3cc2d8c8",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/policy_weights/policy_epoch_30.pt",
+      "size_bytes": 6446028,
+      "sha256": "8f75388c4358f4a5f1fdc16029d7bf90dfeab155418d52ddf2fc8242e90b4ba6",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/policy_weights/policy_epoch_40.pt",
+      "size_bytes": 6446028,
+      "sha256": "1e3c5b236ae53ae7d9632a4ecdd78738c7eb306e4b3be788592a5ae6ffa48492",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "677e62af621aa5f65cd34ce45e743dc4fe06d41040ead27f52a9d0630c7ef00a",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/model.safetensors",
+      "size_bytes": 6365164,
+      "sha256": "786d1ef064ce1b83280a1c141b0a0aa23b174f162c2b81ace08bc540437c1ffc",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/optimizer.bin",
+      "size_bytes": 7206138,
+      "sha256": "b3b1d499f09d1caab51a5d299bc5f00912ac16780a7a0f9dfc16d2d6411504b7",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "3e898bf8f21de4e907346868cad0d714383a21cfad93a825af6b48cfa38d321b",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "1e86da36ba8f94b365b52fb7382f4548644cfb248eb1f2e8e90abd1badb7fe2f",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/custom_checkpoint_0.pkl",
+      "size_bytes": 1104,
+      "sha256": "2ceebda5a034f78331d86e7de03cba9b677798f9123e4790d7ddd2f48dec5f36",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/model.safetensors",
+      "size_bytes": 6365164,
+      "sha256": "c5f6f136139ebc3378ea21f480dc9122b0c9ce643e302a1705061f3cb77fe0e0",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/optimizer.bin",
+      "size_bytes": 7206138,
+      "sha256": "bf7f4653f146b5ab86e2b587545b75b7d03c8a301a15e213f1a0d60f2e65cc2c",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "75daaecb695b72ad6e47184c26eee0490c60763d272855497f2fec28cfe8d59d",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "1d28bed39fc26078ba09dc3d9cf886736d0b384ee9192ef055dbdbca330875e1",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/custom_checkpoint_0.pkl",
+      "size_bytes": 1104,
+      "sha256": "15072a40df5f5e54b558e6fe8ca10270cc2b8f1b0259f461fa8bd48070c74e50",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/model.safetensors",
+      "size_bytes": 6365164,
+      "sha256": "d6378e64971f4379e1e50de3f644cbb0d8d96f12da8465e813f6982f3fa1517e",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/optimizer.bin",
+      "size_bytes": 7206138,
+      "sha256": "a6ab979a1bec7981516355075bb71565238b63ab8e9c1d53f409d2d38328334c",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "4ccfa49a2605b40d7a7e5a2ee4341f201ca607fefcc1047d74b9e55795367dce",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "1f7d7f2931a9a987a32e4c5145008750fc02a15df80a120ae20375940c52c12b",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/custom_checkpoint_0.pkl",
+      "size_bytes": 1104,
+      "sha256": "26f5f24247bbe31f9ca1fe941cab9f8719850a0bf3e45a55a07f194141d2318b",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/model.safetensors",
+      "size_bytes": 6365164,
+      "sha256": "ea5c9301f05cfd387be47e78ac21b7a8ad9dbcbd9f5752e16f97ad5097f00ecf",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/optimizer.bin",
+      "size_bytes": 7206138,
+      "sha256": "e4e285baaf9c80d73c90ce9b78b7327c83916c44a0e5171adb7f18f14c4af4e7",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "062b6030273e96d1f4a461b717130a080ce56912e5b5ecf829b08a0ae5f25140",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "e737e777b612be8c37daa8b399ec052e3003f58f91af170c91d0917e938e4d42",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/run_config.json",
+      "size_bytes": 1354,
+      "sha256": "643d1fa25efcf98698dd7fa96b9de2a634d90a51745cc4aa33f85211b2242e2d",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/validation_checkpoint_scores.csv",
+      "size_bytes": 797,
+      "sha256": "8cc0e18ed25d341c7521d9030cb716de4e4608e0f867aecadb1f828d89e23de7",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/validation_only_metrics.json",
+      "size_bytes": 5749,
+      "sha256": "9cebe9d90ae1eadfd55d9df50e8e85b36cefd04c50b3beed2f9f4fba9a425d68",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/validation_selected_daily_returns.csv",
+      "size_bytes": 13960,
+      "sha256": "173fac937e5ac127c728b6c27bd8b866b9dc53beafb12789fdbbaf8934a0093f",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/validation_selected_decisions.csv",
+      "size_bytes": 79760,
+      "sha256": "b0ef17513959e4c681251eed021b581d863d9f7dfea5d8d7a7ed50f088cdefbe",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed201/validation_selected_statistical_evidence.json",
+      "size_bytes": 2406,
+      "sha256": "7e12673cd6fc4f1dfef1083069440dee147b24ea32b53bebea844e9278d054bd",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_1b86489a_1798442510.416713.npz",
+      "size_bytes": 40833440,
+      "sha256": "139ad0da1bd828c60fd4e7b4d69fab9734f41e6a55dec45213b53e0928dfb1d7",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_1ec4476f_1798442941.0675435.npz",
+      "size_bytes": 3398812,
+      "sha256": "8a57a552ee948385e576a27db6a6c3318f7d74000694a61c7a61c6548a11b549",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_21d89d54_1798442667.418522.npz",
+      "size_bytes": 4549038,
+      "sha256": "3d3a137ca2441175b27907db97f86349a1140941b36bc3645095d221663cd946",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_2285ff97_1798442449.7566333.npz",
+      "size_bytes": 35186876,
+      "sha256": "3a0f53b6b14ecd9af8166e4fc52b71843a465347032af1f94b080737dfb00f7c",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_2340f52c_1798442816.1410253.npz",
+      "size_bytes": 40833440,
+      "sha256": "6965a9869945fb2bac7899218bff8079c12f7a0363357b679947e96f3b92557f",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_260d62e5_1798442300.734936.npz",
+      "size_bytes": 40833440,
+      "sha256": "48c065d7f2ba18df533bdfff7e4f93b7d1498c3247f9f9e07455b621f128ddc4",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_2c1b6eca_1798442619.4829402.npz",
+      "size_bytes": 40833440,
+      "sha256": "b667588fffb592bbfb98644a6aea3d248836fd550eb114de3a5dbb70cc624317",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_2c7cef8d_1798442380.2830622.npz",
+      "size_bytes": 40833440,
+      "sha256": "08cff80ece1ecafb5ab3a9006c383488361f75c8e6253e8d76533e58830deac3",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_33ca9220_1798442300.7295308.npz",
+      "size_bytes": 40833440,
+      "sha256": "b3eae4875e1be83b47f762a6f9c619ec3af4b3a68d5bd88ea5867ac009fce2f5",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_375f4ff0_1798442455.940844.npz",
+      "size_bytes": 40833440,
+      "sha256": "30c5325b00f9ba762c12132ffc6219b4a12c87322ff0840c5b9a0e825d637d56",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_3899e3e7_1798442914.1513257.npz",
+      "size_bytes": 38846686,
+      "sha256": "0f1d0d9df1a1992f4a0e5d33658900692a30537ab6c7746b14102ec23a7b933b",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_3c15037e_1798442770.5463996.npz",
+      "size_bytes": 40833440,
+      "sha256": "058294e19148144bd18e91cc994818cc4dba0525625f12957348d1676946f52e",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_44f97601_1798442968.7921965.npz",
+      "size_bytes": 6222094,
+      "sha256": "9552002cedc741cbd4caadb79e0a1ddaae1b460c362abf4dd1c109c61cca3df0",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_460de3b6_1798442914.7670894.npz",
+      "size_bytes": 2039454,
+      "sha256": "829fc57db54d5f88aa5f265e8276be14ddf79bb08c19d571cd9de3b1d928ae82",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_5bcdf5eb_1798442940.0601685.npz",
+      "size_bytes": 37487328,
+      "sha256": "54a27238503cdf30fa540dabe2fb48cb0a96104632f1293060b640497bf3e649",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_5fb6d994_1798442814.5895877.npz",
+      "size_bytes": 36493951,
+      "sha256": "1b75736240896061b506861574983792220dbeeda41d7656b8de41c3f07c8c87",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_60fdbc77_1798442855.8319564.npz",
+      "size_bytes": 39369516,
+      "sha256": "bee669cc82a3e3dcccb136007742d1e651be9692e04ded49f9301bdaf2f01af8",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_6118f433_1798442619.4871693.npz",
+      "size_bytes": 2980548,
+      "sha256": "bc3fdf74ec0a3eaf3c86ec0655bf50baa3121cf6485dcf1f973ab6a9c8bd9f17",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_684e0105_1798442940.8550062.npz",
+      "size_bytes": 40153761,
+      "sha256": "2e37459bdcd864cc37b5ffe79bff56500b9c31934a62b72d5fa07701d6a9e7a3",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_6b0fb114_1798442455.9436693.npz",
+      "size_bytes": 5699264,
+      "sha256": "c9c82bcea885e8f0fa5821c5597bc71b5bd634fcccc53a85eef6631151ca859e",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_6b17ab89_1798442418.9234247.npz",
+      "size_bytes": 40833440,
+      "sha256": "1e4815b17b45c9a08240b39b82b7cd829f1a1bb5529c47a557a360ebe8250ebc",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_6b8f7401_1798442968.7956843.npz",
+      "size_bytes": 5803830,
+      "sha256": "55d67e8ec37b76f16c7010457dca51714d6fd106e0512caa5de818d184fe813b",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_77818e5f_1798442880.5039198.npz",
+      "size_bytes": 40833440,
+      "sha256": "1184fa6087b0773bfa97ff883c38da12ae63dab41b66a186fe5eee8d7753d5fd",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_7c16de3d_1798442545.3140569.npz",
+      "size_bytes": 35082310,
+      "sha256": "694fdf500b6b272efb5460322848b39c72b1a4431ed4cfdc91ca52bcba5abadf",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_7eb3d9e3_1798442418.9261546.npz",
+      "size_bytes": 40833440,
+      "sha256": "e83369639e50e773be502eba55d1e4364ab80034b058802ffefcbe03e2d96400",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_8329db1b_1798442380.2872658.npz",
+      "size_bytes": 40833440,
+      "sha256": "32f0ee62eef379816fa1aa96dd7aad6002e833e4327829aaa498a081acece23b",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_8e21f955_1798442914.770243.npz",
+      "size_bytes": 40833440,
+      "sha256": "3810b1c36ccef5f90c1ac892df1bccf98cab887419ad5e875a0fb62b3573a895",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_91746ab1_1798442714.3151245.npz",
+      "size_bytes": 3712510,
+      "sha256": "bd80d6055ad6c8fa4960deffe8a7168adc08ec78a706c886631e20cb718ced14",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_9341f420_1798442664.9190917.npz",
+      "size_bytes": 36337102,
+      "sha256": "446e5fd8d3516e387cc7bab9abbc968acbf7fe2eaf783c9ae59a9dd5f02a0afd",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_943dbd40_1798442713.0318756.npz",
+      "size_bytes": 37173630,
+      "sha256": "b169d3cdc357af3619f249994194d60b261c81d8e8a8f8d3d4beb69de2441ccd",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_a6778054_1798442618.036303.npz",
+      "size_bytes": 37905592,
+      "sha256": "8e2cb8e4cd1820c03a50a28dd225d1e91cd07cda73d54d3b581212b1cb3689c3",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_b15441ad_1798442856.1830878.npz",
+      "size_bytes": 40833440,
+      "sha256": "4af320389bcb72b3a52b72bb63ad04cffbfceed2975539d69bfdecb1c6fef3fb",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_b28cfb36_1798442880.5013516.npz",
+      "size_bytes": 40833440,
+      "sha256": "593c95a18696e75205ae61e9a54e89e0faa822bb36477dcc422ab9f1acc0269d",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_b4ca0ed5_1798442816.1374757.npz",
+      "size_bytes": 4392189,
+      "sha256": "d8c7fb34061dfee9cb71bef2b40ccce804463ba8c4b3afa10f3c5dc7a2acdfae",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_be1d70d4_1798442657.2530959.npz",
+      "size_bytes": 34245782,
+      "sha256": "84bbbca2f73fef27730fab1e4b68c9a45cabc6ba88034d298135cee1d1d8bc64",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_c86ae2fa_1798442856.1852958.npz",
+      "size_bytes": 1516624,
+      "sha256": "cccc576a4e3a058cf61119ddad69ebbc3aadb6b5e151653d205bda977695e92e",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_d1d7f5c9_1798442557.8977616.npz",
+      "size_bytes": 40833440,
+      "sha256": "6c453a7598bedb38e5139320fd4a03617974f5d264cd7dec745884fffc8b70d2",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_d4f0f0e3_1798442770.5500932.npz",
+      "size_bytes": 40833440,
+      "sha256": "f035787e216400f040a7ba01b8eab5a08252bbc18bf41415b5614691a31b3239",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_d5062313_1798442714.3119893.npz",
+      "size_bytes": 3869359,
+      "sha256": "12402b0180c31c2b7ddd3660376c6af9bf3de5840f4eca6b7a8c85ebd5174364",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_d7894653_1798442510.4136698.npz",
+      "size_bytes": 40833440,
+      "sha256": "3e63a6e2c72083157f9310132776e869c3d08f434bb09c66dc55c7c0eec31b96",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_e193a614_1798442557.9015741.npz",
+      "size_bytes": 5803830,
+      "sha256": "001c09c467bc1d1f38a16f3a941051865c36daaab623e9ee870b2f8288fbbd51",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_ea6299c4_1798442667.4221926.npz",
+      "size_bytes": 6640358,
+      "sha256": "9ea7a6bf23704111461766715fba09fdbad6eb5d49001f2e9651192715fd0ece",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_f5037c30_1798442712.9875343.npz",
+      "size_bytes": 37016781,
+      "sha256": "351362ca34aff093a2463229ca41dda8f550ad7e04d00c80d6408df7da517656",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_f54449dc_1798442966.7694225.npz",
+      "size_bytes": 35082310,
+      "sha256": "ce7e6e4ca5140e65fb696060005efa2ca359e6b864beb53183963ccc94aede85",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_f83725c9_1798442966.6162772.npz",
+      "size_bytes": 34664046,
+      "sha256": "8ce0d7e32881b0dc4dbcad0981419a88101825f63657ccf26433bb3872e9c673",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/buffer/fifo/IntradayTrain_fc969b74_1798442941.0641644.npz",
+      "size_bytes": 732379,
+      "sha256": "bbab9435bc69b8e8e65a7b4c39fea1cb7c1a80395027b98a637ff7faf55d8ac4",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/config.txt",
+      "size_bytes": 6251,
+      "sha256": "d1e6d146d3f621a1d155d7cb2fae32ef2a8cff167406e7eb34b4de2a67fd0da6",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/model_config.txt",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 6438033,
+      "sha256": "9fd76c04929788a45c02cebbec3b5d07f05248af10f88157d87b619d37acce73",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/policy_weights/policy_epoch_10.pt",
+      "size_bytes": 6446028,
+      "sha256": "114710313311baaf935ccc8413b6e7470ff7abfa555e7d1799fb5a675c110fdc",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/policy_weights/policy_epoch_20.pt",
+      "size_bytes": 6446028,
+      "sha256": "bb95f6d2e51ec256330eeeb40c993624ad5c7ccecf4b222c986b2adf392465da",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/policy_weights/policy_epoch_30.pt",
+      "size_bytes": 6446028,
+      "sha256": "49cca8de0e51495e9b816f54a03db54a0da5eae924b95868ac3afd74f7ba904e",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/policy_weights/policy_epoch_40.pt",
+      "size_bytes": 6446028,
+      "sha256": "40c8ec4f6b1f984219d0a8fa1441ba82e7fa548fb7499e2fdaa7809dbadb5827",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/selected_policy.pt",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "752eb4ff1f2cc14628e7a9ec135f6d534279181baf7553de7a29c05e87bf7365",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/model.safetensors",
+      "size_bytes": 6365164,
+      "sha256": "244ca7b559a62ac81e6611484c407ba474225132dc249a0381eed1634b31b50d",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/optimizer.bin",
+      "size_bytes": 7206138,
+      "sha256": "b65b6f4ae21a0fb5568bc40c48ee28aec99a283d1a28bac029512d7f09aabb82",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "797d46374db16cc068047fc9a3a0df6cbb78b7c5dea9f155a5c3d5519e723b52",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_10/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "4fd53ec061104ab952c91c7cc8847cdda1e1b6d3dad3a5b9ceb043dd3de5f982",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/custom_checkpoint_0.pkl",
+      "size_bytes": 1104,
+      "sha256": "28daad4018bea59d6a58f4d8d1015481c1f9746169fa47f443b0918de8222fb7",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/model.safetensors",
+      "size_bytes": 6365164,
+      "sha256": "7f1bc16239ed68756c943cffad5b56d58d32bc50e6348e8c760a5e83500c6e0f",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/optimizer.bin",
+      "size_bytes": 7206138,
+      "sha256": "60d84575a8ea30e58497e63d5f5c9964073708985f9525cc081fba4fbed4e9d4",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/random_states_0.pkl",
+      "size_bytes": 14472,
+      "sha256": "b2013a0385148c572fa1b77fe97e204663ed63be29a1cf0a4c83d55170a11c78",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_20/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "f902924d9ad9dec142f8b739a55cda9be351aa4f1c6e9f03196d29573845b283",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/custom_checkpoint_0.pkl",
+      "size_bytes": 1104,
+      "sha256": "6e00f74b1fa609bfd542105494c779b30943c3884407a553684aa673f742675f",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/model.safetensors",
+      "size_bytes": 6365164,
+      "sha256": "d61eb8cd40dc638ffed6cada13243db91f0e9f0fd2e571b39a388b783c7173ff",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/optimizer.bin",
+      "size_bytes": 7206138,
+      "sha256": "4e89da26983508b63d08bdbccd471866305a4cdeee001e2e940d761a881b71bb",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "f08d392151295ff711f702bf4de75fb6350d9e0742604cb1887ad135662762c4",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_30/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "7ed3fff7a7bf6eaff45817819476b61e19771a0e3b3c4fdde826394e1bc469bd",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/custom_checkpoint_0.pkl",
+      "size_bytes": 1104,
+      "sha256": "8d6245cbba5243601feb80884e391b64ad357b5cab130cc3c35c6b42d3d79876",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/model.safetensors",
+      "size_bytes": 6365164,
+      "sha256": "3fc112b77c687f2096add4a761a344d0087bab3e3a439bda187fe022e8020995",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/optimizer.bin",
+      "size_bytes": 7206138,
+      "sha256": "c66a13b5bfa4b51d62f659f5bf0bcc9e9929b6a753478ba2f8df7bdc042a30a4",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "5fe5e51e387b4196509667c2140e3ebfee8d7524386043d545987ef7395c2068",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/intraday_manager/ckpts/training_states/intraday_manager_epoch_40/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "51e61db8f38f8b070dc0b1483204094f9ef553fcd20d1182438291476945fd15",
+      "archive": null,
+      "disposition": "removed after completed validation; replay buffer or training state is regenerable and not required for evaluation"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/run_config.json",
+      "size_bytes": 1354,
+      "sha256": "3f03400579d3d8c4b24a535e69af9cf816f734e346460830ef9e58075688f1e7",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/validation_checkpoint_scores.csv",
+      "size_bytes": 800,
+      "sha256": "9f4003b66525c2c60a69c81495a8dd24a95868e8e16dfba6f30d7bb9597ba626",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/validation_only_metrics.json",
+      "size_bytes": 5791,
+      "sha256": "c3349d6b3984074d7cba6174f69955b02e3d1a4c406a282d8c4d47aeb7b491fa",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/validation_selected_daily_returns.csv",
+      "size_bytes": 13931,
+      "sha256": "958587d346fc16208ed3769ade1030331d863c5f846020c41f5c13e3591f3c72",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/validation_selected_decisions.csv",
+      "size_bytes": 88178,
+      "sha256": "296a212ab66d69891b6a646496590169542ddaf751b08ce9f01d6c96b95d68d4",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-seed202/validation_selected_statistical_evidence.json",
+      "size_bytes": 2412,
+      "sha256": "7bce2b99e70a90cd8cb0e3f3186e243cf63d94064eed3738a2037edfad8d8e3c",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    }
+  ]
+}
