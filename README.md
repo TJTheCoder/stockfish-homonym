@@ -731,7 +731,11 @@ The queue admits at most two managed jobs by default, with no more than one mana
 `intraday_manager` exposes `--batch-size` and `--max-seq-len` to bound replay
 training memory for wider stock universes. Lower values reduce GPU activation
 memory while preserving the loaded universe and market data; the defaults are
-2 sequences and 128 timesteps.
+2 sequences and 128 timesteps. If the utilization-aware queue stops a run after
+an external workload takes VRAM, restart the same command and output directory
+with `--resume-from-epoch N`, where `N` is the last saved training-state epoch;
+the optimizer and policy state resume from that checkpoint, and training starts
+at the next epoch. This option cannot be combined with `--eval-checkpoint`.
 
 After several independently trained seeds use the same panel and date split, aggregate whether they meet the target:
 

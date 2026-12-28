@@ -6,7 +6,11 @@ import pytest
 import torch
 
 from stockfish_homonym.train import intraday_manager
-from stockfish_homonym.train.intraday_manager import ManagerRunner, _delayed_action
+from stockfish_homonym.train.intraday_manager import (
+    ManagerRunner,
+    _delayed_action,
+    _prepare_output_directory,
+)
 
 
 def _parse_with_stubbed_train(monkeypatch, extra_args):
@@ -66,6 +70,40 @@ def test_cli_accepts_dated_split_actions_for_price_eligibility(monkeypatch):
     )
 
     assert args.reverse_split_actions == "split_actions.csv"
+
+
+def test_cli_accepts_training_state_resume_epoch(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch, ["--resume-from-epoch", "8"],
+    )
+
+    assert args.resume_from_epoch == 8
+
+
+def test_cli_rejects_training_resume_with_eval_checkpoint(monkeypatch):
+    monkeypatch.setattr(
+        sys, "argv",
+        ["intraday_manager", "--bars", "bars.csv", "--eval-checkpoint", "policy.pt",
+         "--resume-from-epoch", "8"],
+    )
+    with pytest.raises(SystemExit):
+        intraday_manager.main()
+
+
+def test_resume_requires_existing_training_state_checkpoint(tmp_path):
+    output = tmp_path / "run"
+    checkpoint = (
+        output / "intraday_manager" / "ckpts" / "training_states"
+        / "intraday_manager_epoch_8"
+    )
+    checkpoint.mkdir(parents=True)
+
+    _prepare_output_directory(output, resume_from_epoch=8)
+
+    with pytest.raises(FileNotFoundError, match="checkpoint for epoch 9"):
+        _prepare_output_directory(output, resume_from_epoch=9)
+    with pytest.raises(FileExistsError):
+        _prepare_output_directory(output, resume_from_epoch=None)
 
 
 def test_cli_accepts_nonnegative_signal_lag(monkeypatch):

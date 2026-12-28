@@ -352,11 +352,27 @@ def _delayed_action(action: np.ndarray, pending: deque, lag: int,
     return pending.popleft()
 
 
+def _prepare_output_directory(output: Path, resume_from_epoch: int | None) -> None:
+    """Create a fresh run directory or verify a requested training checkpoint exists."""
+    if output.exists() and any(output.iterdir()):
+        if resume_from_epoch is None:
+            raise FileExistsError(f"Refusing to overwrite non-empty output directory: {output}")
+        checkpoint = (
+            output / "intraday_manager" / "ckpts" / "training_states"
+            / f"intraday_manager_epoch_{resume_from_epoch}"
+        )
+        if not checkpoint.is_dir():
+            raise FileNotFoundError(
+                f"Cannot resume: training-state checkpoint for epoch {resume_from_epoch} "
+                f"does not exist: {checkpoint}"
+            )
+        return
+    output.mkdir(parents=True, exist_ok=True)
+
+
 def train(args):
     output = Path(args.output)
-    if output.exists() and any(output.iterdir()):
-        raise FileExistsError(f"Refusing to overwrite non-empty output directory: {output}")
-    output.mkdir(parents=True, exist_ok=True)
+    _prepare_output_directory(output, args.resume_from_epoch)
     configure_torch_gpu_budget()
     downside_risk_aversion = float(getattr(args, "downside_risk_aversion", 0.0))
     intraday_momentum_prior_scale = float(getattr(args, "intraday_momentum_prior_scale", 0.0))
@@ -564,6 +580,12 @@ def train(args):
             torch.load(checkpoint, map_location=experiment.DEVICE, weights_only=True)
         )
     else:
+        if args.resume_from_epoch is not None:
+            # Training-state checkpoints are written at the end of their named
+            # epoch. Resume at the following epoch so a recovered run does not
+            # repeat the update that was already checkpointed.
+            experiment.load_checkpoint(args.resume_from_epoch, resume_training_state=True)
+            experiment.epoch += 1
         experiment.learn()
     model = experiment.accelerator.unwrap_model(experiment.policy)
     model.eval()
@@ -913,6 +935,8 @@ def main():
     parser.add_argument("--allow-short-history", action="store_true")
     parser.add_argument("--eval-checkpoint",
                         help="Evaluate an existing policy checkpoint without optimizer updates")
+    parser.add_argument("--resume-from-epoch", type=int, default=None,
+                        help="Resume optimizer and policy state from an existing training-state checkpoint epoch")
     parser.add_argument("--selection-persistence-prior", type=float, default=0.0,
                         help="Logit bonus for names selected on the prior bar")
     parser.add_argument("--momentum-prior-scale", type=float, default=0.0,
@@ -956,8 +980,11 @@ def main():
     args = parser.parse_args()
     if (args.capacity < 0 or args.top_k < 1 or args.actors < 1 or args.batch_size < 1
             or args.max_seq_len < 1
-            or args.replay_max_trajectories < 1 or args.signal_lag_sessions < 0):
+            or args.replay_max_trajectories < 1 or args.signal_lag_sessions < 0
+            or (args.resume_from_epoch is not None and args.resume_from_epoch < 0)):
         parser.error("capacity must be non-negative; top-k, actors, batch-size, max-seq-len, replay size, and signal lag must be valid")
+    if args.eval_checkpoint and args.resume_from_epoch is not None:
+        parser.error("--eval-checkpoint and --resume-from-epoch cannot be used together")
     if (not 0 <= args.exposure <= 1 or args.fee_bps < 0 or args.borrow_apr < 0
             or args.min_price < 0 or args.max_price < args.min_price
             or args.min_dollar_adv < 0 or args.adv_sessions < 1
