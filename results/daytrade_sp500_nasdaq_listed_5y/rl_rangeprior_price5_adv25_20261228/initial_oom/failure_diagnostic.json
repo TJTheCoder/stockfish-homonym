@@ -1,0 +1,7 @@
+{
+  "status": "failed before validation metrics",
+  "cause": "CUDA out of memory under 0.25 per-process VRAM fraction on the 2,916-symbol capacity; the critic attempted an additional 240 MiB beyond the 5.92 GiB process budget.",
+  "scheduler_events": "GPU 3 briefly reached 97% utilization, so seed 212 was paused above the 80% ceiling and resumed when utilization fell to 0%; both jobs later exited with CUDA OOM.",
+  "retry_change": "Increase only the scheduler PyTorch memory fraction to 0.40. Keep the 80% utilization ceiling, 50% resume threshold, 8 GiB free-memory floor, same seeds, data, actions, liquidity screen, model, and training parameters.",
+  "validation_metrics": "none; no candidate was scored"
+}

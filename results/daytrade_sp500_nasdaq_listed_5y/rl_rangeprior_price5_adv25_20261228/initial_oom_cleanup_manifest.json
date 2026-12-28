@@ -1,0 +1,147 @@
+{
+  "attempt": "price $5 / ADV $25M RL retraining, first attempt at 25% VRAM fraction",
+  "source_files_removed": 20,
+  "removed_bytes": 432865458,
+  "files": [
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/buffer/fifo/IntradayTrain_306ddb15_1798453666.853953.npz",
+      "relative": "intraday_manager/buffer/fifo/IntradayTrain_306ddb15_1798453666.853953.npz",
+      "size_bytes": 754866,
+      "sha256": "d84fd6b5895c74ebc8352f13e7f819b86ab891223f249e6a00a65c5d379f4aea",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/buffer/fifo/IntradayTrain_54d860d4_1798453698.5509207.npz",
+      "relative": "intraday_manager/buffer/fifo/IntradayTrain_54d860d4_1798453698.5509207.npz",
+      "size_bytes": 7141541,
+      "sha256": "e6ede40e90b6f972328a1b5a8c4428bab0249792cfb7f1615a822d44fae3c1bd",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/buffer/fifo/IntradayTrain_76edcc68_1798453687.5789003.npz",
+      "relative": "intraday_manager/buffer/fifo/IntradayTrain_76edcc68_1798453687.5789003.npz",
+      "size_bytes": 5608739,
+      "sha256": "34193c45227f612dccc7cfe82e8a7584552692990524fbcc9c3cbd6e690d91a7",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/buffer/fifo/IntradayTrain_7f859947_1798453697.8377807.npz",
+      "relative": "intraday_manager/buffer/fifo/IntradayTrain_7f859947_1798453697.8377807.npz",
+      "size_bytes": 57213073,
+      "sha256": "81067c3ad3d2d85f917d1f3b5bca419358b6fd7065b8bde4b88b9998afb73904",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/buffer/fifo/IntradayTrain_8ad5540e_1798453687.5700622.npz",
+      "relative": "intraday_manager/buffer/fifo/IntradayTrain_8ad5540e_1798453687.5700622.npz",
+      "size_bytes": 64110682,
+      "sha256": "b19fd13d6901c9a9f6d9ae243808ff5192eff9d8dc9c9941b6b7024490f2f530",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/buffer/fifo/IntradayTrain_93ee186c_1798453687.0234318.npz",
+      "relative": "intraday_manager/buffer/fifo/IntradayTrain_93ee186c_1798453687.0234318.npz",
+      "size_bytes": 58745875,
+      "sha256": "971b17fb65df8a29ecc6d588feb46cc98364704602b87d52f99dbcc18bdc66bc",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/buffer/fifo/IntradayTrain_b2bf180a_1798453698.5586967.npz",
+      "relative": "intraday_manager/buffer/fifo/IntradayTrain_b2bf180a_1798453698.5586967.npz",
+      "size_bytes": 16338353,
+      "sha256": "dcd53365d6b3d9d91df17b344c8959762eb2ff4ab4a147c05e5a48de5dfd0515",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/buffer/fifo/IntradayTrain_ca4d294f_1798453696.748616.npz",
+      "relative": "intraday_manager/buffer/fifo/IntradayTrain_ca4d294f_1798453696.748616.npz",
+      "size_bytes": 48016261,
+      "sha256": "3f49f8d27ce1062d0049cf1e894a27a5dd7cc4da49ee77770e8a805c86dc9c6a",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/ckpts/config.txt",
+      "relative": "intraday_manager/ckpts/config.txt",
+      "size_bytes": 6314,
+      "sha256": "14b77bf97245145ed461a6ffa4e5db571e9e84e158c663b2131784b4098c27fc",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/ckpts/latest/policy.pt",
+      "relative": "intraday_manager/ckpts/latest/policy.pt",
+      "size_bytes": 11434641,
+      "sha256": "f80a1e578170a6c317e5c952307b2ba4cb4b6b09ad38f8f146ff415d61428978",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt",
+      "relative": "intraday_manager/ckpts/policy_weights/policy_epoch_0.pt",
+      "size_bytes": 11442345,
+      "sha256": "0bcd0fe03204804c3861357ee9a9afc9a235cec3ea4d81b8d0a0870fdda403e2",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/custom_checkpoint_0.pkl",
+      "relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_0/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "ba0d68d3a6847f07831089c24e5313d739933b06e4c55e66d3d688329824dabb",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/model.safetensors",
+      "relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_0/model.safetensors",
+      "size_bytes": 11361964,
+      "sha256": "35e101b49d7776196321d03603b51207775389fc8a5eac23217bb8a22d65dcad",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/optimizer.bin",
+      "relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_0/optimizer.bin",
+      "size_bytes": 12202746,
+      "sha256": "38ec596fa94eb5eb6b83e9453933fae87285594a33c3a94f18d9095490189ddd",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/random_states_0.pkl",
+      "relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_0/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "b5e1593604d07b428204db277ba6f238c943aedba5f200bbed270c6613689cdd",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed211/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/scheduler.bin",
+      "relative": "intraday_manager/ckpts/training_states/intraday_manager_epoch_0/scheduler.bin",
+      "size_bytes": 1000,
+      "sha256": "2edae4816b3033e6d220069fe12c4b7fd59b4b809ff646df2a44e3c750b0cb45",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed212/intraday_manager/buffer/fifo/IntradayTrain_3c97feb1_1798453667.3091245.npz",
+      "relative": "intraday_manager/buffer/fifo/IntradayTrain_3c97feb1_1798453667.3091245.npz",
+      "size_bytes": 13783683,
+      "sha256": "8039dfa65fe109399b5ea6387a15bcd91f27d96f5da30e9fe4564d045a51ff7c",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed212/intraday_manager/buffer/fifo/IntradayTrain_c89dc4dc_1798453665.7943826.npz",
+      "relative": "intraday_manager/buffer/fifo/IntradayTrain_c89dc4dc_1798453665.7943826.npz",
+      "size_bytes": 50570931,
+      "sha256": "859bc3e1bb00e18733f1243a4b219b8444bc8ae98ad81ebe13361289b2e0c012",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed212/intraday_manager/buffer/fifo/IntradayTrain_d1589d7c_1798453667.2801201.npz",
+      "relative": "intraday_manager/buffer/fifo/IntradayTrain_d1589d7c_1798453667.2801201.npz",
+      "size_bytes": 64110682,
+      "sha256": "5b1c06d25cfed24ff1eae3adf6083fd18a3c5c5d7292f0bb64ce2d823f2e5c53",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    },
+    {
+      "source": "/tmp/stockfish-rangeprior-price5-adv25-splitaware/seed212/intraday_manager/ckpts/config.txt",
+      "relative": "intraday_manager/ckpts/config.txt",
+      "size_bytes": 6314,
+      "sha256": "c4221eb09d51fd54e3e575d4c1d13460e8811a0116912c1093991bcf1c7899bc",
+      "disposition": "removed after recorded OOM; no validation artifact"
+    }
+  ]
+}

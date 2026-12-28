@@ -1,0 +1,61 @@
+{
+  "experiment": "RL range-reversal prior retraining under a split-aware $5 price and $25M trailing dollar-ADV screen",
+  "status": "training in progress; validation-only; later block untouched",
+  "hypothesis": "The high-volatility short range prior may retain an edge with a stronger, as-traded liquidity screen than the prior $5/$10M baseline.",
+  "data": {
+    "bars": "data/intraday_sp500_nasdaq_listed_daytrade_5y.csv",
+    "sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+    "period": "2021-12-27 through 2026-12-24",
+    "provider": "Yahoo Finance auto-adjusted daily OHLCV",
+    "symbols": "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt",
+    "symbols_sha256": "3cd816211049852f0bd481b973eae574f4c404174f9a4574cbb260fa2badaa8b",
+    "reverse_split_actions": "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
+    "reverse_split_actions_sha256": "ee84dff3248efb05fe109b867e5589e58213f824c6318b69e1d5f5f6f7c84f5c",
+    "current_common_roster_applied_historically": true
+  },
+  "split": {
+    "train_fraction": 0.4,
+    "validation_fraction": 0.2,
+    "validation_sessions": 251,
+    "later_block_evaluated": false
+  },
+  "strategy": {
+    "side": "short",
+    "top_k": 4,
+    "gross_exposure": 0.75,
+    "fee_bps_per_side": 5,
+    "borrow_apr": 0.05,
+    "rule201_trigger_drop_pct": 10,
+    "min_price_as_traded": 5,
+    "min_dollar_adv": 25000000,
+    "adv_sessions": 20,
+    "range_reversal_prior_scale": 1.0,
+    "trade_gate_initial_logit": 0.0,
+    "epochs": 20,
+    "actors": 2,
+    "steps_per_epoch": 256,
+    "batches_per_epoch": 16,
+    "batch_size": 1,
+    "max_seq_len": 64,
+    "episode_bars": 250,
+    "replay_max_trajectories": 8,
+    "seeds": [
+      211,
+      212
+    ]
+  },
+  "gpu_scheduler": {
+    "gpus": [
+      2,
+      3
+    ],
+    "max_gpu_utilization_pct": 80,
+    "resume_gpu_utilization_pct": 50,
+    "max_managed_jobs": 2,
+    "memory_fraction": 0.4,
+    "min_free_memory_gib": 8,
+    "initial_oom_attempt_memory_fraction": 0.25,
+    "initial_oom_diagnostic": "initial_oom/failure_diagnostic.json"
+  },
+  "results": "per-seed run configs, selected checkpoints, validation streams, statistical evidence, and fee/latency/split-exclusion replays will be archived here after completion"
+}
