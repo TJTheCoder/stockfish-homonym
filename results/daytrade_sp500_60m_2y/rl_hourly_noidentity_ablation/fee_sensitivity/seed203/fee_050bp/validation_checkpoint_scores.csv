@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed203/selected_policy.pt,-0.07490015094012034,-0.6406815497190133,-5.776916294405742

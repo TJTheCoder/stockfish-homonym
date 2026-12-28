@@ -27,6 +27,11 @@ scored 0.29 and -0.80. A fixed 78-bar momentum comparator scored 0.45, and
 both tested hourly reversal rules lost. The later block was not evaluated;
 see the [hourly report](../daytrade_sp500_60m_2y/rl_hourly_validation_report.md)
 and its archived return streams.
+The no-identity hourly ablation selected -2.93 and -5.31 Sharpe at 10 bp per
+side. In a frozen-checkpoint fee sweep, one seed scored 1.69 at 1 bp, then
+0.78 at 2.5 bp and -0.08 at 5 bp; the other seed stayed negative at every
+fee. See the [ablation report](../daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation_report.md)
+and its archived replays. The later block remains unevaluated.
 
 The repository does not yet contain a real-money-ready strategy. Older manager
 seeds vary widely, factor results depend on reverse-split handling and timing,

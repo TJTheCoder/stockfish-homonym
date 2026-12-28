@@ -1,0 +1,28 @@
+{
+  "created_utc": "2026-12-28",
+  "costs_bps_per_side": [
+    0,
+    1,
+    2.5,
+    5,
+    10
+  ],
+  "seeds": [
+    203,
+    204
+  ],
+  "checkpoint_selection": "one frozen validation-selected checkpoint per seed; no further parameter selection",
+  "resource_scheduler": {
+    "devices": [
+      2,
+      3
+    ],
+    "max_jobs": 2,
+    "utilization_cap_pct": 80,
+    "resume_below_pct": 50,
+    "per_process_torch_memory_fraction": 0.25,
+    "min_free_vram_gib": 8
+  },
+  "validation_only": true,
+  "later_block_accessed": false
+}

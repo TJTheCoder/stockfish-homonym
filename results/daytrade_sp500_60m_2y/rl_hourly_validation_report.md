@@ -97,10 +97,13 @@ so its results do not validate this equity execution model ([Harvey and Liu](htt
 [Bailey et al.](https://sdm.lbl.gov/oapapers/ssrn-id2507040-bailey.pdf),
 [dynamic-universe RL study](https://www.sciencedirect.com/science/article/abs/pii/S0957417420307776)).
 
-The next controlled experiment removes ticker identity embeddings while
-keeping the hourly data, costs, exposure, target basket size, validation split,
-and training budget fixed. It tests whether the strong seed losses came from
-memorized ticker effects; its test interval will remain closed.
+The matched no-identity ablation completed on the same validation interval.
+Although its mean Sharpe was less negative at 10 bp, one seed stayed negative
+at zero fee, and the only seed above 1.5 at 1 bp fell below target at 2.5 bp
+and turned negative at 5 bp. The [ablation and fee-sensitivity report](rl_hourly_noidentity_ablation_report.md)
+contains both seeds, block-bootstrap results, exact checkpoints, and all 10
+frozen replays. The next controlled test adds a small selection-persistence
+prior to reduce hourly churn; the later block remains closed.
 
 All compact artifacts and the mapping from temporary outputs are in
 [`rl_hourly_validation/`](rl_hourly_validation/), with SHA-256 values in
