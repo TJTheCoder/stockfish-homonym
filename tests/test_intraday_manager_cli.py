@@ -59,6 +59,15 @@ def test_cli_accepts_static_symbol_exclusion_file(monkeypatch):
     assert args.excluded_symbols_file == "excluded.txt"
 
 
+def test_cli_accepts_dated_split_actions_for_price_eligibility(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch,
+        ["--reverse-split-actions", "split_actions.csv"],
+    )
+
+    assert args.reverse_split_actions == "split_actions.csv"
+
+
 def test_cli_accepts_nonnegative_signal_lag(monkeypatch):
     args = _parse_with_stubbed_train(
         monkeypatch, ["--signal-lag-sessions", "1"],

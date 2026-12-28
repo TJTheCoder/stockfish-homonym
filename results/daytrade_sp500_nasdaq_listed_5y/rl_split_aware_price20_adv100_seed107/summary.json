@@ -1,0 +1,239 @@
+{
+  "seed": 107,
+  "validation": {
+    "checkpoint": "selected_policy.pt",
+    "validation_sharpe": 0.272192678094062,
+    "validation_total_return_pct": 1.2902672134568416,
+    "validation_max_drawdown_pct": -32.71459969307229
+  },
+  "test_zero_lag": {
+    "total_return_pct": 38.98786183767562,
+    "cagr_pct": 17.970454178669225,
+    "annual_volatility_pct": 38.40928710018351,
+    "sharpe": 0.622514284113608,
+    "max_drawdown_pct": -47.639190997009486,
+    "annual_turnover": 183.38006780368693,
+    "observations": 502.0,
+    "ruined": false,
+    "ruin_observation": null
+  },
+  "test_zero_lag_fees": {
+    "5.0": {
+      "total_return_pct": 38.98786183767562,
+      "cagr_pct": 17.970454178669225,
+      "annual_volatility_pct": 38.40928710018351,
+      "sharpe": 0.622514284113608,
+      "max_drawdown_pct": -47.639190997009486,
+      "annual_turnover": 183.38006780368693,
+      "observations": 502.0,
+      "ruined": false,
+      "ruin_observation": null
+    },
+    "10.0": {
+      "total_return_pct": 15.772862261391785,
+      "cagr_pct": 7.629194985420318,
+      "annual_volatility_pct": 38.42683878064474,
+      "sharpe": 0.3836205875911238,
+      "max_drawdown_pct": -49.69957044937896,
+      "annual_turnover": 183.38006780368693,
+      "observations": 502.0,
+      "ruined": false,
+      "ruin_observation": null
+    },
+    "25.0": {
+      "total_return_pct": -32.30374586771846,
+      "cagr_pct": -17.786185545873078,
+      "annual_volatility_pct": 38.51071407317504,
+      "sharpe": -0.3154516351981418,
+      "max_drawdown_pct": -55.410971113514876,
+      "annual_turnover": 183.37390904088173,
+      "observations": 502.0,
+      "ruined": false,
+      "ruin_observation": null
+    }
+  },
+  "test_zero_lag_evidence": {
+    "observations": 502,
+    "target_annualized_sharpe": 1.5,
+    "annualized_sharpe": 0.622514284113606,
+    "hac_lag20_annualized_sharpe": 0.6041159001298839,
+    "iid_psr_probability_sharpe_above_zero": 0.8092166520564354,
+    "iid_psr_probability_sharpe_at_least_target": 0.10871253050880247,
+    "terminal_return_pct": 38.9878618376778,
+    "max_drawdown_pct": -47.639190997009294,
+    "annualized_volatility_pct": 38.409287100183455,
+    "sortino_ratio": 0.8909139921694843,
+    "profit_factor": 1.1098253954058666,
+    "positive_day_fraction": 0.5318725099601593,
+    "worst_day_return_pct": -9.7204340093978,
+    "best_day_return_pct": 10.8298966954986,
+    "skewness": -0.1223620720091637,
+    "pearson_kurtosis": 4.779879705469949,
+    "ruined": false,
+    "block_bootstrap": {
+      "1": {
+        "replicates": 5000,
+        "block_days": 1,
+        "sharpe_ci95": [
+          -0.7460472834463995,
+          2.091871146929364
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.12,
+        "bootstrap_probability_positive_terminal_return": 0.7234,
+        "terminal_return_ci95_pct": [
+          -51.222622020196795,
+          322.9766052170651
+        ]
+      },
+      "5": {
+        "replicates": 5000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          -0.6395419543845812,
+          1.9428226515537976
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.1008,
+        "bootstrap_probability_positive_terminal_return": 0.764,
+        "terminal_return_ci95_pct": [
+          -47.47123269160942,
+          277.0563103275757
+        ]
+      },
+      "20": {
+        "replicates": 5000,
+        "block_days": 20,
+        "sharpe_ci95": [
+          -0.7456815192360502,
+          2.1776894117221217
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.1452,
+        "bootstrap_probability_positive_terminal_return": 0.7614,
+        "terminal_return_ci95_pct": [
+          -51.74271559816168,
+          355.2099667923275
+        ]
+      }
+    },
+    "method_notes": {
+      "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+      "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+      "hac": "Newey-West/Bartlett long-run variance through 20 daily lags."
+    }
+  },
+  "test_one_session_lag": {
+    "total_return_pct": -35.72845227834072,
+    "cagr_pct": -19.90102725268995,
+    "annual_volatility_pct": 29.869570328296845,
+    "sharpe": -0.5930167143712936,
+    "max_drawdown_pct": -37.02223469894188,
+    "annual_turnover": 142.21841950506294,
+    "observations": 502.0,
+    "ruined": false,
+    "ruin_observation": null
+  },
+  "test_one_session_lag_fees": {
+    "5.0": {
+      "total_return_pct": -35.72845227834072,
+      "cagr_pct": -19.90102725268995,
+      "annual_volatility_pct": 29.869570328296845,
+      "sharpe": -0.5930167143712936,
+      "max_drawdown_pct": -37.02223469894188,
+      "annual_turnover": 142.21841950506294,
+      "observations": 502.0,
+      "ruined": false,
+      "ruin_observation": null
+    },
+    "10.0": {
+      "total_return_pct": -44.23126291460503,
+      "cagr_pct": -25.408351159907284,
+      "annual_volatility_pct": 29.881026464350562,
+      "sharpe": -0.8307638112980619,
+      "max_drawdown_pct": -45.25233405031651,
+      "annual_turnover": 142.2184195050629,
+      "observations": 502.0,
+      "ruined": false,
+      "ruin_observation": null
+    },
+    "25.0": {
+      "total_return_pct": -62.15119760507889,
+      "cagr_pct": -38.59757299255428,
+      "annual_volatility_pct": 29.90294965693617,
+      "sharpe": -1.4794397195856854,
+      "max_drawdown_pct": -62.63648956901777,
+      "annual_turnover": 142.19929504719218,
+      "observations": 502.0,
+      "ruined": false,
+      "ruin_observation": null
+    }
+  },
+  "test_one_session_lag_evidence": {
+    "observations": 502,
+    "target_annualized_sharpe": 1.5,
+    "annualized_sharpe": -0.5930167143712962,
+    "hac_lag20_annualized_sharpe": -0.7213051418076564,
+    "iid_psr_probability_sharpe_above_zero": 0.2010343079257787,
+    "iid_psr_probability_sharpe_at_least_target": 0.0015510648372516478,
+    "terminal_return_pct": -35.72845227834017,
+    "max_drawdown_pct": -37.02223469894135,
+    "annualized_volatility_pct": 29.869570328296792,
+    "sortino_ratio": -0.8026163913260648,
+    "profit_factor": 0.8990615319815289,
+    "positive_day_fraction": 0.44621513944223107,
+    "worst_day_return_pct": -7.972304678559721,
+    "best_day_return_pct": 8.70192752598659,
+    "skewness": -0.1548239034026994,
+    "pearson_kurtosis": 5.413603700488028,
+    "ruined": false,
+    "block_bootstrap": {
+      "1": {
+        "replicates": 5000,
+        "block_days": 1,
+        "sharpe_ci95": [
+          -1.9667493179171018,
+          0.8040797424343205
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0008,
+        "bootstrap_probability_positive_terminal_return": 0.1548,
+        "terminal_return_ci95_pct": [
+          -71.67456670582433,
+          46.92875607102744
+        ]
+      },
+      "5": {
+        "replicates": 5000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          -1.8409098402122357,
+          0.7118160513202684
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0006,
+        "bootstrap_probability_positive_terminal_return": 0.1226,
+        "terminal_return_ci95_pct": [
+          -69.3607174750828,
+          39.44830524155159
+        ]
+      },
+      "20": {
+        "replicates": 5000,
+        "block_days": 20,
+        "sharpe_ci95": [
+          -1.6014016090517016,
+          0.6932616058029898
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0004,
+        "bootstrap_probability_positive_terminal_return": 0.1466,
+        "terminal_return_ci95_pct": [
+          -65.15426136541834,
+          37.99004851135147
+        ]
+      }
+    },
+    "method_notes": {
+      "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+      "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+      "hac": "Newey-West/Bartlett long-run variance through 20 daily lags."
+    }
+  },
+  "data_sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+  "reverse_split_actions_sha256": "ee84dff3248efb05fe109b867e5589e58213f824c6318b69e1d5f5f6f7c84f5c"
+}

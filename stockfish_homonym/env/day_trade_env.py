@@ -25,6 +25,7 @@ class DayTradePortfolioEnv(DynamicSP100Env):
                  volumes: pd.DataFrame | None = None,
                  highs: pd.DataFrame | None = None,
                  lows: pd.DataFrame | None = None,
+                 eligibility_closes: pd.DataFrame | None = None,
                  excluded_symbols: set[str] | None = None,
                  intraday_stop_loss: float = 0.0,
                  stop_slippage_bps: float = 10.0,
@@ -39,6 +40,10 @@ class DayTradePortfolioEnv(DynamicSP100Env):
         self._source_volumes = None if volumes is None else volumes.sort_index().astype(float)
         self._source_highs = None if highs is None else highs.sort_index().astype(float)
         self._source_lows = None if lows is None else lows.sort_index().astype(float)
+        self._source_eligibility_closes = (
+            None if eligibility_closes is None
+            else eligibility_closes.sort_index().astype(float)
+        )
         self.excluded_symbols = frozenset(str(symbol).upper() for symbol in (excluded_symbols or set()))
         self.intraday_stop_loss = float(intraday_stop_loss)
         self.stop_slippage_rate = float(stop_slippage_bps) / 10_000.0
@@ -150,7 +155,12 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             self.day_trade_feature_stats["volume_surge_mean"] = volume_mean.tolist()
             self.day_trade_feature_stats["volume_surge_std"] = volume_std.tolist()
         self._eligible = self._active_matrix & self._price_valid & self._feature_valid
-        eligible_close = closes.reindex(index=self.dates, columns=self.security_ids)
+        eligible_close = (
+            closes if self._source_eligibility_closes is None
+            else self._source_eligibility_closes.reindex(
+                index=self.dates, columns=self.security_ids,
+            )
+        )
         liquidity_eligible = eligible_close.ge(self.min_price) & eligible_close.le(self.max_price)
         if self.min_dollar_adv > 0.0:
             if self._source_volumes is None:

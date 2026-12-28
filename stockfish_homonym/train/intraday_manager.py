@@ -36,6 +36,10 @@ from stockfish_homonym.env.day_trade_env import DayTradePortfolioEnv
 from stockfish_homonym.env.manager_agent import EntityManagerAgent
 from stockfish_homonym.env.manager_model import EntitySelectionCritic, EquivariantManagerActor
 from stockfish_homonym.env.entity_encoder import SecuritySetTstepEncoder
+from stockfish_homonym.train.day_trade_factor_execution_stress import (
+    _future_split_factors,
+    _split_aware_eligibility_inputs,
+)
 from stockfish_homonym.train.gpu_scheduler import configure_torch_gpu_budget
 
 OBS_KEYS = ["stock_features", "security_ids", "active_mask", "price_valid_mask",
@@ -110,6 +114,7 @@ def _make_market(prices, bars, membership, token_ids, *, train_end, start, stop,
         return DayTradePortfolioEnv(
             bars["open"], prices, membership, volumes=bars["volume"],
             highs=bars.get("high"), lows=bars.get("low"),
+            eligibility_closes=bars.get("eligibility_close"),
             excluded_symbols=excluded_symbols,
             train_end=train_end,
             capacity=capacity, start_index=start, stop_index=stop,
@@ -408,6 +413,32 @@ def train(args):
     if args.benchmark.upper() not in set(frame.symbol):
         raise ValueError(f"Input bars must include benchmark {args.benchmark.upper()}")
     timestamps, panels = intraday_panels(frame, symbols, benchmark=args.benchmark)
+    split_action_count = 0
+    split_action_sha256 = None
+    if args.reverse_split_actions:
+        if source_manifest.get("fetch_manifest", {}).get("interval") != "1d":
+            raise ValueError("Reverse-split price correction requires daily OHLCV bars")
+        split_path = Path(args.reverse_split_actions)
+        split_actions = pd.read_csv(split_path, dtype={"symbol": "string"})
+        split_action_count = len(split_actions)
+        split_action_sha256 = hashlib.sha256(split_path.read_bytes()).hexdigest()
+        split_factors = _future_split_factors(timestamps, symbols, split_actions)
+        adjusted_close, _ = _split_aware_eligibility_inputs(
+            panels["close"].reindex(columns=symbols).to_numpy(dtype=np.float64),
+            panels["volume"].reindex(columns=symbols).to_numpy(dtype=np.float64),
+            split_factors,
+        )
+        panels["eligibility_close"] = pd.DataFrame(
+            adjusted_close, index=timestamps, columns=symbols,
+        )
+        source_manifest["eligibility_price_adjustment"] = {
+            "method": "dated reverse-split events restore split-adjusted OHLC prices to an as-traded price proxy",
+            "actions_file": str(split_path),
+            "actions_sha256": split_action_sha256,
+            "actions_rows": split_action_count,
+            "dollar_adv_basis": "split-invariant close times split-adjusted volume",
+            "limitations": "reverse-split actions only; auto-adjusted close retains dividend adjustments and the event file may be incomplete",
+        }
     prices = panels["close"]
     membership = make_static_membership(symbols, timestamps[0])
     token_ids = {symbol: index + 2 for index, symbol in enumerate(symbols)}
@@ -644,6 +675,9 @@ def train(args):
             "range_reversal_prior_scale": range_reversal_prior_scale,
             "excluded_symbols_file": args.excluded_symbols_file,
             "excluded_symbol_count": len(excluded_symbols.intersection(symbols)),
+            "reverse_split_actions_file": args.reverse_split_actions,
+            "reverse_split_actions_count": split_action_count,
+            "reverse_split_actions_sha256": split_action_sha256,
             "signal_lag_sessions": args.signal_lag_sessions,
             "selection_probability_threshold": args.selection_probability_threshold,
             "cardinality_calibration": not args.disable_cardinality_calibration,
@@ -746,6 +780,7 @@ def train(args):
             min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
             rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
             rule201_open_gap_drop_pct=args.rule201_open_gap_drop_pct,
+            excluded_symbols=excluded_symbols,
         )
         fee_sensitivity[str(fee)] = fee_metrics_for_run
     test_raw.to_csv(output / "test_intraday_actions.csv.gz", index=False, compression="gzip")
@@ -822,6 +857,9 @@ def train(args):
         "range_reversal_prior_scale": range_reversal_prior_scale,
         "excluded_symbols_file": args.excluded_symbols_file,
         "excluded_symbol_count": len(excluded_symbols.intersection(symbols)),
+        "reverse_split_actions_file": args.reverse_split_actions,
+        "reverse_split_actions_count": split_action_count,
+        "reverse_split_actions_sha256": split_action_sha256,
         "signal_lag_sessions": args.signal_lag_sessions,
         "use_identity_embeddings": use_identity,
         "seed": args.seed, "selection_decoder": "top-k projection of learned Bernoulli probabilities",
@@ -887,6 +925,8 @@ def main():
                         help="Bias manager logits by causal trailing mean daily high-low range; daily OHLCV only")
     parser.add_argument("--excluded-symbols-file",
                         help="Optional static symbol denylist for a sensitivity replay")
+    parser.add_argument("--reverse-split-actions",
+                        help="Dated reverse-split CSV (symbol,date,split_ratio) used to reconstruct historical as-traded prices for eligibility")
     parser.add_argument("--signal-lag-sessions", type=int, default=0,
                         help="Extra completed sessions between a signal and next-open execution")
     parser.add_argument("--selection-probability-threshold", type=float, default=0.0,

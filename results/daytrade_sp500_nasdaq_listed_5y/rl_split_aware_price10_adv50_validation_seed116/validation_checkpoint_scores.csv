@@ -1,0 +1,7 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/tmp/stockfish-split-aware-10-50-seed116/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt,-0.581901461342421,-36.18152044540047,-51.48268110888279
+/tmp/stockfish-split-aware-10-50-seed116/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt,-0.6225315384632035,-37.49510671917719,-52.48132107305325
+/tmp/stockfish-split-aware-10-50-seed116/intraday_manager/ckpts/policy_weights/policy_epoch_8.pt,-0.6202575898432041,-37.42561430898681,-52.428490208870194
+/tmp/stockfish-split-aware-10-50-seed116/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt,-0.17633261889241786,-24.219094217861848,-44.87292452477466
+/tmp/stockfish-split-aware-10-50-seed116/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt,-0.369763187177089,-32.41917345829325,-47.75157481365606
+/tmp/stockfish-split-aware-10-50-seed116/intraday_manager/ckpts/latest/policy.pt,-0.011867547707610731,-15.412133914673465,-45.13715403339753

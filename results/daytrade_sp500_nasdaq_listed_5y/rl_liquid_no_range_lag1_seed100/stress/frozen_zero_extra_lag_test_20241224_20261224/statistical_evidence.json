@@ -1,0 +1,74 @@
+{
+  "observations": 502,
+  "target_annualized_sharpe": 1.5,
+  "annualized_sharpe": -1.3951404062956796,
+  "hac_lag20_annualized_sharpe": -1.4331083831681362,
+  "iid_psr_probability_sharpe_above_zero": 0.022641865367401537,
+  "iid_psr_probability_sharpe_at_least_target": 1.6300634062438313e-05,
+  "terminal_return_pct": -28.689807925623324,
+  "max_drawdown_pct": -30.89419939533633,
+  "annualized_volatility_pct": 11.673144102065166,
+  "sortino_ratio": -1.809097482713839,
+  "profit_factor": 0.7747903807488727,
+  "positive_day_fraction": 0.4541832669322709,
+  "worst_day_return_pct": -5.2465074602062405,
+  "best_day_return_pct": 2.88497955663569,
+  "skewness": -0.5821012479308069,
+  "pearson_kurtosis": 9.613742870112153,
+  "ruined": false,
+  "block_bootstrap": {
+    "1": {
+      "replicates": 5000,
+      "block_days": 1,
+      "sharpe_ci95": [
+        -2.7413276723905056,
+        -0.05058966196139316
+      ],
+      "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+      "bootstrap_probability_positive_terminal_return": 0.0182,
+      "terminal_return_ci95_pct": [
+        -48.25364639037041,
+        -2.4529435944957965
+      ]
+    },
+    "5": {
+      "replicates": 5000,
+      "block_days": 5,
+      "sharpe_ci95": [
+        -2.644432849046294,
+        0.013248403811594147
+      ],
+      "bootstrap_probability_sharpe_at_least_threshold": 0.0002,
+      "bootstrap_probability_positive_terminal_return": 0.0216,
+      "terminal_return_ci95_pct": [
+        -47.61581623260353,
+        -0.905036509801122
+      ]
+    },
+    "20": {
+      "replicates": 5000,
+      "block_days": 20,
+      "sharpe_ci95": [
+        -2.6376636761324925,
+        0.02352158134308308
+      ],
+      "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+      "bootstrap_probability_positive_terminal_return": 0.023,
+      "terminal_return_ci95_pct": [
+        -47.8969075942831,
+        -0.7371002168107157
+      ]
+    }
+  },
+  "method_notes": {
+    "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+    "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+    "hac": "Newey-West/Bartlett long-run variance through 20 daily lags."
+  },
+  "protocol_notes": {
+    "period": "2024-12-24 through 2026-12-24, inclusive",
+    "checkpoint": "same checkpoint selected on 2024 validation with one extra stale session; only evaluation lag changed to zero",
+    "status": "exploratory reused research period, not a pristine independent holdout",
+    "limitations": "daily adjusted OHLCV execution proxy; current universe roster; fixed costs and no name-specific spreads, locates, borrow availability, halts, or market impact"
+  }
+}

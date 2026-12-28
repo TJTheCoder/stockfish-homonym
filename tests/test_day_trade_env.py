@@ -10,7 +10,8 @@ from stockfish_homonym.env.hierarchy import ManagerCycleEnv
 def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False,
             rule201_trigger_drop_pct=None, downside_risk_aversion=0.0,
             highs=None, lows=None, excluded_symbols=None,
-            rule201_open_gap_drop_pct=None):
+            rule201_open_gap_drop_pct=None, eligibility_closes=None,
+            min_price=0.0):
     dates = pd.bdate_range("2021-01-04", periods=200)
     close = pd.DataFrame({
         "A": np.full(200, 100.0),
@@ -34,12 +35,14 @@ def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False,
         opens, close, membership, train_end=140, capacity=2, volumes=volumes,
         highs=highs,
         lows=lows,
+        eligibility_closes=eligibility_closes,
         start_index=140, stop_index=145, episode_steps=2,
         fee_bps=0.0, side=side, borrow_apr=borrow_apr,
         downside_risk_aversion=downside_risk_aversion,
         rule201_trigger_drop_pct=rule201_trigger_drop_pct,
         rule201_open_gap_drop_pct=rule201_open_gap_drop_pct,
         excluded_symbols=excluded_symbols,
+        min_price=min_price,
         min_dollar_adv=min_dollar_adv, seed=3,
     )
     env.reset(seed=3, options={"start_index": 140})
@@ -140,6 +143,23 @@ def test_day_trade_liquidity_screen_blocks_names_below_trailing_adv():
     env = _market("short", min_dollar_adv=101_000_000.0)
     obs, _ = env.reset(seed=3, options={"start_index": 140})
     np.testing.assert_array_equal(obs["trade_eligible_mask"], np.zeros(2, dtype=np.int8))
+    env.close()
+
+
+def test_day_trade_price_screen_uses_point_in_time_split_adjusted_prices():
+    dates = pd.bdate_range("2021-01-04", periods=200)
+    eligibility_closes = pd.DataFrame({
+        "A": np.full(200, 10.0),
+        "B": np.full(200, 100.0),
+        "SPY": np.linspace(300.0, 400.0, 200),
+    }, index=dates)
+    env = _market("long", eligibility_closes=eligibility_closes, min_price=50.0)
+    obs, _ = env.reset(seed=3, options={"start_index": 140})
+
+    # The adjusted close remains the market-price/PnL series, while only A's
+    # as-traded eligibility price is below the threshold.
+    np.testing.assert_array_equal(obs["trade_eligible_mask"], [0, 1])
+    assert env.prices.loc[dates[140], "A"] == pytest.approx(100.0)
     env.close()
 
 

@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/tmp/stockfish-liquid-range-lag1-seed99/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt,0.41478366685277174,0.20611443015297048,-47.289398666743956

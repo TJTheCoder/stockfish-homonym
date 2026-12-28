@@ -1,0 +1,7 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/tmp/stockfish-liquid-no-range-lag1-seed100/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt,-0.43206305383753035,-4.008799372693705,-7.497624490662358
+/tmp/stockfish-liquid-no-range-lag1-seed100/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt,-0.7651452594740001,-6.042078869983958,-10.921695578574331
+/tmp/stockfish-liquid-no-range-lag1-seed100/intraday_manager/ckpts/policy_weights/policy_epoch_8.pt,-1.0520730540046321,-7.417631955666037,-9.234194586754207
+/tmp/stockfish-liquid-no-range-lag1-seed100/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt,-1.6400854597714478,-10.929811332831719,-13.8926851433242
+/tmp/stockfish-liquid-no-range-lag1-seed100/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt,-1.148924276655729,-9.79560243967369,-12.262799949668112
+/tmp/stockfish-liquid-no-range-lag1-seed100/intraday_manager/ckpts/latest/policy.pt,-1.6114940010529555,-20.014898728860018,-26.288145749789603

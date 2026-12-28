@@ -1,0 +1,7 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/tmp/stockfish-strict-range-train-seed102/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt,-0.05226339515231952,-44.88020301932875,-66.32729995612276
+/tmp/stockfish-strict-range-train-seed102/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt,-0.04569566958960503,-44.58211862285535,-66.32729995612274
+/tmp/stockfish-strict-range-train-seed102/intraday_manager/ckpts/policy_weights/policy_epoch_8.pt,-0.06969524657453074,-45.64759589621307,-66.32729995612274
+/tmp/stockfish-strict-range-train-seed102/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt,-0.08916133199912492,-46.56973427206847,-66.32729995612274
+/tmp/stockfish-strict-range-train-seed102/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt,0.14588027429284325,-33.88353214318484,-63.149271502849416
+/tmp/stockfish-strict-range-train-seed102/intraday_manager/ckpts/latest/policy.pt,0.12602218856005076,-34.94974205059509,-63.14927150284942
