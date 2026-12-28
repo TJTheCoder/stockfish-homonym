@@ -1,53 +1,105 @@
 # Hourly S&P 500 RL factor-prior screen
 
-> Status: rejected at 10 bp per-side cost. The two seeds selected nearly
-> identical negative validation results, and this is not evidence of a
-> profitable or live-ready strategy.
+> Status: rejected as a real-money candidate. The prior cut turnover and
+> improved both paired seeds, but at 5 bp per one-way traded notional the
+> frozen policies were nearly flat, and one extra hourly-bar delay made both
+> policies lose money.
 
 ## Protocol
 
-Seeds 207 and 208 used the 2024-12-24 through 2026-12-24 hourly S&P 500
-panel, a chronological 60/20 split, a 100-session validation interval, eight
-long positions, 50% maximum exposure, and 10 bp per-side training cost. The
-actor had no learned ticker IDs and received a 0.25 logit prior from the same
-causal feature used by the fixed volatility-adjusted 78-bar momentum rule:
-training-normalized 78-bar log momentum minus half training-normalized 78-bar
-volatility. Both runs used 50 epochs and were validation-only; the later
-100-session block was not evaluated.
+Seeds 207 and 208 used the 2024-12-24 through 2026-12-24 hourly S&P 500 panel,
+a chronological 60/20 split, a 100-session validation interval, eight long
+positions, 50% maximum exposure, and 10 bp per one-way traded notional during
+training. The actor had no learned ticker IDs and received a 0.25 logit prior
+from the same causal feature as the fixed volatility-adjusted 78-bar momentum
+rule: training-normalized 78-bar log momentum minus half training-normalized
+78-bar volatility. Each policy was selected at 10 bp and frozen for all fee
+replays. The later 100-session block was not evaluated.
 
-Runs used GPUs 2 and 3 through the repository scheduler, with an 80% utilization
-limit, 50% resume threshold, 25% PyTorch memory fraction, and 8 GiB free-memory
-floor. The scheduler paused and resumed jobs at utilization threshold crossings.
-The [archive index](rl_hourly_factorprior025/archive_index.json) records exact
-run settings and selected-policy hashes.
+The zero-prior controls used the same random seeds and every other training
+setting. Runs used GPUs 2 and 3 through the repository scheduler, with an 80%
+utilization limit, 50% resume threshold, 25% PyTorch memory fraction, and 8 GiB
+free-memory floor. The scheduler paused and resumed work at utilization
+threshold crossings. The [archive index](rl_hourly_factorprior025/archive_index.json)
+lists the exact configs and hashes.
 
-## Results at the training cost
+## Paired training validation at 10 bp
 
-| Seed | Selected epoch | Sharpe | Return | Max drawdown | HAC-20 Sharpe | Five-session bootstrap Sharpe 95% CI | Bootstrap P(Sharpe ≥ 1.5) | Bootstrap P(positive return) |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 207 | 10 | -1.578 | -7.37% | -12.17% | -1.527 | [-4.15, 1.83] | 4.02% | 19.88% |
-| 208 | 10 | -1.548 | -7.26% | -12.27% | -1.459 | [-4.22, 1.83] | 4.12% | 20.46% |
+| Seed | Prior Sharpe | Zero-prior Sharpe | Prior return | Zero-prior return | Prior max drawdown | Zero-prior max drawdown |
+|---:|---:|---:|---:|---:|---:|---:|
+| 207 | -1.578 | -3.694 | -7.37% | -23.20% | -12.17% | -24.92% |
+| 208 | -1.548 | -7.302 | -7.26% | -27.22% | -12.27% | -27.22% |
 
-Both selected policies chose seven names on all 700 recorded action steps.
-Each had a 0.46 positive-day fraction, Sortino below -1.98, and profit factor
-below 0.77. The bootstrap interval spans zero and the 1.5 target; its estimated
-tail probability is low. These bootstrap estimates condition on this reused
-validation history and do not correct for model or experiment selection.
+For seed 207, the paired five-session bootstrap gave a Sharpe-difference
+interval of [-1.40, 6.36] and probability 90.4% that the prior policy's Sharpe
+was higher. For seed 208 the interval was [2.52, 9.94] and that probability was
+99.97%. These comparisons use the same dates and seeds, but each policy's
+checkpoint was selected on this validation interval; the bootstrap does not
+correct for checkpoint selection or the wider experiment search.
 
-## Interpretation and next check
+## Frozen cost sensitivity
 
-The point estimates are less negative than the earlier no-identity runs, but
-those runs used different random seeds and this factor-prior screen still lost
-money. Their difference cannot be attributed to the prior. To isolate the
-effect, the next controlled step trains zero-prior controls
-with the same seeds 207 and 208, identical settings, and then replays both
-variants at the same 5 bp per-side fee with frozen weights. No later block will
-be opened to tune the model. All training artifacts, per-seed metrics, daily
-returns, decisions, and SHA-256 cleanup records are retained under this
-directory and the adjacent cleanup manifests.
+All rows below replay the selected policies without further learning. Costs
+are charged per dollar of one-way traded notional; they are not a quote-level
+spread or impact simulation.
 
-The experiment still uses two years of vendor hourly OHLCV, a static current
-constituent roster, and next-bar open fills with a proportional cost. It does
-not model quote depth, queue position, market impact, broker rejection, or
-five-year regime coverage. The [initial hourly screen](rl_hourly_validation_report.md)
-documents those limits and the fixed-rule comparison.
+| Cost (bp) | Prior Sharpe, seeds 207/208 | Prior return, seeds 207/208 | Zero-prior Sharpe, seeds 207/208 | Zero-prior return, seeds 207/208 |
+|---:|---:|---:|---:|---:|
+| 0 | 1.838 / 1.804 | 8.58% / 8.42% | 1.654 / 2.357 | 11.42% / 11.11% |
+| 1 | 1.497 / 1.492 | 6.89% / 6.88% | 1.133 / 1.337 | 7.66% / 5.98% |
+| 2.5 | 0.976 / 0.981 | 4.34% / 4.38% | 0.430 / -0.061 | 2.47% / -0.52% |
+| 5 | 0.126 / 0.133 | 0.31% / 0.35% | -0.834 / -2.396 | -6.38% / -10.24% |
+| 10 | -1.578 / -1.548 | -7.37% / -7.26% | -3.694 / -7.302 | -23.20% / -27.22% |
+
+At 1 bp both prior seeds fall just under Sharpe 1.5; their Newey-West HAC-20
+Sharpes are 1.484 and 1.490. Their five-session bootstrap probabilities of
+Sharpe ≥ 1.5 are 58.4% and 59.4%, with 95% intervals spanning roughly [-1.1,
+5.2]. At 5 bp the prior's corresponding probabilities are 25.9% and 26.1%, and
+the policies return only about 0.3% while drawing down about 9.2% peak to
+trough. At zero cost their five-session probabilities are still only 66.6%
+and 66.8%; this gross diagnostic does not establish a positive net edge.
+
+At 5 bp, the prior cut average daily turnover from 3.71x to 1.57x for seed 207
+and from 4.11x to 1.58x for seed 208. Mean modeled cost was 8.1 bp per session
+for the prior and 18.2–19.8 bp for controls. The paired five-session Sharpe
+difference intervals at 5 bp still include zero for both seeds; the estimated
+probabilities that the prior Sharpe is higher are 76.1% and 95.7%.
+
+## One-extra-bar latency stress
+
+The default replay already observes a completed bar and fills at the next bar's
+open. An additional one-manager-step delay on hourly data makes the signal one
+more 60-minute bar stale. At 5 bp, the factor-prior policies then scored
+-1.118 and -1.063 Sharpe, returned -5.38% and -5.20%, and drew down 10.91% and
+11.19%. The paired zero-prior controls were also negative. This sensitivity
+shows that the small no-extra-delay result is not robust to a modest stale
+signal.
+
+## Interpretation, research context, and next work
+
+The factor prior is a useful turnover intervention in this particular split,
+but its apparent edge sits near zero at 5 bp and disappears with one additional
+hourly-bar delay. The 1 bp point estimates are below the requested threshold
+and have wide uncertainty; no tested cost level supports a consistent 1.5+
+Sharpe claim. The next controlled experiment combines the factor prior with
+the already-tested small persistence prior, using the same seeds, fees, and
+held-out-block boundary to test whether turnover can fall without erasing the
+gross return signal.
+
+Sharpe estimates are noisy and depend on serial correlation; [Lo's Sharpe
+statistics paper](https://traders.studentorg.berkeley.edu/papers/The-Statistics-of-Sharpe-Ratios.pdf)
+derives corrections for dependent returns. Repeated strategy and checkpoint
+selection also raises false-discovery risk; see [Harvey and Liu's backtesting
+analysis](https://people.duke.edu/~charvey/Research/Published_Papers/P120_Backtesting.PDF)
+and [Bailey et al. on backtest overfitting](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf).
+The bootstrap intervals here are conditional on one reused validation window
+and do not correct those selection effects.
+
+This screen uses two years of vendor hourly OHLCV, a static current constituent
+roster, and next-bar open fills with a proportional cost. The repository has
+no licensed multi-year NBBO files for checking quote spreads, depth, impact, or
+queue position; its one-day TAQ sample validates parsing only. It also does not
+model broker rejects or live order handling, and therefore does not establish
+real-money execution readiness. Per-seed configurations, validation returns,
+decisions, evidence, fee replays, lag replays, and cleanup hashes are retained
+under this directory and the adjacent cleanup manifests.
