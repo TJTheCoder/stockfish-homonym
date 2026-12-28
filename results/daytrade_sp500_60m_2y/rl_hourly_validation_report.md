@@ -82,6 +82,15 @@ S&P 500 roster creates survivorship bias. Two years and 100 validation sessions
 are also too short to establish a persistent edge; the historical evidence
 here does not support real-money use.
 
+This caution also follows the external evidence: Harvey and Liu develop a
+multiple-testing adjustment for backtest Sharpe ratios, and Bailey et al.
+demonstrate that choosing among many historical variants can overfit even with
+a holdout. A published dynamic-universe RL example discusses frequent-trading
+costs but evaluates cryptocurrency and assumes small orders fill immediately,
+so its results do not validate this equity execution model ([Harvey and Liu](https://www.cmegroup.com/content/dam/cmegroup/education/files/backtesting.pdf),
+[Bailey et al.](https://sdm.lbl.gov/oapapers/ssrn-id2507040-bailey.pdf),
+[dynamic-universe RL study](https://www.sciencedirect.com/science/article/abs/pii/S0957417420307776)).
+
 The next controlled experiment removes ticker identity embeddings while
 keeping the hourly data, costs, exposure, target basket size, validation split,
 and training budget fixed. It tests whether the strong seed losses came from
