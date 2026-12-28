@@ -1,0 +1,639 @@
+{
+  "created_utc": "2026-12-28T07:01:47.891204+00:00",
+  "reason": "Remove completed inference-only validation replay outputs after byte-for-byte verification of their five compact archived files. The separate policy checkpoints remain preserved in the strict-screen seed archives.",
+  "directories_removed": 14,
+  "files_removed": 98,
+  "bytes_removed": 638673,
+  "runs": [
+    {
+      "seed": 106,
+      "threshold": 0.05,
+      "temporary_run_directory": "/tmp/stockfish-confidence-gate-seed106-threshold5",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/seed106/threshold_05",
+      "file_count": 7,
+      "bytes_removed": 61237,
+      "files": [
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold5/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "6c577fa79eea7b4f112c2f760dab77bf5b045793aac1b9499783b717e391d1c1"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold5/run_config.json",
+          "size_bytes": 1647,
+          "sha256": "4567b86dab7f87f584174d0bf9889313544ca228b2b2bbaa44553541714cf4c9"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold5/validation_checkpoint_scores.csv",
+          "size_bytes": 239,
+          "sha256": "150ade0495ecb01c067022a3b994c8ab15039bce8fc91b53822751b1d2dd2dc5"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold5/validation_only_metrics.json",
+          "size_bytes": 7316,
+          "sha256": "80025819cb7336ed35e6b2652c3e797beb093de1cd8e444f79f13ccccbca21b2"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold5/validation_selected_daily_returns.csv",
+          "size_bytes": 28738,
+          "sha256": "ed50387da297acfcce536123ea41c7bc723b01e1d4cf0912f36bd3617f8912f7"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold5/validation_selected_decisions.csv",
+          "size_bytes": 14605,
+          "sha256": "6a36e2eca4cdf7a5b64a900da7ea2f3baa2df1f17588de7fd71fb4a07f6c6fec"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold5/validation_selected_statistical_evidence.json",
+          "size_bytes": 2439,
+          "sha256": "8a85041f9ee30e81fa5ce309199fafadf95fd47c40c466f1931586ee6336ebc1"
+        }
+      ]
+    },
+    {
+      "seed": 106,
+      "threshold": 0.1,
+      "temporary_run_directory": "/tmp/stockfish-confidence-gate-seed106-threshold10",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/seed106/threshold_10",
+      "file_count": 7,
+      "bytes_removed": 52576,
+      "files": [
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold10/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "6c577fa79eea7b4f112c2f760dab77bf5b045793aac1b9499783b717e391d1c1"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold10/run_config.json",
+          "size_bytes": 1647,
+          "sha256": "d01ab56b468b0fa1941ce35b9cb8b913ddf6e0300407b4cb5b7e8adb73f20d90"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold10/validation_checkpoint_scores.csv",
+          "size_bytes": 241,
+          "sha256": "e609c2e1e03d51ad3b3ff204ac445051d389bc3eef10f465a9678dda0b0faf55"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold10/validation_only_metrics.json",
+          "size_bytes": 7318,
+          "sha256": "2263b92c99c780776f76352fa8a39e02c633b7212ada3e1578627461e92634d0"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold10/validation_selected_daily_returns.csv",
+          "size_bytes": 21376,
+          "sha256": "510edd7aa65b9b97fdebf2cd77c3fccfb5dc17a5f71b5e161ab5a00d6ed3d5b0"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold10/validation_selected_decisions.csv",
+          "size_bytes": 13286,
+          "sha256": "568ae47a18040d7f55ed92469dfe042eb2d7aea23a9de37365a2449975d170c6"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold10/validation_selected_statistical_evidence.json",
+          "size_bytes": 2455,
+          "sha256": "3a7dfccf27e399a76041671bd3b6c1ade901fc6b505e3d6984b1c95cadbce356"
+        }
+      ]
+    },
+    {
+      "seed": 106,
+      "threshold": 0.15,
+      "temporary_run_directory": "/tmp/stockfish-confidence-gate-seed106-threshold15",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/seed106/threshold_15",
+      "file_count": 7,
+      "bytes_removed": 48971,
+      "files": [
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold15/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "6c577fa79eea7b4f112c2f760dab77bf5b045793aac1b9499783b717e391d1c1"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold15/run_config.json",
+          "size_bytes": 1648,
+          "sha256": "32473a6268ebbacb9ea0b924e046c268d6d71ae573dc9b6af739d8dcc322f6ef"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold15/validation_checkpoint_scores.csv",
+          "size_bytes": 240,
+          "sha256": "55526343e9b0b261923c21ca13ee05718a43a87799ad558ce2db9923ed23cd24"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold15/validation_only_metrics.json",
+          "size_bytes": 7292,
+          "sha256": "30a06ad497a51f893cde8b6fbb9dadcefbf4cb706db3dd1c29b6b50c69e09056"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold15/validation_selected_daily_returns.csv",
+          "size_bytes": 18120,
+          "sha256": "138a465f6a066df3302269930e21dadef9d7ba147b0fa317774e05109f81de58"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold15/validation_selected_decisions.csv",
+          "size_bytes": 12988,
+          "sha256": "444bdc4b36f8dc9e97cd48e08052940426e4009eed62b7bfd1fa9f2202c8bd67"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold15/validation_selected_statistical_evidence.json",
+          "size_bytes": 2430,
+          "sha256": "ee2e10c261046f1d5a1b10a04cef57ed2c55c8ae54ddc715178d3bc2e0b65f98"
+        }
+      ]
+    },
+    {
+      "seed": 106,
+      "threshold": 0.25,
+      "temporary_run_directory": "/tmp/stockfish-confidence-gate-seed106-threshold25",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/seed106/threshold_25",
+      "file_count": 7,
+      "bytes_removed": 43140,
+      "files": [
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold25/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "6c577fa79eea7b4f112c2f760dab77bf5b045793aac1b9499783b717e391d1c1"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold25/run_config.json",
+          "size_bytes": 1648,
+          "sha256": "ea2e5d22deec74adac1527c4dacea9e1707fc6783569d32858c59fa954ce2e14"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold25/validation_checkpoint_scores.csv",
+          "size_bytes": 240,
+          "sha256": "589f0b0cc59938cf5f1a9b81d6ec24a81ab228e79195db17d2c300484a1e4fa6"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold25/validation_only_metrics.json",
+          "size_bytes": 7297,
+          "sha256": "811902035318dfd93f923c71fc5b941d0c2b25ac94213031837ea64ac9fb5dab"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold25/validation_selected_daily_returns.csv",
+          "size_bytes": 12457,
+          "sha256": "a41a38021d6063191b82c94c71ed64307f5456cbdc0c3a2b2fdc3150cc7a2ab1"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold25/validation_selected_decisions.csv",
+          "size_bytes": 12811,
+          "sha256": "fe13a4fa558e501309477619102fab9a063c51b138d2f2f3ade7eef322675ae0"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold25/validation_selected_statistical_evidence.json",
+          "size_bytes": 2434,
+          "sha256": "f07860d60737ba962265d383f754e22e95ef7c263506d0a299fe695a1fd0f80d"
+        }
+      ]
+    },
+    {
+      "seed": 106,
+      "threshold": 0.5,
+      "temporary_run_directory": "/tmp/stockfish-confidence-gate-seed106-threshold50",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/seed106/threshold_50",
+      "file_count": 7,
+      "bytes_removed": 42827,
+      "files": [
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold50/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "6c577fa79eea7b4f112c2f760dab77bf5b045793aac1b9499783b717e391d1c1"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold50/run_config.json",
+          "size_bytes": 1647,
+          "sha256": "5ef214af6e1d22685a01ab0d8744265362b1468369b4ae40d9b75adab95d2b18"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold50/validation_checkpoint_scores.csv",
+          "size_bytes": 241,
+          "sha256": "d15f7fb02d6e9ce091fbf00670beead471abec43cbb9f513d240594340b17e31"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold50/validation_only_metrics.json",
+          "size_bytes": 7280,
+          "sha256": "1b1f82cecbb3a9187389019ede3b05192e6eb93e4a17c999225ca61f9d6ffe2a"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold50/validation_selected_daily_returns.csv",
+          "size_bytes": 12204,
+          "sha256": "f30ab04a77f4a836813ccdf21d14da235d963a1141cf56eb7e8ddcb91b12e816"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold50/validation_selected_decisions.csv",
+          "size_bytes": 12771,
+          "sha256": "2f853003b7ba5ad92e9f375a5978d7e1dccfbc6c520f03298eb22ea13a57a752"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold50/validation_selected_statistical_evidence.json",
+          "size_bytes": 2431,
+          "sha256": "0ae6d9820a09289685e667b044aa3394f4b7e1ef71caa04a86b85c26cf7d660f"
+        }
+      ]
+    },
+    {
+      "seed": 106,
+      "threshold": 0.75,
+      "temporary_run_directory": "/tmp/stockfish-confidence-gate-seed106-threshold75",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/seed106/threshold_75",
+      "file_count": 7,
+      "bytes_removed": 39374,
+      "files": [
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold75/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "6c577fa79eea7b4f112c2f760dab77bf5b045793aac1b9499783b717e391d1c1"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold75/run_config.json",
+          "size_bytes": 1648,
+          "sha256": "264a848924ef13877916e70d43f9d56a0d490993c1c4e4817f224071afa1e849"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold75/validation_checkpoint_scores.csv",
+          "size_bytes": 194,
+          "sha256": "534257f4b570f27b28a689756b75e7a780eb760935da7431e255aee2ed7bd1c6"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold75/validation_only_metrics.json",
+          "size_bytes": 6763,
+          "sha256": "2dca5c69493ac86ce5b6e6f97acc38785ef122c6c4d3ea776b5e065ebc357f04"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold75/validation_selected_daily_returns.csv",
+          "size_bytes": 9869,
+          "sha256": "66dbbf73138284e5396c7942834f53e9755f34651ff02410d9bffdb83e763197"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold75/validation_selected_decisions.csv",
+          "size_bytes": 12641,
+          "sha256": "5324b8ed599d032f2a7d2ac630da2b6be5aee345d5e2b96de325a8fbdbdf6c1e"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold75/validation_selected_statistical_evidence.json",
+          "size_bytes": 2006,
+          "sha256": "9cc5987d227b8e29e843329f74dab92a126e29235888e7019a892275525e93ab"
+        }
+      ]
+    },
+    {
+      "seed": 106,
+      "threshold": 0.9,
+      "temporary_run_directory": "/tmp/stockfish-confidence-gate-seed106-threshold90",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/seed106/threshold_90",
+      "file_count": 7,
+      "bytes_removed": 39372,
+      "files": [
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold90/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "6c577fa79eea7b4f112c2f760dab77bf5b045793aac1b9499783b717e391d1c1"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold90/run_config.json",
+          "size_bytes": 1647,
+          "sha256": "cf406f903650a3ca5cb56a3a0397d17d38382e7af56d2d1bf81ad4e8c069ac87"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold90/validation_checkpoint_scores.csv",
+          "size_bytes": 194,
+          "sha256": "534257f4b570f27b28a689756b75e7a780eb760935da7431e255aee2ed7bd1c6"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold90/validation_only_metrics.json",
+          "size_bytes": 6762,
+          "sha256": "50365e28fee77ecd191de17f0f42510ecba7aa2f5425f89d00c6e9332ed156c3"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold90/validation_selected_daily_returns.csv",
+          "size_bytes": 9869,
+          "sha256": "66dbbf73138284e5396c7942834f53e9755f34651ff02410d9bffdb83e763197"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold90/validation_selected_decisions.csv",
+          "size_bytes": 12641,
+          "sha256": "5324b8ed599d032f2a7d2ac630da2b6be5aee345d5e2b96de325a8fbdbdf6c1e"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed106-threshold90/validation_selected_statistical_evidence.json",
+          "size_bytes": 2006,
+          "sha256": "9cc5987d227b8e29e843329f74dab92a126e29235888e7019a892275525e93ab"
+        }
+      ]
+    },
+    {
+      "seed": 107,
+      "threshold": 0.05,
+      "temporary_run_directory": "/tmp/stockfish-confidence-gate-seed107-threshold5",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/seed107/threshold_05",
+      "file_count": 7,
+      "bytes_removed": 56706,
+      "files": [
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold5/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "3bc82b432c8165d8b3f29ce029daf629ecdcddcd734ad7faddac203b4f9ce3db"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold5/run_config.json",
+          "size_bytes": 1647,
+          "sha256": "46eac36fd262bc1f67acd8016557158f301c10f233fd5513f6f595e7b9a8224d"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold5/validation_checkpoint_scores.csv",
+          "size_bytes": 243,
+          "sha256": "888bd8c38cc1187bce53dda84b6b76679dd68eb900195ae791b49d398200161f"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold5/validation_only_metrics.json",
+          "size_bytes": 7315,
+          "sha256": "222f223a2163c5021fb80a2f686bafc299bacfbfb2ea5ac16976133fd9ce3fee"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold5/validation_selected_daily_returns.csv",
+          "size_bytes": 25031,
+          "sha256": "96b9df2d1f82299e84c03c3e4d1081b336aa320a1837dff0de7cec52072626e7"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold5/validation_selected_decisions.csv",
+          "size_bytes": 13767,
+          "sha256": "0cf56e73e1f19a60db93910a522d8aeb2b4934b445141feadc59e337c3a81421"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold5/validation_selected_statistical_evidence.json",
+          "size_bytes": 2450,
+          "sha256": "a06dd3f1973b9fac847c7cd0ae49fbca6d80924aae0702d8ed235726c35f6334"
+        }
+      ]
+    },
+    {
+      "seed": 107,
+      "threshold": 0.1,
+      "temporary_run_directory": "/tmp/stockfish-confidence-gate-seed107-threshold10",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/seed107/threshold_10",
+      "file_count": 7,
+      "bytes_removed": 50149,
+      "files": [
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold10/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "3bc82b432c8165d8b3f29ce029daf629ecdcddcd734ad7faddac203b4f9ce3db"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold10/run_config.json",
+          "size_bytes": 1647,
+          "sha256": "d5748db7b1b0da331518c9f693f48101eeb994a0ffec74cf388048c88310f105"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold10/validation_checkpoint_scores.csv",
+          "size_bytes": 241,
+          "sha256": "10f2863b80ecfd2a1ea9eca43f92c84be5a36a6f57f9d4a096077814b78a3305"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold10/validation_only_metrics.json",
+          "size_bytes": 7313,
+          "sha256": "6c6cf5521585cf9b83961b332e4199108b86ff87c9327ba00be3e09264a29b96"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold10/validation_selected_daily_returns.csv",
+          "size_bytes": 19230,
+          "sha256": "cacfa1c7c146cab3900c77c71af31edea7f1be987120b5c1554db4f8424d00d3"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold10/validation_selected_decisions.csv",
+          "size_bytes": 13015,
+          "sha256": "ab3edba928fdb903470096fe6c742db7f20d6cf542c07a2b0ffb984e2bedd698"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold10/validation_selected_statistical_evidence.json",
+          "size_bytes": 2450,
+          "sha256": "4178d73b34e88210cb969a1e1dab20028657f942f545f1d36637ecc5d1b808f0"
+        }
+      ]
+    },
+    {
+      "seed": 107,
+      "threshold": 0.15,
+      "temporary_run_directory": "/tmp/stockfish-confidence-gate-seed107-threshold15",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/seed107/threshold_15",
+      "file_count": 7,
+      "bytes_removed": 43240,
+      "files": [
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold15/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "3bc82b432c8165d8b3f29ce029daf629ecdcddcd734ad7faddac203b4f9ce3db"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold15/run_config.json",
+          "size_bytes": 1648,
+          "sha256": "eb6c56f137aae45ba99117b0c21ac757a622b695315278d31679e4cb4915ded5"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold15/validation_checkpoint_scores.csv",
+          "size_bytes": 241,
+          "sha256": "2eb92f2362b58c21f05f771b578e8f7634917b3ca995222f6b733e873fd933c4"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold15/validation_only_metrics.json",
+          "size_bytes": 7298,
+          "sha256": "a52e8e1d794ca48a6bec3e46003012253987b30eeb7286d628ae799c4e9532df"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold15/validation_selected_daily_returns.csv",
+          "size_bytes": 12545,
+          "sha256": "e34e2623d62a4e8bac2f816a3841055fbd098205aa895b628ffd923fcfd47166"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold15/validation_selected_decisions.csv",
+          "size_bytes": 12821,
+          "sha256": "a2a1ef4f880e8097d79f2e675a21e0e6e808d80d24ae97d7983812b56b1ab961"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold15/validation_selected_statistical_evidence.json",
+          "size_bytes": 2434,
+          "sha256": "d52ed1821bb84d7b0e184bc90885052cd984187300bb473180dc341c08248c1f"
+        }
+      ]
+    },
+    {
+      "seed": 107,
+      "threshold": 0.25,
+      "temporary_run_directory": "/tmp/stockfish-confidence-gate-seed107-threshold25",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/seed107/threshold_25",
+      "file_count": 7,
+      "bytes_removed": 42963,
+      "files": [
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold25/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "3bc82b432c8165d8b3f29ce029daf629ecdcddcd734ad7faddac203b4f9ce3db"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold25/run_config.json",
+          "size_bytes": 1648,
+          "sha256": "41d2c9981e35dd44123b3fcbf9364b51f7217589283261115f7825a2174da6cc"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold25/validation_checkpoint_scores.csv",
+          "size_bytes": 241,
+          "sha256": "ad87e1de513f9924806413c781239daeb78d64cdd6d644bae966d00460270912"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold25/validation_only_metrics.json",
+          "size_bytes": 7285,
+          "sha256": "0a2ed8553bba5cc66736ab0b7d8a9c20cc2eec3154ce4035048bf48bf3bc8f8b"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold25/validation_selected_daily_returns.csv",
+          "size_bytes": 12310,
+          "sha256": "32e4ddeffb127524e4e0b5132029a2d54dfbb79cb6eb06d18ea2bfb7441d16c5"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold25/validation_selected_decisions.csv",
+          "size_bytes": 12791,
+          "sha256": "612943f3d4a91c6ed39af414c443bcf3ef152bcf156854e342622fd85b403076"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold25/validation_selected_statistical_evidence.json",
+          "size_bytes": 2435,
+          "sha256": "dc6e844a964ec58ea6ea7878f14eaf4da96c8fe3697851179559a0621c28a831"
+        }
+      ]
+    },
+    {
+      "seed": 107,
+      "threshold": 0.5,
+      "temporary_run_directory": "/tmp/stockfish-confidence-gate-seed107-threshold50",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/seed107/threshold_50",
+      "file_count": 7,
+      "bytes_removed": 39372,
+      "files": [
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold50/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "3bc82b432c8165d8b3f29ce029daf629ecdcddcd734ad7faddac203b4f9ce3db"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold50/run_config.json",
+          "size_bytes": 1647,
+          "sha256": "95b542640818ee4613c33cbe1925eceadeb596428b4b9367e2a09900e40e4905"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold50/validation_checkpoint_scores.csv",
+          "size_bytes": 194,
+          "sha256": "a97a816ff7b2acee1b24cc789277f85bb12cefe2e44101e26a02aff42e7df38d"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold50/validation_only_metrics.json",
+          "size_bytes": 6762,
+          "sha256": "56de040cf92c3d3a3b61dec8b65bcc485d76b9bef33d92a2ef0352d4cc72253c"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold50/validation_selected_daily_returns.csv",
+          "size_bytes": 9869,
+          "sha256": "66dbbf73138284e5396c7942834f53e9755f34651ff02410d9bffdb83e763197"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold50/validation_selected_decisions.csv",
+          "size_bytes": 12641,
+          "sha256": "5324b8ed599d032f2a7d2ac630da2b6be5aee345d5e2b96de325a8fbdbdf6c1e"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold50/validation_selected_statistical_evidence.json",
+          "size_bytes": 2006,
+          "sha256": "9cc5987d227b8e29e843329f74dab92a126e29235888e7019a892275525e93ab"
+        }
+      ]
+    },
+    {
+      "seed": 107,
+      "threshold": 0.75,
+      "temporary_run_directory": "/tmp/stockfish-confidence-gate-seed107-threshold75",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/seed107/threshold_75",
+      "file_count": 7,
+      "bytes_removed": 39374,
+      "files": [
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold75/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "3bc82b432c8165d8b3f29ce029daf629ecdcddcd734ad7faddac203b4f9ce3db"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold75/run_config.json",
+          "size_bytes": 1648,
+          "sha256": "eee2cfa31b0f53a9308eaee44de324abeb74fef89199d16fcd4895c8e14c9422"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold75/validation_checkpoint_scores.csv",
+          "size_bytes": 194,
+          "sha256": "a97a816ff7b2acee1b24cc789277f85bb12cefe2e44101e26a02aff42e7df38d"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold75/validation_only_metrics.json",
+          "size_bytes": 6763,
+          "sha256": "8e19186e6de080ecce0adfee784fad16a19eeba0d8be9fdf4915a2452ef5fcb6"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold75/validation_selected_daily_returns.csv",
+          "size_bytes": 9869,
+          "sha256": "66dbbf73138284e5396c7942834f53e9755f34651ff02410d9bffdb83e763197"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold75/validation_selected_decisions.csv",
+          "size_bytes": 12641,
+          "sha256": "5324b8ed599d032f2a7d2ac630da2b6be5aee345d5e2b96de325a8fbdbdf6c1e"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold75/validation_selected_statistical_evidence.json",
+          "size_bytes": 2006,
+          "sha256": "9cc5987d227b8e29e843329f74dab92a126e29235888e7019a892275525e93ab"
+        }
+      ]
+    },
+    {
+      "seed": 107,
+      "threshold": 0.9,
+      "temporary_run_directory": "/tmp/stockfish-confidence-gate-seed107-threshold90",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_confidence_gate_price20_adv100_validation/seed107/threshold_90",
+      "file_count": 7,
+      "bytes_removed": 39372,
+      "files": [
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold90/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "3bc82b432c8165d8b3f29ce029daf629ecdcddcd734ad7faddac203b4f9ce3db"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold90/run_config.json",
+          "size_bytes": 1647,
+          "sha256": "0d2ce9138ae253cb721e94b3870a9997643de685b9471e4e0999a479d1863357"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold90/validation_checkpoint_scores.csv",
+          "size_bytes": 194,
+          "sha256": "a97a816ff7b2acee1b24cc789277f85bb12cefe2e44101e26a02aff42e7df38d"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold90/validation_only_metrics.json",
+          "size_bytes": 6762,
+          "sha256": "5baf0de56ac8ee6adf1d8498cd345eeb05d9d55fc5b4f1b0af6467695a5da12a"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold90/validation_selected_daily_returns.csv",
+          "size_bytes": 9869,
+          "sha256": "66dbbf73138284e5396c7942834f53e9755f34651ff02410d9bffdb83e763197"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold90/validation_selected_decisions.csv",
+          "size_bytes": 12641,
+          "sha256": "5324b8ed599d032f2a7d2ac630da2b6be5aee345d5e2b96de325a8fbdbdf6c1e"
+        },
+        {
+          "path": "/tmp/stockfish-confidence-gate-seed107-threshold90/validation_selected_statistical_evidence.json",
+          "size_bytes": 2006,
+          "sha256": "9cc5987d227b8e29e843329f74dab92a126e29235888e7019a892275525e93ab"
+        }
+      ]
+    }
+  ]
+}

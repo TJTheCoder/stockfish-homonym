@@ -7,14 +7,28 @@
 
 ## Current decision
 
-The repository does not yet contain a real-money-ready strategy. The three
-common-stock AMAGO seeds vary widely, factor results depend on reverse-split
-handling and timing, and the historical panel uses today's roster with daily
-adjusted OHLCV. Existing test dates have been examined across many policies,
-factor grids, fees, delays, and universe screens; treat them as research data
-from this point forward, not as a fresh final holdout.
+**Update (2026-12-28): the latest RL candidates still fail the evidence gate.**
+The ten split-aware short seeds 108–117 averaged -0.046 selected validation
+Sharpe, -17.72% return, and -44.32% maximum drawdown; all ten lost money and
+none reached Sharpe 1.5. The equal-weight ensemble also lost 17.09% with
+-0.040 Sharpe and -42.45% drawdown. Two long-only momentum seeds scored
+-1.070 and -0.646 validation Sharpe. Details are in the
+[split-aware ten-seed report](rl_split_aware_price10_adv50_validation_report.md)
+and [long-only report](rl_long_momentum_split_aware_validation_report.md).
+An inference-only threshold sweep on the strict-screen seeds 106 and 107 did
+not rescue either checkpoint: the zero-threshold baseline remained best by
+Sharpe and return, while larger thresholds caused losses or all-cash periods.
+The complete 14-run comparison is in the
+[confidence-threshold report](rl_confidence_gate_price20_adv100_report.md).
 
-The subsequent AMAGO long-side seed 85 run used 5,910 current listing symbols,
+The repository does not yet contain a real-money-ready strategy. Older manager
+seeds vary widely, factor results depend on reverse-split handling and timing,
+and the historical panel uses today's roster with daily adjusted OHLCV. Existing
+test dates have been examined across many policies, factor grids, fees, delays,
+and universe screens; treat them as research data from this point forward, not
+as a fresh final holdout.
+
+The earlier long-side seed 85 run used 5,910 current listing symbols,
 including funds and warrants, and returned test Sharpe -1.44 with -69.4%
 maximum drawdown. Its cash-mask reverse-split proxy Sharpe was -0.70. The
 common-stock-roster repeat returned Sharpe -2.28, with a five-session
@@ -81,7 +95,7 @@ why an exact Deflated Sharpe Ratio or backtest-overfitting estimate cannot be
 honestly reported until the full candidate matrix and trial history are
 normalized.
 
-### Additional AMAGO manager seed batch
+### Earlier manager seed batch
 
 Three later manager runs used the same 251-session test period, 2025-12-26
 through 2026-12-24, with a recorded 5 bp all-in turnover-cost setting. Their
@@ -299,7 +313,7 @@ calculations are in the [candidate-matrix report](candidate_matrix_evidence.md),
 the [two-year JSON](candidate_matrix_evidence.json), and the
 [repository-wide trailing-year JSON](candidate_matrix_recent_251_evidence.json).
 
-The trailing-year panel contains 36 AMAGO streams: 5/36 reach Sharpe 1.5, 12/36
+The trailing-year panel contains 36 older manager streams: 5/36 reach Sharpe 1.5, 12/36
 finish positive, and the median Sharpe is -0.64. Among the common-stock fixed
 seed runs 70–84, 14 have complete data for this trailing year; 3/14 reach 1.5
 and 7/14 finish positive. Seed 73 is ruined after 346 sessions and is not in
@@ -327,7 +341,7 @@ and [proxy-reselected stress output](factor_long_short_10bp_splitproxy_reselecte
 The proxy itself remains partial and retrospective, so these results are
 sensitivity evidence rather than a corrected investable backtest.
 
-An action-level audit covers all AMAGO common-stock seeds 70–84. Replayed
+An action-level audit covers all archived common-stock manager seeds 70–84. Replayed
 daily returns match their saved logs within `1.2e-13`. Four of 15 raw runs,
 three of 15 split-proxy cash masks, one of 15 side-rescaled paths, and none of
 the observed-reverse-split exclusions reach Sharpe 1.5; median cash-mask
@@ -351,7 +365,7 @@ A separate daily meta-selector over saved ridge-policy candidates has a
 is 0.522, its 5-session bootstrap interval is [-0.44, 3.61], and dropping its
 five largest positive days reduces Sharpe to 0.504. Adding one daily session
 of latency drops that result to -1.759. The selector's validation Sharpe was
--0.239 at 5 bp; this is a non-AMAGO comparator on an already inspected period,
+-0.239 at 5 bp; this is a ridge-policy comparator on an already inspected period,
 not independent confirmation. Details and per-cost/latency diagnostics are in
 the [meta-selector report](../daytrade_sp500_nasdaq_listed_5y_meta_selector_report.md).
 

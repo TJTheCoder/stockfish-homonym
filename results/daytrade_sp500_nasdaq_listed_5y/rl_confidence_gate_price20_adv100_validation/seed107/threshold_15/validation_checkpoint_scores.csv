@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+results/daytrade_sp500_nasdaq_listed_5y/rl_split_aware_price20_adv100_seed107/selected_policy.pt,-0.8877659108257681,-29.245152842168785,-33.49066121769382

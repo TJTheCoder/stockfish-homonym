@@ -1,0 +1,177 @@
+{
+  "protocol": "validation-only checkpoint replay; no test interval evaluated",
+  "selected_validation_checkpoint": "results/daytrade_sp500_nasdaq_listed_5y/rl_split_aware_price20_adv100_seed107/selected_policy.pt",
+  "selected_validation_checkpoint_sha256": "74c909f506a7b315c87c4f082197cd0607c3c43e362ac55886d9d9e014ca1bf6",
+  "validation_selected_daily_returns_sha256": "66dbbf73138284e5396c7942834f53e9755f34651ff02410d9bffdb83e763197",
+  "selected_validation_metrics": {
+    "checkpoint": "results/daytrade_sp500_nasdaq_listed_5y/rl_split_aware_price20_adv100_seed107/selected_policy.pt",
+    "validation_sharpe": 0.0,
+    "validation_total_return_pct": 0.0,
+    "validation_max_drawdown_pct": 0.0
+  },
+  "selection_persistence_prior": 0.0,
+  "momentum_prior_scale": 0.0,
+  "return_reversal_prior_scale": 0.0,
+  "intraday_momentum_prior_scale": 0.0,
+  "range_reversal_prior_scale": 1.0,
+  "excluded_symbols_file": null,
+  "excluded_symbol_count": 0,
+  "reverse_split_actions_file": "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
+  "reverse_split_actions_count": 1646,
+  "reverse_split_actions_sha256": "ee84dff3248efb05fe109b867e5589e58213f824c6318b69e1d5f5f6f7c84f5c",
+  "signal_lag_sessions": 0,
+  "selection_probability_threshold": 0.75,
+  "cardinality_calibration": true,
+  "use_trade_gate": true,
+  "trade_gate_initial_logit": 0.0,
+  "use_identity_embeddings": true,
+  "all_in_turnover_cost_bps": 5.0,
+  "side": "short",
+  "borrow_apr": 0.05,
+  "downside_risk_aversion": 0.0,
+  "rule201_trigger_drop_pct": 10.0,
+  "rule201_open_gap_drop_pct": 10.0,
+  "rule201_trigger_proxy_disabled": false,
+  "train_fraction": 0.4,
+  "validation_fraction": 0.2,
+  "train_end": "2023-12-26 00:00:00",
+  "validation_end": "2024-12-24 00:00:00",
+  "seed": 107,
+  "validation_daily_returns_file": "/tmp/stockfish-confidence-gate-seed107-threshold75/validation_selected_daily_returns.csv",
+  "validation_statistical_evidence": {
+    "observations": 251,
+    "target_annualized_sharpe": 1.5,
+    "annualized_sharpe": 0.0,
+    "hac_lag20_annualized_sharpe": 0.0,
+    "iid_psr_probability_sharpe_above_zero": 0.5,
+    "iid_psr_probability_sharpe_at_least_target": 0.06758313620799394,
+    "terminal_return_pct": 0.0,
+    "max_drawdown_pct": 0.0,
+    "annualized_volatility_pct": 0.0,
+    "sortino_ratio": null,
+    "profit_factor": null,
+    "positive_day_fraction": 0.0,
+    "worst_day_return_pct": 0.0,
+    "best_day_return_pct": 0.0,
+    "skewness": 0.0,
+    "pearson_kurtosis": 0.0,
+    "ruined": false,
+    "block_bootstrap": {
+      "1": {
+        "replicates": 5000,
+        "block_days": 1,
+        "sharpe_ci95": [
+          0.0,
+          0.0
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "terminal_return_ci95_pct": [
+          0.0,
+          0.0
+        ]
+      },
+      "5": {
+        "replicates": 5000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          0.0,
+          0.0
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "terminal_return_ci95_pct": [
+          0.0,
+          0.0
+        ]
+      },
+      "20": {
+        "replicates": 5000,
+        "block_days": 20,
+        "sharpe_ci95": [
+          0.0,
+          0.0
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "terminal_return_ci95_pct": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "method_notes": {
+      "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+      "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+      "hac": "Newey-West/Bartlett long-run variance through 20 daily lags."
+    },
+    "rolling_63_session_sharpe": {
+      "window_sessions": 63,
+      "windows": 189,
+      "fraction_at_or_above_target": 0.0,
+      "minimum": 0.0,
+      "median": 0.0
+    }
+  },
+  "validation_action_summary": {
+    "sessions": 251,
+    "no_trade_sessions": 251,
+    "no_trade_fraction": 1.0,
+    "mean_selected_names": 0.0,
+    "selected_count_histogram": {
+      "0": 251
+    }
+  },
+  "data_manifest": {
+    "source_file": "/home/tanuj/stockfish-homonym/data/intraday_sp500_nasdaq_listed_daytrade_5y.csv",
+    "created_utc": "2026-12-28T06:48:16.674136+00:00",
+    "timezone": "America/New_York",
+    "regular_hours_only": false,
+    "start": "2021-12-27 00:00:00",
+    "end": "2026-12-24 00:00:00",
+    "symbols": 3757,
+    "rows": 3943628,
+    "sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+    "bar_validation": {
+      "input_rows": 5035907,
+      "missing_numeric_rows_dropped": 0,
+      "nonpositive_price_or_negative_volume_rows_dropped": 0,
+      "impossible_ohlc_rows_dropped": 239,
+      "outside_regular_hours_rows_dropped": 0,
+      "validated_rows": 5035668
+    },
+    "fetch_manifest": {
+      "provider": "Yahoo Finance via yfinance",
+      "price_adjustment": "auto-adjusted OHLCV",
+      "interval": "1d",
+      "period_requested": "5y",
+      "symbols_requested": 5921,
+      "symbols_returned": 5911,
+      "rows": 5035907,
+      "start": "2021-12-27 00:00:00",
+      "end": "2026-12-24 00:00:00",
+      "universe": "nasdaq_listed",
+      "membership_sources": {
+        "sp500": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+        "nasdaq_listed": "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
+      },
+      "limitations": "daily OHLC bars simulate one session open-to-close trade; current roster and vendor bars are not exchange-grade"
+    },
+    "symbol_filter": {
+      "path": "/home/tanuj/stockfish-homonym/results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt",
+      "sha256": "3cd816211049852f0bd481b973eae574f4c404174f9a4574cbb260fa2badaa8b",
+      "file_symbol_count": 3757,
+      "requested_symbol_count_including_benchmark": 3758,
+      "benchmark_added": true,
+      "matched_symbols_in_bars": 3756
+    },
+    "eligibility_price_adjustment": {
+      "method": "dated reverse-split events restore split-adjusted OHLC prices to an as-traded price proxy",
+      "actions_file": "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
+      "actions_sha256": "ee84dff3248efb05fe109b867e5589e58213f824c6318b69e1d5f5f6f7c84f5c",
+      "actions_rows": 1646,
+      "dollar_adv_basis": "split-invariant close times split-adjusted volume",
+      "limitations": "reverse-split actions only; auto-adjusted close retains dividend adjustments and the event file may be incomplete"
+    }
+  }
+}
