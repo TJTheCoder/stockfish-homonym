@@ -156,6 +156,14 @@ def test_cli_accepts_nonnegative_signal_lag(monkeypatch):
     assert args.signal_lag_sessions == 1
 
 
+def test_cli_accepts_signal_lag_steps_alias(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch, ["--signal-lag-steps", "1"],
+    )
+
+    assert args.signal_lag_sessions == 1
+
+
 def test_delayed_action_uses_prior_signal_and_warms_up_in_cash():
     from collections import deque
 

@@ -984,8 +984,9 @@ def main():
                         help="Optional static symbol denylist for a sensitivity replay")
     parser.add_argument("--reverse-split-actions",
                         help="Dated reverse-split CSV (symbol,date,split_ratio) used to reconstruct historical as-traded prices for eligibility")
-    parser.add_argument("--signal-lag-sessions", type=int, default=0,
-                        help="Extra completed sessions between a signal and next-open execution")
+    parser.add_argument("--signal-lag-sessions", "--signal-lag-steps",
+                        dest="signal_lag_sessions", type=int, default=0,
+                        help="Extra manager decisions between signal and next-open execution (one bar for intraday data, one session for daily data)")
     parser.add_argument("--selection-probability-threshold", type=float, default=0.0,
                         help="Optional per-name probability floor; the learned global trade gate controls basket size")
     parser.add_argument("--disable-cardinality-calibration", action="store_true",
