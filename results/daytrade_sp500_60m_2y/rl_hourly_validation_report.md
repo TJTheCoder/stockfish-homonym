@@ -42,6 +42,12 @@ to that fee assumption. These bootstrap intervals describe one validation
 history conditional on checkpoint selection and do not correct for the larger
 repository-wide experiment search.
 
+Both policies also churn heavily: mean daily one-way turnover was 2.51x and
+2.74x equity, producing an average modeled charge of about 21.7 bp and 23.7 bp
+per validation session at 10 bp per side. Seed 201's zero-cost terminal return
+was only 0.84%, and seed 202 was already negative before costs; a lower fee
+assumption alone does not address the weak gross signal or turnover.
+
 ## Fixed hourly factor comparisons
 
 Three rules were replayed with the same validation dates, 10 bp one-way cost,
