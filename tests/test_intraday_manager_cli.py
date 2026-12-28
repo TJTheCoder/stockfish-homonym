@@ -2,6 +2,7 @@ import sys
 from types import SimpleNamespace
 
 import numpy as np
+import pandas as pd
 import pytest
 import torch
 
@@ -44,6 +45,44 @@ def test_cli_accepts_intraday_momentum_prior(monkeypatch):
     )
 
     assert args.intraday_momentum_prior_scale == pytest.approx(0.25)
+
+
+def test_cli_accepts_hourly_vol_adjusted_78bar_prior(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch, ["--vol-adjusted-78bar-prior-scale", "0.25"],
+    )
+
+    assert args.vol_adjusted_78bar_prior_scale == pytest.approx(0.25)
+
+
+def test_intraday_manager_identifies_bar_frequency_from_timestamps():
+    daily = pd.DataFrame({
+        "timestamp": pd.to_datetime(["2024-01-02 09:30", "2024-01-03 09:30"]),
+    })
+    hourly = pd.DataFrame({
+        "timestamp": pd.to_datetime([
+            "2024-01-02 09:30", "2024-01-02 10:30", "2024-01-02 11:30",
+            "2024-01-03 09:30", "2024-01-03 10:30", "2024-01-03 11:30",
+        ]),
+    })
+
+    assert not intraday_manager._has_intraday_bars(daily)
+    assert intraday_manager._has_intraday_bars(hourly)
+
+
+def test_prior_scales_are_restricted_to_their_feature_bar_frequency():
+    with pytest.raises(ValueError, match="daily 120-session feature"):
+        intraday_manager._validate_prior_bar_compatibility(
+            momentum_prior_scale=0.25,
+            vol_adjusted_78bar_prior_scale=0.0,
+            is_intraday_panel=True,
+        )
+    with pytest.raises(ValueError, match="requires intraday bars"):
+        intraday_manager._validate_prior_bar_compatibility(
+            momentum_prior_scale=0.0,
+            vol_adjusted_78bar_prior_scale=0.25,
+            is_intraday_panel=False,
+        )
 
 
 def test_cli_accepts_trailing_range_reversal_prior(monkeypatch):

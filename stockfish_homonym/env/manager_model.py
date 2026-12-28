@@ -26,6 +26,7 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
         d_hidden: int = 128, d_ff: int = 128, dropout_p: float = 0.0,
         cross_attention: bool = False, target_cardinality: float = 8.0,
         momentum_prior_scale: float = 0.0,
+        vol_adjusted_78bar_prior_scale: float = 0.0,
         return_reversal_prior_scale: float = 0.0,
         intraday_momentum_prior_scale: float = 0.0,
         range_reversal_prior_scale: float = 0.0,
@@ -43,6 +44,7 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
         self.capacity = int(action_dim)
         self.target_cardinality = float(target_cardinality)
         self.momentum_prior_scale = float(momentum_prior_scale)
+        self.vol_adjusted_78bar_prior_scale = float(vol_adjusted_78bar_prior_scale)
         self.return_reversal_prior_scale = float(return_reversal_prior_scale)
         self.intraday_momentum_prior_scale = float(intraday_momentum_prior_scale)
         self.range_reversal_prior_scale = float(range_reversal_prior_scale)
@@ -89,6 +91,13 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
             # learns the per-security residual through its normal actor loss.
             momentum_120 = straight_from_obs["stock_features"][..., 4].clamp(-6.0, 6.0)
             scores = scores + self.momentum_prior_scale * momentum_120
+        if self.vol_adjusted_78bar_prior_scale:
+            # IntradayPortfolioEnv channels 3 and 5 are training-normalized
+            # 78-bar momentum and 78-bar volatility, matching the fixed
+            # vol_adjusted_78bar comparator's causal feature construction.
+            features = straight_from_obs["stock_features"]
+            factor = features[..., 3] - 0.5 * features[..., 5]
+            scores = scores + self.vol_adjusted_78bar_prior_scale * factor
         if self.return_reversal_prior_scale:
             # Feature 0 is the causal, training-normalized one-session close
             # return. Positive scale biases selection toward prior losers.

@@ -46,6 +46,27 @@ OBS_KEYS = ["stock_features", "security_ids", "active_mask", "price_valid_mask",
             "trade_eligible_mask", "global_features"]
 
 
+def _has_intraday_bars(frame: pd.DataFrame) -> bool:
+    timestamps = pd.to_datetime(frame["timestamp"], errors="coerce")
+    bars_per_session = pd.DataFrame({
+        "session": timestamps.dt.normalize(), "timestamp": timestamps,
+    }).dropna().groupby("session")["timestamp"].nunique()
+    return bool(not bars_per_session.empty and bars_per_session.median() > 1.0)
+
+
+def _validate_prior_bar_compatibility(
+    *, momentum_prior_scale: float, vol_adjusted_78bar_prior_scale: float,
+    is_intraday_panel: bool,
+) -> None:
+    if momentum_prior_scale != 0.0 and is_intraday_panel:
+        raise ValueError(
+            "--momentum-prior-scale uses the daily 120-session feature; use "
+            "--vol-adjusted-78bar-prior-scale for hourly bars"
+        )
+    if vol_adjusted_78bar_prior_scale != 0.0 and not is_intraday_panel:
+        raise ValueError("--vol-adjusted-78bar-prior-scale requires intraday bars")
+
+
 class ManagerRunner:
     def __init__(self, model, device, capacity: int, top_k: int,
                  selection_probability_threshold: float = 0.0):
@@ -390,6 +411,13 @@ def train(args):
     frame, source_manifest = load_intraday_bars(
         args.bars, symbols=requested_symbols, regular_hours_only=True
     )
+    is_intraday_panel = _has_intraday_bars(frame)
+    vol_adjusted_78bar_prior_scale = float(args.vol_adjusted_78bar_prior_scale)
+    _validate_prior_bar_compatibility(
+        momentum_prior_scale=args.momentum_prior_scale,
+        vol_adjusted_78bar_prior_scale=vol_adjusted_78bar_prior_scale,
+        is_intraday_panel=is_intraday_panel,
+    )
     if symbol_filter_manifest is not None:
         symbol_filter_manifest["matched_symbols_in_bars"] = int(
             len(set(frame.symbol) - {args.benchmark.upper()})
@@ -496,6 +524,7 @@ def train(args):
                                        target_cardinality=float(args.top_k),
                                        selection_persistence_prior=args.selection_persistence_prior,
                                        momentum_prior_scale=args.momentum_prior_scale,
+                                       vol_adjusted_78bar_prior_scale=vol_adjusted_78bar_prior_scale,
                                        return_reversal_prior_scale=args.return_reversal_prior_scale,
                                        intraday_momentum_prior_scale=intraday_momentum_prior_scale,
                                        range_reversal_prior_scale=range_reversal_prior_scale,
@@ -692,6 +721,7 @@ def train(args):
             "selected_validation_metrics": best_row,
             "selection_persistence_prior": args.selection_persistence_prior,
             "momentum_prior_scale": args.momentum_prior_scale,
+            "vol_adjusted_78bar_prior_scale": vol_adjusted_78bar_prior_scale,
             "return_reversal_prior_scale": args.return_reversal_prior_scale,
             "intraday_momentum_prior_scale": intraday_momentum_prior_scale,
             "range_reversal_prior_scale": range_reversal_prior_scale,
@@ -874,6 +904,7 @@ def train(args):
         },
         "selection_persistence_prior": args.selection_persistence_prior,
         "momentum_prior_scale": args.momentum_prior_scale,
+        "vol_adjusted_78bar_prior_scale": vol_adjusted_78bar_prior_scale,
         "return_reversal_prior_scale": args.return_reversal_prior_scale,
         "intraday_momentum_prior_scale": intraday_momentum_prior_scale,
         "range_reversal_prior_scale": range_reversal_prior_scale,
@@ -940,7 +971,9 @@ def main():
     parser.add_argument("--selection-persistence-prior", type=float, default=0.0,
                         help="Logit bonus for names selected on the prior bar")
     parser.add_argument("--momentum-prior-scale", type=float, default=0.0,
-                        help="Scale causal normalized 120-session momentum in manager logits")
+                        help="Scale causal normalized daily 120-session momentum in manager logits")
+    parser.add_argument("--vol-adjusted-78bar-prior-scale", type=float, default=0.0,
+                        help="Hourly-only scaled prior from normalized 78-bar momentum minus half normalized 78-bar volatility")
     parser.add_argument("--return-reversal-prior-scale", type=float, default=0.0,
                         help="Bias manager logits toward names with low causal one-session close returns")
     parser.add_argument("--intraday-momentum-prior-scale", type=float, default=0.0,
@@ -995,6 +1028,8 @@ def main():
         parser.error("selection-persistence-prior must be finite")
     if not np.isfinite(args.momentum_prior_scale):
         parser.error("momentum-prior-scale must be finite")
+    if not np.isfinite(args.vol_adjusted_78bar_prior_scale):
+        parser.error("vol-adjusted-78bar-prior-scale must be finite")
     if not np.isfinite(args.return_reversal_prior_scale):
         parser.error("return-reversal-prior-scale must be finite")
     if not np.isfinite(args.intraday_momentum_prior_scale):
