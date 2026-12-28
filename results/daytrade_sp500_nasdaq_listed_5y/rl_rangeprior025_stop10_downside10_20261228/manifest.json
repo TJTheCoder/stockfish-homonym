@@ -1,0 +1,218 @@
+{
+  "created_utc": "2026-12-28T11:37:45.346646+00:00",
+  "experiment": "Range-reversal prior 0.25, short side, $20 minimum price, $100M trailing dollar ADV, downside risk aversion 10, 10% stop and 100bp stop-slippage proxy, Rule 201 OHLC/open-gap proxies, 5bp transaction fee per side and 5% annual borrow",
+  "protocol": "Train on first 40% of sessions, select checkpoint on next 20% validation only. The last 40% is a later test replay of the fixed selected checkpoint. Additional one-session latency was evaluated on validation only.",
+  "data_sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+  "seed_selection": {
+    "217": {
+      "checkpoint": "/tmp/stockfish-rangeprior025-stop10-downside10-price20-adv100/seed217/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt",
+      "validation_sharpe": 1.3552226730124426,
+      "validation_total_return_pct": 42.0108722139068,
+      "validation_max_drawdown_pct": -15.841878230151451
+    },
+    "218": {
+      "checkpoint": "/tmp/stockfish-rangeprior025-stop10-downside10-price20-adv100/seed218/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt",
+      "validation_sharpe": 1.313852738353322,
+      "validation_total_return_pct": 40.287143601953865,
+      "validation_max_drawdown_pct": -15.84187823015153
+    }
+  },
+  "source_archive": {
+    "seed217/selected_policy.pt": {
+      "bytes": 11442636,
+      "sha256": "ab4d31aa5df9fde9b65445f60182acef35bb61a7aa11669940a6bdc824640103"
+    },
+    "seed217/training_run_config.json": {
+      "bytes": 1679,
+      "sha256": "51cf7c3735dc611e6150f9fd602df97b98f9e3a74ce67e91cfe0e539f269a072"
+    },
+    "seed217/validation_only_metrics.json": {
+      "bytes": 7494,
+      "sha256": "236a504f7b8a7499d0dd30ef7f1ad2667b4adcf9598e3c63d71db0611014713c"
+    },
+    "seed217/validation_checkpoint_scores.csv": {
+      "bytes": 1164,
+      "sha256": "dc6e7816b006366ead25b31dba701a7a1cec9cbe8a00b9e63b4a009fd5f153a1"
+    },
+    "seed217/validation_selected_daily_returns.csv": {
+      "bytes": 38921,
+      "sha256": "f9c9b8e0b046b9cd84594f268b0b8514c343f718cc2804ef90870902be5e8ade"
+    },
+    "seed217/validation_selected_decisions.csv": {
+      "bytes": 17465,
+      "sha256": "efb1f1f19b7b0bf029e0cac20c908c61f7cdc1007a519f21ec2cd619d436dc6e"
+    },
+    "seed217/validation_selected_intraday_actions.csv.gz": {
+      "bytes": 3003193,
+      "sha256": "839de36560632ebb3070a9934fbb45b11e27c137c8ce01a4e00eb24cf3e1926e"
+    },
+    "seed217/lag1_run_config.json": {
+      "bytes": 1793,
+      "sha256": "35c053483bd61bdabab26597a2ad630d66441fe8eb34f67f78564d7ab7915822"
+    },
+    "seed217/lag1_validation_only_metrics.json": {
+      "bytes": 7532,
+      "sha256": "23406a30087a24ae38fa3603be87593000dfdfa4c84dc02510eb8f059828592d"
+    },
+    "seed217/lag1_validation_checkpoint_scores.csv": {
+      "bytes": 269,
+      "sha256": "8b897798c2845227743cad4a22b153551f71445418f8e7011946c7c878e2357c"
+    },
+    "seed217/lag1_validation_selected_daily_returns.csv": {
+      "bytes": 38483,
+      "sha256": "7168514e623c743ffa28254d4fae2259188896d59c0414df7cd078bbac0faa75"
+    },
+    "seed217/lag1_validation_selected_decisions.csv": {
+      "bytes": 16629,
+      "sha256": "d5fc33e397abc6c559368ac19c94e84f69c690e9090cebe4c10499846e1620e6"
+    },
+    "seed217/lag1_validation_selected_intraday_actions.csv.gz": {
+      "bytes": 3001875,
+      "sha256": "0e3b00e114afacf858f519350cb9c811dcaed3396ac16033ed82a0e5d1856c0f"
+    },
+    "seed217/test_metrics.json": {
+      "bytes": 52290,
+      "sha256": "f94d29a67fc5ed1c54bdedace62c3ae1dfdfbc4552d5d73f3b8e334337508748"
+    },
+    "seed217/test_run_config.json": {
+      "bytes": 1794,
+      "sha256": "94d1013646ad066d95cc1eaf8003ac277befbe6295b99645953fc05799179dde"
+    },
+    "seed217/test_daily_policy.csv": {
+      "bytes": 78968,
+      "sha256": "51a2303c67ee135fb0795e6b0b447523614559d4aa58090748185e6891c97bf8"
+    },
+    "seed217/test_intraday_actions.csv.gz": {
+      "bytes": 5854310,
+      "sha256": "6457df5edf4575c1b0d2d3a676407d590ec8dd01ad1571f6405add093f610a43"
+    },
+    "seed217/test_manager_selections.csv": {
+      "bytes": 35012,
+      "sha256": "7967c2f0592348c4988b0d90a1be53ee38d7df555d24cf88b0558b94a48e8d46"
+    },
+    "seed217/test_selection_frequency.csv": {
+      "bytes": 2692,
+      "sha256": "05223e9f11178b399c410e4b3ef300b33a6c627f837ee692e111eefbba5c4fe0"
+    },
+    "seed218/selected_policy.pt": {
+      "bytes": 11442345,
+      "sha256": "43b43e9b97008f72fd65be19dc76e5bd418265d9875c6b333f3fd396d153b68d"
+    },
+    "seed218/training_run_config.json": {
+      "bytes": 1679,
+      "sha256": "9ffbac815ddd08b9d1b86f23ff9efadcdeb9c2b62a3077d23f57266b47ee9474"
+    },
+    "seed218/validation_only_metrics.json": {
+      "bytes": 7489,
+      "sha256": "ea32c45551660875d55d8cd817acaae75f28d2b60ee09353cd9afd3313c6305e"
+    },
+    "seed218/validation_checkpoint_scores.csv": {
+      "bytes": 1164,
+      "sha256": "32566eda895ff0990ef9b811738e34eed488b505a9b9044e53b0d7ff578841eb"
+    },
+    "seed218/validation_selected_daily_returns.csv": {
+      "bytes": 38879,
+      "sha256": "81165531c6b01495c3c8f2a088c50efd7ebbf1f8cdbd51d3d7eb9320731d3a4f"
+    },
+    "seed218/validation_selected_decisions.csv": {
+      "bytes": 17465,
+      "sha256": "4ded70048c1001b1dde73c006bd3eb6aa14b07e2033acc6cb267971707b7dba3"
+    },
+    "seed218/validation_selected_intraday_actions.csv.gz": {
+      "bytes": 3003065,
+      "sha256": "aa54cc6aa4a21e1a264f97454cc6ade7f8f9581b875a72d6a2ec1eef458eed34"
+    },
+    "seed218/lag1_run_config.json": {
+      "bytes": 1792,
+      "sha256": "0a711fd69f529c4a0091b9f4b609a85f6d40bf591c3489ad97ebf3683bac6b36"
+    },
+    "seed218/lag1_validation_only_metrics.json": {
+      "bytes": 7533,
+      "sha256": "d10f52b6a54c4d5d4c33b459aa625ac48fdcc62af149d32c254436b98cdb8829"
+    },
+    "seed218/lag1_validation_checkpoint_scores.csv": {
+      "bytes": 267,
+      "sha256": "f3cab2bc2193dc66161df228fb36d910805f457f1453fa0ccbb2e706f74fdf4d"
+    },
+    "seed218/lag1_validation_selected_daily_returns.csv": {
+      "bytes": 38608,
+      "sha256": "201def0b0ece99621c0fc7adab834ce14c67be8643acea53f334632bbbd37071"
+    },
+    "seed218/lag1_validation_selected_decisions.csv": {
+      "bytes": 16647,
+      "sha256": "60f2df42644d66c4a3380c1e914e0ee61c67125f8bd99fa246756605aa90177b"
+    },
+    "seed218/lag1_validation_selected_intraday_actions.csv.gz": {
+      "bytes": 3002232,
+      "sha256": "82bfe052a868aec953876118dd8b60083a26ad4bf3ec5ee0af2d27570aeba7cd"
+    },
+    "seed218/test_metrics.json": {
+      "bytes": 52282,
+      "sha256": "f5fe881b96e14e14a1902734cbaec8cc6df4f61fddba11c4d5b73cd37945dba3"
+    },
+    "seed218/test_run_config.json": {
+      "bytes": 1793,
+      "sha256": "4cd1bbe61f448f47513ffbf27e97f2e6d1eaffbbfb95db32656c65a1d7dc1491"
+    },
+    "seed218/test_daily_policy.csv": {
+      "bytes": 78859,
+      "sha256": "f81ef55f474062449ec16f0f16a511832b4645f550a02631833120141cdc2689"
+    },
+    "seed218/test_intraday_actions.csv.gz": {
+      "bytes": 5854195,
+      "sha256": "3fb088cdfe87ea8b609c8f7c227dd9cd3947fdf80cccb158df315a06fbffd9a8"
+    },
+    "seed218/test_manager_selections.csv": {
+      "bytes": 35010,
+      "sha256": "d13c5a0426b9954f7cd7c59af1bb0be5df68084d59a013d1dd10045f76cb78db"
+    },
+    "seed218/test_selection_frequency.csv": {
+      "bytes": 2720,
+      "sha256": "808accfccb09bbd8c8f90fc8b53cc61819d1fe1694f8a3e326c60b7c10e2d9ef"
+    },
+    "scheduler_jobs.json": {
+      "bytes": 3879,
+      "sha256": "500aeed42b6962d015ea4ed7d2463637f3f877e2f96e1cffc02b6d0c9107df12"
+    },
+    "scheduler_logs/rangeprior025-stop10-downside10-seed217.log": {
+      "bytes": 17176,
+      "sha256": "960559509eda5adaf823d47d72e3a0fa82d7cf21b1c0e27d9d2b166ba08a01d7"
+    },
+    "scheduler_logs/rangeprior025-stop10-downside10-seed218.log": {
+      "bytes": 17462,
+      "sha256": "a79a254bcef438766b9d4484fdd8b0c3be9fe91751875bcb1e5be1a78ebdf0f5"
+    },
+    "source_data_manifest.json": {
+      "bytes": 634,
+      "sha256": "3b5316080b88daaf2f59728dbc5a9ee648affc3c72210b178ac0c1ab8bf9a17c"
+    },
+    "symbols.txt": {
+      "bytes": 17895,
+      "sha256": "3cd816211049852f0bd481b973eae574f4c404174f9a4574cbb260fa2badaa8b"
+    },
+    "reverse_split_actions.csv": {
+      "bytes": 42166,
+      "sha256": "ee84dff3248efb05fe109b867e5589e58213f824c6318b69e1d5f5f6f7c84f5c"
+    },
+    "paired_test_comparison.json": {
+      "bytes": 180,
+      "sha256": "49d11eea5a1406c5ed258bfd95f9a58f371cd85a0e5a05dc664fad2e3ba7b3b0"
+    },
+    "report.md": {
+      "bytes": 4621,
+      "sha256": "f86f7664c751bad4af800eda9c6be40f82f2746c743ce0f32f20b96809a56dd4"
+    },
+    "seed217/test_statistical_evidence.json": {
+      "bytes": 2585,
+      "sha256": "0ff2ef97f6be4ac10b5f7e89eb8c7f9ae7d9cba8a48de63a2a2e20298ba06845"
+    },
+    "seed218/test_statistical_evidence.json": {
+      "bytes": 2579,
+      "sha256": "494334a9e5b8a42b99faf2bbcfda7c6cf1879c5abf6397622cb2865f7ad0cb24"
+    },
+    "cleanup_manifest.json": {
+      "bytes": 897,
+      "sha256": "36f9ccec157add1f7031e284411fd319166815ef9068a190af37a040b449cfd1"
+    }
+  }
+}

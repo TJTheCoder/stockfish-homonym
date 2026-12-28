@@ -1,0 +1,7 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/tmp/stockfish-rangeprior025-stop10-downside10-price20-adv100/seed218/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt,1.313852738353322,40.287143601953865,-15.84187823015153
+/tmp/stockfish-rangeprior025-stop10-downside10-price20-adv100/seed218/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt,1.1906228310416602,35.197772357386945,-15.84187823015142
+/tmp/stockfish-rangeprior025-stop10-downside10-price20-adv100/seed218/intraday_manager/ckpts/policy_weights/policy_epoch_8.pt,1.3019786228690002,39.734266850801745,-15.84187823015142
+/tmp/stockfish-rangeprior025-stop10-downside10-price20-adv100/seed218/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt,0.9702061857065697,32.12101772163884,-21.38725178814741
+/tmp/stockfish-rangeprior025-stop10-downside10-price20-adv100/seed218/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt,0.8577404626652443,27.16827044637753,-21.38725178814741
+/tmp/stockfish-rangeprior025-stop10-downside10-price20-adv100/seed218/intraday_manager/ckpts/latest/policy.pt,1.02858190244866,34.80934278982015,-21.016201734034535

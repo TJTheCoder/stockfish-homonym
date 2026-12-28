@@ -1,0 +1,17 @@
+{
+  "provider": "Yahoo Finance via yfinance",
+  "price_adjustment": "auto-adjusted OHLCV",
+  "interval": "1d",
+  "period_requested": "5y",
+  "symbols_requested": 5921,
+  "symbols_returned": 5911,
+  "rows": 5035907,
+  "start": "2021-12-27 00:00:00",
+  "end": "2026-12-24 00:00:00",
+  "universe": "nasdaq_listed",
+  "membership_sources": {
+    "sp500": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+    "nasdaq_listed": "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
+  },
+  "limitations": "daily OHLC bars simulate one session open-to-close trade; current roster and vendor bars are not exchange-grade"
+}

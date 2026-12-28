@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/tmp/stockfish-rangeprior025-stop10-downside10-price20-adv100/seed218/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt,0.38622896755846065,6.701800523308088,-16.8765309421987

@@ -692,6 +692,16 @@ plumbing checks rather than scoreable returns.
 The input schema, assumptions, limitations, and reproduction commands are in
 the [NBBO replay gate report](results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md#normalized-nbbo-replay-gate).
 
+A December 28 paired retraining changed the range-prior scale, downside penalty,
+liquidity floor, and stop model. Validation Sharpe rose to 1.31 and 1.36, but a
+one-session signal delay reduced it to 0.39 and 0.44; the frozen checkpoints
+then scored -0.21 Sharpe and about -22.7% return on the later 502-session
+replay, with maximum drawdown near -45%. The point-estimate improvement did not
+survive the later market regime. This uses five-year daily Yahoo bars and an
+OHLC stop proxy, not quote-level intraday execution; the full metrics, bootstrap
+evidence, selected weights, and hashes are in the
+[`range-prior stop and downside screen`](results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior025_stop10_downside10_20261228/report.md).
+
 Run the validation-only meta-policy sweep with:
 
 ```bash

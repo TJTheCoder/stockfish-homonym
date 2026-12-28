@@ -1,0 +1,9 @@
+{
+  "seeds": [
+    217,
+    218
+  ],
+  "test_daily_return_correlation": 0.9832336231798978,
+  "maximum_absolute_daily_return_difference": 0.036664342382651496,
+  "sessions": 502
+}
