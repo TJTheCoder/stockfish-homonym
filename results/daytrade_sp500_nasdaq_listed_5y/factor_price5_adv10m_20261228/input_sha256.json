@@ -1,0 +1,17 @@
+{
+  "bars": {
+    "path": "data/intraday_sp500_nasdaq_listed_daytrade_5y.csv",
+    "sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+    "bytes": 472360063
+  },
+  "symbols": {
+    "path": "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt",
+    "sha256": "3cd816211049852f0bd481b973eae574f4c404174f9a4574cbb260fa2badaa8b",
+    "bytes": 17895
+  },
+  "reverse_split_actions": {
+    "path": "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
+    "sha256": "ee84dff3248efb05fe109b867e5589e58213f824c6318b69e1d5f5f6f7c84f5c",
+    "bytes": 42166
+  }
+}
