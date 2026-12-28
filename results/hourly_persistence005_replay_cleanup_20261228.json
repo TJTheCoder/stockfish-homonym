@@ -1,0 +1,113 @@
+{
+  "created_utc": "2026-12-28",
+  "reason": "Completed frozen 5 bp validation replays and scheduler config were archived and hash-verified; remove temporary evaluation outputs and their generated model configs.",
+  "files_removed": 15,
+  "bytes_removed": 227012,
+  "files": [
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed205-fee050/run_config.json",
+      "size_bytes": 1456,
+      "sha256": "fdff8fb81f94bd73c13628b476d36c6b1a72efe3a935592fe9eafca7527a4491",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed205/fee_050bp/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed205-fee050/validation_checkpoint_scores.csv",
+      "size_bytes": 225,
+      "sha256": "6b42d44a968ce91ee060b0b3b4a4c9c51b3af63576d64bb4f24b9c0b20fdea9f",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed205/fee_050bp/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed205-fee050/validation_only_metrics.json",
+      "size_bytes": 5832,
+      "sha256": "4d91e007b6f50aefc604e327e3240dca3212cdd58698cb85e0b058c9483856af",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed205/fee_050bp/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed205-fee050/validation_selected_daily_returns.csv",
+      "size_bytes": 13813,
+      "sha256": "7fb86f3dd270eeea2a4cc236894185fa8438eb7188d62610c0be95e15dfa350e",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed205/fee_050bp/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed205-fee050/validation_selected_decisions.csv",
+      "size_bytes": 81701,
+      "sha256": "b5999036d526f711a7900374035cf901bde282275fae81958fe676696fb16cdb",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed205/fee_050bp/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed205-fee050/validation_selected_statistical_evidence.json",
+      "size_bytes": 2440,
+      "sha256": "464ad7b3e0a6ff6b3f97d7b1f4f5fb0e379701f0e38b9328e69da71208512559",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed205/fee_050bp/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed206-fee050/run_config.json",
+      "size_bytes": 1456,
+      "sha256": "ebaf16e6a7233034c56db5df2edd5d896d71c22cc7ab6c2a28b55cbc62cc8837",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed206/fee_050bp/run_config.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed206-fee050/validation_checkpoint_scores.csv",
+      "size_bytes": 225,
+      "sha256": "5e95f80c86e8373f379b2b9be9daf6f68dcfdd8bb2c1435326064981d87f6448",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed206/fee_050bp/validation_checkpoint_scores.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed206-fee050/validation_only_metrics.json",
+      "size_bytes": 5806,
+      "sha256": "713fe755a2d79a6ba8d9db531b4ae130d28642a29fb8530bf16aa74d71a0f211",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed206/fee_050bp/validation_only_metrics.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed206-fee050/validation_selected_daily_returns.csv",
+      "size_bytes": 13937,
+      "sha256": "e1a55b1141975216313922bf62bf90e59a6fcef7c8153d03e7b9a10a3ebec9db",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed206/fee_050bp/validation_selected_daily_returns.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed206-fee050/validation_selected_decisions.csv",
+      "size_bytes": 81167,
+      "sha256": "47ae430785f51792bb077403e30bbec283344ffd3bca4e5cbc889fdd62720215",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed206/fee_050bp/validation_selected_decisions.csv",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed206-fee050/validation_selected_statistical_evidence.json",
+      "size_bytes": 2414,
+      "sha256": "9f68eb5072e18187469a733818c3c1de3abbae16d26f4ae7dadbed9966bfb9bf",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed206/fee_050bp/validation_selected_statistical_evidence.json",
+      "disposition": "removed after byte-for-byte archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-jobs.json",
+      "size_bytes": 4028,
+      "sha256": "596b45119d519638ade6a3db2327d6289184948d3d302a3cc8fd851017b88f07",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/scheduler_jobs.json",
+      "disposition": "removed after scheduler command/config archive verification"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed205-fee050/intraday_manager/ckpts/config.txt",
+      "size_bytes": 6256,
+      "sha256": "b44405a783a5c5b113717fa4853087f111fd1707f17a3106fec5ce56aca83619",
+      "archive": null,
+      "disposition": "temporary eval checkpoint config; compact fee replay outputs and selected policy are in the archive"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed206-fee050/intraday_manager/ckpts/config.txt",
+      "size_bytes": 6256,
+      "sha256": "e5ed1dd92d2d45d0de5ba4234bc6f25d51388f492b03a169aaff5e15b60fb0a7",
+      "archive": null,
+      "disposition": "temporary eval checkpoint config; compact fee replay outputs and selected policy are in the archive"
+    }
+  ]
+}

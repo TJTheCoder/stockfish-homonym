@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed206/selected_policy.pt,-3.323647444163332,-9.519796110125778,-11.812101270670016

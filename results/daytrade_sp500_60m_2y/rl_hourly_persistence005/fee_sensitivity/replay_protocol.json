@@ -1,0 +1,22 @@
+{
+  "created_utc": "2026-12-28",
+  "seeds": [
+    205,
+    206
+  ],
+  "fee_bps_per_side": 5,
+  "checkpoint_selection": "selected once on the same 10 bp validation objective; weights held fixed for the 5 bp replay",
+  "validation_only": true,
+  "later_block_accessed": false,
+  "resource_scheduler": {
+    "devices": [
+      2,
+      3
+    ],
+    "max_jobs": 2,
+    "utilization_cap_pct": 80,
+    "resume_below_pct": 50,
+    "per_process_torch_memory_fraction": 0.25,
+    "min_free_vram_gib": 8
+  }
+}

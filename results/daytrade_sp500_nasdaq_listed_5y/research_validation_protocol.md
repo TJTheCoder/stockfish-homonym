@@ -32,6 +32,12 @@ side. In a frozen-checkpoint fee sweep, one seed scored 1.69 at 1 bp, then
 0.78 at 2.5 bp and -0.08 at 5 bp; the other seed stayed negative at every
 fee. See the [ablation report](../daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation_report.md)
 and its archived replays. The later block remains unevaluated.
+Adding a 0.005 selection-persistence prior cut turnover in one of two seeds,
+but the frozen 5 bp replays scored 0.16 and -3.32 Sharpe. The
+[persistence report](../daytrade_sp500_60m_2y/rl_hourly_persistence005_report.md)
+preserves both runs and statistical evidence. The next RL-guided screen adds a
+causal volatility-adjusted 78-bar momentum prior, using the fixed hourly
+momentum comparator as its predeclared hypothesis.
 
 The repository does not yet contain a real-money-ready strategy. Older manager
 seeds vary widely, factor results depend on reverse-split handling and timing,

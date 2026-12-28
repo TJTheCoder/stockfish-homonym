@@ -1,0 +1,180 @@
+{
+  "created_utc": "2026-12-28",
+  "protocol": "No-identity hourly RL with 0.005 selection-persistence prior, seeds 205/206, and frozen selected-checkpoint 5 bp per-side validation replays. No later block accessed.",
+  "files": [
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed205/run_config.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed205/run_config.json",
+      "size_bytes": 1363,
+      "sha256": "3b602492702e4c8b3d65f5dc9f9ca4b7616f04234c5336424ca8dbe09a221aba"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed205/validation_checkpoint_scores.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed205/validation_checkpoint_scores.csv",
+      "size_bytes": 835,
+      "sha256": "0927587c0da5ee3ef131f28cb1f5bb0d860633b54ec6e526edab162e405ea3dd"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed205/validation_only_metrics.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed205/validation_only_metrics.json",
+      "size_bytes": 5816,
+      "sha256": "89fa3b04860539c239227c165f28a6d807f9a3cfc6e7416d37c03bd94eaa93d8"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed205/validation_selected_daily_returns.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed205/validation_selected_daily_returns.csv",
+      "size_bytes": 13981,
+      "sha256": "d4ce9e4f6f8bdaa841bea37e02417df3db7317f71d3d6c962eb3254cb647de56"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed205/validation_selected_decisions.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed205/validation_selected_decisions.csv",
+      "size_bytes": 81708,
+      "sha256": "11739c7c1c72755ad0c36328fd58fe6ae963c68fec4a4c68d7eee58577f817ee"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed205/validation_selected_statistical_evidence.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed205/validation_selected_statistical_evidence.json",
+      "size_bytes": 2410,
+      "sha256": "f9201832a6b1b50bcd3b29552857cd0caf260bb15e76da2d02ea1111fb08fbcc"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed205/intraday_manager/ckpts/config.txt",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed205/model_config.txt",
+      "size_bytes": 6256,
+      "sha256": "b44405a783a5c5b113717fa4853087f111fd1707f17a3106fec5ce56aca83619"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed205/intraday_manager/ckpts/policy_weights/policy_epoch_20.pt",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed205/selected_policy.pt",
+      "size_bytes": 6446028,
+      "sha256": "610ba9a2aab4da8cccc415fd7abb4463165a013b548fb53e26e20a20079b3bed"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed206/run_config.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed206/run_config.json",
+      "size_bytes": 1363,
+      "sha256": "0ab212c2c44ae051024519bbf8714c98ceeb5903cd0865b7cb2f74fd470be633"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed206/validation_checkpoint_scores.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed206/validation_checkpoint_scores.csv",
+      "size_bytes": 833,
+      "sha256": "7a6cd9461660dd6e7aff0353ff58501337e06d1300c41156ca94c9aa1ab897f9"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed206/validation_only_metrics.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed206/validation_only_metrics.json",
+      "size_bytes": 5816,
+      "sha256": "8dc3badd3535a3131bb23bba952e916e3716aee0118fdad0de62ec6286b025c2"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed206/validation_selected_daily_returns.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed206/validation_selected_daily_returns.csv",
+      "size_bytes": 13951,
+      "sha256": "788b0aa1ae873045f1646dcfab5952d147ae75445facf7d8397b4dd58e2a3f83"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed206/validation_selected_decisions.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed206/validation_selected_decisions.csv",
+      "size_bytes": 81119,
+      "sha256": "3163b5dbd40641aa3a026231a7e81530ae0fa2b468389ae6c3e622ec81944bcb"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed206/validation_selected_statistical_evidence.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed206/validation_selected_statistical_evidence.json",
+      "size_bytes": 2410,
+      "sha256": "620887d94ebd7348002abf8eb14f33a2debc9d26626ec06d60de16f61271995c"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed206/intraday_manager/ckpts/config.txt",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed206/model_config.txt",
+      "size_bytes": 6256,
+      "sha256": "e5ed1dd92d2d45d0de5ba4234bc6f25d51388f492b03a169aaff5e15b60fb0a7"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-seed206/intraday_manager/ckpts/policy_weights/policy_epoch_10.pt",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed206/selected_policy.pt",
+      "size_bytes": 6446028,
+      "sha256": "416b53a45132464108611c6e8b76d69bc9cb697e1410521847fc736dbb81f784"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed205-fee050/run_config.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed205/fee_050bp/run_config.json",
+      "size_bytes": 1456,
+      "sha256": "fdff8fb81f94bd73c13628b476d36c6b1a72efe3a935592fe9eafca7527a4491"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed205-fee050/validation_checkpoint_scores.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed205/fee_050bp/validation_checkpoint_scores.csv",
+      "size_bytes": 225,
+      "sha256": "6b42d44a968ce91ee060b0b3b4a4c9c51b3af63576d64bb4f24b9c0b20fdea9f"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed205-fee050/validation_only_metrics.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed205/fee_050bp/validation_only_metrics.json",
+      "size_bytes": 5832,
+      "sha256": "4d91e007b6f50aefc604e327e3240dca3212cdd58698cb85e0b058c9483856af"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed205-fee050/validation_selected_daily_returns.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed205/fee_050bp/validation_selected_daily_returns.csv",
+      "size_bytes": 13813,
+      "sha256": "7fb86f3dd270eeea2a4cc236894185fa8438eb7188d62610c0be95e15dfa350e"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed205-fee050/validation_selected_decisions.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed205/fee_050bp/validation_selected_decisions.csv",
+      "size_bytes": 81701,
+      "sha256": "b5999036d526f711a7900374035cf901bde282275fae81958fe676696fb16cdb"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed205-fee050/validation_selected_statistical_evidence.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed205/fee_050bp/validation_selected_statistical_evidence.json",
+      "size_bytes": 2440,
+      "sha256": "464ad7b3e0a6ff6b3f97d7b1f4f5fb0e379701f0e38b9328e69da71208512559"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed206-fee050/run_config.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed206/fee_050bp/run_config.json",
+      "size_bytes": 1456,
+      "sha256": "ebaf16e6a7233034c56db5df2edd5d896d71c22cc7ab6c2a28b55cbc62cc8837"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed206-fee050/validation_checkpoint_scores.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed206/fee_050bp/validation_checkpoint_scores.csv",
+      "size_bytes": 225,
+      "sha256": "5e95f80c86e8373f379b2b9be9daf6f68dcfdd8bb2c1435326064981d87f6448"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed206-fee050/validation_only_metrics.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed206/fee_050bp/validation_only_metrics.json",
+      "size_bytes": 5806,
+      "sha256": "713fe755a2d79a6ba8d9db531b4ae130d28642a29fb8530bf16aa74d71a0f211"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed206-fee050/validation_selected_daily_returns.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed206/fee_050bp/validation_selected_daily_returns.csv",
+      "size_bytes": 13937,
+      "sha256": "e1a55b1141975216313922bf62bf90e59a6fcef7c8153d03e7b9a10a3ebec9db"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed206-fee050/validation_selected_decisions.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed206/fee_050bp/validation_selected_decisions.csv",
+      "size_bytes": 81167,
+      "sha256": "47ae430785f51792bb077403e30bbec283344ffd3bca4e5cbc889fdd62720215"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-seed206-fee050/validation_selected_statistical_evidence.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/seed206/fee_050bp/validation_selected_statistical_evidence.json",
+      "size_bytes": 2414,
+      "sha256": "9f68eb5072e18187469a733818c3c1de3abbae16d26f4ae7dadbed9966bfb9bf"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-persist-replay-jobs.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/fee_sensitivity/scheduler_jobs.json",
+      "size_bytes": 4028,
+      "sha256": "596b45119d519638ade6a3db2327d6289184948d3d302a3cc8fd851017b88f07"
+    }
+  ]
+}
