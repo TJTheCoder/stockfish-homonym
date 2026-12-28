@@ -179,18 +179,20 @@ tests one stale session, but still cannot model quote latency or executable
 fills.
 
 The environment has no Massive, Polygon, Alpaca, or other market-data API
-credential configured. Massive's current documentation exposes custom
-historical stock aggregates down to minute intervals, and its plan page lists
-two years of history on the free tier and five years on the $29/month Starter
-tier ([aggregate API](https://massive.com/docs/rest/stocks/overview),
+credential configured. Massive offers minute aggregates with two years of
+history on Basic and five years on Starter, but those tiers do not include
+historical NBBO quotes. Its current access table puts quotes on Advanced, listed
+at $199/month; the quote endpoint exposes timestamped bid and ask updates and
+sizes ([subscription access](https://massive.com/knowledge-base/article/what-are-the-different-massive-subscriptions-i-can-use),
+[quote endpoint](https://massive.com/docs/rest/stocks/trades-quotes/quotes),
 [plans](https://massive.com/pricing)). NYSE Daily TAQ provides consolidated
 trades, quotes, and NBBO history for U.S. equities, with the current
 specification estimating an 11 GB compressed NBBO file per trading day
 ([product](https://www.nyse.com/data-products/catalog/daily-taq),
 [file sizes and history](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=5)).
-No paid dataset or account was acquired for these runs. Getting licensed or
-credentialed minute and quote data is the next empirical gate; daily OHLC
-results cannot validate intraday entry timing or execution.
+No paid dataset or account was acquired for these runs. Quote-level replay
+remains the next empirical gate; daily OHLC results cannot validate intraday
+entry timing or execution.
 
 The 260-test repository suite passed after the GPU scheduler, ridge-grid,
 roster-filter, and factor-proxy sensitivity changes (five warnings: the
