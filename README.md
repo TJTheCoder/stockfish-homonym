@@ -624,6 +624,15 @@ not establish robust execution or future returns; the complete frozen-policy
 stress table and daily traces are in the
 [`range-prior execution stress report`](results/daytrade_sp500_nasdaq_listed_5y/rl_range_prior_execution_stress_20261227.md).
 
+A split-aware retest of that RL range prior at a $5 price floor and $25M
+trailing ADV scored -0.32 and 0.03 validation Sharpe with -27.8% and -19.4%
+returns. A frozen one-session-lag replay with a 10% OHLC stop and 100 bp
+adverse stop slippage reduced worst validation days to -4.2% and -6.3%, but
+Sharpe stayed -0.05 and 0.13 with negative returns. The stop-aware matched
+retraining is in progress; the full frozen replay table, bootstrap evidence,
+and weights are in the
+[`split-aware range-prior report`](results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/frozen_stress_report.md).
+
 A reproducible daily meta-selector combines four saved ridge-policy streams
 (`raw`, `clip1`, `clip5`, `residual`) using only trailing prior-session
 Sharpe. It exactly reproduces the earlier 1 bp test result of 1.91 Sharpe, but

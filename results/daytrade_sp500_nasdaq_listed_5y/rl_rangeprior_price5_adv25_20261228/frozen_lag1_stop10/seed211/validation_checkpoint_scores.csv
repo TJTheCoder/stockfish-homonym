@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+../../base/seed211/policy.pt,0.1311766135230217,-2.211467154870117,-28.715866125603217

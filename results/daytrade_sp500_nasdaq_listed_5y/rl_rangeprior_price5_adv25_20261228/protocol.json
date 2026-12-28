@@ -1,6 +1,6 @@
 {
   "experiment": "RL range-reversal prior retraining under a split-aware $5 price and $25M trailing dollar-ADV screen",
-  "status": "training in progress; validation-only; later block untouched",
+  "status": "baseline validation and frozen lag/stop replays complete; matched stop-aware training in progress; later block untouched",
   "hypothesis": "The high-volatility short range prior may retain an edge with a stronger, as-traded liquidity screen than the prior $5/$10M baseline.",
   "data": {
     "bars": "data/intraday_sp500_nasdaq_listed_daytrade_5y.csv",
@@ -57,5 +57,33 @@
     "initial_oom_attempt_memory_fraction": 0.25,
     "initial_oom_diagnostic": "initial_oom/failure_diagnostic.json"
   },
-  "results": "per-seed run configs, selected checkpoints, validation streams, statistical evidence, and fee/latency/split-exclusion replays will be archived here after completion"
+  "results": "frozen validation/stress artifacts and report are under base/, frozen_lag1_no_stop/, frozen_lag1_stop10/, and frozen_stress_report.md; matched stop-aware retraining will be archived after completion",
+  "outcome_to_date": {
+    "baseline_validation_sharpe_seed211_seed212": [
+      0.029003870745362884,
+      -0.3198989875714566
+    ],
+    "baseline_validation_return_pct_seed211_seed212": [
+      -19.416534244189855,
+      -27.79958336520505
+    ],
+    "frozen_one_session_lag_with_10pct_stop_and_100bp_slippage_sharpe": [
+      0.1311766135230217,
+      -0.04993949983038047
+    ],
+    "frozen_replay_summary": "Stop proxies reduced worst validation days from roughly -30% to -6%/-4%, but both frozen policies remained below the 1.5 Sharpe target and had negative total returns."
+  },
+  "stop_aware_followup": {
+    "status": "training in progress",
+    "matched_seeds": [
+      211,
+      212
+    ],
+    "intraday_stop_loss_pct": 10,
+    "stop_slippage_bps": 100,
+    "validation_only": true,
+    "output_root": "/tmp/stockfish-rangeprior-price5-adv25-stop10-mem40",
+    "gpu_utilization_ceiling_pct": 80,
+    "gpu_memory_fraction": 0.4
+  }
 }
