@@ -5,7 +5,10 @@ import argparse
 import json
 from pathlib import Path
 
-from stockfish_homonym.data_intraday import download_yfinance_intraday
+from stockfish_homonym.data_intraday import (
+    download_massive_intraday,
+    download_yfinance_intraday,
+)
 from stockfish_homonym.data_large_universe import (
     NASDAQ_LISTED_SYMBOLS_URL,
     SP500_URL,
@@ -17,6 +20,8 @@ from stockfish_homonym.data_large_universe import (
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="data/intraday_recent.csv")
+    parser.add_argument("--provider", choices=("yfinance", "massive"), default="yfinance",
+                        help="Yahoo convenience history or Massive historical aggregate bars")
     parser.add_argument("--symbols-file", help="Optional newline-delimited ticker list")
     parser.add_argument(
         "--universe", choices=("sp500", "sp500_nasdaq100", "nasdaq_listed", "nasdaq_stocks"),
@@ -26,7 +31,7 @@ def main():
     )
     parser.add_argument("--interval", default="60m")
     parser.add_argument("--period", default="2y",
-                        help="Yahoo history window; daily bars support 5y for session open-to-close trades")
+                        help="Yahoo-supported window or explicit Massive duration such as 5y")
     parser.add_argument("--include-benchmark", default="SPY")
     args = parser.parse_args()
     if args.symbols_file:
@@ -53,13 +58,25 @@ def main():
             symbols = roster.ticker.astype(str).tolist()
             membership_sources = roster.attrs.get("membership_sources", {"sp500": SP500_URL})
     symbols = list(dict.fromkeys([*symbols, args.include_benchmark.upper()]))
-    bars = download_yfinance_intraday(symbols, interval=args.interval, period=args.period)
+    if args.provider == "massive":
+        bars = download_massive_intraday(symbols, interval=args.interval, period=args.period)
+        provider_manifest = dict(bars.attrs.get("provider_manifest", {}))
+    else:
+        bars = download_yfinance_intraday(symbols, interval=args.interval, period=args.period)
+        provider_manifest = {
+            "provider": "Yahoo Finance via yfinance",
+            "price_adjustment": "auto-adjusted OHLCV",
+            "limitations": (
+                "daily OHLC bars simulate one session open-to-close trade; current roster and vendor bars are not exchange-grade"
+                if args.interval == "1d" else
+                "Yahoo hourly history is limited to about two years; current roster and vendor bars are not exchange-grade"
+            ),
+        }
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     bars.to_csv(output, index=False)
     manifest = {
-        "provider": "Yahoo Finance via yfinance",
-        "price_adjustment": "auto-adjusted OHLCV",
+        **provider_manifest,
         "interval": args.interval,
         "period_requested": args.period,
         "symbols_requested": len(symbols),
@@ -69,11 +86,7 @@ def main():
         "end": str(bars.timestamp.max()),
         "universe": ("symbols supplied by --symbols-file" if args.symbols_file else args.universe),
         "membership_sources": membership_sources,
-        "limitations": (
-            "daily OHLC bars simulate one session open-to-close trade; current roster and vendor bars are not exchange-grade"
-            if args.interval == "1d" else
-            "Yahoo hourly history is limited to about two years; current roster and vendor bars are not exchange-grade"
-        ),
+        "universe_survivorship_note": "The current roster is applied to history and can omit delisted or removed constituents",
     }
     output.with_suffix(output.suffix + ".manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps(manifest, indent=2))

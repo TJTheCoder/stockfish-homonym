@@ -1,0 +1,13 @@
+{
+  "gpus": [
+    2,
+    3
+  ],
+  "max_gpu_utilization_pct": 80,
+  "resume_gpu_utilization_pct": 50,
+  "max_managed_jobs": 2,
+  "memory_fraction": 0.25,
+  "min_free_memory_gib": 8,
+  "poll_seconds": 1,
+  "result": "both jobs exited 0; neither was paused"
+}

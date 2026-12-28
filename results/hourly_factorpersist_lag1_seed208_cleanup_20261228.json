@@ -1,0 +1,77 @@
+{
+  "experiment": "hourly factor-prior plus persistence-prior one-bar stale-signal replay at 5 bp",
+  "seed": 208,
+  "source_output": "/tmp/stockfish-hourly-factorpersist-lag1-seed208-fee050",
+  "archived_artifacts": {
+    "run_config.json": {
+      "sha256": "5f7ed8ec00c70b1c45827477f9d133caf3e8ef9af4936fbfa59d3cc7d0d46b72",
+      "size_bytes": 1546
+    },
+    "validation_checkpoint_scores.csv": {
+      "sha256": "e15bfc3ee59e555f369198ec3c48d791fbdfca34ddf575bf6b15956f14c30451",
+      "size_bytes": 271
+    },
+    "validation_only_metrics.json": {
+      "sha256": "d05a4e30f0a614218368b087df4c8bd067a231f77839339e464d56a1b50be12c",
+      "size_bytes": 6010
+    },
+    "validation_selected_daily_returns.csv": {
+      "sha256": "bf17713fd53a68f1317cf998f12bf6bd48087be9a2acaa946775fe0558dd5465",
+      "size_bytes": 13867
+    },
+    "validation_selected_decisions.csv": {
+      "sha256": "ece08d678eb78e601a28782f8608cfa3b428dc7ad45bb9e9e182c2a98d072812",
+      "size_bytes": 81649
+    },
+    "validation_selected_statistical_evidence.json": {
+      "sha256": "cc1d36d812b08baf088857a985859c71ab283c4a2ec68e1addb45112421d1a1f",
+      "size_bytes": 2421
+    }
+  },
+  "source_files_removed": 7,
+  "removed_bytes": 112082,
+  "files": [
+    {
+      "source": "/tmp/stockfish-hourly-factorpersist-lag1-seed208-fee050/intraday_manager/ckpts/config.txt",
+      "size_bytes": 6318,
+      "sha256": "0af07a477e09d4e07e01a436ff6c574034b63df028147871d71d425133a944de",
+      "archive": null
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorpersist-lag1-seed208-fee050/run_config.json",
+      "size_bytes": 1546,
+      "sha256": "5f7ed8ec00c70b1c45827477f9d133caf3e8ef9af4936fbfa59d3cc7d0d46b72",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/execution_stress/signal_lag_1bar/persistence005/seed208/run_config.json"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorpersist-lag1-seed208-fee050/validation_checkpoint_scores.csv",
+      "size_bytes": 271,
+      "sha256": "e15bfc3ee59e555f369198ec3c48d791fbdfca34ddf575bf6b15956f14c30451",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/execution_stress/signal_lag_1bar/persistence005/seed208/validation_checkpoint_scores.csv"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorpersist-lag1-seed208-fee050/validation_only_metrics.json",
+      "size_bytes": 6010,
+      "sha256": "d05a4e30f0a614218368b087df4c8bd067a231f77839339e464d56a1b50be12c",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/execution_stress/signal_lag_1bar/persistence005/seed208/validation_only_metrics.json"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorpersist-lag1-seed208-fee050/validation_selected_daily_returns.csv",
+      "size_bytes": 13867,
+      "sha256": "bf17713fd53a68f1317cf998f12bf6bd48087be9a2acaa946775fe0558dd5465",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/execution_stress/signal_lag_1bar/persistence005/seed208/validation_selected_daily_returns.csv"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorpersist-lag1-seed208-fee050/validation_selected_decisions.csv",
+      "size_bytes": 81649,
+      "sha256": "ece08d678eb78e601a28782f8608cfa3b428dc7ad45bb9e9e182c2a98d072812",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/execution_stress/signal_lag_1bar/persistence005/seed208/validation_selected_decisions.csv"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-factorpersist-lag1-seed208-fee050/validation_selected_statistical_evidence.json",
+      "size_bytes": 2421,
+      "sha256": "cc1d36d812b08baf088857a985859c71ab283c4a2ec68e1addb45112421d1a1f",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/execution_stress/signal_lag_1bar/persistence005/seed208/validation_selected_statistical_evidence.json"
+    }
+  ]
+}

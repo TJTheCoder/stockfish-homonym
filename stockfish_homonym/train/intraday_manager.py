@@ -751,10 +751,10 @@ def train(args):
             "validation_daily_returns_file": str(daily_path),
             "validation_statistical_evidence": statistical_evidence,
             "validation_action_summary": {
-                "sessions": int(len(selected_counts)),
-                "no_trade_sessions": int(np.count_nonzero(selected_counts == 0)),
-                "no_trade_fraction": float(np.mean(selected_counts == 0)),
-                "mean_selected_names": float(np.mean(selected_counts)),
+                "manager_decisions": int(len(selected_counts)),
+                "no_trade_decisions": int(np.count_nonzero(selected_counts == 0)),
+                "no_trade_decision_fraction": float(np.mean(selected_counts == 0)),
+                "mean_selected_names_per_decision": float(np.mean(selected_counts)),
                 "selected_count_histogram": {
                     str(int(count)): int(frequency)
                     for count, frequency in zip(count_values, count_frequencies)

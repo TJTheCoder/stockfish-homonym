@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/home/tanuj/stockfish-homonym/results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/persistence005/seed208/selected_policy.pt,0.010398435477938615,-0.2206605879925827,-9.203256676381933

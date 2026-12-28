@@ -9,7 +9,11 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
+import re
+import time
+from urllib.parse import quote, urlsplit
 
 import numpy as np
 import pandas as pd
@@ -242,6 +246,149 @@ def download_yfinance_intraday(symbols: list[str], *, interval: str = "60m",
         pd.concat(pieces, ignore_index=True), timezone_name=timezone_name,
         regular_hours_only=interval != "1d",
     )
+
+
+def download_massive_intraday(
+    symbols: list[str], *, interval: str = "60m", period: str = "5y",
+    timezone_name: str = "America/New_York", api_key: str | None = None,
+    timeout_seconds: float = 30.0, max_retries: int = 5,
+) -> pd.DataFrame:
+    """Download split-adjusted historical bars from Massive's aggregates API.
+
+    The API key is read from ``MASSIVE_API_KEY`` or the legacy
+    ``POLYGON_API_KEY`` environment variable. This endpoint supplies OHLCV
+    aggregates, not NBBO quotes or executable fills.
+    """
+    import requests
+
+    token = api_key or os.environ.get("MASSIVE_API_KEY") or os.environ.get("POLYGON_API_KEY")
+    if not token:
+        raise RuntimeError(
+            "Massive data requires MASSIVE_API_KEY (or POLYGON_API_KEY) in the environment"
+        )
+    if timeout_seconds <= 0 or max_retries < 0:
+        raise ValueError("Massive timeout must be positive and retry count non-negative")
+    interval = str(interval).lower()
+    if interval in {"1h", "60m"}:
+        multiplier, timespan = 60, "minute"
+    elif interval.endswith("m") and interval[:-1].isdigit():
+        multiplier, timespan = int(interval[:-1]), "minute"
+    elif interval == "1d":
+        multiplier, timespan = 1, "day"
+    else:
+        raise ValueError("Massive interval must be a minute interval or 1d")
+    if multiplier < 1:
+        raise ValueError("Massive interval multiplier must be positive")
+    match = re.fullmatch(r"([1-9][0-9]*)(y|mo|d)", str(period).lower())
+    if not match:
+        raise ValueError("Massive period must be an explicit count of years, months, or days")
+    amount, unit = int(match.group(1)), match.group(2)
+    end = pd.Timestamp.now(tz=timezone_name).normalize()
+    if unit == "y":
+        start = end - pd.DateOffset(years=amount)
+    elif unit == "mo":
+        start = end - pd.DateOffset(months=amount)
+    else:
+        start = end - pd.Timedelta(days=amount)
+    start_date, end_date = start.date().isoformat(), end.date().isoformat()
+    unique_symbols = list(dict.fromkeys(str(symbol).strip().upper() for symbol in symbols if str(symbol).strip()))
+    if not unique_symbols:
+        raise ValueError("Massive download needs at least one symbol")
+
+    records: list[dict] = []
+    symbols_without_bars: list[str] = []
+    allowed_hosts = {"api.massive.com", "api.polygon.io"}
+    for symbol in unique_symbols:
+        url = (
+            f"https://api.massive.com/v2/aggs/ticker/{quote(symbol, safe='')}/range/"
+            f"{multiplier}/{timespan}/{start_date}/{end_date}"
+        )
+        params = {"adjusted": "true", "sort": "asc", "limit": 50000, "apiKey": token}
+        symbol_rows = 0
+        seen_urls: set[str] = set()
+        while url:
+            parsed_url = urlsplit(url)
+            if (parsed_url.scheme != "https" or parsed_url.hostname not in allowed_hosts
+                    or parsed_url.username is not None or parsed_url.password is not None
+                    or parsed_url.fragment):
+                raise RuntimeError("Massive returned an unsafe pagination URL")
+            if url in seen_urls:
+                raise RuntimeError(f"Massive pagination loop detected for {symbol}")
+            seen_urls.add(url)
+            response = None
+            for attempt in range(max_retries + 1):
+                try:
+                    response = requests.get(url, params=params, timeout=timeout_seconds)
+                except requests.RequestException:
+                    if attempt >= max_retries:
+                        raise RuntimeError(
+                            f"Massive transport request failed for {symbol} after {attempt + 1} attempts"
+                        ) from None
+                    time.sleep(min(30.0, 2.0 ** attempt))
+                    continue
+                if response.status_code != 429 and response.status_code < 500:
+                    break
+                if attempt >= max_retries:
+                    raise RuntimeError(
+                        f"Massive request failed for {symbol} with HTTP {response.status_code}"
+                    )
+                retry_after = response.headers.get("Retry-After")
+                try:
+                    delay = min(60.0, max(0.0, float(retry_after))) if retry_after else min(30.0, 2.0 ** attempt)
+                except (TypeError, ValueError):
+                    delay = min(30.0, 2.0 ** attempt)
+                time.sleep(delay)
+            if response is None or response.status_code != 200:
+                status_code = None if response is None else response.status_code
+                raise RuntimeError(f"Massive request failed for {symbol} with HTTP {status_code}")
+            try:
+                payload = response.json()
+            except ValueError as exc:
+                raise RuntimeError(f"Massive returned invalid JSON for {symbol}") from exc
+            if payload.get("status") not in {"OK", "DELAYED", "NOT_FOUND"}:
+                message = str(payload.get("error", payload.get("message", "request rejected")))
+                message = message.replace(token, "[redacted]")
+                raise RuntimeError(f"Massive rejected {symbol} request: {message[:200]}")
+            for row in payload.get("results", []):
+                if not all(key in row for key in ("t", "o", "h", "l", "c", "v")):
+                    raise RuntimeError(f"Massive returned an incomplete aggregate row for {symbol}")
+                records.append({
+                    "timestamp": pd.to_datetime(row["t"], unit="ms", utc=True),
+                    "symbol": symbol,
+                    "open": row["o"], "high": row["h"], "low": row["l"],
+                    "close": row["c"], "volume": row["v"],
+                })
+                symbol_rows += 1
+            next_url = payload.get("next_url")
+            if next_url:
+                if not isinstance(next_url, str):
+                    raise RuntimeError(f"Massive returned an invalid pagination URL for {symbol}")
+                url = next_url
+                params = {"apiKey": token}
+            else:
+                url = None
+                params = {}
+        if symbol_rows == 0:
+            symbols_without_bars.append(symbol)
+    if not records:
+        raise RuntimeError("Massive returned no intraday bars for the requested symbols")
+    normalized = _normalize_intraday_frame(
+        pd.DataFrame.from_records(records), timezone_name=timezone_name,
+        regular_hours_only=interval != "1d",
+    )
+    normalized.attrs["provider_manifest"] = {
+        "provider": "Massive aggregates API",
+        "interval": interval,
+        "period_requested": period,
+        "start_requested": start_date,
+        "end_requested": end_date,
+        "symbols_requested": len(unique_symbols),
+        "symbols_returned": int(normalized.symbol.nunique()),
+        "symbols_without_bars": symbols_without_bars,
+        "price_adjustment": "split-adjusted aggregates",
+        "limitations": "OHLCV bars are not NBBO quotes and do not establish executable fills",
+    }
+    return normalized
 
 
 def intraday_panels(frame: pd.DataFrame, symbols: list[str], *, benchmark: str = "SPY") -> tuple[pd.DatetimeIndex, dict[str, pd.DataFrame]]:

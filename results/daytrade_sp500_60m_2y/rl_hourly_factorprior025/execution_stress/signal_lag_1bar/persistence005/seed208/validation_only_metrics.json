@@ -1,0 +1,159 @@
+{
+  "protocol": "validation-only checkpoint replay; no test interval evaluated",
+  "selected_validation_checkpoint": "/home/tanuj/stockfish-homonym/results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/persistence005/seed208/selected_policy.pt",
+  "selected_validation_checkpoint_sha256": "e190d22dcb748d663a18c709011935293a49067dc21cd7af35b035ea591efb15",
+  "validation_selected_daily_returns_sha256": "bf17713fd53a68f1317cf998f12bf6bd48087be9a2acaa946775fe0558dd5465",
+  "selected_validation_metrics": {
+    "checkpoint": "/home/tanuj/stockfish-homonym/results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/persistence005/seed208/selected_policy.pt",
+    "validation_sharpe": -1.0254591604741572,
+    "validation_total_return_pct": -5.034644897463703,
+    "validation_max_drawdown_pct": -10.997504339431163
+  },
+  "selection_persistence_prior": 0.005,
+  "momentum_prior_scale": 0.0,
+  "vol_adjusted_78bar_prior_scale": 0.25,
+  "return_reversal_prior_scale": 0.0,
+  "intraday_momentum_prior_scale": 0.0,
+  "range_reversal_prior_scale": 0.0,
+  "excluded_symbols_file": null,
+  "excluded_symbol_count": 0,
+  "reverse_split_actions_file": null,
+  "reverse_split_actions_count": 0,
+  "reverse_split_actions_sha256": null,
+  "signal_lag_sessions": 1,
+  "selection_probability_threshold": 0.0,
+  "cardinality_calibration": true,
+  "use_trade_gate": true,
+  "trade_gate_initial_logit": 2.0,
+  "use_identity_embeddings": false,
+  "all_in_turnover_cost_bps": 5.0,
+  "side": "long",
+  "borrow_apr": 0.05,
+  "downside_risk_aversion": 0.0,
+  "rule201_trigger_drop_pct": null,
+  "rule201_open_gap_drop_pct": null,
+  "rule201_trigger_proxy_disabled": false,
+  "train_fraction": 0.6,
+  "validation_fraction": 0.2,
+  "train_end": "2026-03-11 00:00:00",
+  "validation_end": "2026-08-04 00:00:00",
+  "seed": 208,
+  "validation_daily_returns_file": "/tmp/stockfish-hourly-factorpersist-lag1-seed208-fee050/validation_selected_daily_returns.csv",
+  "validation_statistical_evidence": {
+    "observations": 100,
+    "target_annualized_sharpe": 1.5,
+    "annualized_sharpe": -1.0254591604741572,
+    "hac_lag20_annualized_sharpe": -1.1399404456984121,
+    "iid_psr_probability_sharpe_above_zero": 0.2592245589527399,
+    "iid_psr_probability_sharpe_at_least_target": 0.055883932603300046,
+    "terminal_return_pct": -5.034644897463703,
+    "max_drawdown_pct": -10.997504339431163,
+    "annualized_volatility_pct": 11.995660386846934,
+    "sortino_ratio": -1.3668873380236521,
+    "profit_factor": 0.8453949672888763,
+    "positive_day_fraction": 0.46,
+    "worst_day_return_pct": -2.6748784480050913,
+    "best_day_return_pct": 1.890477657740397,
+    "skewness": -0.1927361705721151,
+    "pearson_kurtosis": 4.056317224290941,
+    "ruined": false,
+    "block_bootstrap": {
+      "1": {
+        "replicates": 5000,
+        "block_days": 1,
+        "sharpe_ci95": [
+          -4.054934574984906,
+          2.054230124375115
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0528,
+        "bootstrap_probability_positive_terminal_return": 0.2518,
+        "terminal_return_ci95_pct": [
+          -17.600079221399998,
+          9.561609679949322
+        ]
+      },
+      "5": {
+        "replicates": 5000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          -3.724297947267513,
+          2.3721211770713473
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0772,
+        "bootstrap_probability_positive_terminal_return": 0.3056,
+        "terminal_return_ci95_pct": [
+          -16.559894401397113,
+          11.473054048938456
+        ]
+      },
+      "20": {
+        "replicates": 5000,
+        "block_days": 20,
+        "sharpe_ci95": [
+          -3.438048623266718,
+          2.2469490132357133
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0782,
+        "bootstrap_probability_positive_terminal_return": 0.3528,
+        "terminal_return_ci95_pct": [
+          -15.003004341160997,
+          11.821556937054048
+        ]
+      }
+    },
+    "method_notes": {
+      "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+      "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+      "hac": "Newey-West/Bartlett long-run variance through 20 daily lags."
+    },
+    "rolling_63_session_sharpe": {
+      "window_sessions": 63,
+      "windows": 38,
+      "fraction_at_or_above_target": 0.0,
+      "minimum": -1.1468511156843986,
+      "median": -0.12430706866677725
+    }
+  },
+  "validation_action_summary": {
+    "manager_decisions": 700,
+    "no_trade_decisions": 0,
+    "no_trade_decision_fraction": 0.0,
+    "mean_selected_names_per_decision": 6.998571428571428,
+    "selected_count_histogram": {
+      "6": 1,
+      "7": 699
+    }
+  },
+  "data_manifest": {
+    "source_file": "/home/tanuj/stockfish-homonym/data/intraday_sp500_60m_2y.csv",
+    "created_utc": "2026-12-28T10:14:56.722581+00:00",
+    "timezone": "America/New_York",
+    "regular_hours_only": true,
+    "start": "2024-12-24 10:30:00",
+    "end": "2026-12-24 10:30:00",
+    "symbols": 504,
+    "rows": 1728370,
+    "sha256": "78820594a2848c3442dd9cb45ec38ce26dd2198be1255c4315f9c081e10e0bd4",
+    "bar_validation": {
+      "input_rows": 1728370,
+      "missing_numeric_rows_dropped": 0,
+      "nonpositive_price_or_negative_volume_rows_dropped": 0,
+      "impossible_ohlc_rows_dropped": 0,
+      "outside_regular_hours_rows_dropped": 0,
+      "validated_rows": 1728370
+    },
+    "fetch_manifest": {
+      "provider": "Yahoo Finance via yfinance",
+      "price_adjustment": "auto-adjusted OHLCV",
+      "interval": "60m",
+      "period_requested": "2y",
+      "symbols_requested": 504,
+      "symbols_returned": 504,
+      "rows": 1728370,
+      "start": "2024-12-24 10:30:00",
+      "end": "2026-12-24 10:30:00",
+      "universe": "sp500",
+      "limitations": "Yahoo hourly history is limited to about two years; current roster and vendor bars are not exchange-grade"
+    }
+  }
+}

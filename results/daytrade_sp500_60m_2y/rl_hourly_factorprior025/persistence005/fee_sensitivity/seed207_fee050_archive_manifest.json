@@ -1,0 +1,37 @@
+{
+  "experiment": "frozen factor-prior plus persistence-prior policy replay at 5 bp per traded notional",
+  "seed": 207,
+  "source_output": "/tmp/stockfish-hourly-factorpersist-replay-seed207-fee050",
+  "replay_cost_bps_per_side": 5.0,
+  "selected_policy": "../seed207/selected_policy.pt",
+  "selected_policy_sha256": "d609a09507422489fb825157c1de9b0535f49551462ed002e65be4904b9a8659",
+  "action_summary_note": "The manager decision count is bar-level (700), while daily return statistics aggregate to 100 sessions.",
+  "archived_files": {
+    "run_config.json": {
+      "sha256": "829b6bd589600e6a5447094a9a491db5f69fd7e2995b3279d29506f2cb79be89",
+      "size_bytes": 1548
+    },
+    "validation_checkpoint_scores.csv": {
+      "sha256": "bbb55e9853d9b4486b9ce076c5c583b743c470990961068de0a6eaf7718f132b",
+      "size_bytes": 269
+    },
+    "validation_only_metrics.json": {
+      "sha256": "64ba09df08b1d17db2ff5abbcbd8e3aceabbcef51bd6289b2c8a463c2526626c",
+      "size_bytes": 5989
+    },
+    "validation_selected_daily_returns.csv": {
+      "sha256": "4e62753529a7ea89a23ae46c3eabe134b04a5133a5615399bd3ed6fc4648418d",
+      "size_bytes": 13732
+    },
+    "validation_selected_decisions.csv": {
+      "sha256": "a11b2d34fbccf93854776667c7475a5fe9fd4cc76ff09af07ef04f3292b6ff9b",
+      "size_bytes": 81661
+    },
+    "validation_selected_statistical_evidence.json": {
+      "sha256": "23dc7ac081a8acf02fca58247ebfc430c77179e0c8aa6ea36d56da524249c1a4",
+      "size_bytes": 2428
+    }
+  },
+  "source_files_removed": 7,
+  "source_bytes_removed": 111913
+}

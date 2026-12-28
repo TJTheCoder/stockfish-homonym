@@ -81,10 +81,12 @@ The factor prior is a useful turnover intervention in this particular split,
 but its apparent edge sits near zero at 5 bp and disappears with one additional
 hourly-bar delay. The 1 bp point estimates are below the requested threshold
 and have wide uncertainty; no tested cost level supports a consistent 1.5+
-Sharpe claim. The next controlled experiment combines the factor prior with
-the already-tested small persistence prior, using the same seeds, fees, and
-held-out-block boundary to test whether turnover can fall without erasing the
-gross return signal.
+Sharpe claim. A same-seed combination with the 0.005 persistence prior also
+failed: 10 bp Sharpe was -1.46 and -1.65, the frozen 5 bp replays were 0.11 and
+0.01, and one-bar-delayed 5 bp replay Sharpe was -1.06 and -1.03. The
+[factor-plus-persistence report](rl_hourly_factorpersist_report.md) preserves
+the pair, fee sensitivity, latency stress, and cleanup manifests; the later
+block remains closed.
 
 Sharpe estimates are noisy and depend on serial correlation; [Lo's Sharpe
 statistics paper](https://traders.studentorg.berkeley.edu/papers/The-Statistics-of-Sharpe-Ratios.pdf)
@@ -96,10 +98,14 @@ The bootstrap intervals here are conditional on one reused validation window
 and do not correct those selection effects.
 
 This screen uses two years of vendor hourly OHLCV, a static current constituent
-roster, and next-bar open fills with a proportional cost. The repository has
-no licensed multi-year NBBO files for checking quote spreads, depth, impact, or
-queue position; its one-day TAQ sample validates parsing only. It also does not
-model broker rejects or live order handling, and therefore does not establish
-real-money execution readiness. Per-seed configurations, validation returns,
-decisions, evidence, fee replays, lag replays, and cleanup hashes are retained
-under this directory and the adjacent cleanup manifests.
+roster, and next-bar open fills with a proportional cost. Massive documents
+five years of aggregate bars on Starter, but historical NBBO quote access is
+listed under Advanced; no market-data credential is present in this
+environment ([Massive plan history](https://massive.com/knowledge-base/article/how-much-historical-stock-data-does-massive-have)).
+The repository has no licensed multi-year NBBO files for checking quote
+spreads, depth, impact, or queue position; its one-day TAQ sample validates
+parsing only. It also does not model broker rejects or live order handling,
+and therefore does not establish real-money execution readiness. Per-seed
+configs, validation returns, decisions, evidence, fee replays, lag replays,
+and cleanup hashes are retained under this directory and the adjacent
+cleanup manifests.

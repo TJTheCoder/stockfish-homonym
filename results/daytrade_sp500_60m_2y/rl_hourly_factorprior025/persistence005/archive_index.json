@@ -1,0 +1,188 @@
+{
+  "experiment": "hourly volatility-adjusted actor prior scale 0.25 plus selection-persistence prior 0.005",
+  "status": "rejected: selected validation Sharpe is negative at 10 bp, near zero at 5 bp, and negative after one additional bar of signal delay",
+  "protocol": {
+    "data": "data/intraday_sp500_60m_2y.csv",
+    "data_sha256": "78820594a2848c3442dd9cb45ec38ce26dd2198be1255c4315f9c081e10e0bd4",
+    "symbols": 504,
+    "date_start": "2024-12-24",
+    "date_end": "2026-12-24",
+    "train_fraction": 0.6,
+    "validation_fraction": 0.2,
+    "validation_sessions": 100,
+    "later_block_evaluated": false,
+    "side": "long",
+    "top_k": 8,
+    "exposure": 0.5,
+    "identity_embeddings": false,
+    "vol_adjusted_78bar_prior_scale": 0.25,
+    "selection_persistence_prior": 0.005,
+    "epochs": 50,
+    "seed_pair": [
+      207,
+      208
+    ]
+  },
+  "gpu_scheduler": {
+    "gpus": [
+      2,
+      3
+    ],
+    "max_gpu_utilization_pct": 80,
+    "resume_gpu_utilization_pct": 50,
+    "max_managed_jobs": 2,
+    "memory_fraction": 0.25,
+    "min_free_memory_gib": 8
+  },
+  "seeds": {
+    "207": {
+      "selected_epoch": 10,
+      "selected_policy": "seed207/selected_policy.pt",
+      "selected_policy_sha256": "d609a09507422489fb825157c1de9b0535f49551462ed002e65be4904b9a8659",
+      "validation_10bp": {
+        "checkpoint": "/tmp/stockfish-hourly-factorpersist-seed207/intraday_manager/ckpts/policy_weights/policy_epoch_10.pt",
+        "validation_sharpe": -1.4599093502535272,
+        "validation_total_return_pct": -6.906192029833614,
+        "validation_max_drawdown_pct": -11.846461844301048
+      },
+      "validation_10bp_hac20": -1.4860628270131038,
+      "validation_10bp_five_day_bootstrap": {
+        "replicates": 5000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          -3.9496781476488128,
+          1.8951857456710495
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0424,
+        "bootstrap_probability_positive_terminal_return": 0.2162,
+        "terminal_return_ci95_pct": [
+          -17.272533186551343,
+          8.604042952790756
+        ]
+      },
+      "frozen_5bp": {
+        "checkpoint": "/home/tanuj/stockfish-homonym/results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/persistence005/seed207/selected_policy.pt",
+        "validation_sharpe": 0.10965209903415425,
+        "validation_total_return_pct": 0.2399871910992557,
+        "validation_max_drawdown_pct": -8.90693411197362
+      },
+      "frozen_5bp_hac20": 0.11484233727216782,
+      "frozen_5bp_five_day_bootstrap": {
+        "replicates": 5000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          -2.3374841141652594,
+          3.549697877572581
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.2468,
+        "bootstrap_probability_positive_terminal_return": 0.6024,
+        "terminal_return_ci95_pct": [
+          -10.73609211890921,
+          16.47416051086957
+        ]
+      },
+      "one_bar_lag_5bp": {
+        "checkpoint": "/home/tanuj/stockfish-homonym/results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/persistence005/seed207/selected_policy.pt",
+        "validation_sharpe": -1.0644376314539108,
+        "validation_total_return_pct": -5.0970281193764455,
+        "validation_max_drawdown_pct": -10.645004176620676
+      },
+      "one_bar_lag_hac20": -1.2230847723160894,
+      "one_bar_lag_five_day_bootstrap": {
+        "replicates": 5000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          -3.5081344976402336,
+          2.245455770639508
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0664,
+        "bootstrap_probability_positive_terminal_return": 0.3008,
+        "terminal_return_ci95_pct": [
+          -15.389350121630024,
+          10.38085429656724
+        ]
+      }
+    },
+    "208": {
+      "selected_epoch": 10,
+      "selected_policy": "seed208/selected_policy.pt",
+      "selected_policy_sha256": "e190d22dcb748d663a18c709011935293a49067dc21cd7af35b035ea591efb15",
+      "validation_10bp": {
+        "checkpoint": "/tmp/stockfish-hourly-factorpersist-seed208/intraday_manager/ckpts/policy_weights/policy_epoch_10.pt",
+        "validation_sharpe": -1.6453764539354443,
+        "validation_total_return_pct": -7.650204884633405,
+        "validation_max_drawdown_pct": -12.280048761396166
+      },
+      "validation_10bp_hac20": -1.6035599956000228,
+      "validation_10bp_five_day_bootstrap": {
+        "replicates": 5000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          -4.284235352309744,
+          1.611417580784825
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0306,
+        "bootstrap_probability_positive_terminal_return": 0.1782,
+        "terminal_return_ci95_pct": [
+          -18.3683024158941,
+          7.093747331708953
+        ]
+      },
+      "frozen_5bp": {
+        "checkpoint": "/home/tanuj/stockfish-homonym/results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/persistence005/seed208/selected_policy.pt",
+        "validation_sharpe": 0.010398435477938615,
+        "validation_total_return_pct": -0.2206605879925827,
+        "validation_max_drawdown_pct": -9.203256676381933
+      },
+      "frozen_5bp_hac20": 0.010474856011969725,
+      "frozen_5bp_five_day_bootstrap": {
+        "replicates": 5000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          -2.5740744709326506,
+          3.35929785564331
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.222,
+        "bootstrap_probability_positive_terminal_return": 0.5762,
+        "terminal_return_ci95_pct": [
+          -11.476832232984433,
+          15.346173370068374
+        ]
+      },
+      "one_bar_lag_5bp": {
+        "checkpoint": "/home/tanuj/stockfish-homonym/results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/persistence005/seed208/selected_policy.pt",
+        "validation_sharpe": -1.0254591604741572,
+        "validation_total_return_pct": -5.034644897463703,
+        "validation_max_drawdown_pct": -10.997504339431163
+      },
+      "one_bar_lag_hac20": -1.1399404456984121,
+      "one_bar_lag_five_day_bootstrap": {
+        "replicates": 5000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          -3.724297947267513,
+          2.3721211770713473
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0772,
+        "bootstrap_probability_positive_terminal_return": 0.3056,
+        "terminal_return_ci95_pct": [
+          -16.559894401397113,
+          11.473054048938456
+        ]
+      }
+    }
+  },
+  "artifacts": {
+    "frozen_5bp": "fee_sensitivity/seed{207,208}_fee050/",
+    "one_bar_lag_5bp": "../execution_stress/signal_lag_1bar/persistence005/seed{207,208}/",
+    "lag_scheduler_jobs": "../execution_stress/signal_lag_1bar/persistence005/scheduler_jobs.json",
+    "lag_scheduler_policy": "../execution_stress/signal_lag_1bar/persistence005/scheduler_policy.json",
+    "cleanup_manifests": [
+      "../../../hourly_factorpersist_seed207_cleanup_20261228.json",
+      "../../../hourly_factorpersist_seed208_cleanup_20261228.json",
+      "../../../hourly_factorpersist_lag1_seed207_cleanup_20261228.json",
+      "../../../hourly_factorpersist_lag1_seed208_cleanup_20261228.json"
+    ]
+  },
+  "report": "../../rl_hourly_factorpersist_report.md"
+}
