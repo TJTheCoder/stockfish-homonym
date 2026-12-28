@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+../../stopaware_train/seed211/policy.pt,-0.4444530974308923,-21.286623316022723,-40.77196374131411

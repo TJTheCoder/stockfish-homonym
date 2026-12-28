@@ -628,9 +628,11 @@ A split-aware retest of that RL range prior at a $5 price floor and $25M
 trailing ADV scored -0.32 and 0.03 validation Sharpe with -27.8% and -19.4%
 returns. A frozen one-session-lag replay with a 10% OHLC stop and 100 bp
 adverse stop slippage reduced worst validation days to -4.2% and -6.3%, but
-Sharpe stayed -0.05 and 0.13 with negative returns. The stop-aware matched
-retraining is in progress; the full frozen replay table, bootstrap evidence,
-and weights are in the
+Sharpe stayed -0.05 and 0.13 with negative returns. Matched stop-aware
+retraining scored -0.19 and 0.01 before extra lag and -0.44 and -0.05 with
+one-session lag; returns remained negative. The stricter $20/$100M
+downside-penalized checkpoints also stayed below 0.11 Sharpe after stop and
+latency stress. The full replay table, bootstrap evidence, and weights are in the
 [`split-aware range-prior report`](results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/frozen_stress_report.md).
 
 A reproducible daily meta-selector combines four saved ridge-policy streams

@@ -1,0 +1,357 @@
+{
+  "created_utc": "2026-12-28T11:13:17.516495+00:00",
+  "description": "Stop-aware retraining and strict-screen one-session-lag stop stress; validation interval only.",
+  "source_data_sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+  "artifacts": [
+    {
+      "scenario": "stopaware_train",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed211/policy.pt",
+      "sha256": "c00d3a485932f836c0f5fd273358d683f5084e0de033d8c7bbed2bdcd951aafc",
+      "size_bytes": 11442636
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed211/run_config.json",
+      "sha256": "50460cc7e55c9ed42fefc30be8683fc197b00eca04c548ef34c4d2b757a94de2",
+      "size_bytes": 1607
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed211/training.log",
+      "sha256": "8013fdac860fe9f771d8a475daf474dc0f57d4a13d93cfec99e6b68c85b375c6",
+      "size_bytes": 18617
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed211/validation_checkpoint_scores.csv",
+      "sha256": "6ea3a1158346ee3c117d7cc3cfd8bafcd6222fce536a834d261ef16e2ac4db86",
+      "size_bytes": 540
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed211/validation_only_metrics.json",
+      "sha256": "04282d4497f3e19d66ab5d780f040f1e91b55c28b806575e65901ff143d6b86b",
+      "size_bytes": 7193
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed211/validation_selected_daily_returns.csv",
+      "sha256": "e11d0d05bc29069368a879ea00abc39e9049f82d267308409bad8d0f47ee5794",
+      "size_bytes": 39371
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed211/validation_selected_decisions.csv",
+      "sha256": "5991bfb9d8c2e36d79ec45be739094cc4e23ff008faf176b767953dc83dc333b",
+      "size_bytes": 20037
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed211/validation_selected_intraday_actions.csv.gz",
+      "sha256": "7bd373620c327eed41bc620b2d9b8c277e3fc0cd16a15b1d6cca2603335bf7c1",
+      "size_bytes": 3005406
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed211/validation_selected_statistical_evidence.json",
+      "sha256": "b965c2e688da9bbbf3a22be3c60332eb187e11eba2df787aa7bfb0d961008e99",
+      "size_bytes": 2445
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed212/policy.pt",
+      "sha256": "eff9bd61662ad10e6cfcfc0f19f5fe47415cab3a0e923f3961aa0201bb41e71a",
+      "size_bytes": 11442345
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed212/run_config.json",
+      "sha256": "9e8e2c2a9e6bf4e140a46a5df112c9ece4c1b9f04ad2eda26536122a38e8682b",
+      "size_bytes": 1607
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed212/training.log",
+      "sha256": "d17200e6dd1385fbe46c6133ddd757261cc00c1eb96c57e99343d82a717a6a66",
+      "size_bytes": 17881
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed212/validation_checkpoint_scores.csv",
+      "sha256": "5395a6b8022656bd7d499ed9bb758ba0dcbbdd749ed5db4c604baedd41ef605a",
+      "size_bytes": 539
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed212/validation_only_metrics.json",
+      "sha256": "0ab9055adda0606e92723c2547ebb1aebc92728eec439873cb8b1a184cafdf60",
+      "size_bytes": 7193
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed212/validation_selected_daily_returns.csv",
+      "sha256": "b930ded38189c0e69a2444c97ca274e2f84f0c85fa51113aad3c10a9efba8b42",
+      "size_bytes": 39659
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed212/validation_selected_decisions.csv",
+      "sha256": "c4687764b9412e315477b84ca3cbce9b647133cbee12ebc973f28ba38c73548c",
+      "size_bytes": 17577
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed212/validation_selected_intraday_actions.csv.gz",
+      "sha256": "a9c67824c7059163edc2553f1befa1f20a1f2f03a2caa2fed2255667bd8edee7",
+      "size_bytes": 3003279
+    },
+    {
+      "scenario": "stopaware_train",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed212/validation_selected_statistical_evidence.json",
+      "sha256": "f06294e6015da20af3f4b652d6853d5abde405a9e3e1be220df4cf885bf19d53",
+      "size_bytes": 2445
+    },
+    {
+      "scenario": "stopaware_lag1",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_lag1/seed211/run_config.json",
+      "sha256": "11cb968cc59b68e73b1e5c0c150de9256311ed9423899de2f544eb292a787028",
+      "size_bytes": 1644
+    },
+    {
+      "scenario": "stopaware_lag1",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_lag1/seed211/validation_checkpoint_scores.csv",
+      "sha256": "e4061ba21250095566f95e1f97ceeac4b7edb442689552600bddb3b642eb1864",
+      "size_bytes": 184
+    },
+    {
+      "scenario": "stopaware_lag1",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_lag1/seed211/validation_only_metrics.json",
+      "sha256": "c51b1a7dcc8d82b5403f7b287333465e20cdd0fbf422042af338dc189d0ad83f",
+      "size_bytes": 7327
+    },
+    {
+      "scenario": "stopaware_lag1",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_lag1/seed211/validation_selected_daily_returns.csv",
+      "sha256": "a194aa3fe9bea8ea4ea9e0a48632ce433144d4cfd00218436b5465ff7b52e574",
+      "size_bytes": 38709
+    },
+    {
+      "scenario": "stopaware_lag1",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_lag1/seed211/validation_selected_decisions.csv",
+      "sha256": "404db4046ee978cb33ac87360edb1504422e9c5043b58d8088500c8c8c7795b2",
+      "size_bytes": 18184
+    },
+    {
+      "scenario": "stopaware_lag1",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_lag1/seed211/validation_selected_intraday_actions.csv.gz",
+      "sha256": "4bad432e3e75233004ae98c69540eae1eff1743026df22cd5407235206c73a5a",
+      "size_bytes": 3002744
+    },
+    {
+      "scenario": "stopaware_lag1",
+      "seed": 211,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_lag1/seed211/validation_selected_statistical_evidence.json",
+      "sha256": "f82f69ba6044e60f3d281ebcec208b3b4c7978bcf5ba7bc45befbeda0aa64a70",
+      "size_bytes": 2445
+    },
+    {
+      "scenario": "stopaware_lag1",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_lag1/seed212/run_config.json",
+      "sha256": "d499efc1d8ee06938f64a9abd67456af9cd40e1b7c14772c819e7338124ec89d",
+      "size_bytes": 1644
+    },
+    {
+      "scenario": "stopaware_lag1",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_lag1/seed212/validation_checkpoint_scores.csv",
+      "sha256": "922b42ef91468d5fed4798e13f66c89021eab68acf4d1679fcabd044e522410a",
+      "size_bytes": 185
+    },
+    {
+      "scenario": "stopaware_lag1",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_lag1/seed212/validation_only_metrics.json",
+      "sha256": "da2d7c69321f6bf40e86f182d49fae1bc9b567ad242498bc7357de574a35d959",
+      "size_bytes": 7318
+    },
+    {
+      "scenario": "stopaware_lag1",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_lag1/seed212/validation_selected_daily_returns.csv",
+      "sha256": "0c0fcf9888df126e7d1c8ff992e8dffd28fbc9f1681570051d33fab313b950da",
+      "size_bytes": 37330
+    },
+    {
+      "scenario": "stopaware_lag1",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_lag1/seed212/validation_selected_decisions.csv",
+      "sha256": "64f0537997c25dbb964bf71ad0804d7b5d7b3b7987facfb1a74aacd01523745e",
+      "size_bytes": 16234
+    },
+    {
+      "scenario": "stopaware_lag1",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_lag1/seed212/validation_selected_intraday_actions.csv.gz",
+      "sha256": "df8e6a2f442ac757aea903c68c63e8a981cb04f01ab1b22e436ce85c00199e43",
+      "size_bytes": 2998034
+    },
+    {
+      "scenario": "stopaware_lag1",
+      "seed": 212,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_lag1/seed212/validation_selected_statistical_evidence.json",
+      "sha256": "3cb37f69cd85bd1d826392f370d0dee62cbd33693057aeeb60d7e00ee9659e54",
+      "size_bytes": 2449
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 104,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed104/policy.pt",
+      "sha256": "7b6b5a04946fb3b8eca0409593222b3116db13b28dbb54772713fec4e58cd2d9",
+      "size_bytes": 11434641
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 104,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed104/run_config.json",
+      "sha256": "1c6360fa5a748e2871210cadb545c667c6f8a3c5dd44f58ce8a5d8762e51aae4",
+      "size_bytes": 1617
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 104,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed104/source_training_config.json",
+      "sha256": "9a337cdb77234e2325b742869a5740e0038fbb768a9730e07039ab52aa89c571",
+      "size_bytes": 1402
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 104,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed104/validation_checkpoint_scores.csv",
+      "sha256": "2066cc78ef85cc10805ad6008217a75bbf3282c6ba513d4269c08ff92538b8ab",
+      "size_bytes": 155
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 104,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed104/validation_only_metrics.json",
+      "sha256": "274ca7aa20573bffdaf5007546439bdafae42becb3fd764d9f4ca40da890b58e",
+      "size_bytes": 7271
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 104,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed104/validation_selected_daily_returns.csv",
+      "sha256": "776aeecce89a7300d25a052b3bb8b4c6a6d8e6db11017dbdc2089f9dd530379a",
+      "size_bytes": 39306
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 104,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed104/validation_selected_decisions.csv",
+      "sha256": "5b35411d40ae7787387aba1e93a739359f7ab2b1dd18f3d581280b029c1c509f",
+      "size_bytes": 18788
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 104,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed104/validation_selected_intraday_actions.csv.gz",
+      "sha256": "e1c599f86769981bb2a7481c2e9755247205f9a177b6b921a1a2bf4d82b61db1",
+      "size_bytes": 3005877
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 104,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed104/validation_selected_statistical_evidence.json",
+      "sha256": "279f188e05345877d1ac5bc75ce0aaa001e42902a71beeb289167b80ca0807ca",
+      "size_bytes": 2448
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 105,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed105/policy.pt",
+      "sha256": "5ceed996bcebe54e2cefb96ffc4da2fe2f1a212be794dcba5a5796d2f318d42b",
+      "size_bytes": 11442636
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 105,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed105/run_config.json",
+      "sha256": "a6b2e245669e045ec502ef49878b0b35d61d9c7486bb110f69e83f5f82f16531",
+      "size_bytes": 1617
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 105,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed105/source_training_config.json",
+      "sha256": "ba0ba2e5f9675651e99679d294c0d401eff788258fe854fa8bd704e87ea0eb93",
+      "size_bytes": 1402
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 105,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed105/validation_checkpoint_scores.csv",
+      "sha256": "24001a915f066b4707707eb0b5edf66f284660227d5e352daa4baadde3bd4c0a",
+      "size_bytes": 155
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 105,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed105/validation_only_metrics.json",
+      "sha256": "727dc70e91e36c7ba48d36a687d7225aef4bc186c00570bf3d533af8b24c078b",
+      "size_bytes": 7270
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 105,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed105/validation_selected_daily_returns.csv",
+      "sha256": "32a0230ab2d4e9755caa5c3b65a117edbedaf95406d7ec95e98667db93553491",
+      "size_bytes": 39138
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 105,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed105/validation_selected_decisions.csv",
+      "sha256": "459282c09179e61979ed64a39e515b46c1510f2ffb042532e8c78a317c6b2daa",
+      "size_bytes": 18706
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 105,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed105/validation_selected_intraday_actions.csv.gz",
+      "sha256": "80b9fb97d7dfd505f49e6aa3a57da7b79d84ecd223e46841c7c5e827aff231e5",
+      "size_bytes": 3005337
+    },
+    {
+      "scenario": "strict_downside10_lag1_stop10",
+      "seed": 105,
+      "archive": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed105/validation_selected_statistical_evidence.json",
+      "sha256": "98097a4942a8add0e6cf8f9cf5d998b93c8219a767fd1019aa4cc3333e32ee83",
+      "size_bytes": 2449
+    }
+  ]
+}

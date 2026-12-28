@@ -14,8 +14,9 @@ Training used the first 40% of sessions and checkpoint selection used the next
 evaluated.
 
 Seeds 211 and 212 selected the checkpoint with the highest validation Sharpe
-from the five saved checkpoints. The frozen selected checkpoint was then
-replayed with one extra session of signal delay, first without stops and then
+from the five epoch checkpoints plus the final in-memory checkpoint. The
+selected checkpoint was then replayed with one extra session of signal delay,
+first without stops and then
 with a 10% per-position stop and 100 bp adverse stop slippage. The lag and stop
 replays did not retrain or select a different checkpoint.
 
@@ -44,6 +45,29 @@ intraday path, halts, queue position, or executable stop fill. The configured
 100 bp slippage is an explicit assumption, not proof that a real stop would
 fill there.
 
+## Stop-aware training and strict-screen replay
+
+The same two seeds were retrained with the 10% stop and 100 bp adverse stop
+slippage active during both collection and validation. Checkpoints were still
+selected on validation Sharpe only. Training did not remove the negative
+result:
+
+| Stop-aware retrain | Seed | Validation Sharpe | Return | Max drawdown | Worst day | 5-day bootstrap P(Sharpe ≥ 1.5) | Stopped positions |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| No extra signal lag | 211 | 0.009 | -9.69% | -39.58% | -6.31% | 4.1% | 164 |
+| No extra signal lag | 212 | -0.191 | -12.23% | -34.44% | -4.21% | 3.1% | 119 |
+| One-session signal lag | 211 | -0.444 | -21.29% | -40.77% | -6.31% | 2.4% | 112 |
+| One-session signal lag | 212 | -0.050 | -5.40% | -26.29% | -4.21% | 5.9% | 75 |
+
+A second frozen replay used the earlier downside-penalized ($20 price,
+$100M ADV, downside-risk-aversion 10, and 10% Rule 201 open-gap proxy)
+checkpoints with the same one-session lag and stop. Its Sharpes were -0.310
+and 0.106, returns -13.09% and -1.32%,
+and maximum drawdowns -25.71% and -22.07%; the 5-day bootstrap probabilities
+of Sharpe at least 1.5 were 2.4% and 6.9%. The stricter screen plus stop
+contained daily loss tails, but still did not provide a positive validation
+edge.
+
 ## Interpretation and limits
 
 This result rejects the range-prior configuration under this stronger
@@ -60,6 +84,8 @@ Training and replay artifacts are under `base/`, `frozen_lag1_no_stop/`, and
 hashes. The exact selected weights for seeds 211 and 212 are in
 `base/seed211/policy.pt` and `base/seed212/policy.pt`.
 
-The matched stop-aware retraining pair is still running under the same
-80%-per-GPU scheduler ceiling. Its results will be added separately; no test
-block is being opened for this validation result.
+The matched stop-aware training outputs, latency replays, exact selected
+weights, and their hashes are archived under `stopaware_train/`,
+`stopaware_lag1/`, and `strict_downside10_lag1_stop10/`. All evaluations above
+are on the previously inspected validation interval; the later block remains
+untouched by these runs.
