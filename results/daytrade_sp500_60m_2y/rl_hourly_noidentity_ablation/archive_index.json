@@ -1,0 +1,102 @@
+{
+  "created_utc": "2026-12-28",
+  "protocol": "Matched hourly RL ablation with ticker identity embeddings disabled. Seeds 203 and 204 completed on validation only; the later block was not accessed.",
+  "files": [
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed204/run_config.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed204/run_config.json",
+      "size_bytes": 1358,
+      "sha256": "b13ae54c3f73dcfdbf4d0a3002c0ae6512e534c34a8e03e4582d9b7fb164f99d"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed204/validation_checkpoint_scores.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed204/validation_checkpoint_scores.csv",
+      "size_bytes": 821,
+      "sha256": "a8e2736ff23293e89a73aa240ab5efaca2d3e8ca185b5d0effe68ca2c412b5ce"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed204/validation_only_metrics.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed204/validation_only_metrics.json",
+      "size_bytes": 5832,
+      "sha256": "97487d7a6c2a8561868fc9b4b0a708d03d696bbebea017b49e4664c4199866c1"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed204/validation_selected_daily_returns.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed204/validation_selected_daily_returns.csv",
+      "size_bytes": 13858,
+      "sha256": "603837a7034eec806d7d3a16ff3044dc94b3a22e90682218f5de5f6c77f30d4c"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed204/validation_selected_decisions.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed204/validation_selected_decisions.csv",
+      "size_bytes": 81770,
+      "sha256": "5c3de670e6c4821892871d0dc0c83c5f8b309638a944e0f94604af4d396d1672"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed204/validation_selected_statistical_evidence.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed204/validation_selected_statistical_evidence.json",
+      "size_bytes": 2408,
+      "sha256": "c515145a0a438735966e4ac578ca2444df5e203e78ca0739f546190063cdffdc"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed204/intraday_manager/ckpts/config.txt",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed204/model_config.txt",
+      "size_bytes": 6254,
+      "sha256": "7342b98c91f93550ceba3748f4cc28350020e2aa4ad6b1804e541b84ef82f07b"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed204/intraday_manager/ckpts/policy_weights/policy_epoch_30.pt",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed204/selected_policy.pt",
+      "size_bytes": 6446028,
+      "sha256": "e579e7988b6d70d254b4ae724296774d451c88deb774c1593d30e1be2abb7042"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed203/run_config.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed203/run_config.json",
+      "size_bytes": 1358,
+      "sha256": "5548cc4d3bbfb8802393c865fb54105e56e19087c7c6473c63be43b47d5abf0f"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed203/validation_checkpoint_scores.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed203/validation_checkpoint_scores.csv",
+      "size_bytes": 824,
+      "sha256": "8eaa3a6dc2b9dc3989816550be991d9ff2c5504ef3ed3b06d93db791b79b957a"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed203/validation_only_metrics.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed203/validation_only_metrics.json",
+      "size_bytes": 5839,
+      "sha256": "de90fafd1e1ca7f9984a9bb91704daedd12a61f0f703f3d490d0ed27173271b0"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed203/validation_selected_daily_returns.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed203/validation_selected_daily_returns.csv",
+      "size_bytes": 13875,
+      "sha256": "2697a77e45399cc477fd7ac329c1058aacd66ecc874b37212553b3c010c35f98"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed203/validation_selected_decisions.csv",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed203/validation_selected_decisions.csv",
+      "size_bytes": 75768,
+      "sha256": "5e3f00c8f25ca4787cf045e7ab0736c49f16ea8693de73985bf48c5fb37fe8ba"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed203/validation_selected_statistical_evidence.json",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed203/validation_selected_statistical_evidence.json",
+      "size_bytes": 2414,
+      "sha256": "71e80f23dc91007016c4d6125a03501096916960087cde8c6405d3ef62d71e70"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed203/intraday_manager/ckpts/config.txt",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed203/model_config.txt",
+      "size_bytes": 6254,
+      "sha256": "30abc6b7ed267cadd5a32e5dc99df9cabeab756ca6dd6a3318f8e9d7772fa2de"
+    },
+    {
+      "source": "/tmp/stockfish-hourly-noid-seed203/intraday_manager/ckpts/policy_weights/policy_epoch_30.pt",
+      "archive": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed203/selected_policy.pt",
+      "size_bytes": 6446028,
+      "sha256": "13ac19ea12002150fdca33f90a2e6187219aba004637bc48a1434b6ead2e591a"
+    }
+  ]
+}
