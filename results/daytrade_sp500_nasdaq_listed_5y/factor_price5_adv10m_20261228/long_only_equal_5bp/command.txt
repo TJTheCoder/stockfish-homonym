@@ -1,0 +1,1 @@
+python -m stockfish_homonym.train.day_trade_factor_walkforward --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv --output /tmp/stockfish-factor5-adv10m-longonly-equal-5bp-zero-lag.json --portfolio-side long_only --weighting equal --fee-bps 5 --min-price 5 --min-dollar-adv 10000000 --borrow-apr 0 --latency-sessions 0 --gross-exposure 0.75

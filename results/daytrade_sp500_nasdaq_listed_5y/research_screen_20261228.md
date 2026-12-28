@@ -55,6 +55,7 @@ it is not a quote-level determination.
 | $5 price / $10M ADV, short | 5 bp | 0.90 | -0.83 | -0.07 | -17.7% | -59.7% | [-1.46, 1.51] |
 | $5 price / $10M ADV, short | 25 bp | 1.02 | -0.85 | 0.09 | -38.2% | -87.8% | [-1.32, 1.83] |
 | $5 price / $10M ADV, long-only inverse-volatility | 5 bp | -2.90 | -0.68 | -1.68 | -93.7% | -95.4% | [-3.32, -0.37] |
+| $5 price / $10M ADV, long-only equal weight | 5 bp | -1.85 | -1.51 | -1.69 | -93.8% | -94.8% | [-3.45, -0.28] |
 
 The low-cost $10M-ADV runs show sharp validation reversals. At 5 bp the
 validation rules scored 2.41 and 3.95 Sharpe, then their test folds scored
@@ -64,7 +65,8 @@ mode; cheaper modeled costs and a larger candidate universe did not make the
 factor procedure stable. Per-fold grids, positions, daily streams, metrics,
 commands, and input hashes are archived in
 [`factor_price20_adv100m_20261228/`](factor_price20_adv100m_20261228/) and
-[`factor_price5_adv10m_20261228/`](factor_price5_adv10m_20261228/).
+[`factor_price5_adv10m_20261228/`](factor_price5_adv10m_20261228/), including
+the equal-weight long-only run that lost 93.8% across its two test folds.
 
 ## Data and execution limits
 
@@ -78,6 +80,20 @@ fees do not model spread, impact, locate availability, broker-specific borrow,
 recalls, margin liquidation, or whole-share constraints. Factor runs use zero
 extra stale sessions; their results do not establish latency tolerance.
 
+The environment has no Massive, Polygon, Alpaca, or other market-data API
+credential configured. Massive's current documentation exposes custom
+historical stock aggregates down to minute intervals, and its plan page lists
+two years of history on the free tier and five years on the $29/month Starter
+tier ([aggregate API](https://massive.com/docs/rest/stocks/overview),
+[plans](https://massive.com/pricing)). NYSE Daily TAQ provides consolidated
+trades, quotes, and NBBO history for U.S. equities, with the current
+specification estimating an 11 GB compressed NBBO file per trading day
+([product](https://www.nyse.com/data-products/catalog/daily-taq),
+[file sizes and history](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=5)).
+No paid dataset or account was acquired for these runs. Getting licensed or
+credentialed minute and quote data is the next empirical gate; daily OHLC
+results cannot validate intraday entry timing or execution.
+
 The 260-test repository suite passed after the GPU scheduler change (five
 existing warnings, including the missing optional FlashAttention package and
 four pandas concatenation future warnings). The scheduler now requires two
@@ -87,8 +103,10 @@ and pushed as `53bb82e`.
 
 ## Next research gate
 
-The inverse-volatility long-only screen failed both folds, with -2.90 and -0.68
-Sharpe and a combined -93.7% return. These results leave no current candidate
+Both long-only controls failed badly: inverse-volatility returned -93.7% with
+-1.68 combined Sharpe, and equal-weight returned -93.8% with -1.69 combined
+Sharpe. The separate nested ridge/stops study remains a robustness check, not a
+new strategy-selection opportunity. These results leave no current candidate
 to advance to latency tuning. A later candidate still needs a predeclared lag
 and cost stress, a truly point-in-time security history, quote-level execution
 evidence, and a future paper-trading period before it can be treated as
