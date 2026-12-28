@@ -1,10 +1,14 @@
 # Recent 2025–2026 strategy screen
 
-**Status: no candidate passed the current validation and robustness screens.**
-The four-seed RL configuration did not reach Sharpe 0.5 on its 2025 validation
-year. The factor walk-forward produced profitable validation selections in a
-few variants, but those rules lost money in the following test fold. None of
-these results supports a real-money Sharpe claim.
+**Status: a promising daily-bar candidate has been found, but it has not passed
+the full execution and capital robustness screen.** The long-short 20-session
+range-reversal rule scored 2.96 combined Sharpe with 5 bp per-side costs, one
+stale signal session, and the daily-OHLC short-entry proxy enabled; its
+10,000-replicate five-session bootstrap interval was [1.59, 4.83]. At 10 bp
+the point Sharpe stayed above 1.5, but the interval lower bound fell to 0.84;
+at 25 bp plus one stale session Sharpe fell to 0.59. The four-seed RL policy
+screen still failed, and none of these daily-bar results validates real
+intraday fills, short availability, or future returns.
 
 ## Stockfish RL validation-only screen
 
@@ -68,6 +72,98 @@ commands, and input hashes are archived in
 [`factor_price5_adv10m_20261228/`](factor_price5_adv10m_20261228/), including
 the equal-weight long-only run that lost 93.8% across its two test folds.
 
+## Range-reversal execution and cost sensitivity
+
+The older 4.53 Sharpe result is reproducible when the daily-OHLC short-entry
+proxy is disabled. With the proxy enabled by default, the same long-short
+walk-forward still scored 2.78 at 5 bp and 2.96 at 5 bp with one stale session,
+but performance varied sharply with cost and liquidity. All rows below use
+the current 3,757-name common-stock roster, 75% gross exposure, 5% annual
+borrow, two validation-selected expanding folds, and 10,000 moving-block
+bootstrap replicates. Proxy-off rows are assumption sensitivities; they do
+not model the short-entry restriction.
+
+| Cost / side | ADV floor | Stale sessions | OHLC proxy | Combined Sharpe | Return | Max drawdown | 5-session bootstrap 95% Sharpe interval |
+|---:|---:|---:|:---:|---:|---:|---:|---:|
+| 5 bp | $10M | 0 | Off | 4.53 | +577.0% | -9.0% | [3.23, 6.38] |
+| 5 bp | $10M | 0 | On | 2.78 | +132.7% | -9.9% | [1.36, 4.70] |
+| 5 bp | $10M | 1 | On | 2.96 | +129.2% | -10.8% | [1.59, 4.83] |
+| 10 bp | $10M | 0 | On | 2.03 | +108.4% | -19.3% | [0.56, 4.34] |
+| 10 bp | $10M | 1 | On | 2.28 | +95.7% | -11.6% | [0.84, 4.21] |
+| 25 bp | $10M | 0 | Off | 3.33 | +1021.7% | -31.5% | [1.68, 5.33] |
+| 25 bp | $10M | 0 | On | -1.12 | -83.2% | -87.0% | [-2.27, 0.41] |
+| 25 bp | $10M | 1 | On | 0.59 | +25.3% | -16.6% | [-0.56, 2.20] |
+| 10 bp | $100M | 1 | On | 0.40 | +14.5% | -26.6% | [-0.82, 1.82] |
+
+At 5 bp and one stale session, the 20-session range-reversal rule was selected
+in both folds. Its HAC Sharpe was 2.77, IID PSR probability of Sharpe at least
+1.5 was 0.973, and the 10,000-replicate moving-block bootstrap fraction at or
+above 1.5 was 0.982 for five-session blocks and 0.992 for 20-session blocks.
+Removing the ten largest positive ticker contributors from that continuous
+stream left Sharpe 2.04. At 10 bp and one stale session, the equivalent
+bootstrap fractions were 0.879 and 0.940; at 25 bp plus one stale session
+they were 0.139 and 0.154. PSR and bootstrap values are conditional on the
+observed history and do not adjust for strategy selection, prior examination
+of these test dates, or a change in market regime.
+
+The proxy blocks every selected short whose prior-session low crossed 10% below
+the close two sessions earlier, with no reallocation. This daily-bar rule is a
+conservative execution sensitivity, not an NBBO-level Rule 201 replay; it can
+block shorts that would have been permitted above the national best bid. The
+large proxy-on/off change therefore leaves the real execution effect unknown
+until quote data are available. `--disable-rule201-proxy` is included only to
+reproduce the older assumption and compare the sensitivity; the proxy remains
+on by default. The exact commands, fold grids, test position logs, return
+streams, code hashes, and statistical outputs are in
+[`range_reversal_proxy_lag_cost_20261228/`](range_reversal_proxy_lag_cost_20261228/).
+
+## Whole-share account-size replay
+
+Whole-share sizing was applied to the 5 bp, one-stale-session, proxy-on
+positions. Entry/exit costs and 5% annual borrow were charged on realized
+notional; quote spread and market impact were not modeled.
+
+| Starting capital | Target orders filled | Sharpe | Return | Max drawdown | 5-session bootstrap 95% Sharpe interval |
+|---:|---:|---:|---:|---:|---:|
+| $1,000 | 23.1% | 1.85 | +24.5% | -4.9% | [0.29, 3.54] |
+| $10,000 | 83.5% | 2.27 | +61.5% | -7.7% | [0.74, 3.81] |
+| $100,000 | 97.8% | 2.81 | +96.8% | -8.6% | [1.37, 4.35] |
+| $999,000 | 99.0% | 2.66 | +99.0% | -9.5% | [1.17, 4.18] |
+
+All four capital-tier interval lower bounds are below 1.5. At 10 bp, whole-share
+point Sharpes ranged from 1.97 to 2.30, but their five-session interval lower
+bounds ranged from 0.32 to 0.74. The $1,000 account used only 10.9% average
+realized gross exposure because 76.9% of target orders rounded to zero shares.
+These simulations omit quotes, impact, locate failures, recalls, broker margin
+rules, and current point-in-time constituents, so they do not establish that
+any account size will earn the historical return.
+
+## Ridge, abstention, and OHLC-stop robustness screen
+
+A constrained nested ridge screen evaluated 384 candidate combinations per
+fold on the exact 3,756-symbol common-stock roster. The candidate set varied
+raw versus cross-sectional-residual targets, 4/8-name baskets, a 50-session
+SPY trend gate, two score thresholds, 0/10/20% daily-OHLC stops, and a 30% SPY
+volatility cap. It selected on each prior validation year and replayed the
+next year. At 5 bp, test Sharpes were -1.22 and -1.01; at 25 bp they were
+-1.79 and 0.00, with the second-fold policy staying in cash.
+
+| Cost per side | 2024–2025 test Sharpe | 2025–2026 test Sharpe | Combined Sharpe | Combined return | Max drawdown | 5-session bootstrap 95% Sharpe interval |
+|---:|---:|---:|---:|---:|---:|---:|
+| 5 bp | -1.22 | -1.01 | -1.08 | -65.0% | -73.8% | [-2.70, 0.05] |
+| 25 bp | -1.79 | 0.00 (cash) | -1.26 | -66.6% | -72.3% | [-2.85, -0.15] |
+
+The 20% stop uses only daily lows and is not a path-aware or executable stop
+simulation. These are historical, previously inspected dates; the bootstrap
+intervals do not remove selection bias or establish a future return
+distribution. Both cost settings failed, so stops, threshold abstention, and
+the tested ridge family did not repair the walk-forward deterioration. An
+initial pass without a roster filter is retained in the `fee5bp_unfiltered5700`
+and `fee25bp_unfiltered5700` audit folders; those 5,700-symbol results are not
+used here. The common-stock runs and full candidate grids, daily return
+streams, exact commands, code hashes, and input manifests are saved in
+[`ridge_risk_walkforward_20261228/`](ridge_risk_walkforward_20261228/).
+
 ## Data and execution limits
 
 The 2021-12-27 through 2026-12-24 panel contains daily, auto-adjusted Yahoo
@@ -77,8 +173,10 @@ these are daily-bar open-to-close simulations, not real intraday fills. The
 current roster applied backward creates survivorship bias, the dated reverse-
 split file is partial, and adjusted prices retain dividend adjustments. Flat
 fees do not model spread, impact, locate availability, broker-specific borrow,
-recalls, margin liquidation, or whole-share constraints. Factor runs use zero
-extra stale sessions; their results do not establish latency tolerance.
+recalls, margin liquidation, or whole-share constraints. The earlier factor
+screen rows use zero extra stale sessions; the separate range-reversal screen
+tests one stale session, but still cannot model quote latency or executable
+fills.
 
 The environment has no Massive, Polygon, Alpaca, or other market-data API
 credential configured. Massive's current documentation exposes custom
@@ -94,20 +192,20 @@ No paid dataset or account was acquired for these runs. Getting licensed or
 credentialed minute and quote data is the next empirical gate; daily OHLC
 results cannot validate intraday entry timing or execution.
 
-The 260-test repository suite passed after the GPU scheduler change (five
-existing warnings, including the missing optional FlashAttention package and
-four pandas concatenation future warnings). The scheduler now requires two
-continuous seconds above the utilization cap before pausing a running process,
-which filters brief bursts; its targeted tests passed. That change is committed
-and pushed as `53bb82e`.
+The 260-test repository suite passed after the GPU scheduler, ridge-grid,
+roster-filter, and factor-proxy sensitivity changes (five warnings: the
+missing optional FlashAttention package and four pandas concatenation future warnings). The
+scheduler now requires two continuous seconds above the utilization cap before
+pausing a running process, which filters brief bursts; its targeted tests
+passed. That change is committed and pushed as `53bb82e`.
 
 ## Next research gate
 
 Both long-only controls failed badly: inverse-volatility returned -93.7% with
 -1.68 combined Sharpe, and equal-weight returned -93.8% with -1.69 combined
-Sharpe. The separate nested ridge/stops study remains a robustness check, not a
-new strategy-selection opportunity. These results leave no current candidate
-to advance to latency tuning. A later candidate still needs a predeclared lag
-and cost stress, a truly point-in-time security history, quote-level execution
-evidence, and a future paper-trading period before it can be treated as
-deployable.
+Sharpe. The range-reversal candidate clears the point-Sharpe threshold at 5
+and 10 bp in this historical daily-bar study, including one stale session, but
+its bootstrap support drops below the threshold at 10 bp and it fails at 25
+bp and at the $100M ADV screen. The next gate is quote-level, point-in-time
+paper execution with realistic borrow and market-impact data; until that
+evidence exists, these results are not a real-money readiness claim.

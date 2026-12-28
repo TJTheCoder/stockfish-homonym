@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -39,6 +40,29 @@ def run(args) -> dict:
     frame, manifest = load_intraday_bars(args.bars, regular_hours_only=True)
     if manifest.get("fetch_manifest", {}).get("interval") != "1d":
         raise ValueError("Walk-forward research requires daily OHLCV data")
+    symbols_file = getattr(args, "symbols_file", None)
+    if symbols_file:
+        roster_path = Path(symbols_file)
+        roster = {
+            line.strip().upper().replace(".", "-")
+            for line in roster_path.read_text().splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        }
+        if not roster:
+            raise ValueError("The symbol roster file is empty")
+        wanted = roster | {args.benchmark.upper()}
+        frame = frame.loc[frame.symbol.astype(str).str.upper().isin(wanted)].copy()
+        present = set(frame.symbol.astype(str).str.upper())
+        if args.benchmark.upper() not in present:
+            raise ValueError(f"Benchmark {args.benchmark.upper()} is absent after roster filtering")
+        manifest = dict(manifest)
+        manifest["backtest_roster_filter"] = {
+            "path": str(roster_path.resolve()),
+            "sha256": hashlib.sha256(roster_path.read_bytes()).hexdigest(),
+            "requested_symbols": len(roster),
+            "symbols_with_bars": len(present - {args.benchmark.upper()}),
+            "missing_symbols": sorted(wanted - present),
+        }
     symbols = sorted(set(frame.symbol) - {args.benchmark.upper()})
     timestamps, panels = intraday_panels(frame, symbols, benchmark=args.benchmark)
     sessions = pd.DatetimeIndex(timestamps.normalize().unique()).sort_values()
@@ -97,16 +121,16 @@ def run(args) -> dict:
         )
 
         best_rule, best_predictions, best_model = None, None, None
-        for target_mode in ("raw", "residual"):
-            for alpha in (0.1, 1.0, 10.0):
-                for clip_quantile in (0.0, 0.01, 0.05):
+        for target_mode in args.target_modes:
+            for alpha in args.alphas:
+                for clip_quantile in args.clip_quantiles:
                     predictions, fitted_model = _fit_ridge(
                         model_features, labels, train_mask, alpha, target_mode,
                         target_clip_quantile=clip_quantile,
                     )
                     for side in (1, -1):
-                        for top_k in TOP_K_VALUES:
-                            for gate in GATE_WINDOWS:
+                        for top_k in args.top_k_values:
+                            for gate in args.gate_windows:
                                 for min_score in args.min_scores:
                                     for stop_loss in args.stop_losses:
                                         for max_spy_vol in args.max_spy_vols:
@@ -235,6 +259,8 @@ def run(args) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bars", required=True)
+    parser.add_argument("--symbols-file",
+                        help="optional newline-delimited roster to filter bars to a stock universe")
     parser.add_argument("--output", default="results/daytrade_walkforward.json")
     parser.add_argument("--benchmark", default="SPY")
     parser.add_argument("--capacity", type=int, default=0)
@@ -243,6 +269,16 @@ def main() -> None:
     parser.add_argument("--adv-sessions", type=int, default=20)
     parser.add_argument("--fee-bps", type=float, default=5.0)
     parser.add_argument("--exposure", type=float, default=0.75)
+    parser.add_argument("--target-modes", type=lambda value: tuple(value.split(",")),
+                        default=("raw", "residual"))
+    parser.add_argument("--alphas", type=lambda value: tuple(float(x) for x in value.split(",")),
+                        default=(0.1, 1.0, 10.0))
+    parser.add_argument("--clip-quantiles", type=lambda value: tuple(float(x) for x in value.split(",")),
+                        default=(0.0, 0.01, 0.05))
+    parser.add_argument("--top-k-values", type=lambda value: tuple(int(x) for x in value.split(",")),
+                        default=TOP_K_VALUES)
+    parser.add_argument("--gate-windows", type=lambda value: tuple(int(x) for x in value.split(",")),
+                        default=GATE_WINDOWS)
     parser.add_argument("--min-scores", type=lambda value: tuple(float(x) for x in value.split(",")),
                         default=(-1e9, 0.0, 0.1, 0.25, 0.5))
     parser.add_argument("--stop-losses", type=lambda value: tuple(float(x) for x in value.split(",")),
@@ -255,6 +291,11 @@ def main() -> None:
     if (args.capacity < 0 or args.min_price < 0 or args.min_dollar_adv < 0
             or args.adv_sessions < 1 or args.fee_bps < 0 or not 0 <= args.exposure <= 1
             or args.stop_slippage_bps < 0
+            or not args.target_modes or any(mode not in {"raw", "residual"} for mode in args.target_modes)
+            or not args.alphas or any(alpha <= 0 for alpha in args.alphas)
+            or not args.clip_quantiles or any(not 0 <= clip < 0.5 for clip in args.clip_quantiles)
+            or not args.top_k_values or any(top_k < 1 for top_k in args.top_k_values)
+            or not args.gate_windows or any(gate < 0 for gate in args.gate_windows)
             or any(not 0 <= stop < 1 for stop in args.stop_losses)
             or any(vol <= 0 for vol in args.max_spy_vols)):
         parser.error("capacity, liquidity, cost, and exposure values are invalid")

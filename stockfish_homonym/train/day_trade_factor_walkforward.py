@@ -232,7 +232,7 @@ def run(args: argparse.Namespace) -> dict:
     short_entry_excluded = np.zeros(lows.shape, dtype=bool)
     low_values = lows.to_numpy(dtype=np.float64)
     close_values = closes.to_numpy(dtype=np.float64)
-    if len(timestamps) >= 3:
+    if not args.disable_rule201_proxy and len(timestamps) >= 3:
         prior_low = low_values[1:-1]
         prior_close = close_values[:-2]
         short_entry_excluded[2:] = (
@@ -484,10 +484,11 @@ def run(args: argparse.Namespace) -> dict:
         "fee_bps_per_side": args.fee_bps,
         "borrow_apr": args.borrow_apr,
         "rule201_trigger_proxy": (
+            "disabled; no short entries excluded by the daily-OHLC proxy"
+            if args.disable_rule201_proxy else
             _rule201_proxy_description(
                 reallocate=args.reallocate_rule201_blocked_shorts
-            ) + "; applied in validation, "
-            "test returns, saved positions, and validation warm-up"
+            ) + "; applied in validation, test returns, saved positions, and validation warm-up"
         ),
         "liquidity": {"min_price": args.min_price, "min_dollar_adv": args.min_dollar_adv,
                       "max_price": (float(args.max_price) if np.isfinite(args.max_price) else None),
@@ -569,6 +570,8 @@ def main() -> None:
                         help="equal weights or inverse trailing 20-session open-to-close volatility")
     parser.add_argument("--freeze-first-fold-rule", action="store_true",
                         help="select on fold-one validation, then freeze that rule across both test folds")
+    parser.add_argument("--disable-rule201-proxy", action="store_true",
+                        help="disable the conservative daily-OHLC short-entry proxy for sensitivity analysis")
     parser.add_argument(
         "--reallocate-rule201-blocked-shorts", action="store_true",
         help="for short-only rules, replace blocked short selections with the next unblocked ranked stock",

@@ -1,0 +1,161 @@
+{
+  "protocol": "Freeze the saved strategy positions and fill opens/closes. At each session open, floor each target dollar allocation to whole shares, charge the configured fee on realized entry and exit notional, charge annual borrow on realized short notional, and compound the resulting account return. No signal reselection is performed.",
+  "assumptions": {
+    "share_rule": "whole shares, rounded down; odd lots allowed",
+    "fee_bps_per_side": 5.0,
+    "borrow_apr": 0.05,
+    "short_locates_and_broker_margin_modeled": false,
+    "quote_spread_and_market_impact_modeled": false,
+    "account_stops_at_zero_equity": true,
+    "adjusted_price_basis_inherited_from_saved_position_log": true,
+    "risk_multiplier_column": null
+  },
+  "continuous_reconciliation": {
+    "maximum_absolute_daily_return_difference": 1.0234868508263162e-16,
+    "sessions": 502
+  },
+  "inputs": {
+    "positions_path": "test_positions.csv",
+    "positions_sha256": "6783db307ce909f295bccb4270a9dddb4747a972d8c88b4ded67b88a1a573d38",
+    "daily_reference_path": "test_daily.csv",
+    "daily_reference_sha256": "aaf44cc969bbc60583b18e12ea3337d7b5beba1796e5687548bcbae8af123dc3",
+    "daily_return_column": "daily_return"
+  },
+  "bootstrap": {
+    "type": "circular moving-block bootstrap",
+    "block_sessions": 5,
+    "replicates": 10000,
+    "seed": 20261226
+  },
+  "capital_results": [
+    {
+      "starting_capital_usd": 1000.0,
+      "sessions_simulated": 502,
+      "target_order_count": 19482,
+      "filled_order_count": 4507,
+      "zero_share_order_count": 14975,
+      "order_fill_fraction": 0.23134175136022997,
+      "mean_target_gross_exposure": 0.6042859810756972,
+      "mean_realized_gross_exposure": 0.10924116645782883,
+      "ruined": false,
+      "ruin_date": null,
+      "unfunded_loss_beyond_account_equity_pct": 0.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 1.8515774865938288,
+        "total_return_pct": 24.51304833421968,
+        "max_drawdown_pct": -4.855712218613018,
+        "positive_session_fraction": 0.5856573705179283,
+        "bootstrap_5session_sharpe_95pct": [
+          0.29356104143607364,
+          3.5417314921004293
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.9896,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 2.4023805437829457,
+          "fraction_at_or_above_1_5": 0.6909090909090909
+        },
+        "sharpe_after_dropping_top_5_sessions": 1.4078260630100385,
+        "top_5_session_return_sum_pct": 6.396202387461217
+      }
+    },
+    {
+      "starting_capital_usd": 10000.0,
+      "sessions_simulated": 502,
+      "target_order_count": 19482,
+      "filled_order_count": 16269,
+      "zero_share_order_count": 3213,
+      "order_fill_fraction": 0.8350785340314136,
+      "mean_target_gross_exposure": 0.6042859810756972,
+      "mean_realized_gross_exposure": 0.4365363613220392,
+      "ruined": false,
+      "ruin_date": null,
+      "unfunded_loss_beyond_account_equity_pct": 0.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 2.265856711806052,
+        "total_return_pct": 61.5468290997198,
+        "max_drawdown_pct": -7.671382614502631,
+        "positive_session_fraction": 0.5836653386454184,
+        "bootstrap_5session_sharpe_95pct": [
+          0.7401710697019419,
+          3.812399643068319
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.9978,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 3.006132469167249,
+          "fraction_at_or_above_1_5": 0.759090909090909
+        },
+        "sharpe_after_dropping_top_5_sessions": 1.8593452802642554,
+        "top_5_session_return_sum_pct": 10.980732557665503
+      }
+    },
+    {
+      "starting_capital_usd": 100000.0,
+      "sessions_simulated": 502,
+      "target_order_count": 19482,
+      "filled_order_count": 19055,
+      "zero_share_order_count": 427,
+      "order_fill_fraction": 0.9780823324094036,
+      "mean_target_gross_exposure": 0.6042859810756972,
+      "mean_realized_gross_exposure": 0.5719936786324905,
+      "ruined": false,
+      "ruin_date": null,
+      "unfunded_loss_beyond_account_equity_pct": 0.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 2.8080611984147708,
+        "total_return_pct": 96.82625624127743,
+        "max_drawdown_pct": -8.64822015020409,
+        "positive_session_fraction": 0.5896414342629482,
+        "bootstrap_5session_sharpe_95pct": [
+          1.374294836021576,
+          4.350401298859717
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.9999,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 3.401278461690565,
+          "fraction_at_or_above_1_5": 0.865909090909091
+        },
+        "sharpe_after_dropping_top_5_sessions": 2.4264093569080485,
+        "top_5_session_return_sum_pct": 12.60676989785144
+      }
+    },
+    {
+      "starting_capital_usd": 999000.0,
+      "sessions_simulated": 502,
+      "target_order_count": 19482,
+      "filled_order_count": 19283,
+      "zero_share_order_count": 199,
+      "order_fill_fraction": 0.9897854429730008,
+      "mean_target_gross_exposure": 0.6042859810756972,
+      "mean_realized_gross_exposure": 0.5927608480447766,
+      "ruined": false,
+      "ruin_date": null,
+      "unfunded_loss_beyond_account_equity_pct": 0.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 2.657469455728266,
+        "total_return_pct": 98.98178482253704,
+        "max_drawdown_pct": -9.530476461045989,
+        "positive_session_fraction": 0.5896414342629482,
+        "bootstrap_5session_sharpe_95pct": [
+          1.1688851131560882,
+          4.177155216054894
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.9998,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 3.0949220163884252,
+          "fraction_at_or_above_1_5": 0.8704545454545455
+        },
+        "sharpe_after_dropping_top_5_sessions": 2.2789285989671155,
+        "top_5_session_return_sum_pct": 13.070412539678392
+      }
+    }
+  ],
+  "small_account_code_sha256": "d1f02e9bba682a40729debdb49748fe641ec24e0ce0e6f6ff7e5cd2ed7ab0e1b"
+}
