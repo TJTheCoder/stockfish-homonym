@@ -1,0 +1,75 @@
+{
+  "experiment": "hourly 78-bar volatility-adjusted actor prior scale 0.25",
+  "protocol": {
+    "data": "data/intraday_sp500_60m_2y.csv",
+    "data_sha256": "78820594a2848c3442dd9cb45ec38ce26dd2198be1255c4315f9c081e10e0bd4",
+    "symbols": 504,
+    "date_start": "2024-12-24",
+    "date_end": "2026-12-24",
+    "train_fraction": 0.6,
+    "validation_fraction": 0.2,
+    "validation_sessions": 100,
+    "later_block_evaluated": false,
+    "top_k": 8,
+    "exposure": 0.5,
+    "fee_bps_per_side": 10,
+    "identity_embeddings": false,
+    "vol_adjusted_78bar_prior_scale": 0.25,
+    "epochs": 50,
+    "validation_only": true
+  },
+  "gpu_queue": {
+    "gpus": [
+      2,
+      3
+    ],
+    "max_gpu_utilization_pct": 80,
+    "resume_gpu_utilization_pct": 50,
+    "max_managed_jobs": 2,
+    "memory_fraction": 0.25,
+    "min_free_memory_gib": 8,
+    "scheduler_jobs": "scheduler_jobs.json",
+    "scheduler_policy": "scheduler_policy.json"
+  },
+  "seeds": {
+    "207": {
+      "directory": "seed207",
+      "selected_epoch": 10,
+      "sharpe": -1.577739289143672,
+      "return_pct": -7.367845603318479,
+      "max_drawdown_pct": -12.16750546673241,
+      "selected_policy": "seed207/selected_policy.pt",
+      "selected_policy_sha256": "fb9f275613379f295d85ea3f1259a337264adf2b85885888338f802e7fd7cd04",
+      "hac20_sharpe": -1.5268868330432106,
+      "five_session_sharpe_ci95": [
+        -4.147274124638024,
+        1.8331533185741007
+      ],
+      "five_session_bootstrap_p_sharpe_ge_1_5": 0.0402,
+      "five_session_bootstrap_p_positive_return": 0.1988,
+      "selected_policy_size_bytes": 6446028
+    },
+    "208": {
+      "directory": "seed208",
+      "selected_epoch": 10,
+      "sharpe": -1.5484874099959842,
+      "return_pct": -7.2552693486903745,
+      "max_drawdown_pct": -12.269125322453345,
+      "selected_policy": "seed208/selected_policy.pt",
+      "selected_policy_sha256": "584dd5da4b2550653e4c2aad07de8b01381072c8625eed5950aa6e198a17b7a9",
+      "hac20_sharpe": -1.4586563228766507,
+      "five_session_sharpe_ci95": [
+        -4.219040849810279,
+        1.8339926588854845
+      ],
+      "five_session_bootstrap_p_sharpe_ge_1_5": 0.0412,
+      "five_session_bootstrap_p_positive_return": 0.2046,
+      "selected_policy_size_bytes": 6446028
+    }
+  },
+  "cleanup_manifests": [
+    "../../hourly_factorprior025_seed207_cleanup_20261228.json",
+    "../../hourly_factorprior025_seed208_cleanup_20261228.json"
+  ],
+  "report": "../rl_hourly_factorprior025_report.md"
+}
