@@ -1,0 +1,32 @@
+{
+  "protocol": "validation-only equal-weight capital ensemble; no test interval evaluated",
+  "member_seeds": [
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117
+  ],
+  "allocation": "10% of starting NAV per independently selected seed policy; daily equal-weight sleeve-return aggregation",
+  "observations": 251,
+  "validation_start": "2023-12-26",
+  "validation_end": "2024-12-23",
+  "selection_caveat": "Each member checkpoint was selected on this same validation interval; ensemble evidence is selection-conditioned and is not independent confirmation.",
+  "member_policy_archives": [
+    "rl_split_aware_price10_adv50_validation_seed108",
+    "rl_split_aware_price10_adv50_validation_seed109",
+    "rl_split_aware_price10_adv50_validation_seed110",
+    "rl_split_aware_price10_adv50_validation_seed111",
+    "rl_split_aware_price10_adv50_validation_seed112",
+    "rl_split_aware_price10_adv50_validation_seed113",
+    "rl_split_aware_price10_adv50_validation_seed114",
+    "rl_split_aware_price10_adv50_validation_seed115",
+    "rl_split_aware_price10_adv50_validation_seed116",
+    "rl_split_aware_price10_adv50_validation_seed117"
+  ]
+}
