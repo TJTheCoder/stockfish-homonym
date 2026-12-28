@@ -88,4 +88,6 @@ The matched stop-aware training outputs, latency replays, exact selected
 weights, and their hashes are archived under `stopaware_train/`,
 `stopaware_lag1/`, and `strict_downside10_lag1_stop10/`. All evaluations above
 are on the previously inspected validation interval; the later block remains
-untouched by these runs.
+untouched by these runs. After verifying archived checkpoint and return hashes,
+356 temporary replay and training files totaling 2,986,298,564 bytes were
+removed; `cleanup_manifest.json` records the cleanup.

@@ -1,0 +1,56 @@
+{
+  "created_utc": "2026-12-28T11:15:57.501272+00:00",
+  "status": "completed temporary replay, replay-buffer, and unselected checkpoint directories removed after archive verification",
+  "removed_directories": [
+    {
+      "path": "/tmp/stockfish-rangeprior-price5-adv25-splitaware-mem40",
+      "bytes_removed": 1015829587,
+      "files_removed": 92
+    },
+    {
+      "path": "/tmp/stockfish-rangeprior-price5-adv25-stop10-mem40",
+      "bytes_removed": 971256787,
+      "files_removed": 94
+    },
+    {
+      "path": "/tmp/stockfish-strict-downside10-seed104",
+      "bytes_removed": 456054439,
+      "files_removed": 46
+    },
+    {
+      "path": "/tmp/stockfish-strict-downside10-seed105",
+      "bytes_removed": 518388289,
+      "files_removed": 46
+    },
+    {
+      "path": "/tmp/stockfish-rangeprior-price5-adv25-lag1-stop0",
+      "bytes_removed": 146578,
+      "files_removed": 14
+    },
+    {
+      "path": "/tmp/stockfish-rangeprior-price5-adv25-lag1-stop10",
+      "bytes_removed": 6147725,
+      "files_removed": 16
+    },
+    {
+      "path": "/tmp/stockfish-rangeprior-price5-adv25-stoptrain-lag1",
+      "bytes_removed": 6147915,
+      "files_removed": 16
+    },
+    {
+      "path": "/tmp/stockfish-strict-downside10-stop10-lag1",
+      "bytes_removed": 6163606,
+      "files_removed": 16
+    },
+    {
+      "path": "/tmp/stockfish-strict-downside10-stop10-lag1-correct",
+      "bytes_removed": 6163638,
+      "files_removed": 16
+    }
+  ],
+  "total_bytes_removed": 2986298564,
+  "total_files_removed": 356,
+  "preserved_reproducibility_archive": "/home/tanuj/stockfish-homonym/results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228",
+  "preserved_selected_checkpoints_and_returns": "SHA-256 values are recorded in frozen_stress_manifest.json and followup_replay_manifest.json",
+  "active_training_output_not_removed": "/tmp/stockfish-rangeprior025-stop10-downside10"
+}
