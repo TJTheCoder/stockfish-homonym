@@ -1,0 +1,7 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt,-1.2749547980864875,-18.723846063863505,-24.287340187552775
+/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt,-1.2671836976686177,-18.698812050470835,-24.264019795925627
+/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/policy_weights/policy_epoch_8.pt,-1.6132691525801064,-24.86617173178284,-30.791595046452603
+/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt,-1.5389230036155386,-24.454564428940394,-30.260182076038944
+/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt,-0.6456267442252565,-15.314015060911867,-26.487428601768816
+/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/latest/policy.pt,-1.048533454915295,-23.070405486074485,-30.272002578952627

@@ -77,7 +77,13 @@ The daily RL market factory now accepts `--reverse-split-actions` and passes a d
 
 A second matched validation-only pair relaxed the screen to $10 and $50M ADV. Seeds 108 and 109 selected -0.253 and -0.428 validation Sharpe, with -44.9% and -49.0% drawdowns; five-session bootstrap probabilities of Sharpe ≥ 1.5 were 10.2% and 8.4%. Both checkpoints were rejected without another replay of the repeatedly inspected test block. The [validation report](../results/daytrade_sp500_nasdaq_listed_5y/rl_split_aware_price10_adv50_validation_report.md) retains their metrics and exact configurations.
 
+A separate long-only screen used eight positions, 50% exposure, a $20 price floor, $100M trailing ADV, a modest 0.25 momentum prior, and no learned ticker embeddings. Seeds 120 and 121 selected -1.070 and -0.646 validation Sharpe, respectively, with -14.2% and -15.3% returns. Five-session bootstrap probabilities of Sharpe ≥ 1.5 were 0.12% and 0.26%; neither checkpoint was tested on the repeatedly reused later block. The [long-only validation report](../results/daytrade_sp500_nasdaq_listed_5y/rl_long_momentum_split_aware_validation_report.md) and per-seed archives preserve the results.
+
 The repository already contains a normalized NBBO replay and a NYSE Daily TAQ adapter. The workspace has no licensed multi-year NBBO files or market-data credentials; the free one-day TAQ sample only validates parsing. The [TAQ and execution-data review](../results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md) records the data gap and the quote-level acceptance criteria, so the next execution improvement requires licensed historical quotes rather than another OHLC-only score adjustment.
+
+## Broker and regulatory execution gaps
+
+The simulator is not a broker-compliance model. The SEC's Rule 201 restriction is evaluated against the current national best bid after a 10% intraday decline and applies for the rest of that session and the following session; a daily low and next open cannot establish whether a particular short order was permissible or executable. Regulation SHO also requires a documented locate before a short sale, which this dataset does not model ([SEC Regulation SHO overview](https://www.sec.gov/investor/pubs/regsho.htm)). FINRA's replacement intraday-margin requirements took effect June 4, 2026, with firms allowed to transition through October 20, 2027; implementation and house requirements vary by broker, and are not in this backtest ([FINRA intraday-margin overview](https://syndication.finra.org/content/understanding-new-intraday-margin-requirements)). These broker-specific constraints are another reason the OHLC results cannot establish live execution readiness.
 
 ## Storage cleanup
 

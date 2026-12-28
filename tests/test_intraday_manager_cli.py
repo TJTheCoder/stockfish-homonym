@@ -92,6 +92,9 @@ def test_cli_rejects_training_resume_with_eval_checkpoint(monkeypatch):
 
 def test_resume_requires_existing_training_state_checkpoint(tmp_path):
     output = tmp_path / "run"
+    with pytest.raises(FileNotFoundError, match="checkpoint for epoch 8"):
+        _prepare_output_directory(output, resume_from_epoch=8)
+
     checkpoint = (
         output / "intraday_manager" / "ckpts" / "training_states"
         / "intraday_manager_epoch_8"

@@ -354,9 +354,7 @@ def _delayed_action(action: np.ndarray, pending: deque, lag: int,
 
 def _prepare_output_directory(output: Path, resume_from_epoch: int | None) -> None:
     """Create a fresh run directory or verify a requested training checkpoint exists."""
-    if output.exists() and any(output.iterdir()):
-        if resume_from_epoch is None:
-            raise FileExistsError(f"Refusing to overwrite non-empty output directory: {output}")
+    if resume_from_epoch is not None:
         checkpoint = (
             output / "intraday_manager" / "ckpts" / "training_states"
             / f"intraday_manager_epoch_{resume_from_epoch}"
@@ -367,6 +365,8 @@ def _prepare_output_directory(output: Path, resume_from_epoch: int | None) -> No
                 f"does not exist: {checkpoint}"
             )
         return
+    if output.exists() and any(output.iterdir()):
+        raise FileExistsError(f"Refusing to overwrite non-empty output directory: {output}")
     output.mkdir(parents=True, exist_ok=True)
 
 
