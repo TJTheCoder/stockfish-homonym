@@ -8,9 +8,10 @@ Sharpe uses daily, not five-minute, returns.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import random
-from collections import Counter
+from collections import Counter, deque
 from pathlib import Path
 
 from stockfish_homonym import rl
@@ -42,9 +43,14 @@ OBS_KEYS = ["stock_features", "security_ids", "active_mask", "price_valid_mask",
 
 
 class ManagerRunner:
-    def __init__(self, model, device, capacity: int, top_k: int):
+    def __init__(self, model, device, capacity: int, top_k: int,
+                 selection_probability_threshold: float = 0.0):
         self.model, self.device = model, device
         self.capacity, self.top_k = int(capacity), int(top_k)
+        self.selection_probability_threshold = float(selection_probability_threshold)
+        if (not np.isfinite(self.selection_probability_threshold)
+                or not 0.0 <= self.selection_probability_threshold <= 1.0):
+            raise ValueError("selection_probability_threshold must be in [0, 1]")
         self.hidden = None
         self.last_action = np.zeros(self.capacity, dtype=np.float32)
         self.last_reward, self.time = 0.0, 0
@@ -69,10 +75,19 @@ class ManagerRunner:
         eligible = data["trade_eligible_mask"][0, -1].bool()
         eligible_indices = torch.nonzero(eligible, as_tuple=False).flatten()
         action = torch.zeros(self.capacity, device=self.device, dtype=torch.int8)
-        count = min(self.top_k, int(eligible_indices.numel()))
-        if count:
-            chosen = eligible_indices[torch.topk(probabilities[eligible_indices], k=count).indices]
-            action[chosen] = 1
+        gate = getattr(self.model.actor, "last_trade_gate_probability", None)
+        gate_probability = 1.0 if gate is None else float(gate[0, -1].item())
+        target_count = int(np.floor(self.top_k * gate_probability + 0.5))
+        qualified = eligible_indices[
+            probabilities[eligible_indices] >= self.selection_probability_threshold
+        ]
+        target_count = min(self.top_k, target_count)
+        if qualified.numel() > target_count:
+            qualified = qualified[torch.topk(probabilities[qualified], k=target_count).indices]
+        if target_count == 0:
+            qualified = qualified[:0]
+        if qualified.numel():
+            action[qualified] = 1
         self.time += 1
         return action.cpu().numpy()
 
@@ -83,19 +98,26 @@ class ManagerRunner:
 
 def _make_market(prices, bars, membership, token_ids, *, train_end, start, stop,
                  capacity, episode_bars, fee_bps, seed, side="long", borrow_apr=0.05,
+                 downside_risk_aversion=0.0,
+                 excluded_symbols=None,
                  min_price=0.0, max_price=float("inf"), min_dollar_adv=0.0,
-                 adv_sessions=20, rule201_trigger_drop_pct=None):
+                 adv_sessions=20, rule201_trigger_drop_pct=None,
+                 rule201_open_gap_drop_pct=None):
     session_counts = pd.Series(1, index=bars["close"].index).groupby(
         bars["close"].index.normalize()
     ).sum()
     if float(session_counts.median()) <= 1.0:
         return DayTradePortfolioEnv(
-            bars["open"], prices, membership, volumes=bars["volume"], lows=bars.get("low"),
+            bars["open"], prices, membership, volumes=bars["volume"],
+            highs=bars.get("high"), lows=bars.get("low"),
+            excluded_symbols=excluded_symbols,
             train_end=train_end,
             capacity=capacity, start_index=start, stop_index=stop,
             episode_steps=min(episode_bars, max(2, stop - start)),
             fee_bps=fee_bps, side=side, borrow_apr=borrow_apr,
+            downside_risk_aversion=downside_risk_aversion,
             rule201_trigger_drop_pct=rule201_trigger_drop_pct,
+            rule201_open_gap_drop_pct=rule201_open_gap_drop_pct,
             min_price=min_price, max_price=max_price,
             min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
             security_token_ids=token_ids, seed=seed,
@@ -133,35 +155,63 @@ def _daily_metrics(frame: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
 def _evaluate_policy(model, device, prices, bars, membership, token_ids, *, start, stop,
                      train_end, capacity, top_k, exposure, fee_bps, seed,
                      side="long", borrow_apr=0.05, min_price=0.0,
+                     downside_risk_aversion=0.0,
+                     selection_probability_threshold=0.0,
+                     excluded_symbols=None,
+                     signal_lag_sessions=0,
                      max_price=float("inf"), min_dollar_adv=0.0, adv_sessions=20,
-                     rule201_trigger_drop_pct=None):
-    decision_start = max(0, start - 1)
+                     rule201_trigger_drop_pct=None, rule201_open_gap_drop_pct=None):
+    signal_lag_sessions = int(signal_lag_sessions)
+    if signal_lag_sessions < 0:
+        raise ValueError("signal_lag_sessions must be non-negative")
+    decision_start = max(0, start - signal_lag_sessions - 1)
     market = _make_market(
         prices, bars, membership, token_ids, train_end=train_end, start=decision_start, stop=stop,
         capacity=capacity, episode_bars=stop-decision_start, fee_bps=fee_bps, seed=seed,
         side=side, borrow_apr=borrow_apr,
+        downside_risk_aversion=downside_risk_aversion,
+        excluded_symbols=excluded_symbols,
         min_price=min_price, max_price=max_price,
         min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
         rule201_trigger_drop_pct=rule201_trigger_drop_pct,
+        rule201_open_gap_drop_pct=rule201_open_gap_drop_pct,
     )
-    env = ManagerCycleEnv(market, cycle_days=1, exposure=exposure, daily_gamma=0.99)
+    env = ManagerCycleEnv(
+        market, cycle_days=1, exposure=exposure, daily_gamma=0.99,
+        target_selection_count=top_k,
+    )
     obs, _ = env.reset(seed=seed, options={"start_index": decision_start})
-    runner = ManagerRunner(model, device, capacity, top_k)
+    runner = ManagerRunner(
+        model, device, capacity, top_k,
+        selection_probability_threshold=selection_probability_threshold,
+    )
     runner.reset()
+    pending_actions = deque()
     records, decisions = [], []
+    transition_index = 0
     done = False
     while not done:
-        action = runner.act(obs)
+        predicted_action = runner.act(obs)
+        current_signal_timestamp = str(market.dates[market._index])
+        action, signal_timestamp = _delayed_action(
+            predicted_action, pending_actions, signal_lag_sessions,
+            current_signal_timestamp,
+        )
+        applied_action = action * np.asarray(obs["trade_eligible_mask"], dtype=np.int8)
         obs, reward, terminated, truncated, info = env.step(action)
-        runner.record(action, reward)
+        runner.record(applied_action, reward)
         daily_info = info["daily_infos"][0]
-        records.append(daily_info)
-        decisions.append({
-            "decision_timestamp": daily_info["decision_timestamp"],
-            "selected_count": int(action.sum()),
-            "selected_ids": json.dumps(info["selected_security_ids"]),
-            "forced_flatten": bool(daily_info["forced_flatten"]),
-        })
+        fill_index = decision_start + transition_index + 1
+        if fill_index >= start:
+            records.append(daily_info)
+            decisions.append({
+                "decision_timestamp": signal_timestamp,
+                "execution_decision_timestamp": daily_info["decision_timestamp"],
+                "selected_count": int(applied_action.sum()),
+                "selected_ids": json.dumps(info["selected_security_ids"]),
+                "forced_flatten": bool(daily_info["forced_flatten"]),
+            })
+        transition_index += 1
         done = bool(terminated or truncated)
     env.close()
     result = pd.DataFrame(records)
@@ -172,17 +222,23 @@ def _evaluate_policy(model, device, prices, bars, membership, token_ids, *, star
 def _evaluate_momentum(prices, bars, membership, token_ids, *, start, stop, train_end,
                        capacity, top_k, exposure, fee_bps, seed, side="long", borrow_apr=0.05,
                        min_price=0.0, max_price=float("inf"), min_dollar_adv=0.0,
-                       adv_sessions=20, rule201_trigger_drop_pct=None):
+                       adv_sessions=20, rule201_trigger_drop_pct=None,
+                       excluded_symbols=None, rule201_open_gap_drop_pct=None):
     decision_start = max(0, start - 1)
     market = _make_market(
         prices, bars, membership, token_ids, train_end=train_end, start=decision_start, stop=stop,
         capacity=capacity, episode_bars=stop-decision_start, fee_bps=fee_bps, seed=seed,
         side=side, borrow_apr=borrow_apr,
+        excluded_symbols=excluded_symbols,
         min_price=min_price, max_price=max_price,
         min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
         rule201_trigger_drop_pct=rule201_trigger_drop_pct,
+        rule201_open_gap_drop_pct=rule201_open_gap_drop_pct,
     )
-    env = ManagerCycleEnv(market, cycle_days=1, exposure=exposure, daily_gamma=0.99)
+    env = ManagerCycleEnv(
+        market, cycle_days=1, exposure=exposure, daily_gamma=0.99,
+        target_selection_count=top_k,
+    )
     obs, _ = env.reset(seed=seed, options={"start_index": decision_start})
     records = []
     done = False
@@ -206,18 +262,24 @@ def _evaluate_momentum(prices, bars, membership, token_ids, *, start, stop, trai
 def _evaluate_random(prices, bars, membership, token_ids, *, start, stop, train_end,
                      capacity, top_k, exposure, fee_bps, seed, side="long", borrow_apr=0.05,
                      min_price=0.0, max_price=float("inf"), min_dollar_adv=0.0,
-                     adv_sessions=20, rule201_trigger_drop_pct=None):
+                     adv_sessions=20, rule201_trigger_drop_pct=None,
+                     excluded_symbols=None, rule201_open_gap_drop_pct=None):
     decision_start = max(0, start - 1)
     market = _make_market(
         prices, bars, membership, token_ids, train_end=train_end, start=decision_start, stop=stop,
         capacity=capacity, episode_bars=stop-decision_start, fee_bps=fee_bps, seed=seed,
         side=side, borrow_apr=borrow_apr,
+        excluded_symbols=excluded_symbols,
         min_price=min_price, max_price=max_price,
         min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
         rule201_trigger_drop_pct=rule201_trigger_drop_pct,
+        rule201_open_gap_drop_pct=rule201_open_gap_drop_pct,
     )
     rng = np.random.default_rng(seed)
-    env = ManagerCycleEnv(market, cycle_days=1, exposure=exposure, daily_gamma=0.99)
+    env = ManagerCycleEnv(
+        market, cycle_days=1, exposure=exposure, daily_gamma=0.99,
+        target_selection_count=top_k,
+    )
     obs, _ = env.reset(seed=seed, options={"start_index": decision_start})
     records = []
     done = False
@@ -273,12 +335,27 @@ def _rolling_sharpe_summary(daily_returns: pd.Series, *, window: int = 63) -> di
     }
 
 
+def _delayed_action(action: np.ndarray, pending: deque, lag: int,
+                    signal_timestamp: str) -> tuple[np.ndarray, str | None]:
+    """Return the policy action after a specified number of extra sessions."""
+    action = np.asarray(action, dtype=np.int8)
+    if lag == 0:
+        return action, signal_timestamp
+    pending.append((action.copy(), signal_timestamp))
+    if len(pending) <= lag:
+        return np.zeros_like(action), None
+    return pending.popleft()
+
+
 def train(args):
     output = Path(args.output)
     if output.exists() and any(output.iterdir()):
         raise FileExistsError(f"Refusing to overwrite non-empty output directory: {output}")
     output.mkdir(parents=True, exist_ok=True)
     configure_torch_gpu_budget()
+    downside_risk_aversion = float(getattr(args, "downside_risk_aversion", 0.0))
+    intraday_momentum_prior_scale = float(getattr(args, "intraday_momentum_prior_scale", 0.0))
+    range_reversal_prior_scale = float(getattr(args, "range_reversal_prior_scale", 0.0))
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
@@ -297,9 +374,31 @@ def train(args):
             len(set(frame.symbol) - {args.benchmark.upper()})
         )
         source_manifest["symbol_filter"] = symbol_filter_manifest
+    excluded_symbols = set()
+    if args.excluded_symbols_file:
+        excluded_symbols = {
+            line.strip().upper().replace(".", "-")
+            for line in Path(args.excluded_symbols_file).read_text().splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        }
+        if not excluded_symbols:
+            raise ValueError("The excluded-symbols file is empty")
     if (args.side == "short"
             and source_manifest.get("fetch_manifest", {}).get("interval") != "1d"):
         raise ValueError("Short-side Stockfish RL training currently requires daily OHLCV bars")
+    if (downside_risk_aversion > 0.0
+            and source_manifest.get("fetch_manifest", {}).get("interval") != "1d"):
+        raise ValueError("Downside-risk reward shaping currently requires daily OHLCV bars")
+    if (intraday_momentum_prior_scale != 0.0
+            and source_manifest.get("fetch_manifest", {}).get("interval") != "1d"):
+        raise ValueError("The open-to-close momentum prior requires daily OHLCV bars")
+    if (range_reversal_prior_scale != 0.0
+            and source_manifest.get("fetch_manifest", {}).get("interval") != "1d"):
+        raise ValueError("The trailing-range reversal prior requires daily OHLCV bars")
+    if range_reversal_prior_scale != 0.0 and not {"high", "low"}.issubset(frame.columns):
+        raise ValueError("The trailing-range reversal prior requires daily high and low bars")
+    if excluded_symbols and source_manifest.get("fetch_manifest", {}).get("interval") != "1d":
+        raise ValueError("Static symbol exclusions require daily OHLCV bars")
     symbols = sorted(set(frame.symbol) - {args.benchmark.upper()})
     if not symbols:
         raise ValueError("Input bars must contain stocks as well as the benchmark")
@@ -351,8 +450,12 @@ def train(args):
                                        selection_persistence_prior=args.selection_persistence_prior,
                                        momentum_prior_scale=args.momentum_prior_scale,
                                        return_reversal_prior_scale=args.return_reversal_prior_scale,
+                                       intraday_momentum_prior_scale=intraday_momentum_prior_scale,
+                                       range_reversal_prior_scale=range_reversal_prior_scale,
+                                       trade_gate_initial_logit=args.trade_gate_initial_logit,
                                        use_identity=use_identity,
-                                       cardinality_calibration=True)),
+                                       cardinality_calibration=not args.disable_cardinality_calibration,
+                                       use_trade_gate=not args.disable_trade_gate)),
         (EntitySelectionCritic, dict(n_security_ids=membership_end, n_numeric=12, n_global=10,
                                      d_model=64, n_heads=4, n_layers=1, d_ff=128,
                                      d_hidden=128, output_bins=128,
@@ -380,21 +483,29 @@ def train(args):
                      start=0, stop=train_end-1, capacity=capacity,
                      episode_bars=args.episode_bars, fee_bps=args.fee_bps, seed=seed,
                      side=args.side, borrow_apr=args.borrow_apr,
+                     downside_risk_aversion=downside_risk_aversion,
+                     excluded_symbols=excluded_symbols,
                      min_price=args.min_price, max_price=args.max_price,
                      min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
-                     rule201_trigger_drop_pct=args.rule201_trigger_drop_pct),
-        cycle_days=1, exposure=args.exposure, daily_gamma=0.99), env_name="IntradayTrain")
+                     rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
+                     rule201_open_gap_drop_pct=args.rule201_open_gap_drop_pct),
+        cycle_days=1, exposure=args.exposure, daily_gamma=0.99,
+        target_selection_count=args.top_k), env_name="IntradayTrain")
         for i in range(args.actors)]
     val_factories = [lambda seed=args.seed+10_000+i: MarketRLWrapper(ManagerCycleEnv(
         _make_market(prices, panels, membership, token_ids, train_end=train_end,
                      start=max(0, train_end-1), stop=val_end-1, capacity=capacity,
                      episode_bars=min(args.episode_bars, val_end-train_end),
                      fee_bps=args.fee_bps, seed=seed, side=args.side,
+                     downside_risk_aversion=downside_risk_aversion,
+                     excluded_symbols=excluded_symbols,
                      borrow_apr=args.borrow_apr, min_price=args.min_price,
                      max_price=args.max_price, min_dollar_adv=args.min_dollar_adv,
                      adv_sessions=args.adv_sessions,
-                     rule201_trigger_drop_pct=args.rule201_trigger_drop_pct),
-        cycle_days=1, exposure=args.exposure, daily_gamma=0.99), env_name="IntradayValidation")
+                     rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
+                     rule201_open_gap_drop_pct=args.rule201_open_gap_drop_pct),
+        cycle_days=1, exposure=args.exposure, daily_gamma=0.99,
+        target_selection_count=args.top_k), env_name="IntradayValidation")
         for i in range(args.actors)]
     experiment = rl.Experiment(
         run_name="intraday_manager", ckpt_base_dir=str(output),
@@ -453,9 +564,14 @@ def train(args):
             start=train_end, stop=val_end-1, train_end=train_end, capacity=capacity,
             top_k=args.top_k, exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+20_000,
             side=args.side, borrow_apr=args.borrow_apr,
+            downside_risk_aversion=downside_risk_aversion,
+            excluded_symbols=excluded_symbols,
+            signal_lag_sessions=args.signal_lag_sessions,
+            selection_probability_threshold=args.selection_probability_threshold,
             min_price=args.min_price, max_price=args.max_price,
             min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
             rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
+            rule201_open_gap_drop_pct=args.rule201_open_gap_drop_pct,
         )
         validation_scores.append({
             "checkpoint": str(candidate) if candidate is not None else "final_in_memory_policy",
@@ -474,24 +590,90 @@ def train(args):
     pd.DataFrame(validation_scores).to_csv(output / "validation_checkpoint_scores.csv", index=False)
 
     if args.validation_only:
+        # Preserve the exact daily series used to rank the chosen checkpoint so
+        # that the screen can be audited with dependence-aware diagnostics.
+        # Re-run the single selected checkpoint on validation only; this never
+        # reads or evaluates the later test block.
+        _, selected_decisions, _, selected_daily = _evaluate_policy(
+            model, experiment.DEVICE, prices, panels, membership, token_ids,
+            start=train_end, stop=val_end-1, train_end=train_end, capacity=capacity,
+            top_k=args.top_k, exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+20_000,
+            side=args.side, borrow_apr=args.borrow_apr,
+            downside_risk_aversion=downside_risk_aversion,
+            excluded_symbols=excluded_symbols,
+            signal_lag_sessions=args.signal_lag_sessions,
+            selection_probability_threshold=args.selection_probability_threshold,
+            min_price=args.min_price, max_price=args.max_price,
+            min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
+            rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
+            rule201_open_gap_drop_pct=args.rule201_open_gap_drop_pct,
+        )
+        daily_path = output / "validation_selected_daily_returns.csv"
+        selected_daily.reset_index().to_csv(daily_path, index=False)
+        selected_decisions.to_csv(output / "validation_selected_decisions.csv", index=False)
+        from stockfish_homonym.train.strategy_evidence import analyze_return_stream
+
+        statistical_evidence = analyze_return_stream(
+            selected_daily.daily_return.to_numpy(dtype=np.float64),
+            replicates=5_000, bootstrap_seed=args.seed + 20_001,
+            sharpe_threshold=1.5, block_days=(1, 5, 20),
+        )
+        statistical_evidence["rolling_63_session_sharpe"] = _rolling_sharpe_summary(
+            selected_daily.daily_return
+        )
+        (output / "validation_selected_statistical_evidence.json").write_text(
+            json.dumps(statistical_evidence, indent=2, default=str) + "\n"
+        )
+        selected_counts = selected_decisions.selected_count.to_numpy(dtype=np.int64)
+        count_values, count_frequencies = np.unique(selected_counts, return_counts=True)
         metrics = {
             "protocol": "validation-only checkpoint replay; no test interval evaluated",
             "selected_validation_checkpoint": str(selected_path) if selected_path is not None else "final_in_memory_policy",
+            "selected_validation_checkpoint_sha256": (
+                hashlib.sha256(selected_path.read_bytes()).hexdigest()
+                if selected_path is not None else None
+            ),
+            "validation_selected_daily_returns_sha256": hashlib.sha256(
+                daily_path.read_bytes()
+            ).hexdigest(),
             "selected_validation_metrics": best_row,
             "selection_persistence_prior": args.selection_persistence_prior,
             "momentum_prior_scale": args.momentum_prior_scale,
             "return_reversal_prior_scale": args.return_reversal_prior_scale,
+            "intraday_momentum_prior_scale": intraday_momentum_prior_scale,
+            "range_reversal_prior_scale": range_reversal_prior_scale,
+            "excluded_symbols_file": args.excluded_symbols_file,
+            "excluded_symbol_count": len(excluded_symbols.intersection(symbols)),
+            "signal_lag_sessions": args.signal_lag_sessions,
+            "selection_probability_threshold": args.selection_probability_threshold,
+            "cardinality_calibration": not args.disable_cardinality_calibration,
+            "use_trade_gate": not args.disable_trade_gate,
+            "trade_gate_initial_logit": args.trade_gate_initial_logit,
             "use_identity_embeddings": use_identity,
             "all_in_turnover_cost_bps": args.fee_bps,
             "side": args.side,
             "borrow_apr": args.borrow_apr,
+            "downside_risk_aversion": downside_risk_aversion,
             "rule201_trigger_drop_pct": args.rule201_trigger_drop_pct,
+            "rule201_open_gap_drop_pct": args.rule201_open_gap_drop_pct,
             "rule201_trigger_proxy_disabled": bool(args.disable_rule201_trigger_proxy),
             "train_fraction": args.train_fraction,
             "validation_fraction": args.validation_fraction,
             "train_end": str(train_end_day),
             "validation_end": str(val_end_day),
             "seed": args.seed,
+            "validation_daily_returns_file": str(daily_path),
+            "validation_statistical_evidence": statistical_evidence,
+            "validation_action_summary": {
+                "sessions": int(len(selected_counts)),
+                "no_trade_sessions": int(np.count_nonzero(selected_counts == 0)),
+                "no_trade_fraction": float(np.mean(selected_counts == 0)),
+                "mean_selected_names": float(np.mean(selected_counts)),
+                "selected_count_histogram": {
+                    str(int(count)): int(frequency)
+                    for count, frequency in zip(count_values, count_frequencies)
+                },
+            },
             "data_manifest": source_manifest,
         }
         (output / "validation_only_metrics.json").write_text(
@@ -508,9 +690,14 @@ def train(args):
         start=val_end, stop=n-1, train_end=train_end, capacity=capacity,
         top_k=args.top_k, exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+30_000,
         side=args.side, borrow_apr=args.borrow_apr,
-            min_price=args.min_price, max_price=args.max_price,
-            min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
-            rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
+        downside_risk_aversion=downside_risk_aversion,
+        signal_lag_sessions=args.signal_lag_sessions,
+        selection_probability_threshold=args.selection_probability_threshold,
+        min_price=args.min_price, max_price=args.max_price,
+        min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
+        rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
+        rule201_open_gap_drop_pct=args.rule201_open_gap_drop_pct,
+        excluded_symbols=excluded_symbols,
     )
     momentum_raw, momentum_metrics, momentum_daily = _evaluate_momentum(
         prices, panels, membership, token_ids, start=val_end, stop=n-1,
@@ -520,6 +707,8 @@ def train(args):
         min_price=args.min_price, max_price=args.max_price,
         min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
         rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
+        rule201_open_gap_drop_pct=args.rule201_open_gap_drop_pct,
+        excluded_symbols=excluded_symbols,
     )
     equal_raw, equal_metrics, equal_daily = _evaluate_momentum(
         prices, panels, membership, token_ids, start=val_end, stop=n-1,
@@ -529,6 +718,8 @@ def train(args):
         min_price=args.min_price, max_price=args.max_price,
         min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
         rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
+        rule201_open_gap_drop_pct=args.rule201_open_gap_drop_pct,
+        excluded_symbols=excluded_symbols,
     )
     random_raw, random_metrics, random_daily = _evaluate_random(
         prices, panels, membership, token_ids, start=val_end, stop=n-1,
@@ -538,6 +729,8 @@ def train(args):
         min_price=args.min_price, max_price=args.max_price,
         min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
         rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
+        rule201_open_gap_drop_pct=args.rule201_open_gap_drop_pct,
+        excluded_symbols=excluded_symbols,
     )
     fee_sensitivity = {str(args.fee_bps): policy_metrics}
     for fee in sorted({5.0, 10.0, 25.0} - {float(args.fee_bps)}):
@@ -546,9 +739,13 @@ def train(args):
             start=val_end, stop=n-1, train_end=train_end, capacity=capacity,
             top_k=args.top_k, exposure=args.exposure, fee_bps=fee, seed=args.seed+30_000,
             side=args.side, borrow_apr=args.borrow_apr,
+            downside_risk_aversion=downside_risk_aversion,
+            signal_lag_sessions=args.signal_lag_sessions,
+            selection_probability_threshold=args.selection_probability_threshold,
             min_price=args.min_price, max_price=args.max_price,
             min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
             rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
+            rule201_open_gap_drop_pct=args.rule201_open_gap_drop_pct,
         )
         fee_sensitivity[str(fee)] = fee_metrics_for_run
     test_raw.to_csv(output / "test_intraday_actions.csv.gz", index=False, compression="gzip")
@@ -606,7 +803,13 @@ def train(args):
         "selected_top_k": args.top_k,
         "exposure": args.exposure, "all_in_turnover_cost_bps": args.fee_bps,
         "side": args.side, "borrow_apr": args.borrow_apr,
+        "downside_risk_aversion": downside_risk_aversion,
+        "selection_probability_threshold": args.selection_probability_threshold,
+        "cardinality_calibration": not args.disable_cardinality_calibration,
+        "use_trade_gate": not args.disable_trade_gate,
+        "trade_gate_initial_logit": args.trade_gate_initial_logit,
         "rule201_trigger_drop_pct": args.rule201_trigger_drop_pct,
+        "rule201_open_gap_drop_pct": args.rule201_open_gap_drop_pct,
         "rule201_trigger_proxy_disabled": bool(args.disable_rule201_trigger_proxy),
         "liquidity_screen": {
             "min_price": args.min_price, "max_price": args.max_price,
@@ -615,6 +818,11 @@ def train(args):
         "selection_persistence_prior": args.selection_persistence_prior,
         "momentum_prior_scale": args.momentum_prior_scale,
         "return_reversal_prior_scale": args.return_reversal_prior_scale,
+        "intraday_momentum_prior_scale": intraday_momentum_prior_scale,
+        "range_reversal_prior_scale": range_reversal_prior_scale,
+        "excluded_symbols_file": args.excluded_symbols_file,
+        "excluded_symbol_count": len(excluded_symbols.intersection(symbols)),
+        "signal_lag_sessions": args.signal_lag_sessions,
         "use_identity_embeddings": use_identity,
         "seed": args.seed, "selection_decoder": "top-k projection of learned Bernoulli probabilities",
         "train_fraction": args.train_fraction,
@@ -647,10 +855,14 @@ def main():
                         help="Select a long or short basket for each next-session intraday trade")
     parser.add_argument("--borrow-apr", type=float, default=0.05,
                         help="Annual borrow charge applied to short gross exposure per session")
+    parser.add_argument("--downside-risk-aversion", type=float, default=0.0,
+                        help="Penalty per squared negative daily return in the training reward; 0 keeps log-growth reward")
     parser.add_argument("--rule201-trigger-drop-pct", type=float, default=None,
                         help="For daily short runs, block a name after its prior-session low is this percent below the preceding close; OHLC proxy only")
+    parser.add_argument("--rule201-open-gap-drop-pct", type=float, default=None,
+                        help="For daily short runs, conservatively skip a selected name if its next-session open is this percent below the prior close; OHLC sensitivity proxy")
     parser.add_argument("--disable-rule201-trigger-proxy", action="store_true",
-                        help="Explicitly disable the default 10% daily-OHLC Rule 201 proxy for a short-side counterfactual")
+                        help="Explicitly disable the default 10%% daily-OHLC Rule 201 proxy for a short-side counterfactual")
     parser.add_argument("--min-price", type=float, default=0.0)
     parser.add_argument("--max-price", type=float, default=float("inf"))
     parser.add_argument("--min-dollar-adv", type=float, default=0.0)
@@ -669,6 +881,22 @@ def main():
                         help="Scale causal normalized 120-session momentum in manager logits")
     parser.add_argument("--return-reversal-prior-scale", type=float, default=0.0,
                         help="Bias manager logits toward names with low causal one-session close returns")
+    parser.add_argument("--intraday-momentum-prior-scale", type=float, default=0.0,
+                        help="Bias manager logits by causal 20-session mean open-to-close return; daily OHLCV only")
+    parser.add_argument("--range-reversal-prior-scale", type=float, default=0.0,
+                        help="Bias manager logits by causal trailing mean daily high-low range; daily OHLCV only")
+    parser.add_argument("--excluded-symbols-file",
+                        help="Optional static symbol denylist for a sensitivity replay")
+    parser.add_argument("--signal-lag-sessions", type=int, default=0,
+                        help="Extra completed sessions between a signal and next-open execution")
+    parser.add_argument("--selection-probability-threshold", type=float, default=0.0,
+                        help="Optional per-name probability floor; the learned global trade gate controls basket size")
+    parser.add_argument("--disable-cardinality-calibration", action="store_true",
+                        help="Let the actor learn a variable expected number of positions instead of targeting top-k")
+    parser.add_argument("--disable-trade-gate", action="store_true",
+                        help="Disable the learned global trade-or-cash gate for a compatibility or ablation run")
+    parser.add_argument("--trade-gate-initial-logit", type=float, default=2.0,
+                        help="Initial logit for the learned global trade-or-cash gate")
     parser.add_argument("--disable-identity-embeddings", action="store_true",
                         help="Use only causal features and cross-sectional context; suppress learned security-ID effects")
     parser.add_argument("--validation-only", action="store_true",
@@ -688,8 +916,8 @@ def main():
     args = parser.parse_args()
     if (args.capacity < 0 or args.top_k < 1 or args.actors < 1 or args.batch_size < 1
             or args.max_seq_len < 1
-            or args.replay_max_trajectories < 1):
-        parser.error("capacity must be non-negative; top-k, actors, batch-size, max-seq-len, and replay-max-trajectories must be positive")
+            or args.replay_max_trajectories < 1 or args.signal_lag_sessions < 0):
+        parser.error("capacity must be non-negative; top-k, actors, batch-size, max-seq-len, replay size, and signal lag must be valid")
     if (not 0 <= args.exposure <= 1 or args.fee_bps < 0 or args.borrow_apr < 0
             or args.min_price < 0 or args.max_price < args.min_price
             or args.min_dollar_adv < 0 or args.adv_sessions < 1
@@ -702,6 +930,17 @@ def main():
         parser.error("momentum-prior-scale must be finite")
     if not np.isfinite(args.return_reversal_prior_scale):
         parser.error("return-reversal-prior-scale must be finite")
+    if not np.isfinite(args.intraday_momentum_prior_scale):
+        parser.error("intraday-momentum-prior-scale must be finite")
+    if not np.isfinite(args.range_reversal_prior_scale):
+        parser.error("range-reversal-prior-scale must be finite")
+    if (not np.isfinite(args.selection_probability_threshold)
+            or not 0.0 <= args.selection_probability_threshold <= 1.0):
+        parser.error("selection-probability-threshold must be in [0, 1]")
+    if not np.isfinite(args.downside_risk_aversion) or args.downside_risk_aversion < 0:
+        parser.error("downside-risk-aversion must be finite and non-negative")
+    if not np.isfinite(args.trade_gate_initial_logit):
+        parser.error("trade-gate-initial-logit must be finite")
     if args.disable_rule201_trigger_proxy and args.rule201_trigger_drop_pct is not None:
         parser.error("--disable-rule201-trigger-proxy cannot be combined with --rule201-trigger-drop-pct")
     if args.side == "short" and not args.disable_rule201_trigger_proxy:
@@ -713,6 +952,11 @@ def main():
         parser.error("--rule201-trigger-drop-pct requires --side short")
     elif args.disable_rule201_trigger_proxy and args.side != "short":
         parser.error("--disable-rule201-trigger-proxy requires --side short")
+    if args.rule201_open_gap_drop_pct is not None:
+        if args.side != "short":
+            parser.error("--rule201-open-gap-drop-pct requires --side short")
+        if not 0.0 < args.rule201_open_gap_drop_pct < 100.0:
+            parser.error("Rule 201 open-gap drop percentage must be between 0 and 100")
     train(args)
 
 

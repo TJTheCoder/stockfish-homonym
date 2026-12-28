@@ -23,23 +23,33 @@ class DayTradePortfolioEnv(DynamicSP100Env):
                  start_index: int = 0, stop_index: int | None = None,
                  episode_steps: int = 252, fee_bps: float = 1.0,
                  volumes: pd.DataFrame | None = None,
+                 highs: pd.DataFrame | None = None,
                  lows: pd.DataFrame | None = None,
+                 excluded_symbols: set[str] | None = None,
                  intraday_stop_loss: float = 0.0,
                  stop_slippage_bps: float = 10.0,
                  side: str = "long", borrow_apr: float = 0.05,
+                 downside_risk_aversion: float = 0.0,
                  rule201_trigger_drop_pct: float | None = None,
+                 rule201_open_gap_drop_pct: float | None = None,
                  min_price: float = 0.0, max_price: float = float("inf"),
                  min_dollar_adv: float = 0.0, adv_sessions: int = 20,
                  security_token_ids: dict[str, int] | None = None, seed: int = 0):
         self._source_opens = opens.sort_index().astype(float)
         self._source_volumes = None if volumes is None else volumes.sort_index().astype(float)
+        self._source_highs = None if highs is None else highs.sort_index().astype(float)
         self._source_lows = None if lows is None else lows.sort_index().astype(float)
+        self.excluded_symbols = frozenset(str(symbol).upper() for symbol in (excluded_symbols or set()))
         self.intraday_stop_loss = float(intraday_stop_loss)
         self.stop_slippage_rate = float(stop_slippage_bps) / 10_000.0
         self.side = str(side)
         self.borrow_apr = float(borrow_apr)
+        self.downside_risk_aversion = float(downside_risk_aversion)
         self.rule201_trigger_drop_pct = (
             None if rule201_trigger_drop_pct is None else float(rule201_trigger_drop_pct)
+        )
+        self.rule201_open_gap_drop_pct = (
+            None if rule201_open_gap_drop_pct is None else float(rule201_open_gap_drop_pct)
         )
         self.min_price = float(min_price)
         self.max_price = float(max_price)
@@ -49,6 +59,8 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             raise ValueError("side must be 'long' or 'short'")
         if self.borrow_apr < 0 or not np.isfinite(self.borrow_apr):
             raise ValueError("borrow_apr must be finite and non-negative")
+        if self.downside_risk_aversion < 0 or not np.isfinite(self.downside_risk_aversion):
+            raise ValueError("downside_risk_aversion must be finite and non-negative")
         if (self.min_price < 0 or self.max_price < self.min_price
                 or self.min_dollar_adv < 0 or self.adv_sessions < 1):
             raise ValueError("price/ADV eligibility settings are invalid")
@@ -58,6 +70,12 @@ class DayTradePortfolioEnv(DynamicSP100Env):
                 and (not np.isfinite(self.rule201_trigger_drop_pct)
                      or not 0.0 < self.rule201_trigger_drop_pct < 100.0)):
             raise ValueError("Rule 201 trigger drop percentage must be between 0 and 100")
+        if (self.rule201_open_gap_drop_pct is not None
+                and (self.side != "short" or not np.isfinite(self.rule201_open_gap_drop_pct)
+                     or not 0.0 < self.rule201_open_gap_drop_pct < 100.0)):
+            raise ValueError(
+                "Rule 201 open-gap drop percentage must be between 0 and 100 for short runs"
+            )
         if self.rule201_trigger_drop_pct is not None and self._source_lows is None:
             raise ValueError("Daily low prices are required for the Rule 201 trigger proxy")
         if not 0.0 <= self.intraday_stop_loss < 1.0 or self.stop_slippage_rate < 0:
@@ -97,6 +115,23 @@ class DayTradePortfolioEnv(DynamicSP100Env):
         self._stock_market_features[..., 8:10] = normalized
         self._feature_valid &= valid
         self.day_trade_feature_stats = {"intraday_mean": mean.tolist(), "intraday_std": std.tolist()}
+        if self._source_highs is not None and self._source_lows is not None:
+            highs = self._source_highs.reindex(index=self.dates, columns=self.security_ids)
+            lows = self._source_lows.reindex(index=self.dates, columns=self.security_ids)
+            range_pct = (highs - lows) / closes.where(closes > 0)
+            range_mean_20 = range_pct.rolling(20, min_periods=20).mean()
+            range_raw = range_mean_20.to_numpy(dtype=np.float64)
+            range_valid = np.isfinite(range_raw)
+            range_mask = self._active_matrix & range_valid
+            range_mean, range_std = fit_zscore(range_raw[..., None], train_mask, range_mask)
+            self._range_mean_20 = normalize_features(
+                range_raw[..., None], range_mean, range_std
+            )[..., 0]
+            self._feature_valid &= range_valid
+            self.day_trade_feature_stats["range_mean_20_mean"] = range_mean.tolist()
+            self.day_trade_feature_stats["range_mean_20_std"] = range_std.tolist()
+        else:
+            self._range_mean_20 = np.zeros_like(self._active_matrix, dtype=np.float32)
         if self._source_volumes is not None:
             volume = self._source_volumes.reindex(index=self.dates, columns=self.security_ids)
             dollar_volume = closes * volume
@@ -127,6 +162,11 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             ).mean()
             liquidity_eligible &= trailing_adv.ge(self.min_dollar_adv)
         self._eligible &= liquidity_eligible.to_numpy(dtype=bool)
+        if self.excluded_symbols:
+            self._eligible &= np.asarray(
+                [sid.upper() not in self.excluded_symbols for sid in self.security_ids],
+                dtype=bool,
+            )[None, :]
         self._rule201_triggered = np.zeros_like(self._eligible, dtype=bool)
         self._rule201_unknown = np.zeros_like(self._eligible, dtype=bool)
         if self.rule201_trigger_drop_pct is not None:
@@ -145,6 +185,18 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             self._rule201_unknown = ~known
             if self.side == "short":
                 self._eligible &= known & ~self._rule201_triggered
+
+    def _obs(self):
+        observation = super()._obs()
+        if self._range_mean_20 is not None:
+            _, count, columns, _ = self._slot_layout(self._index)
+            if count:
+                features = observation["stock_features"].copy()
+                # Daily positions are flattened at each session boundary, so
+                # channel 10 is otherwise always-zero carried exposure here.
+                features[:count, 10] = self._range_mean_20[self._index, columns]
+                observation["stock_features"] = features
+        return observation
 
     @property
     def _low_prices_for_features(self) -> np.ndarray:
@@ -181,6 +233,20 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             sid: weight for sid, weight in target_weights.items()
             if executable[self.security_ids.index(sid)]
         }
+        open_gap_blocked = []
+        if self.side == "short" and self.rule201_open_gap_drop_pct is not None:
+            prior_close = self._close_prices[decision_index]
+            gap_floor = prior_close * (1.0 - self.rule201_open_gap_drop_pct / 100.0)
+            open_gap_blocked = sorted(
+                sid for sid in target_weights
+                if np.isfinite(prior_close[self.security_ids.index(sid)])
+                and prior_close[self.security_ids.index(sid)] > 0.0
+                and open_prices[self.security_ids.index(sid)] <= gap_floor[self.security_ids.index(sid)]
+            )
+            blocked_set = set(open_gap_blocked)
+            target_weights = {
+                sid: weight for sid, weight in target_weights.items() if sid not in blocked_set
+            }
 
         equity_before = max(float(self._cash + sum(self._asset_values.values())), 1e-12)
         entry_turnover = float(sum(target_weights.values()))
@@ -223,7 +289,9 @@ class DayTradePortfolioEnv(DynamicSP100Env):
         self._cost_total += cost
         self._index += 1
         terminated = self._index >= self._episode_end or ruined
-        reward = float(np.log1p(max(daily_return, -0.999999999)) * 100.0)
+        log_growth = np.log1p(max(daily_return, -0.999999999))
+        downside_penalty = self.downside_risk_aversion * min(daily_return, 0.0) ** 2
+        reward = float((log_growth - downside_penalty) * 100.0)
         signed_weights = ({sid: -weight for sid, weight in target_weights.items()}
                           if self.side == "short" else target_weights)
         action_map = {
@@ -237,7 +305,11 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             "fill_timestamp": str(self.dates[fill_index]),
             "fill_model": "next_session_open_to_close",
             "side": self.side,
+            "reward_downside_risk_aversion": self.downside_risk_aversion,
+            "reward_downside_penalty": float(downside_penalty * 100.0),
             "rule201_trigger_drop_pct": self.rule201_trigger_drop_pct,
+            "rule201_open_gap_drop_pct": self.rule201_open_gap_drop_pct,
+            "rule201_open_gap_blocked_security_ids_json": json.dumps(open_gap_blocked),
             "rule201_blocked_security_ids_json": json.dumps(sorted(
                 self.security_ids[i]
                 for i in np.flatnonzero(self._rule201_triggered[decision_index])

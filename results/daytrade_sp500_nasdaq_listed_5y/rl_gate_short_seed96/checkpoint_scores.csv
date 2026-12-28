@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/tmp/stockfish-tradegate-short-v1-seed96/intraday_manager/ckpts/latest/policy.pt,0.4347682161924234,8.271278178583529,-18.549916427595402

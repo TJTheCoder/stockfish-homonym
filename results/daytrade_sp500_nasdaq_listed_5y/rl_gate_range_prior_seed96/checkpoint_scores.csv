@@ -1,0 +1,7 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/tmp/stockfish-range-prior-seed96/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt,3.5605307188507176,667.5620162370965,-36.993279207461185
+/tmp/stockfish-range-prior-seed96/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt,4.520968008896726,947.7185732871567,-19.30227318359725
+/tmp/stockfish-range-prior-seed96/intraday_manager/ckpts/policy_weights/policy_epoch_8.pt,4.713177866927163,1052.12475322469,-19.30227318359726
+/tmp/stockfish-range-prior-seed96/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt,4.861547762384999,1148.5641533851876,-19.30227318359726
+/tmp/stockfish-range-prior-seed96/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt,4.817663994235472,1119.4821146542715,-19.30227318359726
+/tmp/stockfish-range-prior-seed96/intraday_manager/ckpts/latest/policy.pt,4.9529301969964035,1280.3111160893739,-19.30227318359725

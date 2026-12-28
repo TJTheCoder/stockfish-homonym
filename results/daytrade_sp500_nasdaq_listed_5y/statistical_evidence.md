@@ -107,7 +107,7 @@ holdout. Current-universe survivorship, adjusted daily bars, non-point-in-time
 membership, no quote-level spread or market impact, no broker latency, and no
 short locate or buy-in records remain. See the [research validation
 protocol](research_validation_protocol.md) and the full seed/capacity report
-[`amago_short_seed_results.md`](amago_short_seed_results.md).
+[`rl_short_seed_results.md`](rl_short_seed_results.md).
 
 These diagnostics provide more ways to see the instability and the unusually
 strong seed 75 outlier, but they do not establish a consistent net Sharpe above

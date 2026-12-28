@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from stockfish_homonym.train.candidate_matrix_evidence import (
+    _family,
     _read_candidate,
     analyze_candidate_files,
     cscv_pbo,
@@ -12,6 +13,12 @@ from stockfish_homonym.train.candidate_matrix_evidence import (
 
 
 class CandidateMatrixEvidenceTests(unittest.TestCase):
+    def test_rl_family_detection_does_not_depend_on_legacy_run_names(self):
+        self.assertEqual(_family("results/rl_seed3/test_daily_policy.csv"),
+                         "reinforcement_learning")
+        self.assertEqual(_family("results/old_seed3/test_daily_policy.csv"),
+                         "reinforcement_learning")
+
     def test_candidate_loader_rejects_non_chronological_returns(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "shuffled_test_daily.csv"

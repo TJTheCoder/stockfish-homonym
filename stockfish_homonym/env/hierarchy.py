@@ -90,6 +90,7 @@ class ManagerCycleEnv(gym.Env):
         cycle_days: int = 5,
         exposure: float = 0.75,
         daily_gamma: float = 0.99,
+        target_selection_count: int | None = None,
         allocator: Callable | None = None,
     ):
         super().__init__()
@@ -99,6 +100,11 @@ class ManagerCycleEnv(gym.Env):
         self.cycle_days = int(cycle_days)
         self.exposure = float(np.clip(exposure, 0, 1))
         self.daily_gamma = float(daily_gamma)
+        if target_selection_count is not None and int(target_selection_count) < 1:
+            raise ValueError("target_selection_count must be positive when supplied")
+        self.target_selection_count = (
+            None if target_selection_count is None else int(target_selection_count)
+        )
         self.allocator = allocator
         self.action_space = spaces.MultiBinary(market.capacity)
         self.observation_space = spaces.Dict({
@@ -132,6 +138,10 @@ class ManagerCycleEnv(gym.Env):
         slots = self.market._ordered_slots(self.market._index)
         before = self.market._obs()
         self.selection = selected_ids_from_mask(action, slots, before["trade_eligible_mask"])
+        cycle_exposure = self.exposure
+        if self.target_selection_count is not None:
+            participation = min(1.0, len(self.selection) / self.target_selection_count)
+            cycle_exposure *= participation
         self.days_left = self.cycle_days
         reward, daily_infos = 0.0, []
         terminated = False
@@ -144,7 +154,7 @@ class ManagerCycleEnv(gym.Env):
             approved = np.asarray([sid in self.selection if sid else False for sid in slots]) & eligible
             daily_obs = _manager_observation(self.market, self.selection, self.days_left, self.cycle_days)
             if self.allocator is None:
-                daily_action = equal_weight_action(approved, self.exposure, self.market.capacity)
+                daily_action = equal_weight_action(approved, cycle_exposure, self.market.capacity)
             else:
                 daily_action = self.allocator(daily_obs)
                 daily_action = mask_allocator_action(daily_action, approved, self.market.capacity)

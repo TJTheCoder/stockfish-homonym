@@ -8,7 +8,7 @@ The runtime contains the sequence encoders, actor and critic networks, replay da
 
 ## Research status on 2026-12-27
 
-The most recent [three-seed manager report](../results/daytrade_sp500_nasdaq_listed_5y/amago_seed59_61_statistical_evidence.json) uses the same 251-session test block for every seed and models 5 basis points of turnover cost. Test Sharpe was -1.65, -2.48, and -2.67; terminal returns were -31.0%, -46.1%, and -57.2%. All three runs failed to carry their validation results into the test period. These are negative results and are retained as evidence; they do not support the requested 1.5 Sharpe target.
+The most recent [three-seed manager report](../results/daytrade_sp500_nasdaq_listed_5y/rl_seed59_61_statistical_evidence.json) uses the same 251-session test block for every seed and models 5 basis points of turnover cost. Test Sharpe was -1.65, -2.48, and -2.67; terminal returns were -31.0%, -46.1%, and -57.2%. All three runs failed to carry their validation results into the test period. These are negative results and are retained as evidence; they do not support the requested 1.5 Sharpe target.
 
 The latest [sequential Rule 201 result](../results/daytrade_sp500_nasdaq_listed_5y/rule201_sequential_fold2_evidence.json) on that period reported 1.4896 annualized Sharpe, 16.5% terminal return, and -8.4% maximum drawdown. Its 20-session HAC Sharpe was 1.32, and the 95% moving-block Sharpe interval crossed zero. It is below the target and remains uncertain. The shared test interval has been inspected repeatedly, so repeated seeds and resampled blocks are not independent market evidence.
 
@@ -25,11 +25,53 @@ the unsized stream but worsened Sharpe and remains statistically inconclusive;
 the [screen report](../results/daytrade_sp500_nasdaq_listed_5y/rule201_adaptive_risk_screen_20261227.md)
 records the rejected rule and exact inputs.
 
+A downside-risk reward term was added and screened on the same matched short
+universe. Across seeds 96 and 97, the mean validation Sharpe fell from -2.851
+with the original log-growth reward to -3.767 with a squared-negative-return
+penalty; the second seed's return and drawdown also deteriorated. This
+validation-only candidate was rejected without replaying the repeatedly used
+test interval. The [screen report](../results/daytrade_sp500_nasdaq_listed_5y/downside_reward_validation_20261227.md)
+and [checkpoint-level JSON](../results/daytrade_sp500_nasdaq_listed_5y/downside_reward_validation_20261227.json)
+retain the paired results and exact protocol.
+
+A matched long-only RL run also failed at 25 bp per side: seeds 96 and 97
+scored -4.98 and -6.43 validation Sharpe, with -57.7% and -71.9% returns.
+Replaying the same selected checkpoints at 5 bp and 0 bp per side improved
+their scores but still left mean Sharpe at -1.60 and -0.60. The policy was
+negative even before costs, so it was rejected before test replay. The
+[validation report](../results/daytrade_sp500_nasdaq_listed_5y/long_only_rl_validation_20261227.md)
+and [JSON evidence](../results/daytrade_sp500_nasdaq_listed_5y/long_only_rl_validation_20261227.json)
+include all selected and per-checkpoint metrics.
+
+The long-only screen exposed a deterministic-action mismatch: manager
+inference forced exactly `top_k` names even though the actor emits Bernoulli
+selection probabilities, and the environment kept full exposure when only a
+few names were selected. A learned global trade gate now controls the basket
+count, and gross exposure scales with that count. With a neutral initial gate,
+paired validation Sharpes were 0.332 and 0.418 at 5 bp costs; both seeds chose
+exactly two names every session, seed 96 selected epoch 0, and both five-session
+bootstrap intervals included negative Sharpe. This improved the earlier long
+pair's point returns but did not make the gate adaptive or reach the target.
+The actor now also accepts a causal training-normalized 20-session daily range
+feature. Its paired short-side range-prior screen produced validation Sharpes
+of 4.95 and 5.24 at 5 bp, but the same frozen checkpoints fell to 0.62 and 0.71
+with a $10 price floor and $50M ADV, and -0.45 and -0.27 after excluding 889
+symbols with reverse-split histories. One stale session left Sharpe at 2.14 and
+2.28 with roughly -30% maximum drawdown. The 10% opening-gap screen blocked
+28 entries per seed but left the headline point estimates above 4.7; this does
+not cure the concentration and corporate-action dependence. The
+[execution-stress report](../results/daytrade_sp500_nasdaq_listed_5y/rl_range_prior_execution_stress_20261227.md)
+preserves the frozen-checkpoint traces and bootstrap evidence, and the
+[selection-gate diagnostic](../results/daytrade_sp500_nasdaq_listed_5y/rl_selection_gate_diagnostic_20261227.md)
+records the neutral-gate comparison. Neither candidate is cleared for trading.
+
 ## Execution-aware RL short eligibility
 
 The daily RL short environment previously received adjusted opens, closes, and volume but not daily lows. It could therefore train and score short selections that later failed the project’s daily-OHLC Rule 201 trigger proxy. `DayTradePortfolioEnv` now accepts `rule201_trigger_drop_pct`; for a signal observed after session *t*, it removes a short candidate when the session low is at least that percentage below the previous close. Missing low or previous-close data fails closed. The setting is applied consistently to training, checkpoint validation, test replay, fee replays, and the momentum and random controls, and the action trace records blocked and unknown symbols. New short CLI runs default to the 10% proxy; a counterfactual without it requires the explicit `--disable-rule201-trigger-proxy` flag.
 
 This is deliberately the same conservative availability proxy used by the factor research. Rule 201 limits execution price relative to the current national best bid after a 10% circuit-breaker decline; it is not a blanket ban on short sales ([SEC Rule 201 FAQ](https://www.sec.gov/rules-regulations/staff-guidance/trading-markets-frequently-asked-questions-7)). Daily OHLC data cannot establish whether an order above the bid was executable, so this mask is a sensitivity model and cannot replace quote-level replay. The three-seed 25 bp-per-side retraining batch finished on the existing split and failed; the paired same-checkpoint replay without the mask reports Sharpe 2.52, but 99.3% of its selected position slots match the proxy-flagged set. That unmasked number is not a valid execution result. The repeated dates diagnose implementation sensitivity and seed instability, not fresh market confirmation.
+
+The optional `--rule201-open-gap-drop-pct` sensitivity also removes a selected short at fill time when the next-session open is already down by the configured amount from the prior close. It blocked 28 entries for each range-prior seed at 10%, about 4.9% and 5.6% of selected entries. The remaining high point estimates are not sufficient evidence: the same frozen policy loses most of its Sharpe under the $50M ADV screen and turns negative after the retrospective reverse-split exclusion. This opening-gap proxy is also based on adjusted daily OHLC and does not establish executable prices.
 
 The repository already contains a normalized NBBO replay and a NYSE Daily TAQ adapter. The workspace has no licensed multi-year NBBO files or market-data credentials; the free one-day TAQ sample only validates parsing. The [TAQ and execution-data review](../results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md) records the data gap and the quote-level acceptance criteria, so the next execution improvement requires licensed historical quotes rather than another OHLC-only score adjustment.
 
@@ -37,4 +79,4 @@ The repository already contains a normalized NBBO replay and a NYSE Daily TAQ ad
 
 The first cleanup pass removed 786 regenerable FIFO replay-buffer files (4.424 GiB), 79 older full training-state snapshots (1.430 GiB), and 79 older policy snapshots (0.692 GiB). The 2026-12-27 follow-up removed another 172 obsolete policy, epoch, and optimizer checkpoint payloads (1.286 GiB). Their original paths, byte sizes, and SHA-256 hashes are in the [cleanup manifest](../results/checkpoint_cleanup_manifest_20261227.json).
 
-The removed files were ignored local artifacts. Experiment configs, reports, metrics, daily returns, and action traces remain available; no serialized model checkpoints remain under `results/` or `artifacts/`. Regenerate weights by training again if a future experiment needs them. Generated build, install, test, and Python cache directories were also removed. Keep compact metrics and execution traces as research evidence; regenerate replay buffers and model weights when training resumes.
+The latest pass also removed 46 orphaned training-state fragments (354,600 bytes) and the obsolete untracked synthetic run under `artifacts/overnight_2026-12-14_0040` (3 files, 21,075 bytes). The [cleanup manifest](../results/checkpoint_cleanup_manifest_20261227.json) records hashes for the 46 training-state files and identifies the separate untracked-artifact removal. Experiment configs, reports, metrics, daily returns, and action traces remain available; no serialized model checkpoints remain under `results/` or `artifacts/`. Regenerate weights by training again if a future experiment needs them. Generated build, install, test, and Python cache directories were also removed. Keep compact metrics and execution traces as research evidence; regenerate replay buffers and model weights when training resumes.

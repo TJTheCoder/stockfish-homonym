@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+policy_epoch_4.pt,0.4042979742188382,5.210701529787243,-12.056341857816369

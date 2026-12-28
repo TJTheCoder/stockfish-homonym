@@ -8,7 +8,7 @@ The original project trained a recurrent agent in a hand-built C++ market simula
 
 The preserved Magnificent Seven experiment uses AAPL, MSFT, NVDA, AMZN, GOOGL, META, and TSLA, with an eight-dimensional action: total exposure plus seven relative stock preferences. See the original M7 reports and the controlled exposure comparison below.
 
-The data is split chronologically: first 60% for Stockfish RL training, next 20% for validation, and final 20% for the reported test. Feature windows only look backward. The final test interval is replayed once as a contiguous period, so metrics include all available unseen test dates. Episodes sample contiguous windows from the training split. Portfolio exposure is unlevered; the daily day-trading manager also supports a short-only simulation with modeled borrow cost, but does not implement margin accounting, a locate feed, or live order routing.
+The data is split chronologically: first 60% for Stockfish RL training, next 20% for validation, and final 20% for the reported test. Feature windows only look backward. Each individual run selects a checkpoint on validation and evaluates the final period once as a contiguous block, but many research variants have reused those same dates; the existing test results are development evidence, not a fresh independent holdout. Episodes sample contiguous windows from the training split. Portfolio exposure is unlevered; the daily day-trading manager also supports a short-only simulation with modeled borrow cost, but does not implement margin accounting, a locate feed, or live order routing.
 
 The day-trading path supports daily open-to-close trades and hourly or sub-hour bars. Its daily Yahoo panel reaches five years and simulates long or short positions from the next session open through that session close; the hourly path is available for shorter intraday experiments. Yahoo data is not an exchange-grade consolidated feed.
 
@@ -30,7 +30,7 @@ The reinforcement-learning runtime, environment wrappers, replay storage, and po
 stockfish-run
 ```
 
-The command downloads/caches daily adjusted prices from 2010 onward, trains a fresh 8D policy with the original training budget and seed, replays the existing 7D checkpoint, and compares both on the same test range. It writes to new isolated run folders so prior results are retained:
+The command downloads/caches daily adjusted prices from 2010 onward, trains a fresh 8D policy and seven-action control with the original training budget and seed, and compares both on the same test range. It reuses a saved seven-action checkpoint when present and rebuilds that control when compact cleanup removed its weights. It writes to new isolated run folders so prior results are retained:
 
 - `data/daily_adjusted_close.csv` — downloaded price cache
 - `artifacts/magnificent7_exposure8_2026-12-13/` — new Stockfish RL checkpoint and replay buffer
@@ -60,9 +60,6 @@ The free historical membership source reconstructs quarterly S&P 100 rosters fro
 The default run uses the 20-epoch, 4-actor, 252-steps-per-actor, 16-batch budget and seed 7. It writes new files without replacing the previous M7 experiments:
 
 - `data/sp100_proxy/` — membership cache, ticker prices, and stable-ID price panel
-- `artifacts/sp100_entity_amago_2026-12-13/` — Stockfish RL checkpoint and replay buffer
-- `results/sp100_entity_amago_2026-12-13/report.md` — protocol, metrics, behavior, and limitations
-- `results/sp100_entity_amago_2026-12-13/` — daily actions, benchmark curves, metrics, training traces, and plots
 
 The historical test interval has already been used by earlier work and is a development comparison, not a fresh independent holdout. The trained policy was lower-return than the simple portfolio and ETF benchmarks in this run; it should not be treated as having found an investment edge.
 
@@ -79,9 +76,9 @@ The constituent roster is the current roster, applied to historical prices, so b
 
 ## Intraday Stockfish RL manager and cooperative GPU queue
 
-The day-trading path uses causal per-stock features, an Stockfish RL temporal policy, a permutation-equivariant MultiBinary security scorer, an action-conditioned entity critic, and a fixed-exposure equal-weight sleeve over the manager's top-ranked names. With daily OHLC it observes the prior close, enters at the next session open, and exits at that session close, so it carries no overnight equity. Hourly and sub-hour files use completed-bar signals and next-open fills. It charges the configured turnover cost. The fetch default requests the current S&P 500 plus Nasdaq 100; use `--universe sp500` for only the S&P 500, `--universe nasdaq_listed` for the full current Nasdaq symbol directory plus S&P 500, or `--universe nasdaq_stocks` for the directory with ETFs and named warrants, rights, units, preferred securities, and debt instruments removed. These are static current rosters across historical dates and have survivorship bias. The trainer auto-sizes set capacity to the supplied universe, with a 768-slot floor; `--capacity` can override it.
+The day-trading path uses causal per-stock features, a Stockfish RL temporal policy, a permutation-equivariant MultiBinary security scorer, an action-conditioned entity critic, and a learned global trade gate. The gate can leave the portfolio in cash or scale gross exposure below its configured maximum; selected names share that exposure equally. With daily OHLC it observes the prior close, enters at the next session open, and exits at that session close, so it carries no overnight equity. Hourly and sub-hour files use completed-bar signals and next-open fills. It charges the configured turnover cost. The fetch default requests the current S&P 500 plus Nasdaq 100; use `--universe sp500` for only the S&P 500, `--universe nasdaq_listed` for the full current Nasdaq symbol directory plus S&P 500, or `--universe nasdaq_stocks` for the directory with ETFs and named warrants, rights, units, preferred securities, and debt instruments removed. These are static current rosters across historical dates and have survivorship bias. The trainer auto-sizes set capacity to the supplied universe, with a 768-slot floor; `--capacity` can override it.
 
-For manager ablations, `--disable-identity-embeddings` suppresses learned ticker-ID effects in its timestep encoder, actor, and critic. `--momentum-prior-scale` adds a configurable multiple of the normalized causal 120-session momentum feature to each stock's actor logit; its default is zero.
+For manager ablations, `--disable-identity-embeddings` suppresses learned ticker-ID effects in its timestep encoder, actor, and critic. `--disable-trade-gate` disables the global cash/exposure gate; `--trade-gate-initial-logit` controls its starting logit (default 2.0, or about 88% gate probability); `--disable-cardinality-calibration` lets the policy learn its expected stock count without calibrating it to `--top-k`. The momentum and intraday-momentum priors add scaled causal normalized features to stock logits; `--range-reversal-prior-scale` adds a scaled training-normalized trailing 20-session mean daily `(high-low)/close` range when daily OHLC bars are used. `--signal-lag-sessions` delays the policy's selected basket by extra completed sessions in evaluation, with cash used during lag warm-up; `--excluded-symbols-file` supports a static universe-exclusion sensitivity. Short-side `--rule201-open-gap-drop-pct` is an optional daily-OHLC sensitivity that skips a selected short if its next-session open is down by the configured percentage or more from the prior close; it is not a quote-level Rule 201 replay.
 
 The canonical bar file is a long-form CSV with `timestamp,symbol,open,high,low,close,volume` columns. Keep OHLC prices consistently adjusted for splits and distributions across the supplied history; the Yahoo helper requests adjusted OHLC. The canonical loader rejects non-finite values, quarantines individual bars with impossible high/low bounds, and records removed-row counts in its source manifest. Direct CSV readers used by replay, stress, and capacity tools apply the same OHLC bounds check, reject duplicate selected symbol/date bars, and treat quarantined price rows as unavailable; invalid dates remain gaps in rolling ADV windows. Fetch five years of S&P 500 daily bars and train an open-to-close day-trading manager with:
 
@@ -93,7 +90,7 @@ stockfish-intraday-manager --bars data/intraday_sp500_daytrade_5y.csv \
   --episode-bars 252 --fee-bps 1 --seed 19
 ```
 
-The default research gate requires 750 sessions. Train/validation/test are chronological 60/20/20 splits, and final Sharpe is computed from daily open-to-close returns after entry and exit costs. The test report includes a block-bootstrap interval and 63-session rolling Sharpe summary alongside the full-period Sharpe. The checkpoint is selected on validation and evaluated once on the held-out test interval. The roster is current membership, so historical survivorship bias remains.
+The default research gate requires 750 sessions. Train/validation/test are chronological 60/20/20 splits, and final Sharpe is computed from daily open-to-close returns after entry and exit costs. The test report includes a block-bootstrap interval and 63-session rolling Sharpe summary alongside the full-period Sharpe. Each run selects its checkpoint on validation and evaluates the test dates once; those same dates were reused across variants and are no longer a fresh holdout. The roster is current membership, so historical survivorship bias remains.
 
 ### Intraday execution-lag and cost stress
 
@@ -249,7 +246,7 @@ SPY and 638,334 daily bars across the same five-year period. On that panel, the
 validation-selected daily factor has a test Sharpe of 0.68. Four independent
 30-epoch Stockfish RL runs (seeds 7, 19, 31, and 43) produced test Sharpes -1.30,
 -1.44, 0.29, and -1.58; none reached 1.5. Their report is
-`results/daytrade_sp500_nasdaq100_5y/amago_seed_summary.json`.
+`results/daytrade_sp500_nasdaq100_5y/rl_seed_summary.json`.
 
 On the expanded two-year hourly panel, the fixed `vol_adjusted_78bar` rule has
 train/validation/test Sharpes -1.56 / 2.35 / 2.42 at 1 bp per side and a
@@ -293,7 +290,7 @@ basket-size sweep selected two names, but its repeated holdout replay scored
 -0.06 Sharpe with -2.16% return and a five-session bootstrap interval of
 [-3.60, 2.63]. It also missed the target.
 Full protocol and artifacts are in
-[`results/intraday_sp500_nasdaq100_60m_amago_seed59_report.md`](results/intraday_sp500_nasdaq100_60m_amago_seed59_report.md).
+[`results/intraday_sp500_nasdaq100_60m_rl_seed59_report.md`](results/intraday_sp500_nasdaq100_60m_rl_seed59_report.md).
 
 The newest 5 bp Stockfish RL run uses the volume feature and the cooperative GPU
 queue. The queue paused its process when GPU utilization reached 76% and
@@ -301,8 +298,8 @@ resumed below the 50% threshold; the job then completed with exit code 0. Its
 validation-selected checkpoint had -0.83 validation Sharpe and -0.70 test
 Sharpe, so this Stockfish RL training run did not reach the target. Its metrics and
 scheduler log are under
-`results/daytrade_sp500_nasdaq100_5y/amago_volume_seed19_5bp/` and
-`results/daytrade_sp500_nasdaq100_5y/amago_volume_scheduler_logs/`.
+`results/daytrade_sp500_nasdaq100_5y/rl_volume_seed19_5bp/` and
+`results/daytrade_sp500_nasdaq100_5y/rl_volume_scheduler_logs/`.
 
 Two nested expanding-window ridge evaluations selected parameters only on each
 fold's validation year, then replayed the following year. The long-only run at
@@ -500,7 +497,7 @@ selection, and the final two years as test data:
 stockfish-intraday-manager \
   --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
   --symbols-file results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt \
-  --output results/daytrade_sp500_nasdaq_common_5y_amago_short_seed70 \
+  --output results/daytrade_sp500_nasdaq_common_5y_rl_short_seed70 \
   --side short --borrow-apr 0.05 --fee-bps 5 \
   --min-price 5 --max-price 10000 --min-dollar-adv 10000000 \
   --adv-sessions 20 --train-fraction 0.4 --validation-fraction 0.2 \
@@ -522,7 +519,7 @@ corrected seed-73 replay reached total loss, while seed 75's 3.53 test Sharpe
 and 87x simulated growth came from a test block reused throughout strategy
 development.
 The current seed-by-seed outcome and saved run artifacts are documented in the
-[Stockfish RL short-side results](results/daytrade_sp500_nasdaq_listed_5y/amago_short_seed_results.md).
+[Stockfish RL short-side results](results/daytrade_sp500_nasdaq_listed_5y/rl_short_seed_results.md).
 The evidence gate, relevant trading research, and prospective-validation
 protocol are in the
 [research validation protocol](results/daytrade_sp500_nasdaq_listed_5y/research_validation_protocol.md).
@@ -589,7 +586,7 @@ rolling windows reached 1.5, and it held the same four-name basket throughout
 the test. Applying the same template to two other training seeds gave -1.57
 and -0.58 Sharpe; none of the three seeds reached 1.5. Full protocol, seed
 summary, and artifacts are in
-[`results/daytrade_sp500_nasdaq100_5y_amago_seed59_report.md`](results/daytrade_sp500_nasdaq100_5y_amago_seed59_report.md).
+[`results/daytrade_sp500_nasdaq100_5y_rl_seed59_report.md`](results/daytrade_sp500_nasdaq100_5y_rl_seed59_report.md).
 
 The Stockfish RL manager also trained on the full current NASDAQ-listed plus S&P 500
 panel (5,910 assets after preparation). With replay batch size 1 and sequence
@@ -601,7 +598,7 @@ full-universe Stockfish RL seeds reproduced their validation performance. The se
 95% five-session bootstrap interval was [-4.04, 0.60]. These runs do not meet
 the target; their current-roster daily data and test year also overlap prior
 research. Full details and the compact three-seed table are in the
-[`full NASDAQ-listed Stockfish RL report`](results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_seq32_report.md).
+[`full NASDAQ-listed Stockfish RL report`](results/daytrade_sp500_nasdaq_listed_5y_rl_seed59_seq32_report.md).
 Suppressing learned security identities in a matched seed-59 ablation scored
 -6.30 test Sharpe, -94.1% return, and chose the same eight names every test
 session; removing the ID embedding did not fix the policy's generalization.
@@ -612,7 +609,16 @@ drawdown) at 5 bp all-in turnover cost. Its five-session block-bootstrap
 interval was [-3.27, 0.91], and only 1 of 189 rolling 63-session windows
 reached 1.5 Sharpe. The run remains below target; details and compact
 reproducibility artifacts are in the
-[`identity-free momentum-prior report`](results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_momentum1_report.md).
+[`identity-free momentum-prior report`](results/daytrade_sp500_nasdaq_listed_5y_rl_seed59_noid_momentum1_report.md).
+
+A paired short-side RL range-prior screen reached 4.95 and 5.24 validation
+Sharpe on the same year, but fell to 0.62 and 0.71 with a $10 price floor and
+$50M trailing ADV, and to -0.45 and -0.27 after excluding names with reverse
+splits during the five-year sample. A one-session signal delay stayed above
+2.1 Sharpe while maximum drawdown grew to about 30%. These point estimates do
+not establish robust execution or future returns; the complete frozen-policy
+stress table and daily traces are in the
+[`range-prior execution stress report`](results/daytrade_sp500_nasdaq_listed_5y/rl_range_prior_execution_stress_20261227.md).
 
 A reproducible daily meta-selector combines four saved ridge-policy streams
 (`raw`, `clip1`, `clip5`, `residual`) using only trailing prior-session

@@ -27,8 +27,12 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
         cross_attention: bool = False, target_cardinality: float = 8.0,
         momentum_prior_scale: float = 0.0,
         return_reversal_prior_scale: float = 0.0,
+        intraday_momentum_prior_scale: float = 0.0,
+        range_reversal_prior_scale: float = 0.0,
         selection_persistence_prior: float = 0.0,
         cardinality_calibration: bool = True,
+        use_trade_gate: bool = True,
+        trade_gate_initial_logit: float = 2.0,
         use_identity: bool = True,
         continuous_dist_type: Type[PolicyOutput] = Multibinary,
     ):
@@ -40,14 +44,25 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
         self.target_cardinality = float(target_cardinality)
         self.momentum_prior_scale = float(momentum_prior_scale)
         self.return_reversal_prior_scale = float(return_reversal_prior_scale)
+        self.intraday_momentum_prior_scale = float(intraday_momentum_prior_scale)
+        self.range_reversal_prior_scale = float(range_reversal_prior_scale)
         self.selection_persistence_prior = float(selection_persistence_prior)
         self.cardinality_calibration = bool(cardinality_calibration)
+        self.use_trade_gate = bool(use_trade_gate)
+        if not torch.isfinite(torch.tensor(float(trade_gate_initial_logit))):
+            raise ValueError("trade_gate_initial_logit must be finite")
+        self.trade_gate_initial_logit = float(trade_gate_initial_logit)
         self.entities = EntitySetEncoder(
             n_numeric=n_numeric, n_security_ids=n_security_ids, n_global=n_global,
             d_model=d_model, n_heads=n_heads, n_layers=n_layers, dropout=dropout_p,
             d_ff=d_ff, cross_attention=cross_attention, use_identity=use_identity,
         )
         self.temporal = nn.Linear(state_dim, d_model)
+        self.trade_gate_head = nn.Linear(2 * d_model, 1) if self.use_trade_gate else None
+        self.last_trade_gate_probability = None
+        if self.trade_gate_head is not None:
+            nn.init.normal_(self.trade_gate_head.weight, std=0.01)
+            nn.init.constant_(self.trade_gate_head.bias, self.trade_gate_initial_logit)
         self.logit_head = nn.Sequential(
             nn.Linear(3 * d_model, d_hidden), nn.LayerNorm(d_hidden), nn.GELU(),
             nn.Linear(d_hidden, d_hidden), nn.GELU(), nn.Linear(d_hidden, 1),
@@ -79,6 +94,17 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
             # return. Positive scale biases selection toward prior losers.
             return_1 = straight_from_obs["stock_features"][..., 0].clamp(-6.0, 6.0)
             scores = scores - self.return_reversal_prior_scale * return_1
+        if self.intraday_momentum_prior_scale:
+            # DayTradePortfolioEnv feature 8 is the training-normalized mean
+            # open-to-close return over the prior 20 sessions.
+            intraday_momentum = straight_from_obs["stock_features"][..., 8].clamp(-6.0, 6.0)
+            scores = scores + self.intraday_momentum_prior_scale * intraday_momentum
+        if self.range_reversal_prior_scale:
+            # Daily OHLC channel 10 is the training-normalized trailing
+            # 20-session mean (high-low)/close range; positive scale favors
+            # higher-range names, matching the short-side reversal signal.
+            range_mean_20 = straight_from_obs["stock_features"][..., 10].clamp(-6.0, 6.0)
+            scores = scores + self.range_reversal_prior_scale * range_mean_20
         if self.selection_persistence_prior:
             previously_selected = straight_from_obs["stock_features"][..., 11].clamp(0.0, 1.0)
             scores = scores + self.selection_persistence_prior * previously_selected
@@ -103,6 +129,15 @@ class EquivariantManagerActor(actor_critic.BaseActorHead):
             frac = (self.target_cardinality / eligible_count.clamp_min(1.0)).clamp(1e-4, 1.0-1e-4)
             logits = scores + torch.logit(frac)
         logits = logits.masked_fill(~eligible, -30.0)
+        if self.trade_gate_head is None:
+            self.last_trade_gate_probability = torch.ones_like(logits[..., 0]).detach()
+        else:
+            gate_features = torch.cat((market, temporal[..., 0, :]), dim=-1)
+            gate_probability = torch.sigmoid(self.trade_gate_head(gate_features).squeeze(-1))
+            self.last_trade_gate_probability = gate_probability.detach()
+            probabilities = torch.sigmoid(logits.clamp(-20.0, 20.0))
+            gated = (probabilities * gate_probability.unsqueeze(-1)).clamp(1e-8, 1.0 - 1e-8)
+            logits = torch.logit(gated).masked_fill(~eligible, -30.0)
         if log_dict is not None:
             with torch.no_grad():
                 probs = torch.sigmoid(logits)

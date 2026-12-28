@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/tmp/stockfish-range-prior-seed96/intraday_manager/ckpts/latest/policy.pt,2.1353322962937784,166.4026232493458,-30.134443389118648

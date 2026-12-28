@@ -98,7 +98,7 @@ variation rather than provide independent out-of-sample evidence. Their saved
 run metadata omits side and borrow settings; the replay also uses daily
 open/close prices and cannot establish executable quote-level returns. The
 summary statistics and hashes of each daily return stream and run config are
-in [`amago_seed59_61_statistical_evidence.json`](amago_seed59_61_statistical_evidence.json).
+in [`rl_seed59_61_statistical_evidence.json`](rl_seed59_61_statistical_evidence.json).
 The seed batch does not change the current decision.
 
 ## Vendor-bar integrity check

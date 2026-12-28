@@ -1051,7 +1051,7 @@
       "max_drawdown_pct": -81.09536643228272
     },
     {
-      "path": "daytrade_sp500_nasdaq100_5y/amago_volume_seed19_5bp/test_daily_policy.csv",
+      "path": "daytrade_sp500_nasdaq100_5y/rl_volume_seed19_5bp/test_daily_policy.csv",
       "aliases_collapsed": [],
       "sha256_date_return_stream": "1c01593f1c4c8396084c70390bff54ad27d1c76bb3f3bb4862a0fae53a078152",
       "family": "amago",

@@ -1,8 +1,8 @@
 {
   "created_utc": "2026-12-27",
-  "reason": "Remove obsolete, regenerable model weights, epoch snapshots, and optimizer state from completed historical experiments; keep metrics, configs, reports, daily return and action traces.",
-  "files_removed": 172,
-  "bytes_removed": 1380930284,
+  "reason": "Remove obsolete, regenerable model weights, epoch snapshots, and optimizer state from completed historical experiments; keep metrics, configs, reports, daily return and action traces. A final orphan sweep removed the remaining untracked random-state and custom-checkpoint fragments from training-state folders with no model or optimizer payloads.",
+  "files_removed": 218,
+  "bytes_removed": 1381284884,
   "files": [
     {
       "path": "artifacts/overnight_2026-12-14_0040/synthetic/task_E_identity_order_pooled_seed7_100ep_corrected/amago_sp100_entity/ckpts/latest/policy.pt",
@@ -863,6 +863,245 @@
       "path": "results/sp100_entity_critic_2026-12-13/policy_state_dict.pt",
       "size_bytes": 7600083,
       "sha256": "e68257025ada051eae29cf49cb1c1f26327897c20f7cdfb40e0d9a20ba191abc"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed60_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14344,
+      "sha256": "43d3654bfd6e965885f473b75203494ee4c91ecb6d7e06c0c30004b866902cdc"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed31/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14344,
+      "sha256": "dc3c9808584ad36f42de014a55e4e92f4da6901923d262a0af82b212984edc0d"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed43/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "d6996d55dd2b449f2a7df33534cd4d2ad1d028fa2d6ff8b087960c566f033a4f"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed60_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "abe01190e3357fd94632fdb527a943e0ea19e78cce7fa35b156520392bc1e708"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14344,
+      "sha256": "26095b4bffafd9106c916ac8dcb565b25db5e81281fc164d1d6658eb5aacb3c6"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_trained/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14344,
+      "sha256": "d222ddd24043d15c5b11dab809889f6683b42354b2744a768db7bed4b92074dd"
+    },
+    {
+      "path": "results/intraday_sp500_hourly_seed19_run2/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "abd07838ba83a6690cb8bf81123e9ecbc01bdbcf16a388d2b2620e864519b2a3"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "2c37ae01ebb03f60dc21fc03cd059fed22d86f915923941d2f532cf387bce98e"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed88_top4_reversalprior005_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "a33faa5cf846476f7310979129b610e1aa77cf3318116e6aefd5f8be26be5e8b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_long_seed85_top8_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14344,
+      "sha256": "a18580ee94163fe0d0c29488d120bdd328fbb0ae3dffa537757134d398f7c1bd"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed89_fee25/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14280,
+      "sha256": "dc451c15ad667436586b444d18968bfb0799b4bda11a26d3373038d51afd6954"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_long_seed85_top8_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14344,
+      "sha256": "dad2929282944bedc88cd1e6fa665a29ab2d2ce25f3fe7632456fbde05218612"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed87_top4_prior005_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14344,
+      "sha256": "5ec396dc264644193cde04f7b4ca67aa71cc46fe1957c6acd2735b986acf549f"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed86_top4_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "d87b8e3514ee7f3ae35159bbca768f365553b26f3f3a3fb63ce920dd3f8f1e53"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "f9cd283a5863c23092e7766ebafd7c17492d281cc22d114aacd5c0f70a8be389"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed61_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "47c4e619489bebda8e0068a1917dd4e872d9d89c10ce6aa2900a24af56e2f5cb"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed7/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14344,
+      "sha256": "8ca2643c40b71ba8c16ff93a7011bcf7533d54bc28edf0b2ad2f8580da9f19b8"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14344,
+      "sha256": "0d0f79233e95448cba668fee80a753af219c9d4ef23cf05e6f51365910e62b1e"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y/rl_volume_seed19_5bp/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "ca7e9fd2620403f36b8385e224a7e4a057574c81723a2b77c9d123f19a170248"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed19/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "afea94bf95bf70f28517b495fe1558fe55ac02f38930a24428b62ae5f09a527f"
+    },
+    {
+      "path": "results/daytrade_sp500_5y_seed19/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "ee2a2bc0d692149263f30aecfc21555dcc3d9771618df1ea2cdb5c8ece05dadf"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_momentum1_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "2bf4ea0743021d23dc1bc6101cabd3436ef85926a46f15981a5dc1bf6dec7ce5"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed61_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/random_states_0.pkl",
+      "size_bytes": 14408,
+      "sha256": "da7340c2a364ed8847bebc540194f3ce3be6c4eb2e69ce9c0b9bbd4deac819ee"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed60_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed31/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed43/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed60_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed59_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59_persistence005_trained/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "78515bf87b3f3186f4c7ee2d8b030491c8315dc255873abe5ff4415303ae9462"
+    },
+    {
+      "path": "results/intraday_sp500_hourly_seed19_run2/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "78515bf87b3f3186f4c7ee2d8b030491c8315dc255873abe5ff4415303ae9462"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed88_top4_reversalprior005_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_long_seed85_top8_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed89_fee25/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "1e3a6eecbaf6d752894bba4368b0dd28f9bc5ad6f1b4bb7bd73678026f38ee8d"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_long_seed85_top8_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed87_top4_prior005_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/amago_common_short_seed86_top4_fee5/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed61_persistence005_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed7/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/intraday_sp500_nasdaq100_60m_amago_seed59/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "78515bf87b3f3186f4c7ee2d8b030491c8315dc255873abe5ff4415303ae9462"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y/rl_volume_seed19_5bp/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_seed19/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_5y_seed19/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y_amago_seed59_noid_momentum1_batch1_seq32/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq100_5y_amago_seed61_persistence005/intraday_manager/ckpts/training_states/intraday_manager_epoch_24/custom_checkpoint_0.pkl",
+      "size_bytes": 1040,
+      "sha256": "21e2d7ead398815811b55eb3cc7b0738555a4b3e22f5a24838d15bcc1ae2550b"
+    }
+  ],
+  "additional_untracked_artifacts_removed": [
+    {
+      "directory": "artifacts/overnight_2026-12-14_0040",
+      "files_removed": 3,
+      "bytes_removed": 21075,
+      "sha256_recorded": false,
+      "reason": "Obsolete synthetic experiment config and orphan training-state fragments; no serialized model weights were present."
     }
   ]
 }

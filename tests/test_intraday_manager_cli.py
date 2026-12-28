@@ -1,8 +1,12 @@
 import sys
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
+import torch
 
 from stockfish_homonym.train import intraday_manager
+from stockfish_homonym.train.intraday_manager import ManagerRunner, _delayed_action
 
 
 def _parse_with_stubbed_train(monkeypatch, extra_args):
@@ -19,6 +23,116 @@ def test_short_cli_defaults_to_conservative_rule201_proxy(monkeypatch):
 
     assert args.rule201_trigger_drop_pct == pytest.approx(10.0)
     assert not args.disable_rule201_trigger_proxy
+    assert args.downside_risk_aversion == pytest.approx(0.0)
+
+
+def test_cli_accepts_downside_reward_penalty(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch, ["--side", "short", "--downside-risk-aversion", "10"],
+    )
+
+    assert args.downside_risk_aversion == pytest.approx(10.0)
+
+
+def test_cli_accepts_intraday_momentum_prior(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch, ["--side", "long", "--intraday-momentum-prior-scale", "0.25"],
+    )
+
+    assert args.intraday_momentum_prior_scale == pytest.approx(0.25)
+
+
+def test_cli_accepts_trailing_range_reversal_prior(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch, ["--side", "short", "--range-reversal-prior-scale", "1"],
+    )
+
+    assert args.range_reversal_prior_scale == pytest.approx(1.0)
+
+
+def test_cli_accepts_static_symbol_exclusion_file(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch,
+        ["--side", "short", "--excluded-symbols-file", "excluded.txt"],
+    )
+
+    assert args.excluded_symbols_file == "excluded.txt"
+
+
+def test_cli_accepts_nonnegative_signal_lag(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch, ["--signal-lag-sessions", "1"],
+    )
+
+    assert args.signal_lag_sessions == 1
+
+
+def test_delayed_action_uses_prior_signal_and_warms_up_in_cash():
+    from collections import deque
+
+    pending = deque()
+    first = np.asarray([1, 0, 0], dtype=np.int8)
+    second = np.asarray([0, 1, 0], dtype=np.int8)
+    warmup, warmup_time = _delayed_action(first, pending, 1, "2024-01-02")
+    applied, signal_time = _delayed_action(second, pending, 1, "2024-01-03")
+
+    np.testing.assert_array_equal(warmup, np.zeros(3, dtype=np.int8))
+    assert warmup_time is None
+    np.testing.assert_array_equal(applied, first)
+    assert signal_time == "2024-01-02"
+
+
+def test_cli_can_disable_fixed_cardinality_calibration(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch, ["--side", "long", "--disable-cardinality-calibration"],
+    )
+
+    assert args.disable_cardinality_calibration
+
+
+def test_cli_can_disable_global_trade_gate(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch, ["--side", "long", "--disable-trade-gate"],
+    )
+
+    assert args.disable_trade_gate
+
+
+def test_cli_accepts_trade_gate_initial_logit(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch, ["--side", "long", "--trade-gate-initial-logit", "0"],
+    )
+
+    assert args.trade_gate_initial_logit == pytest.approx(0.0)
+
+
+def test_manager_runner_threshold_allows_cash_and_caps_selected_count():
+    class DummyPolicy:
+        pass_obs_keys_to_actor = ["trade_eligible_mask"]
+
+        def init_hidden_state(self, batch, device):
+            return None
+
+        def get_state_embedding(self, obs, rl2s, time_index, hidden):
+            return None, hidden
+
+        def actor(self, state, straight_from_obs):
+            probs = torch.tensor([[[[0.9, 0.7, 0.4, 0.2]]]])
+            return SimpleNamespace(probs=probs)
+
+    obs = {
+        "stock_features": np.zeros((4, 12), dtype=np.float32),
+        "security_ids": np.arange(4, dtype=np.int64),
+        "active_mask": np.ones(4, dtype=np.int8),
+        "price_valid_mask": np.ones(4, dtype=np.int8),
+        "trade_eligible_mask": np.ones(4, dtype=np.int8),
+        "global_features": np.zeros(10, dtype=np.float32),
+    }
+    runner = ManagerRunner(DummyPolicy(), torch.device("cpu"), 4, 2, 0.5)
+    runner.reset()
+    assert runner.act(obs).tolist() == [1, 1, 0, 0]
+    runner.selection_probability_threshold = 0.95
+    assert runner.act(obs).tolist() == [0, 0, 0, 0]
 
 
 def test_short_cli_can_explicitly_disable_rule201_for_counterfactual(monkeypatch):
@@ -38,13 +152,32 @@ def test_short_cli_preserves_explicit_rule201_threshold(monkeypatch):
     assert args.rule201_trigger_drop_pct == pytest.approx(7.5)
 
 
+def test_short_cli_accepts_open_gap_rule201_sensitivity(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch,
+        ["--side", "short", "--rule201-open-gap-drop-pct", "10"],
+    )
+
+    assert args.rule201_open_gap_drop_pct == pytest.approx(10.0)
+
+
 @pytest.mark.parametrize("extra_args", [
     ["--side", "short", "--rule201-trigger-drop-pct", "0"],
     ["--side", "long", "--rule201-trigger-drop-pct", "10"],
     ["--side", "short", "--rule201-trigger-drop-pct", "10",
      "--disable-rule201-trigger-proxy"],
     ["--side", "long", "--disable-rule201-trigger-proxy"],
+    ["--side", "long", "--rule201-open-gap-drop-pct", "10"],
+    ["--side", "short", "--rule201-open-gap-drop-pct", "100"],
 ])
 def test_cli_rejects_conflicting_or_invalid_rule201_options(monkeypatch, extra_args):
     with pytest.raises(SystemExit):
         _parse_with_stubbed_train(monkeypatch, extra_args)
+
+
+def test_cli_help_mentions_downside_reward_penalty(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["intraday_manager", "--help"])
+    with pytest.raises(SystemExit) as exc:
+        intraday_manager.main()
+    assert exc.value.code == 0
+    assert "--downside-risk-aversion" in capsys.readouterr().out

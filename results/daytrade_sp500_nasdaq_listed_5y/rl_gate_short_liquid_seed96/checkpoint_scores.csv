@@ -1,0 +1,6 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/tmp/stockfish-tradegate-short-liquid-seed96/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt,-1.3002560998146002,-14.728957745337755,-19.146800793040676
+/tmp/stockfish-tradegate-short-liquid-seed96/intraday_manager/ckpts/policy_weights/policy_epoch_8.pt,-1.4260982956202988,-16.581439511390684,-19.744931894276064
+/tmp/stockfish-tradegate-short-liquid-seed96/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt,-1.7769288089909592,-17.304865541686898,-20.73641624015512
+/tmp/stockfish-tradegate-short-liquid-seed96/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt,-1.7078776379365803,-17.49061416171145,-19.97971079967601
+/tmp/stockfish-tradegate-short-liquid-seed96/intraday_manager/ckpts/latest/policy.pt,-2.204963494646382,-21.132790560331284,-23.49739811416591

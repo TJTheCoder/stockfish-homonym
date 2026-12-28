@@ -183,17 +183,17 @@ The cross-seed summary is in
 [`amago_seed70_84_splitproxy_summary.json`](amago_seed70_84_splitproxy_summary.json)
 and [`amago_seed70_84_splitproxy_summary.csv`](amago_seed70_84_splitproxy_summary.csv).
 The aggregation CLI is
-[`summarize_amago_action_replays.py`](../../stockfish_homonym/train/summarize_amago_action_replays.py).
+[`summarize_rl_action_replays.py`](../../stockfish_homonym/train/summarize_rl_action_replays.py).
 The reusable accounting code and tests are in
-[`amago_action_replay.py`](../../stockfish_homonym/train/amago_action_replay.py)
-and [`test_amago_action_replay.py`](../../tests/test_amago_action_replay.py);
-the summary checks are in
-[`test_summarize_amago_action_replays.py`](../../tests/test_summarize_amago_action_replays.py).
+[`rl_action_replay.py`](../../stockfish_homonym/train/rl_action_replay.py)
+and [`test_rl_action_replay.py`](../../tests/test_rl_action_replay.py); the
+summary checks are in
+[`test_summarize_rl_action_replays.py`](../../tests/test_summarize_rl_action_replays.py).
 
 Reproduce it from the repository root with:
 
 ```bash
-python -m stockfish_homonym.train.amago_action_replay \
+python -m stockfish_homonym.train.rl_action_replay \
   --actions results/daytrade_sp500_nasdaq_listed_5y/amago_common_seed75/test_intraday_actions.csv.gz \
   --bars data/intraday_sp500_nasdaq_listed_daytrade_5y.csv \
   --reverse-split-actions results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv \
@@ -203,7 +203,7 @@ python -m stockfish_homonym.train.amago_action_replay \
 Aggregate the complete 70–84 seed range with:
 
 ```bash
-python -m stockfish_homonym.train.summarize_amago_action_replays \
+python -m stockfish_homonym.train.summarize_rl_action_replays \
   --results-dir results/daytrade_sp500_nasdaq_listed_5y \
   --first-seed 70 --last-seed 84 \
   --output-json results/daytrade_sp500_nasdaq_listed_5y/amago_seed70_84_splitproxy_summary.json \

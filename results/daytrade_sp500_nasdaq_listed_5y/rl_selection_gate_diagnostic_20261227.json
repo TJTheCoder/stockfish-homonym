@@ -1,0 +1,395 @@
+{
+  "code_response": "The actor now has a configurable global exposure gate and a causal, training-normalized daily 20-session range feature. The neutral gate did not learn abstention. The range-prior checkpoint pair scored highly on one validation year but failed the high-ADV and reverse-split-history robustness screens; full frozen-checkpoint cost, liquidity, delay, and opening-gap evidence is in rl_range_prior_execution_stress_20261227.md.",
+  "date_utc": "2026-12-27",
+  "decision": "Do not promote either candidate. The neutral gate did not reach Sharpe 1.5 or learn cash days. The range-prior pair reached high validation point Sharpe but collapsed under a $10/$50M liquidity screen and retrospective reverse-split exclusion; no later test block was used in this diagnostic.",
+  "finding": "The original manager backtest projected every Bernoulli policy to exactly top_k stocks. The actor probabilities were usually below 0.005: a 0.001 floor reproduced forced top-k, while floors at or above 0.005 yielded all-cash. Disabling cardinality calibration on the old checkpoints and retraining without calibration still yielded all-cash at a 0.5 floor. This indicates the per-name distribution has no usable trade/no-trade confidence signal.",
+  "limitations": [
+    "Both seeds use one validation year and are not independent market periods.",
+    "All probability overlays are inference-time screens on fixed checkpoints, not independently trained strategies.",
+    "Daily auto-adjusted OHLCV cannot verify executable intraday fills, spread, or borrow availability.",
+    "Prior reports repeatedly inspected the same later test block.",
+    "The 2024 validation year has been reused to screen multiple candidate features and is not an independent holdout."
+  ],
+  "per_seed": {
+    "96": {
+      "calibration_disabled_old_checkpoint_threshold_0_5": {
+        "max_drawdown_pct": 0.0,
+        "return_pct": 0.0,
+        "sharpe": 0.0
+      },
+      "fixed_checkpoint_prior_ablations_at_5bp_per_side": {
+        "close_return_reversal_scale_1": {
+          "max_drawdown_pct": -65.41576327902654,
+          "return_pct": -60.61480855985424,
+          "sharpe": -0.7746380696213903
+        },
+        "close_to_close_momentum_scale_1": {
+          "max_drawdown_pct": -85.76620303327613,
+          "return_pct": -83.21681731290248,
+          "sharpe": -2.305796489371531
+        },
+        "open_close_momentum_scale_negative_0_1": {
+          "max_drawdown_pct": -98.5626071213587,
+          "return_pct": -98.40451045983207,
+          "sharpe": -5.591470931386849
+        },
+        "open_close_momentum_scale_positive_0_1": {
+          "max_drawdown_pct": -89.23038566274613,
+          "return_pct": -81.50282167460358,
+          "sharpe": -1.0444588322432806
+        }
+      },
+      "fixed_checkpoint_probability_thresholds_at_5bp_per_side": {
+        "0": {
+          "max_drawdown_pct": -28.015633692161835,
+          "return_pct": -18.887174212201707,
+          "sharpe": -1.1882084461874796
+        },
+        "0.001": {
+          "max_drawdown_pct": -28.015633692161835,
+          "return_pct": -18.887174212201707,
+          "sharpe": -1.1882084461874796
+        },
+        "0.005": {
+          "max_drawdown_pct": 0.0,
+          "return_pct": 0.0,
+          "sharpe": 0.0
+        },
+        "0.05": {
+          "max_drawdown_pct": 0.0,
+          "return_pct": 0.0,
+          "sharpe": 0.0
+        },
+        "0.1": {
+          "max_drawdown_pct": 0.0,
+          "return_pct": 0.0,
+          "sharpe": 0.0
+        },
+        "0.5": {
+          "max_drawdown_pct": 0.0,
+          "return_pct": 0.0,
+          "sharpe": 0.0
+        }
+      },
+      "fixed_top_k_cost_sensitivity": {
+        "0": {
+          "max_drawdown_pct": -18.356500602977267,
+          "return_pct": -3.20699440086174,
+          "sharpe": -0.1033016795179384
+        },
+        "25": {
+          "max_drawdown_pct": -58.85501590185995,
+          "return_pct": -57.702915257289945,
+          "sharpe": -4.9770249062420735
+        },
+        "5": {
+          "max_drawdown_pct": -28.015633692161835,
+          "return_pct": -18.887174212201707,
+          "sharpe": -1.1882084461874796
+        }
+      },
+      "frozen_checkpoint": "policy_epoch_12.pt",
+      "retrained_without_cardinality_calibration_threshold_0_5": {
+        "checkpoint_scores": [
+          {
+            "checkpoint": "policy_epoch_0.pt",
+            "max_drawdown_pct": 0.0,
+            "return_pct": 0.0,
+            "sharpe": 0.0
+          },
+          {
+            "checkpoint": "policy_epoch_4.pt",
+            "max_drawdown_pct": 0.0,
+            "return_pct": 0.0,
+            "sharpe": 0.0
+          },
+          {
+            "checkpoint": "policy_epoch_8.pt",
+            "max_drawdown_pct": 0.0,
+            "return_pct": 0.0,
+            "sharpe": 0.0
+          },
+          {
+            "checkpoint": "policy_epoch_12.pt",
+            "max_drawdown_pct": 0.0,
+            "return_pct": 0.0,
+            "sharpe": 0.0
+          },
+          {
+            "checkpoint": "policy_epoch_16.pt",
+            "max_drawdown_pct": 0.0,
+            "return_pct": 0.0,
+            "sharpe": 0.0
+          },
+          {
+            "checkpoint": "policy.pt",
+            "max_drawdown_pct": 0.0,
+            "return_pct": 0.0,
+            "sharpe": 0.0
+          }
+        ],
+        "selected_checkpoint": "policy_epoch_0.pt"
+      }
+    },
+    "97": {
+      "calibration_disabled_old_checkpoint_threshold_0_5": {
+        "max_drawdown_pct": 0.0,
+        "return_pct": 0.0,
+        "sharpe": 0.0
+      },
+      "fixed_checkpoint_prior_ablations_at_5bp_per_side": {
+        "close_return_reversal_scale_1": {
+          "max_drawdown_pct": -65.29144901503088,
+          "return_pct": -59.00599349940795,
+          "sharpe": -0.7315984751425721
+        },
+        "close_to_close_momentum_scale_1": {
+          "max_drawdown_pct": -84.75871440169736,
+          "return_pct": -82.02887949149822,
+          "sharpe": -2.1982604332838025
+        },
+        "open_close_momentum_scale_negative_0_1": {
+          "max_drawdown_pct": -98.62871603435875,
+          "return_pct": -98.47789059185497,
+          "sharpe": -5.636833186344081
+        },
+        "open_close_momentum_scale_positive_0_1": {
+          "max_drawdown_pct": -90.149599760278,
+          "return_pct": -83.09266161143643,
+          "sharpe": -1.1407178910109965
+        }
+      },
+      "fixed_checkpoint_probability_thresholds_at_5bp_per_side": {
+        "0": {
+          "max_drawdown_pct": -38.12931879314223,
+          "return_pct": -30.35618981050856,
+          "sharpe": -2.002173665740573
+        },
+        "0.001": {
+          "max_drawdown_pct": -38.12931879314223,
+          "return_pct": -30.35618981050856,
+          "sharpe": -2.002173665740573
+        },
+        "0.005": {
+          "max_drawdown_pct": 0.0,
+          "return_pct": 0.0,
+          "sharpe": 0.0
+        },
+        "0.05": {
+          "max_drawdown_pct": 0.0,
+          "return_pct": 0.0,
+          "sharpe": 0.0
+        },
+        "0.1": {
+          "max_drawdown_pct": 0.0,
+          "return_pct": 0.0,
+          "sharpe": 0.0
+        },
+        "0.5": {
+          "max_drawdown_pct": 0.0,
+          "return_pct": 0.0,
+          "sharpe": 0.0
+        }
+      },
+      "fixed_top_k_cost_sensitivity": {
+        "0": {
+          "max_drawdown_pct": -31.07514565798022,
+          "return_pct": -18.2461270228778,
+          "sharpe": -1.0916323463567597
+        },
+        "25": {
+          "max_drawdown_pct": -72.48074329045512,
+          "return_pct": -71.90301489076705,
+          "sharpe": -6.433135974821936
+        },
+        "5": {
+          "max_drawdown_pct": -38.12931879314223,
+          "return_pct": -30.35618981050856,
+          "sharpe": -2.002173665740573
+        }
+      },
+      "frozen_checkpoint": "policy_epoch_8.pt",
+      "retrained_without_cardinality_calibration_threshold_0_5": {
+        "checkpoint_scores": [
+          {
+            "checkpoint": "policy_epoch_0.pt",
+            "max_drawdown_pct": 0.0,
+            "return_pct": 0.0,
+            "sharpe": 0.0
+          },
+          {
+            "checkpoint": "policy_epoch_4.pt",
+            "max_drawdown_pct": 0.0,
+            "return_pct": 0.0,
+            "sharpe": 0.0
+          },
+          {
+            "checkpoint": "policy_epoch_8.pt",
+            "max_drawdown_pct": 0.0,
+            "return_pct": 0.0,
+            "sharpe": 0.0
+          },
+          {
+            "checkpoint": "policy_epoch_12.pt",
+            "max_drawdown_pct": 0.0,
+            "return_pct": 0.0,
+            "sharpe": 0.0
+          },
+          {
+            "checkpoint": "policy_epoch_16.pt",
+            "max_drawdown_pct": 0.0,
+            "return_pct": 0.0,
+            "sharpe": 0.0
+          },
+          {
+            "checkpoint": "policy.pt",
+            "max_drawdown_pct": 0.0,
+            "return_pct": 0.0,
+            "sharpe": 0.0
+          }
+        ],
+        "selected_checkpoint": "policy_epoch_0.pt"
+      }
+    }
+  },
+  "protocol": {
+    "benchmark": "SPY",
+    "checkpoint_selection_for_fixed_checkpoint_ablations": "selected by Sharpe at 25 bp per side",
+    "matched_bar_sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+    "matched_symbols": 3756,
+    "per_side_cost_bps": 5,
+    "seeds": [
+      96,
+      97
+    ],
+    "train_end": "2023-12-26",
+    "validation_end": "2024-12-24",
+    "validation_only": true
+  },
+  "title": "RL selection calibration and abstention diagnostic",
+  "neutral_gate_pair": {
+    "protocol": "validation-only; 40% train through 2023-12-26; 251 sessions in 2024 validation; no test interval evaluated",
+    "cost_bps_per_side": 5.0,
+    "side": "long",
+    "maximum_names": 4,
+    "maximum_exposure": 0.75,
+    "gate_initial_logit": 0.0,
+    "min_price": 5.0,
+    "min_dollar_adv": 10000000.0,
+    "epochs": 20,
+    "seeds": {
+      "96": {
+        "selected_checkpoint": "policy_epoch_0.pt",
+        "selected_epoch": 0,
+        "sharpe": 0.3320713048247286,
+        "return_pct": 2.724988061565803,
+        "max_drawdown_pct": -12.491483044455453,
+        "hac20_sharpe": 0.23025996075230887,
+        "bootstrap_5session_sharpe_ci95": [
+          -2.255908244714186,
+          2.5066864958111594
+        ],
+        "bootstrap_probability_sharpe_at_least_1_5": 0.141,
+        "bootstrap_probability_positive_terminal_return": 0.5654,
+        "iid_psr_probability_sharpe_at_least_1_5": 0.1188341380354972,
+        "rolling_63_session_sharpe": {
+          "window_sessions": 63,
+          "windows": 189,
+          "fraction_at_or_above_target": 0.24867724867724866,
+          "minimum": -3.7960057911889726,
+          "median": -0.5849360234122832
+        },
+        "actions": {
+          "sessions": 251,
+          "no_trade_sessions": 0,
+          "no_trade_fraction": 0.0,
+          "mean_selected_names": 2.0,
+          "selected_count_histogram": {
+            "2": 251
+          }
+        },
+        "evidence_path": "rl_gate_neutral_seed96/validation_metrics.json"
+      },
+      "97": {
+        "selected_checkpoint": "policy_epoch_8.pt",
+        "selected_epoch": 8,
+        "sharpe": 0.4181183261643891,
+        "return_pct": 5.188559266877202,
+        "max_drawdown_pct": -17.782072766998237,
+        "hac20_sharpe": 0.33185889400994467,
+        "bootstrap_5session_sharpe_ci95": [
+          -1.805304509497952,
+          2.454031194071399
+        ],
+        "bootstrap_probability_sharpe_at_least_1_5": 0.1404,
+        "bootstrap_probability_positive_terminal_return": 0.5902,
+        "iid_psr_probability_sharpe_at_least_1_5": 0.14012329910705817,
+        "rolling_63_session_sharpe": {
+          "window_sessions": 63,
+          "windows": 189,
+          "fraction_at_or_above_target": 0.25925925925925924,
+          "minimum": -3.30365026941606,
+          "median": -0.6298937193515892
+        },
+        "actions": {
+          "sessions": 251,
+          "no_trade_sessions": 0,
+          "no_trade_fraction": 0.0,
+          "mean_selected_names": 2.0,
+          "selected_count_histogram": {
+            "2": 251
+          }
+        },
+        "evidence_path": "rl_gate_neutral_seed97/validation_metrics.json"
+      }
+    },
+    "paired_against_default_gate_5bp": {
+      "method": "paired moving-block bootstrap; same five-session date blocks resampled for neutral and default-gate daily returns; 10000 replicates",
+      "96": {
+        "sharpe_difference": 0.5164480495432993,
+        "ci95": [
+          -1.2451580015321273,
+          1.7907897197526852
+        ],
+        "probability_difference_positive": 0.6775
+      },
+      "97": {
+        "sharpe_difference": 0.4687661988559338,
+        "ci95": [
+          -1.1135521291243309,
+          2.0105019884023623
+        ],
+        "probability_difference_positive": 0.7259
+      }
+    }
+  },
+  "range_prior_run": {
+    "status": "training",
+    "side": "short",
+    "prior": "causal training-normalized trailing 20-session mean (high-low)/close",
+    "prior_scale": 1.0,
+    "cost_bps_per_side": 5.0,
+    "borrow_apr": 0.05,
+    "rule201_ohlc_proxy_pct": 10.0,
+    "min_price": 5.0,
+    "min_dollar_adv": 10000000.0,
+    "seeds": [
+      96,
+      97
+    ],
+    "validation_only": true
+  },
+  "range_prior_execution_stress_report": "rl_range_prior_execution_stress_20261227.json",
+  "range_prior_validation_sharpe": {
+    "96": 4.9529301969964035,
+    "97": 5.241827709932375
+  },
+  "range_prior_liquidity_50m_adv_sharpe": {
+    "96": 0.6211626423946437,
+    "97": 0.7136346720337978
+  },
+  "range_prior_reverse_split_exclusion_sharpe": {
+    "96": -0.4467984340821101,
+    "97": -0.27354427564859096
+  }
+}

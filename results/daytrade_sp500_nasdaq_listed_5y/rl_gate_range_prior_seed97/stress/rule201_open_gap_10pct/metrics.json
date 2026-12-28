@@ -1,0 +1,166 @@
+{
+  "protocol": "validation-only checkpoint replay; no test interval evaluated",
+  "selected_validation_checkpoint": "/tmp/stockfish-range-prior-seed97/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt",
+  "selected_validation_checkpoint_sha256": "d7461020e0e9ae37699f2046996a3d75c6d7a4e43d6ecb862c766dd928701050",
+  "validation_selected_daily_returns_sha256": "2643a29878624b592de4a0f790cda20edd9dea3171ba224fd60e3801bf9c1bce",
+  "selected_validation_metrics": {
+    "checkpoint": "/tmp/stockfish-range-prior-seed97/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt",
+    "validation_sharpe": 5.079146803498507,
+    "validation_total_return_pct": 1179.9321569364188,
+    "validation_max_drawdown_pct": -23.382242234227224
+  },
+  "selection_persistence_prior": 0.0,
+  "momentum_prior_scale": 0.0,
+  "return_reversal_prior_scale": 0.0,
+  "intraday_momentum_prior_scale": 0.0,
+  "range_reversal_prior_scale": 1.0,
+  "excluded_symbols_file": null,
+  "excluded_symbol_count": 0,
+  "signal_lag_sessions": 0,
+  "selection_probability_threshold": 0.0,
+  "cardinality_calibration": true,
+  "use_trade_gate": true,
+  "trade_gate_initial_logit": 0.0,
+  "use_identity_embeddings": true,
+  "all_in_turnover_cost_bps": 5.0,
+  "side": "short",
+  "borrow_apr": 0.05,
+  "downside_risk_aversion": 0.0,
+  "rule201_trigger_drop_pct": 10.0,
+  "rule201_open_gap_drop_pct": 10.0,
+  "rule201_trigger_proxy_disabled": false,
+  "train_fraction": 0.4,
+  "validation_fraction": 0.2,
+  "train_end": "2023-12-26 00:00:00",
+  "validation_end": "2024-12-24 00:00:00",
+  "seed": 97,
+  "validation_daily_returns_file": "/tmp/stockfish-range-stress-seed97-rule201gap10/validation_selected_daily_returns.csv",
+  "validation_statistical_evidence": {
+    "observations": 251,
+    "target_annualized_sharpe": 1.5,
+    "annualized_sharpe": 5.079146803498507,
+    "hac_lag20_annualized_sharpe": 6.168762641728335,
+    "iid_psr_probability_sharpe_above_zero": 0.999946743391446,
+    "iid_psr_probability_sharpe_at_least_target": 0.9968409061775294,
+    "terminal_return_pct": 1179.9321569364188,
+    "max_drawdown_pct": -23.382242234227224,
+    "annualized_volatility_pct": 53.52339040362495,
+    "sortino_ratio": 7.838093541554431,
+    "profit_factor": 2.6360677679201467,
+    "positive_day_fraction": 0.6932270916334662,
+    "worst_day_return_pct": -18.960683849821926,
+    "best_day_return_pct": 18.12051433313069,
+    "skewness": -1.1417155101712197,
+    "pearson_kurtosis": 14.241938955789582,
+    "ruined": false,
+    "block_bootstrap": {
+      "1": {
+        "replicates": 5000,
+        "block_days": 1,
+        "sharpe_ci95": [
+          2.758587765558176,
+          7.986719758874373
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.9994,
+        "bootstrap_probability_positive_terminal_return": 1.0,
+        "terminal_return_ci95_pct": [
+          331.2275337039012,
+          3359.232151506947
+        ]
+      },
+      "5": {
+        "replicates": 5000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          2.858091503507811,
+          8.272978504033619
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.9994,
+        "bootstrap_probability_positive_terminal_return": 1.0,
+        "terminal_return_ci95_pct": [
+          351.64673004404096,
+          3255.457143447633
+        ]
+      },
+      "20": {
+        "replicates": 5000,
+        "block_days": 20,
+        "sharpe_ci95": [
+          3.518043069685364,
+          8.46051413447147
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 1.0,
+        "bootstrap_probability_positive_terminal_return": 1.0,
+        "terminal_return_ci95_pct": [
+          535.0117987567158,
+          3333.5362462331623
+        ]
+      }
+    },
+    "method_notes": {
+      "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+      "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+      "hac": "Newey-West/Bartlett long-run variance through 20 daily lags."
+    },
+    "rolling_63_session_sharpe": {
+      "window_sessions": 63,
+      "windows": 189,
+      "fraction_at_or_above_target": 0.9947089947089947,
+      "minimum": 1.3573296480497927,
+      "median": 5.968319632028981
+    }
+  },
+  "validation_action_summary": {
+    "sessions": 251,
+    "no_trade_sessions": 0,
+    "no_trade_fraction": 0.0,
+    "mean_selected_names": 2.0,
+    "selected_count_histogram": {
+      "2": 251
+    }
+  },
+  "data_manifest": {
+    "source_file": "/home/tanuj/stockfish-homonym/data/intraday_sp500_nasdaq_listed_daytrade_5y.csv",
+    "created_utc": "2026-12-28T02:29:21.605773+00:00",
+    "timezone": "America/New_York",
+    "regular_hours_only": false,
+    "start": "2021-12-27 00:00:00",
+    "end": "2026-12-24 00:00:00",
+    "symbols": 3757,
+    "rows": 3943628,
+    "sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+    "bar_validation": {
+      "input_rows": 5035907,
+      "missing_numeric_rows_dropped": 0,
+      "nonpositive_price_or_negative_volume_rows_dropped": 0,
+      "impossible_ohlc_rows_dropped": 239,
+      "outside_regular_hours_rows_dropped": 0,
+      "validated_rows": 5035668
+    },
+    "fetch_manifest": {
+      "provider": "Yahoo Finance via yfinance",
+      "price_adjustment": "auto-adjusted OHLCV",
+      "interval": "1d",
+      "period_requested": "5y",
+      "symbols_requested": 5921,
+      "symbols_returned": 5911,
+      "rows": 5035907,
+      "start": "2021-12-27 00:00:00",
+      "end": "2026-12-24 00:00:00",
+      "universe": "nasdaq_listed",
+      "membership_sources": {
+        "sp500": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+        "nasdaq_listed": "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
+      },
+      "limitations": "daily OHLC bars simulate one session open-to-close trade; current roster and vendor bars are not exchange-grade"
+    },
+    "symbol_filter": {
+      "path": "/home/tanuj/stockfish-homonym/results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt",
+      "sha256": "3cd816211049852f0bd481b973eae574f4c404174f9a4574cbb260fa2badaa8b",
+      "file_symbol_count": 3757,
+      "requested_symbol_count_including_benchmark": 3758,
+      "benchmark_added": true,
+      "matched_symbols_in_bars": 3756
+    }
+  }
+}

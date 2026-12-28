@@ -1,0 +1,214 @@
+{
+  "cost_sensitivity_summary_by_bps_per_side": {
+    "0": {
+      "mean_validation_max_drawdown_pct": -24.715823130478743,
+      "mean_validation_return_pct": -10.72656071186977,
+      "mean_validation_sharpe": -0.597467012937349
+    },
+    "25": {
+      "mean_validation_max_drawdown_pct": -65.66787959615753,
+      "mean_validation_return_pct": -64.80296507402849,
+      "mean_validation_sharpe": -5.705080440532004
+    },
+    "5": {
+      "mean_validation_max_drawdown_pct": -33.07247624265203,
+      "mean_validation_return_pct": -24.621682011355134,
+      "mean_validation_sharpe": -1.595191055964026
+    }
+  },
+  "data": {
+    "end": "2026-12-24 00:00:00",
+    "interval": "1d",
+    "price_adjustment": "auto-adjusted OHLCV",
+    "provider": "Yahoo Finance via yfinance",
+    "rows": 3943628,
+    "sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+    "source_file": "data/intraday_sp500_nasdaq_listed_daytrade_5y.csv",
+    "start": "2021-12-27 00:00:00",
+    "symbol_filter": {
+      "file_symbol_count": 3757,
+      "matched_symbols_in_bars": 3756,
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt",
+      "sha256": "3cd816211049852f0bd481b973eae574f4c404174f9a4574cbb260fa2badaa8b"
+    }
+  },
+  "date_utc": "2026-12-27",
+  "decision": "reject; even with zero transaction costs both seeds have non-positive validation Sharpe, and seed 97 loses 18.2% gross",
+  "descriptive_summary": {
+    "interpretation": "descriptive only; two seeds share one market period",
+    "mean_validation_max_drawdown_pct": -65.66787959615753,
+    "mean_validation_sharpe": -5.705080440532004,
+    "mean_validation_total_return_pct": -64.80296507402849
+  },
+  "limitations": [
+    "Only one validation calendar year is represented.",
+    "The data are vendor-provided auto-adjusted daily OHLCV; executable open/close prices, spreads, NBBO, and intraday order paths are unavailable.",
+    "The current symbol roster has survivorship and membership bias.",
+    "The later test block has been repeatedly inspected in prior research and was not replayed for this candidate."
+  ],
+  "per_seed": [
+    {
+      "checkpoint_scores_at_25bp_per_side": [
+        {
+          "checkpoint": "policy_epoch_0.pt",
+          "max_drawdown_pct": -65.96038846265114,
+          "sharpe": -6.31700729911746,
+          "total_return_pct": -65.52402948445634
+        },
+        {
+          "checkpoint": "policy_epoch_4.pt",
+          "max_drawdown_pct": -60.75928439326715,
+          "sharpe": -5.866818627107447,
+          "total_return_pct": -60.00349960078783
+        },
+        {
+          "checkpoint": "policy_epoch_8.pt",
+          "max_drawdown_pct": -58.01913060733217,
+          "sharpe": -5.671280503047996,
+          "total_return_pct": -57.886869198936886
+        },
+        {
+          "checkpoint": "policy_epoch_12.pt",
+          "max_drawdown_pct": -58.85501590185995,
+          "sharpe": -4.9770249062420735,
+          "total_return_pct": -57.702915257289945
+        },
+        {
+          "checkpoint": "policy_epoch_16.pt",
+          "max_drawdown_pct": -59.64624470881938,
+          "sharpe": -5.1943838185922715,
+          "total_return_pct": -58.92593500491634
+        },
+        {
+          "checkpoint": "policy.pt",
+          "max_drawdown_pct": -66.27669164552432,
+          "sharpe": -5.266472016132623,
+          "total_return_pct": -64.8316554283395
+        }
+      ],
+      "cost_sensitivity": {
+        "0": {
+          "checkpoint_selected_at_bps_per_side": 25,
+          "evaluated_checkpoint": "policy_epoch_12.pt",
+          "validation_max_drawdown_pct": -18.356500602977267,
+          "validation_sharpe": -0.1033016795179384,
+          "validation_total_return_pct": -3.20699440086174
+        },
+        "25": {
+          "checkpoint_selected_at_bps_per_side": 25,
+          "evaluated_checkpoint": "policy_epoch_12.pt",
+          "validation_max_drawdown_pct": -58.85501590185995,
+          "validation_sharpe": -4.9770249062420735,
+          "validation_total_return_pct": -57.702915257289945
+        },
+        "5": {
+          "checkpoint_selected_at_bps_per_side": 25,
+          "evaluated_checkpoint": "policy_epoch_12.pt",
+          "validation_max_drawdown_pct": -28.015633692161835,
+          "validation_sharpe": -1.1882084461874796,
+          "validation_total_return_pct": -18.887174212201707
+        }
+      },
+      "seed": 96,
+      "selected_checkpoint_at_25bp_per_side": "policy_epoch_12.pt"
+    },
+    {
+      "checkpoint_scores_at_25bp_per_side": [
+        {
+          "checkpoint": "policy_epoch_0.pt",
+          "max_drawdown_pct": -66.07286346177587,
+          "sharpe": -7.115824310177705,
+          "total_return_pct": -65.59126966448873
+        },
+        {
+          "checkpoint": "policy_epoch_4.pt",
+          "max_drawdown_pct": -67.24552818670388,
+          "sharpe": -6.88923490807136,
+          "total_return_pct": -67.2147058262703
+        },
+        {
+          "checkpoint": "policy_epoch_8.pt",
+          "max_drawdown_pct": -72.48074329045512,
+          "sharpe": -6.433135974821936,
+          "total_return_pct": -71.90301489076705
+        },
+        {
+          "checkpoint": "policy_epoch_12.pt",
+          "max_drawdown_pct": -67.11070706331432,
+          "sharpe": -6.809188670745861,
+          "total_return_pct": -66.83764948999655
+        },
+        {
+          "checkpoint": "policy_epoch_16.pt",
+          "max_drawdown_pct": -68.20967342725153,
+          "sharpe": -7.359036724343522,
+          "total_return_pct": -68.17168042300348
+        },
+        {
+          "checkpoint": "policy.pt",
+          "max_drawdown_pct": -65.37313156275309,
+          "sharpe": -6.705886767515886,
+          "total_return_pct": -64.68992647880387
+        }
+      ],
+      "cost_sensitivity": {
+        "0": {
+          "checkpoint_selected_at_bps_per_side": 25,
+          "evaluated_checkpoint": "policy_epoch_8.pt",
+          "validation_max_drawdown_pct": -31.07514565798022,
+          "validation_sharpe": -1.0916323463567597,
+          "validation_total_return_pct": -18.2461270228778
+        },
+        "25": {
+          "checkpoint_selected_at_bps_per_side": 25,
+          "evaluated_checkpoint": "policy_epoch_8.pt",
+          "validation_max_drawdown_pct": -72.48074329045512,
+          "validation_sharpe": -6.433135974821936,
+          "validation_total_return_pct": -71.90301489076705
+        },
+        "5": {
+          "checkpoint_selected_at_bps_per_side": 25,
+          "evaluated_checkpoint": "policy_epoch_8.pt",
+          "validation_max_drawdown_pct": -38.12931879314223,
+          "validation_sharpe": -2.002173665740573,
+          "validation_total_return_pct": -30.35618981050856
+        }
+      },
+      "seed": 97,
+      "selected_checkpoint_at_25bp_per_side": "policy_epoch_8.pt"
+    }
+  ],
+  "protocol": {
+    "adv_sessions": 20,
+    "batch_size": 1,
+    "batches_per_epoch": 16,
+    "checkpoint_selection_cost_bps_per_side": 25,
+    "cost_sensitivity_scenarios_bps_per_side": [
+      25,
+      5,
+      0
+    ],
+    "episode_bars": 250,
+    "evaluation": "validation-only checkpoint replay; no test interval evaluated",
+    "gross_exposure": 0.75,
+    "max_sequence_length": 64,
+    "maximum_replay_trajectories": 8,
+    "minimum_price": 5,
+    "minimum_trailing_dollar_adv": 10000000,
+    "seeds": [
+      96,
+      97
+    ],
+    "selection": "highest realized validation Sharpe among saved checkpoints for each seed",
+    "side": "long",
+    "steps_per_epoch": 256,
+    "top_k": 4,
+    "train_end": "2023-12-26",
+    "training_epochs": 20,
+    "training_fraction": 0.4,
+    "turnover_cost_bps_per_side": 25,
+    "validation_end": "2024-12-24",
+    "validation_fraction": 0.2
+  },
+  "title": "Long-only daily RL validation screen"
+}

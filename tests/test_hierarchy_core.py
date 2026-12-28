@@ -92,6 +92,25 @@ def test_manager_cycle_executes_five_days_in_one_shared_portfolio():
     env.close()
 
 
+def test_manager_cycle_scales_exposure_when_policy_abstains():
+    prices, members = market_panel()
+    market = DynamicSP100Env(
+        prices, members, train_end=200, capacity=16, start_index=125,
+        stop_index=260, episode_steps=30, fee_bps=0,
+        security_token_ids={f"SEC{i:03d}": i+2 for i in range(12)},
+    )
+    env = ManagerCycleEnv(
+        market, cycle_days=1, exposure=0.8, target_selection_count=4,
+    )
+    env.reset(seed=4, options={"start_index": 130})
+    action = np.zeros(16, dtype=np.int8)
+    action[0] = 1
+    _, _, _, _, info = env.step(action)
+    assert info["selected_count"] == 1
+    assert info["daily_infos"][0]["target_exposure"] == pytest.approx(0.2)
+    env.close()
+
+
 def test_masked_allocator_enforces_manager_approval_and_cycle_frequency():
     prices, members = market_panel()
     env = DynamicMaskedAllocatorEnv(
@@ -165,7 +184,7 @@ def test_manager_momentum_prior_adds_causal_feature_to_each_stock_logit():
     common = dict(
         state_dim=D, action_dim=N, discrete=False, gammas=torch.tensor([0.95]),
         n_security_ids=10, n_numeric=12, n_global=10, d_model=16,
-        n_heads=4, n_layers=1, cardinality_calibration=False,
+        n_heads=4, n_layers=1, cardinality_calibration=False, use_trade_gate=False,
     )
     baseline = EquivariantManagerActor(**common, momentum_prior_scale=0.0).eval()
     with_prior = EquivariantManagerActor(**common, momentum_prior_scale=1.0).eval()
@@ -191,7 +210,7 @@ def test_manager_return_reversal_prior_adds_negative_one_session_return():
     common = dict(
         state_dim=D, action_dim=N, discrete=False, gammas=torch.tensor([0.95]),
         n_security_ids=10, n_numeric=12, n_global=10, d_model=16,
-        n_heads=4, n_layers=1, cardinality_calibration=False,
+        n_heads=4, n_layers=1, cardinality_calibration=False, use_trade_gate=False,
     )
     baseline = EquivariantManagerActor(**common, return_reversal_prior_scale=0.0).eval()
     with_prior = EquivariantManagerActor(**common, return_reversal_prior_scale=0.5).eval()
@@ -200,3 +219,92 @@ def test_manager_return_reversal_prior_adds_negative_one_session_return():
     prior_logits = with_prior(state, straight_from_obs=obs).logits
     expected = -0.5 * obs["stock_features"][..., 0].clamp(-6.0, 6.0).unsqueeze(-2)
     assert torch.allclose(prior_logits - base_logits, expected, atol=1e-5, rtol=1e-5)
+
+
+def test_manager_intraday_momentum_prior_adds_prior_open_to_close_feature():
+    torch.manual_seed(204)
+    B, L, N, D = 1, 2, 8, 16
+    obs = {
+        "stock_features": torch.randn(B, L, N, 12),
+        "security_ids": torch.randint(1, 10, (B, L, N)),
+        "active_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "price_valid_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "trade_eligible_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "global_features": torch.randn(B, L, 10),
+    }
+    state = torch.randn(B, L, D)
+    common = dict(
+        state_dim=D, action_dim=N, discrete=False, gammas=torch.tensor([0.95]),
+        n_security_ids=10, n_numeric=12, n_global=10, d_model=16,
+        n_heads=4, n_layers=1, cardinality_calibration=False, use_trade_gate=False,
+    )
+    baseline = EquivariantManagerActor(**common, intraday_momentum_prior_scale=0.0).eval()
+    with_prior = EquivariantManagerActor(**common, intraday_momentum_prior_scale=0.25).eval()
+    with_prior.load_state_dict(baseline.state_dict())
+    base_logits = baseline(state, straight_from_obs=obs).logits
+    prior_logits = with_prior(state, straight_from_obs=obs).logits
+    expected = 0.25 * obs["stock_features"][..., 8].clamp(-6.0, 6.0).unsqueeze(-2)
+    assert torch.allclose(prior_logits - base_logits, expected, atol=1e-5, rtol=1e-5)
+
+
+def test_manager_range_reversal_prior_adds_normalized_trailing_range_feature():
+    torch.manual_seed(206)
+    B, L, N, D = 1, 2, 8, 16
+    obs = {
+        "stock_features": torch.randn(B, L, N, 12),
+        "security_ids": torch.randint(1, 10, (B, L, N)),
+        "active_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "price_valid_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "trade_eligible_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "global_features": torch.randn(B, L, 10),
+    }
+    state = torch.randn(B, L, D)
+    common = dict(
+        state_dim=D, action_dim=N, discrete=False, gammas=torch.tensor([0.95]),
+        n_security_ids=10, n_numeric=12, n_global=10, d_model=16,
+        n_heads=4, n_layers=1, cardinality_calibration=False, use_trade_gate=False,
+    )
+    baseline = EquivariantManagerActor(**common, range_reversal_prior_scale=0.0).eval()
+    with_prior = EquivariantManagerActor(**common, range_reversal_prior_scale=0.75).eval()
+    with_prior.load_state_dict(baseline.state_dict())
+    base_logits = baseline(state, straight_from_obs=obs).logits
+    prior_logits = with_prior(state, straight_from_obs=obs).logits
+    expected = 0.75 * obs["stock_features"][..., 10].clamp(-6.0, 6.0).unsqueeze(-2)
+    assert torch.allclose(prior_logits - base_logits, expected, atol=1e-5, rtol=1e-5)
+
+
+def test_manager_trade_gate_scales_expected_action_count():
+    torch.manual_seed(205)
+    B, L, N, D = 1, 2, 8, 16
+    obs = {
+        "stock_features": torch.randn(B, L, N, 12),
+        "security_ids": torch.randint(1, 10, (B, L, N)),
+        "active_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "price_valid_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "trade_eligible_mask": torch.ones(B, L, N, dtype=torch.int8),
+        "global_features": torch.randn(B, L, 10),
+    }
+    state = torch.randn(B, L, D)
+    actor = EquivariantManagerActor(
+        state_dim=D, action_dim=N, discrete=False, gammas=torch.tensor([0.95]),
+        n_security_ids=10, n_numeric=12, n_global=10, d_model=16,
+        n_heads=4, n_layers=1, target_cardinality=2.0,
+        cardinality_calibration=True, use_trade_gate=True,
+    ).eval()
+    dist = actor(state, straight_from_obs=obs)
+    expected_count = 2.0 * actor.last_trade_gate_probability
+    actual_count = dist.probs[..., 0, :].sum(-1)
+    assert torch.allclose(actual_count, expected_count, atol=2e-3, rtol=2e-3)
+    assert torch.all((actor.last_trade_gate_probability > 0) & (actor.last_trade_gate_probability < 1))
+
+
+def test_manager_trade_gate_accepts_a_lower_initial_exposure_logit():
+    actor = EquivariantManagerActor(
+        state_dim=16, action_dim=8, discrete=False, gammas=torch.tensor([0.95]),
+        n_security_ids=10, n_numeric=12, n_global=10, d_model=16,
+        n_heads=4, n_layers=1, target_cardinality=2.0,
+        cardinality_calibration=True, use_trade_gate=True,
+        trade_gate_initial_logit=0.0,
+    )
+
+    assert torch.equal(actor.trade_gate_head.bias, torch.zeros_like(actor.trade_gate_head.bias))

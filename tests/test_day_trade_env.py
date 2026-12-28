@@ -8,7 +8,9 @@ from stockfish_homonym.env.hierarchy import ManagerCycleEnv
 
 
 def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False,
-            rule201_trigger_drop_pct=None):
+            rule201_trigger_drop_pct=None, downside_risk_aversion=0.0,
+            highs=None, lows=None, excluded_symbols=None,
+            rule201_open_gap_drop_pct=None):
     dates = pd.bdate_range("2021-01-04", periods=200)
     close = pd.DataFrame({
         "A": np.full(200, 100.0),
@@ -16,7 +18,8 @@ def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False,
         "SPY": np.linspace(300.0, 400.0, 200),
     }, index=dates)
     opens = close.copy()
-    lows = close.copy()
+    lows = close.copy() if lows is None else lows
+    highs = close.copy() if highs is None else highs
     volumes = pd.DataFrame({"A": np.full(200, 1_000_000.0),
                             "B": np.full(200, 1_000_000.0)}, index=dates)
     close.loc[dates[141], "A"] = 20_100.0 if short_squeeze else 90.0
@@ -29,14 +32,47 @@ def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False,
     })
     env = DayTradePortfolioEnv(
         opens, close, membership, train_end=140, capacity=2, volumes=volumes,
+        highs=highs,
         lows=lows,
         start_index=140, stop_index=145, episode_steps=2,
         fee_bps=0.0, side=side, borrow_apr=borrow_apr,
+        downside_risk_aversion=downside_risk_aversion,
         rule201_trigger_drop_pct=rule201_trigger_drop_pct,
+        rule201_open_gap_drop_pct=rule201_open_gap_drop_pct,
+        excluded_symbols=excluded_symbols,
         min_dollar_adv=min_dollar_adv, seed=3,
     )
     env.reset(seed=3, options={"start_index": 140})
     return env
+
+
+def test_daily_trailing_range_feature_is_causal_and_available_to_the_manager():
+    highs = pd.DataFrame({"A": np.full(200, 101.0), "B": np.full(200, 104.0),
+                          "SPY": np.linspace(300.0, 400.0, 200)},
+                         index=pd.bdate_range("2021-01-04", periods=200))
+    lows = pd.DataFrame({"A": np.full(200, 99.0), "B": np.full(200, 96.0),
+                         "SPY": np.linspace(300.0, 400.0, 200)}, index=highs.index)
+    env = _market("short", highs=highs, lows=lows)
+    obs, _ = env.reset(seed=3, options={"start_index": 140})
+    future_highs = highs.copy()
+    future_highs.loc[future_highs.index[141], "A"] = 10_000.0
+    future_env = _market("short", highs=future_highs, lows=lows)
+    future_obs, _ = future_env.reset(seed=3, options={"start_index": 140})
+
+    assert obs["stock_features"][0, 10] < obs["stock_features"][1, 10]
+    assert obs["stock_features"][1, 10] > 0.0
+    np.testing.assert_allclose(obs["stock_features"][:, 10], future_obs["stock_features"][:, 10])
+    env.close()
+    future_env.close()
+
+
+def test_day_trade_static_symbol_exclusion_blocks_a_name_without_removing_its_slot():
+    env = _market("short", excluded_symbols={"A"})
+    obs, _ = env.reset(seed=3, options={"start_index": 140})
+
+    np.testing.assert_array_equal(obs["active_mask"], [1, 1])
+    np.testing.assert_array_equal(obs["trade_eligible_mask"], [0, 1])
+    env.close()
 
 
 def test_day_trade_short_side_reverses_open_to_close_pnl_and_charges_borrow():
@@ -57,6 +93,29 @@ def test_day_trade_long_side_keeps_existing_open_to_close_pnl():
     assert info["side"] == "long"
     assert info["daily_return"] == pytest.approx(-0.05)
     assert info["borrow_cost"] == 0.0
+    env.close()
+
+
+def test_day_trade_downside_reward_penalty_does_not_change_realized_pnl():
+    baseline = _market("long")
+    risk_aware = _market("long", downside_risk_aversion=10.0)
+    action = np.array([0.5, 1.0, 0.0], dtype=np.float32)
+    _, base_reward, _, _, base_info = baseline.step(action)
+    _, risk_reward, _, _, risk_info = risk_aware.step(action)
+    assert base_info["daily_return"] == risk_info["daily_return"] == pytest.approx(-0.05)
+    assert base_reward == pytest.approx(np.log1p(-0.05) * 100.0)
+    assert risk_reward == pytest.approx((np.log1p(-0.05) - 10.0 * 0.05**2) * 100.0)
+    assert risk_info["reward_downside_penalty"] == pytest.approx(2.5)
+    baseline.close()
+    risk_aware.close()
+
+
+def test_day_trade_downside_reward_penalty_does_not_change_positive_pnl():
+    env = _market("short", downside_risk_aversion=10.0)
+    _, reward, _, _, info = env.step(np.array([0.5, 1.0, 0.0], dtype=np.float32))
+    assert info["daily_return"] == pytest.approx(0.05)
+    assert reward == pytest.approx(np.log1p(0.05) * 100.0)
+    assert info["reward_downside_penalty"] == 0.0
     env.close()
 
 
@@ -125,6 +184,19 @@ def test_rule201_ohlc_proxy_fails_closed_when_trigger_data_is_missing():
     assert info["rule201_blocked_security_ids_json"] == "[]"
     assert info["rule201_unknown_security_ids_json"] == '["A"]'
     assert '"A"' not in info["target_weights_json"]
+    env.close()
+
+
+def test_rule201_open_gap_proxy_skips_short_fill_when_open_gaps_down_ten_percent():
+    env = _market("short", rule201_open_gap_drop_pct=10.0)
+    env._open_prices = env._open_prices.copy()
+    env._open_prices[141, env.security_ids.index("A")] = 89.0
+    _, _, _, _, info = env.step(np.array([0.5, 1.0, 0.0], dtype=np.float32))
+
+    assert info["rule201_open_gap_drop_pct"] == pytest.approx(10.0)
+    assert info["rule201_open_gap_blocked_security_ids_json"] == '["A"]'
+    assert info["target_weights_json"] == "{}"
+    assert info["daily_return"] == pytest.approx(0.0)
     env.close()
 
 

@@ -100,23 +100,26 @@ def _draw_plots(frames, learned, results_dir):
 
 
 def _baseline_eval(args, prices, split, symbols):
-    # The saved seven-action checkpoint keeps its original on-disk location.
-    old_output = Path("artifacts/magnificent7_amago")
-    checkpoint = old_output / "rl_daily_stocks" / "ckpts" / "latest" / "policy.pt"
-    if not checkpoint.exists():
-        raise FileNotFoundError(f"Existing seven-dimensional baseline checkpoint missing: {checkpoint}")
+    baseline_output = Path("artifacts/magnificent7_rl")
+    checkpoint = baseline_output / "rl_daily_stocks" / "ckpts" / "latest" / "policy.pt"
     baseline_args = argparse.Namespace(**vars(args))
-    baseline_args.output = str(old_output)
+    baseline_args.output = str(baseline_output)
     gin.clear_config()
     experiment = market._make_experiment(
-        baseline_args, prices, split, symbols, output=old_output,
+        baseline_args, prices, split, symbols, output=baseline_output,
         action_env_cls=BaselineSevenActionEnv,
     )
     started = False
     try:
         experiment.start()
         started = True
-        experiment.load_checkpoint_from_path(str(checkpoint), is_accelerate_state=False)
+        if checkpoint.exists():
+            experiment.load_checkpoint_from_path(str(checkpoint), is_accelerate_state=False)
+        else:
+            # Checkpoint payloads are intentionally omitted from the compact
+            # repository. Rebuild the seven-action control with the same run
+            # arguments when a saved baseline is not available.
+            experiment.learn()
         val = market.policy_test_backtest(
             experiment, prices, symbols, split.train_end, split.validation_end - 1,
             args.fee_bps, action_env_cls=BaselineSevenActionEnv,
@@ -156,17 +159,14 @@ def main():
     print(f"Split: train through {prices.index[split.train_end - 1].date()}, validation through {prices.index[split.validation_end - 1].date()}, test returns through {prices.index[-1].date()}")
 
     if args.finalize_only:
-        def read_frame(filename, legacy_filename):
-            path = results_dir / filename
-            if not path.exists():
-                path = results_dir / legacy_filename
-            frame = pd.read_csv(path, index_col=0, parse_dates=True)
+        def read_frame(filename):
+            frame = pd.read_csv(results_dir / filename, index_col=0, parse_dates=True)
             frame.index.name = "date"
             return frame
-        test8 = read_frame("rl8_test_daily_actions.csv", "amago8_test_daily_actions.csv")
-        test7 = read_frame("rl7_baseline_test_daily_actions.csv", "amago7_baseline_test_daily_actions.csv")
-        val8 = read_frame("rl8_validation_daily_actions.csv", "amago8_validation_daily_actions.csv")
-        val7 = read_frame("rl7_baseline_validation_daily_actions.csv", "amago7_baseline_validation_daily_actions.csv")
+        test8 = read_frame("rl8_test_daily_actions.csv")
+        test7 = read_frame("rl7_baseline_test_daily_actions.csv")
+        val8 = read_frame("rl8_validation_daily_actions.csv")
+        val7 = read_frame("rl7_baseline_validation_daily_actions.csv")
     else:
         market.AuditEpsilonGreedy.trace_rows.clear()
         market.AuditEpsilonGreedy.next_actor_id = 0

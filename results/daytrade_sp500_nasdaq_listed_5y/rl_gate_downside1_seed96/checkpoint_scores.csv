@@ -1,0 +1,6 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+/tmp/stockfish-tradegate-downside1-seed96/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt,-1.1463565765361892,-18.65901938641421,-32.22283815004666
+/tmp/stockfish-tradegate-downside1-seed96/intraday_manager/ckpts/policy_weights/policy_epoch_8.pt,-1.1861489996019323,-17.580111234653828,-20.859472598304873
+/tmp/stockfish-tradegate-downside1-seed96/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt,0.3194363957895308,3.544784097770859,-12.9340633955197
+/tmp/stockfish-tradegate-downside1-seed96/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt,-1.7998391127059061,-18.63493609133907,-22.319657755085053
+/tmp/stockfish-tradegate-downside1-seed96/intraday_manager/ckpts/latest/policy.pt,-1.9866867719000219,-22.360561310322723,-25.782111939355666
