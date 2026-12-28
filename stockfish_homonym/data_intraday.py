@@ -20,6 +20,7 @@ import pandas as pd
 
 BAR_COLUMNS = ("open", "high", "low", "close", "volume")
 REQUIRED_COLUMNS = ("timestamp", "symbol", *BAR_COLUMNS)
+CSV_READ_CHUNK_ROWS = 250_000
 
 
 def valid_ohlcv_mask(frame: pd.DataFrame) -> pd.Series:
@@ -57,7 +58,8 @@ def valid_ohlcv_mask(frame: pd.DataFrame) -> pd.Series:
 
 
 def _normalize_intraday_frame(frame: pd.DataFrame, *, timezone_name: str = "America/New_York",
-                              regular_hours_only: bool = True) -> pd.DataFrame:
+                              regular_hours_only: bool = True,
+                              allow_empty: bool = False) -> pd.DataFrame:
     missing = sorted(set(REQUIRED_COLUMNS) - set(frame.columns))
     if missing:
         raise ValueError(f"Intraday data is missing required columns: {missing}")
@@ -107,7 +109,7 @@ def _normalize_intraday_frame(frame: pd.DataFrame, *, timezone_name: str = "Amer
         duplicates = int(result.duplicated(["timestamp", "symbol"]).sum())
         raise ValueError(f"Intraday data has {duplicates} duplicate symbol/timestamp rows")
     result = result.sort_values(["timestamp", "symbol"]).reset_index(drop=True)
-    if result.empty:
+    if result.empty and not allow_empty:
         raise ValueError("Intraday data contains no usable regular-session bars")
     result.attrs["validation"] = {
         "input_rows": int(rows_input),
@@ -129,11 +131,45 @@ def load_intraday_bars(path: str | Path, *, symbols: list[str] | None = None,
     fetch_manifest_path = path.with_suffix(path.suffix + ".manifest.json")
     fetch_manifest = json.loads(fetch_manifest_path.read_text()) if fetch_manifest_path.exists() else {}
     filter_regular_hours = regular_hours_only and fetch_manifest.get("interval") != "1d"
-    frame = _normalize_intraday_frame(pd.read_csv(path), timezone_name=timezone_name,
-                                      regular_hours_only=filter_regular_hours)
     if symbols:
-        requested = {str(symbol).upper() for symbol in symbols}
-        frame = frame.loc[frame.symbol.isin(requested)].copy()
+        requested = {str(symbol).strip().upper() for symbol in symbols if str(symbol).strip()}
+        validation_totals = {
+            "input_rows": 0,
+            "missing_numeric_rows_dropped": 0,
+            "nonpositive_price_or_negative_volume_rows_dropped": 0,
+            "impossible_ohlc_rows_dropped": 0,
+            "outside_regular_hours_rows_dropped": 0,
+            "validated_rows": 0,
+        }
+        pieces = []
+        for chunk in pd.read_csv(path, chunksize=CSV_READ_CHUNK_ROWS):
+            if "symbol" not in chunk.columns:
+                raise ValueError("Intraday data is missing the symbol column")
+            row_symbols = chunk["symbol"].astype(str).str.strip().str.upper()
+            selected = chunk.loc[row_symbols.isin(requested)]
+            if selected.empty:
+                continue
+            normalized = _normalize_intraday_frame(
+                selected, timezone_name=timezone_name,
+                regular_hours_only=filter_regular_hours,
+                allow_empty=True,
+            )
+            counts = normalized.attrs.get("validation", {})
+            for name in validation_totals:
+                validation_totals[name] += int(counts.get(name, 0))
+            if not normalized.empty:
+                pieces.append(normalized)
+        if not pieces:
+            raise ValueError("No intraday bars remain after the requested filters")
+        frame = pd.concat(pieces, ignore_index=True)
+        if frame.duplicated(["timestamp", "symbol"]).any():
+            duplicates = int(frame.duplicated(["timestamp", "symbol"]).sum())
+            raise ValueError(f"Intraday data has {duplicates} duplicate symbol/timestamp rows")
+        frame = frame.sort_values(["timestamp", "symbol"]).reset_index(drop=True)
+        frame.attrs["validation"] = validation_totals
+    else:
+        frame = _normalize_intraday_frame(pd.read_csv(path), timezone_name=timezone_name,
+                                          regular_hours_only=filter_regular_hours)
     if start:
         frame = frame.loc[frame.timestamp >= pd.Timestamp(start)]
     if end:

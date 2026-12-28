@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest
 
+from stockfish_homonym import data_intraday
 from stockfish_homonym.data_intraday import (
     _normalize_intraday_frame,
     load_intraday_bars,
@@ -84,3 +85,32 @@ def test_loader_copies_bar_validation_counts_into_source_manifest(tmp_path):
     assert len(frame) == 1
     assert manifest["bar_validation"]["input_rows"] == 2
     assert manifest["bar_validation"]["missing_numeric_rows_dropped"] == 1
+
+
+def test_loader_streams_requested_symbols_and_tolerates_empty_chunks(tmp_path, monkeypatch):
+    bars = tmp_path / "bars.csv"
+    pd.concat([
+        _bar(symbol="AAA", close=None),
+        _bar(symbol="OTHER", timestamp="2026-12-24 10:30:00"),
+        _bar(symbol="AAA", timestamp="2026-12-24 11:00:00"),
+    ], ignore_index=True).to_csv(bars, index=False)
+    monkeypatch.setattr(data_intraday, "CSV_READ_CHUNK_ROWS", 1)
+
+    frame, manifest = load_intraday_bars(bars, symbols=["AAA"])
+
+    assert frame.symbol.tolist() == ["AAA"]
+    assert manifest["symbols"] == 1
+    assert manifest["rows"] == 1
+    assert manifest["bar_validation"]["input_rows"] == 2
+    assert manifest["bar_validation"]["missing_numeric_rows_dropped"] == 1
+
+
+def test_loader_detects_duplicates_across_csv_chunks(tmp_path, monkeypatch):
+    bars = tmp_path / "bars.csv"
+    pd.concat([_bar(symbol="AAA"), _bar(symbol="AAA")], ignore_index=True).to_csv(
+        bars, index=False
+    )
+    monkeypatch.setattr(data_intraday, "CSV_READ_CHUNK_ROWS", 1)
+
+    with pytest.raises(ValueError, match="duplicate symbol/timestamp"):
+        load_intraday_bars(bars, symbols=["AAA"])
