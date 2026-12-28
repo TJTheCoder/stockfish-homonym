@@ -47,6 +47,7 @@ class RunningJob:
     stop_deadline: float | None = None
     stop_requested: bool = False
     telemetry_failure_deadline: float | None = None
+    high_utilization_since: float | None = None
 
 
 def query_gpus() -> list[GPU]:
@@ -194,6 +195,23 @@ def _handle_missing_telemetry(
     )
 
 
+def _utilization_over_limit_long_enough(
+    entry: RunningJob,
+    *,
+    utilization_pct: int,
+    limit_pct: int,
+    now: float,
+    grace_seconds: float,
+) -> bool:
+    """Filter brief total-utilization spikes before pausing a managed job."""
+    if utilization_pct <= limit_pct:
+        entry.high_utilization_since = None
+        return False
+    if entry.high_utilization_since is None:
+        entry.high_utilization_since = now
+    return now - entry.high_utilization_since >= grace_seconds
+
+
 def run_queue(args: argparse.Namespace) -> int:
     jobs = _load_jobs(Path(args.jobs))
     if not jobs:
@@ -271,17 +289,24 @@ def run_queue(args: argparse.Namespace) -> int:
                             flush=True,
                         )
                         continue
-                    if gpu.utilization_pct > utilization_limit and not entry.paused:
+                    if not entry.paused and _utilization_over_limit_long_enough(
+                        entry, utilization_pct=gpu.utilization_pct,
+                        limit_pct=utilization_limit, now=time.monotonic(),
+                        grace_seconds=args.utilization_stop_grace_seconds,
+                    ):
                         os.killpg(entry.process.pid, signal.SIGSTOP)
                         entry.paused = True
+                        entry.high_utilization_since = None
                         print(
                             f"PAUSE {entry.job_id} gpu={gpu.index} utilization={gpu.utilization_pct}% "
-                            f"limit={utilization_limit}%",
+                            f"limit={utilization_limit}% "
+                            f"sustained_for={args.utilization_stop_grace_seconds:g}s",
                             flush=True,
                         )
                     elif entry.paused and gpu.utilization_pct <= args.resume_gpu_utilization_pct:
                         os.killpg(entry.process.pid, signal.SIGCONT)
                         entry.paused = False
+                        entry.high_utilization_since = None
                         print(
                             f"RESUME {entry.job_id} gpu={gpu.index} utilization={gpu.utilization_pct}%",
                             flush=True,
@@ -337,6 +362,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--poll-seconds", type=float, default=1.0)
     parser.add_argument("--max-gpu-utilization-pct", type=int, default=80)
     parser.add_argument("--resume-gpu-utilization-pct", type=int, default=50)
+    parser.add_argument("--utilization-stop-grace-seconds", type=float, default=2.0,
+                        help="Require utilization to stay above the cap this long before pausing a running job")
     parser.add_argument("--max-managed-jobs", type=int, default=2,
                         help="Maximum number of this queue's jobs to run at once")
     parser.add_argument("--memory-fraction", type=float, default=0.25,
@@ -358,6 +385,8 @@ def main() -> None:
         parser.error("--memory-fraction must be between 0.05 and 1.0")
     if not 0 <= args.resume_gpu_utilization_pct < args.max_gpu_utilization_pct <= 100:
         parser.error("utilization thresholds must satisfy 0 <= resume < max <= 100")
+    if args.utilization_stop_grace_seconds < 0:
+        parser.error("--utilization-stop-grace-seconds must be non-negative")
     if args.max_managed_jobs < 1:
         parser.error("--max-managed-jobs must be at least 1")
     if args.memory_stop_grace_seconds < 0:
