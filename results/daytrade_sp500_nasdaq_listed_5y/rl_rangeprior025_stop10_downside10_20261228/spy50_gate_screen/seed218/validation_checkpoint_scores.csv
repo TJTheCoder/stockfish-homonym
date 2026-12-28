@@ -1,0 +1,2 @@
+checkpoint,validation_sharpe,validation_total_return_pct,validation_max_drawdown_pct
+results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior025_stop10_downside10_20261228/seed218/selected_policy.pt,-1.827857587292539,-16.974647283770917,-16.974647283770917

@@ -28,8 +28,12 @@ Both selected checkpoints were then run without additional latency on the 502-se
 
 The two test return streams were highly correlated (0.983). Validation returns above 40% did not carry into the later period; both test streams had roughly 49% positive sessions and repeated -4.21% stop-loss days. Moving-block bootstrap intervals are wide and span zero, while the probability of meeting the Sharpe target is below 1% for both seeds.
 
+## Fixed-checkpoint SPY trend-gate screen
+
+As a predeclared regime-control screen, the same two saved checkpoints were replayed with new shorts eligible only when the SPY close was below its causal 50-session simple moving average. No weights were updated and no test dates were read. The gate left the policies in cash on 222 of 251 validation sessions; Sharpe fell to -2.062 and -1.828, and returns were -18.74% and -16.97%. Five-session bootstrap probability of Sharpe at least 1.5 was 0% and 0.02%. This gate is rejected for these checkpoints, and the screen does not justify running it as a winning policy. Its exact configs, decisions, actions, return streams, and evidence are archived under [`spy50_gate_screen/`](spy50_gate_screen/).
+
 ## Artifacts
 
 Each seed folder preserves the selected policy weights, training config, validation metrics and return/action streams, one-extra-session validation replay, later test metrics and return/action streams, and 5,000-replicate statistical evidence. `manifest.json` records per-file hashes, source paths, checkpoint selections, and the source data hash. `paired_test_comparison.json` records the return-stream correlation and maximum daily difference.
 
-The exact stop prices are not guaranteed live fills, and this result does not establish a repeatable 1.5 Sharpe strategy. The next iteration should test a predeclared market-regime exposure control or use longer quote-level intraday data; tuning another threshold on this already examined test block would add selection bias.
+The exact stop prices are not guaranteed live fills, and this result does not establish a repeatable 1.5 Sharpe strategy. The next iteration shifts the training and validation dates forward so the policy can learn from more recent history; tuning another threshold on this already examined test block would add selection bias.

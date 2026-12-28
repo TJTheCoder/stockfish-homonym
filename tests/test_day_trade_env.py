@@ -12,12 +12,17 @@ def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False,
             intraday_stop_loss=0.0, stop_slippage_bps=10.0,
             highs=None, lows=None, excluded_symbols=None,
             rule201_open_gap_drop_pct=None, eligibility_closes=None,
-            min_price=0.0):
+            min_price=0.0, short_benchmark_trend_sma=0,
+            benchmark_values=None):
     dates = pd.bdate_range("2021-01-04", periods=200)
+    benchmark_values = (
+        np.linspace(300.0, 400.0, 200)
+        if benchmark_values is None else np.asarray(benchmark_values, dtype=float)
+    )
     close = pd.DataFrame({
         "A": np.full(200, 100.0),
         "B": np.full(200, 100.0),
-        "SPY": np.linspace(300.0, 400.0, 200),
+        "SPY": benchmark_values,
     }, index=dates)
     opens = close.copy()
     lows = close.copy() if lows is None else lows
@@ -40,6 +45,7 @@ def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False,
         start_index=140, stop_index=145, episode_steps=2,
         fee_bps=0.0, side=side, borrow_apr=borrow_apr,
         downside_risk_aversion=downside_risk_aversion,
+        short_benchmark_trend_sma=short_benchmark_trend_sma,
         intraday_stop_loss=intraday_stop_loss,
         stop_slippage_bps=stop_slippage_bps,
         rule201_trigger_drop_pct=rule201_trigger_drop_pct,
@@ -50,6 +56,45 @@ def _market(side, borrow_apr=0.0, min_dollar_adv=0.0, short_squeeze=False,
     )
     env.reset(seed=3, options={"start_index": 140})
     return env
+
+
+def test_short_benchmark_trend_gate_blocks_positions_above_causal_sma():
+    env = _market("short", short_benchmark_trend_sma=50)
+
+    obs, _ = env.reset(seed=3, options={"start_index": 140})
+
+    np.testing.assert_array_equal(obs["trade_eligible_mask"], [0, 0])
+    assert env.day_trade_feature_stats["short_benchmark_trend_sma"] == 50
+    env.close()
+
+
+def test_short_benchmark_trend_gate_allows_positions_below_sma():
+    benchmark = np.linspace(400.0, 300.0, 200)
+    env = _market("short", short_benchmark_trend_sma=50,
+                  benchmark_values=benchmark)
+
+    obs, _ = env.reset(seed=3, options={"start_index": 140})
+
+    np.testing.assert_array_equal(obs["trade_eligible_mask"], [1, 1])
+    env.close()
+
+
+def test_short_benchmark_trend_gate_uses_only_available_close_history():
+    benchmark = np.linspace(400.0, 300.0, 200)
+    future_changed = benchmark.copy()
+    future_changed[141:] = np.linspace(600.0, 800.0, len(future_changed) - 141)
+    env = _market("short", short_benchmark_trend_sma=50,
+                  benchmark_values=benchmark)
+    future_env = _market("short", short_benchmark_trend_sma=50,
+                         benchmark_values=future_changed)
+
+    obs, _ = env.reset(seed=3, options={"start_index": 140})
+    future_obs, _ = future_env.reset(seed=3, options={"start_index": 140})
+
+    np.testing.assert_array_equal(obs["trade_eligible_mask"],
+                                  future_obs["trade_eligible_mask"])
+    env.close()
+    future_env.close()
 
 
 def test_daily_trailing_range_feature_is_causal_and_available_to_the_manager():

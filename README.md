@@ -701,6 +701,10 @@ survive the later market regime. This uses five-year daily Yahoo bars and an
 OHLC stop proxy, not quote-level intraday execution; the full metrics, bootstrap
 evidence, selected weights, and hashes are in the
 [`range-prior stop and downside screen`](results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior025_stop10_downside10_20261228/report.md).
+The same checkpoints also failed a causal SPY 50-session trend gate on
+validation (Sharpe -2.06 and -1.83, with 222 of 251 sessions in cash); its
+fixed weights and return/action tapes are preserved in that report's
+[`trend-gate screen`](results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior025_stop10_downside10_20261228/spy50_gate_screen/).
 
 Run the validation-only meta-policy sweep with:
 

@@ -1,18 +1,21 @@
 {
-  "created_utc": "2026-12-28T11:41:24.009144+00:00",
-  "archived_artifacts_verified_before_cleanup": true,
-  "verified_file_count_before_cleanup": 48,
-  "removed_completed_temporary_paths": [
+  "updated_utc": "2026-12-28T11:50:58.702321+00:00",
+  "completed_temporary_paths_removed_after_archive_verification": [
     "/tmp/stockfish-rangeprior025-stop10-downside10-price20-adv100",
     "/tmp/stockfish-rangeprior025-stop10-downside10-lag1",
     "/tmp/stockfish-rangeprior025-stop10-downside10-test",
     "/tmp/stockfish-rangeprior025-stop10-downside10-logs",
-    "/tmp/stockfish-rangeprior025-stop10-downside10-jobs.json"
+    "/tmp/stockfish-rangeprior025-stop10-downside10-jobs.json",
+    "/tmp/stockfish-spy50gate-eval"
   ],
   "workspace_duplicate_removed": {
     "path": "validation_only_metrics.json",
     "sha256": "236a504f7b8a7499d0dd30ef7f1ad2667b4adcf9598e3c63d71db0611014713c",
     "identical_archive_copy": "seed217/validation_only_metrics.json"
   },
-  "result": "completed run outputs retained under this directory; temporary training states and replay scratch outputs removed after hash verification"
+  "latest_archive_integrity_check": {
+    "files_checked": 64,
+    "failures": 0
+  },
+  "result": "selected weights, configs, daily return streams, action tapes, reports, and statistical evidence remain archived; completed training-state and replay scratch outputs were removed"
 }

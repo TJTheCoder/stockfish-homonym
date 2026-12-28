@@ -31,6 +31,7 @@ class DayTradePortfolioEnv(DynamicSP100Env):
                  stop_slippage_bps: float = 10.0,
                  side: str = "long", borrow_apr: float = 0.05,
                  downside_risk_aversion: float = 0.0,
+                 short_benchmark_trend_sma: int = 0,
                  rule201_trigger_drop_pct: float | None = None,
                  rule201_open_gap_drop_pct: float | None = None,
                  min_price: float = 0.0, max_price: float = float("inf"),
@@ -50,6 +51,7 @@ class DayTradePortfolioEnv(DynamicSP100Env):
         self.side = str(side)
         self.borrow_apr = float(borrow_apr)
         self.downside_risk_aversion = float(downside_risk_aversion)
+        self.short_benchmark_trend_sma = int(short_benchmark_trend_sma)
         self.rule201_trigger_drop_pct = (
             None if rule201_trigger_drop_pct is None else float(rule201_trigger_drop_pct)
         )
@@ -66,6 +68,10 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             raise ValueError("borrow_apr must be finite and non-negative")
         if self.downside_risk_aversion < 0 or not np.isfinite(self.downside_risk_aversion):
             raise ValueError("downside_risk_aversion must be finite and non-negative")
+        if self.short_benchmark_trend_sma < 0:
+            raise ValueError("short_benchmark_trend_sma must be non-negative")
+        if self.short_benchmark_trend_sma and self.side != "short":
+            raise ValueError("short_benchmark_trend_sma is only valid for short-side runs")
         if (self.min_price < 0 or self.max_price < self.min_price
                 or self.min_dollar_adv < 0 or self.adv_sessions < 1):
             raise ValueError("price/ADV eligibility settings are invalid")
@@ -181,6 +187,20 @@ class DayTradePortfolioEnv(DynamicSP100Env):
             ).mean()
             liquidity_eligible &= trailing_adv.ge(self.min_dollar_adv)
         self._eligible &= liquidity_eligible.to_numpy(dtype=bool)
+        if self.short_benchmark_trend_sma:
+            benchmark_close = self.prices[self.benchmark].astype(float)
+            benchmark_sma = benchmark_close.rolling(
+                self.short_benchmark_trend_sma,
+                min_periods=self.short_benchmark_trend_sma,
+            ).mean()
+            # Decisions are made after this session's close and filled at the
+            # next open, so this causal close-based gate is available at the
+            # decision timestamp. Missing warm-up history fails closed.
+            short_regime_allowed = benchmark_close.lt(benchmark_sma).to_numpy(dtype=bool)
+            self._eligible &= short_regime_allowed[:, None]
+            self.day_trade_feature_stats["short_benchmark_trend_sma"] = int(
+                self.short_benchmark_trend_sma
+            )
         if self.excluded_symbols:
             self._eligible &= np.asarray(
                 [sid.upper() not in self.excluded_symbols for sid in self.security_ids],

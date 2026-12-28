@@ -39,6 +39,25 @@ def test_cli_accepts_downside_reward_penalty(monkeypatch):
     assert args.downside_risk_aversion == pytest.approx(10.0)
 
 
+def test_short_cli_accepts_benchmark_trend_gate(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch,
+        ["--side", "short", "--short-benchmark-trend-sma", "50"],
+    )
+
+    assert args.short_benchmark_trend_sma == 50
+
+
+def test_long_cli_rejects_short_benchmark_trend_gate(monkeypatch):
+    monkeypatch.setattr(
+        sys, "argv",
+        ["intraday_manager", "--bars", "bars.csv",
+         "--short-benchmark-trend-sma", "50"],
+    )
+    with pytest.raises(SystemExit):
+        intraday_manager.main()
+
+
 def test_cli_accepts_intraday_momentum_prior(monkeypatch):
     args = _parse_with_stubbed_train(
         monkeypatch, ["--side", "long", "--intraday-momentum-prior-scale", "0.25"],

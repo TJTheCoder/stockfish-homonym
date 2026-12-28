@@ -1,0 +1,76 @@
+{
+  "source": "frozen checkpoint inference; no training updates; --short-benchmark-trend-sma 50",
+  "data_sha256": "65a55e64ca7f35ff7662fb5708814510a7d2542627a4d5895eb5099a54a4f66f",
+  "seeds": {
+    "217": {
+      "checkpoint": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior025_stop10_downside10_20261228/seed217/selected_policy.pt",
+      "validation_sharpe": -2.0616482693609086,
+      "validation_total_return_pct": -18.739115343067148,
+      "validation_max_drawdown_pct": -18.739115343067148
+    },
+    "218": {
+      "checkpoint": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior025_stop10_downside10_20261228/seed218/selected_policy.pt",
+      "validation_sharpe": -1.827857587292539,
+      "validation_total_return_pct": -16.974647283770917,
+      "validation_max_drawdown_pct": -16.974647283770917
+    }
+  },
+  "files": {
+    "seed217/run_config.json": {
+      "bytes": 1790,
+      "sha256": "f8d227b073be7258ed7781ad6e636d504e4d205e9b254fa4c246de8c0d3e6de1"
+    },
+    "seed217/validation_checkpoint_scores.csv": {
+      "bytes": 256,
+      "sha256": "26557cbce60557d0ef7f48f5e3c77dde152e4f1da4ced8b00cff089a2c50a178"
+    },
+    "seed217/validation_only_metrics.json": {
+      "bytes": 7511,
+      "sha256": "2ded3c04e290d0eaec93d7fb927d649f5a0731cf4f4120e3fdc196ad23a16a13"
+    },
+    "seed217/validation_selected_daily_returns.csv": {
+      "bytes": 17827,
+      "sha256": "4bf6396ceffc436f077393722fd29a3e97f3315f2e66c00a4ce71db39a6a494e"
+    },
+    "seed217/validation_selected_decisions.csv": {
+      "bytes": 13182,
+      "sha256": "7381005ba9610b4829dc9eaa14348d822f7646d06aea90b4d8ff22529c88c35e"
+    },
+    "seed217/validation_selected_intraday_actions.csv.gz": {
+      "bytes": 2964406,
+      "sha256": "82bfca00f000f001307f352e8b59e205ac6568660c23b7ff06ef95f531edec69"
+    },
+    "seed217/validation_selected_statistical_evidence.json": {
+      "bytes": 2439,
+      "sha256": "a6ab9d553716108298c7e95991ea1a64b280b680e19038992a0047bebd0a381a"
+    },
+    "seed218/run_config.json": {
+      "bytes": 1790,
+      "sha256": "282b753996f509096cf45d2ac6a0730a5862ead9b5d98a6d6d390d2b00ce0665"
+    },
+    "seed218/validation_checkpoint_scores.csv": {
+      "bytes": 255,
+      "sha256": "31ce89087d2d73bfc47f67f91ac2b8cfd9b2a1472f55d963653846a58bef77e6"
+    },
+    "seed218/validation_only_metrics.json": {
+      "bytes": 7509,
+      "sha256": "e23073f97cb71063328cb8de4d39ab0c3359d5f1f36c24045fdda6b34a76a75b"
+    },
+    "seed218/validation_selected_daily_returns.csv": {
+      "bytes": 17835,
+      "sha256": "b527edcbb96a79f25038a00e0d0f5cb5c23cf2633e665fd294b342d9056b7ee8"
+    },
+    "seed218/validation_selected_decisions.csv": {
+      "bytes": 13182,
+      "sha256": "840512702d4c37d24f35d45825bae097c6adeaf62103c1165c771e16eaa1665a"
+    },
+    "seed218/validation_selected_intraday_actions.csv.gz": {
+      "bytes": 2963797,
+      "sha256": "8622b7c2256a841f64dca289a3cd99f4bc622b978c233b6de8750b0632d315c7"
+    },
+    "seed218/validation_selected_statistical_evidence.json": {
+      "bytes": 2438,
+      "sha256": "92524e4ff97fef6e3cb059c177d981bc9bb9cec50998c7ffea15a429eee38b6a"
+    }
+  }
+}

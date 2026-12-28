@@ -125,6 +125,7 @@ def _make_market(prices, bars, membership, token_ids, *, train_end, start, stop,
                  capacity, episode_bars, fee_bps, seed, side="long", borrow_apr=0.05,
                  downside_risk_aversion=0.0, intraday_stop_loss=0.0,
                  stop_slippage_bps=10.0,
+                 short_benchmark_trend_sma=0,
                  excluded_symbols=None,
                  min_price=0.0, max_price=float("inf"), min_dollar_adv=0.0,
                  adv_sessions=20, rule201_trigger_drop_pct=None,
@@ -145,6 +146,7 @@ def _make_market(prices, bars, membership, token_ids, *, train_end, start, stop,
             downside_risk_aversion=downside_risk_aversion,
             intraday_stop_loss=intraday_stop_loss,
             stop_slippage_bps=stop_slippage_bps,
+            short_benchmark_trend_sma=short_benchmark_trend_sma,
             rule201_trigger_drop_pct=rule201_trigger_drop_pct,
             rule201_open_gap_drop_pct=rule201_open_gap_drop_pct,
             min_price=min_price, max_price=max_price,
@@ -186,6 +188,7 @@ def _evaluate_policy(model, device, prices, bars, membership, token_ids, *, star
                      side="long", borrow_apr=0.05, min_price=0.0,
                      downside_risk_aversion=0.0, intraday_stop_loss=0.0,
                      stop_slippage_bps=10.0,
+                     short_benchmark_trend_sma=0,
                      selection_probability_threshold=0.0,
                      excluded_symbols=None,
                      signal_lag_sessions=0,
@@ -202,6 +205,7 @@ def _evaluate_policy(model, device, prices, bars, membership, token_ids, *, star
         downside_risk_aversion=downside_risk_aversion,
         intraday_stop_loss=intraday_stop_loss,
         stop_slippage_bps=stop_slippage_bps,
+        short_benchmark_trend_sma=short_benchmark_trend_sma,
         excluded_symbols=excluded_symbols,
         min_price=min_price, max_price=max_price,
         min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
@@ -255,12 +259,14 @@ def _evaluate_momentum(prices, bars, membership, token_ids, *, start, stop, trai
                        capacity, top_k, exposure, fee_bps, seed, side="long", borrow_apr=0.05,
                        min_price=0.0, max_price=float("inf"), min_dollar_adv=0.0,
                        adv_sessions=20, rule201_trigger_drop_pct=None,
-                       excluded_symbols=None, rule201_open_gap_drop_pct=None):
+                       excluded_symbols=None, rule201_open_gap_drop_pct=None,
+                       short_benchmark_trend_sma=0):
     decision_start = max(0, start - 1)
     market = _make_market(
         prices, bars, membership, token_ids, train_end=train_end, start=decision_start, stop=stop,
         capacity=capacity, episode_bars=stop-decision_start, fee_bps=fee_bps, seed=seed,
         side=side, borrow_apr=borrow_apr,
+        short_benchmark_trend_sma=short_benchmark_trend_sma,
         excluded_symbols=excluded_symbols,
         min_price=min_price, max_price=max_price,
         min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
@@ -295,12 +301,14 @@ def _evaluate_random(prices, bars, membership, token_ids, *, start, stop, train_
                      capacity, top_k, exposure, fee_bps, seed, side="long", borrow_apr=0.05,
                      min_price=0.0, max_price=float("inf"), min_dollar_adv=0.0,
                      adv_sessions=20, rule201_trigger_drop_pct=None,
-                     excluded_symbols=None, rule201_open_gap_drop_pct=None):
+                     excluded_symbols=None, rule201_open_gap_drop_pct=None,
+                     short_benchmark_trend_sma=0):
     decision_start = max(0, start - 1)
     market = _make_market(
         prices, bars, membership, token_ids, train_end=train_end, start=decision_start, stop=stop,
         capacity=capacity, episode_bars=stop-decision_start, fee_bps=fee_bps, seed=seed,
         side=side, borrow_apr=borrow_apr,
+        short_benchmark_trend_sma=short_benchmark_trend_sma,
         excluded_symbols=excluded_symbols,
         min_price=min_price, max_price=max_price,
         min_dollar_adv=min_dollar_adv, adv_sessions=adv_sessions,
@@ -450,6 +458,9 @@ def train(args):
     if (intraday_momentum_prior_scale != 0.0
             and source_manifest.get("fetch_manifest", {}).get("interval") != "1d"):
         raise ValueError("The open-to-close momentum prior requires daily OHLCV bars")
+    if (args.short_benchmark_trend_sma > 0
+            and source_manifest.get("fetch_manifest", {}).get("interval") != "1d"):
+        raise ValueError("--short-benchmark-trend-sma requires daily OHLCV bars")
     if (range_reversal_prior_scale != 0.0
             and source_manifest.get("fetch_manifest", {}).get("interval") != "1d"):
         raise ValueError("The trailing-range reversal prior requires daily OHLCV bars")
@@ -571,6 +582,7 @@ def train(args):
                      downside_risk_aversion=downside_risk_aversion,
                      intraday_stop_loss=args.intraday_stop_loss_pct / 100.0,
                      stop_slippage_bps=args.stop_slippage_bps,
+                     short_benchmark_trend_sma=args.short_benchmark_trend_sma,
                      excluded_symbols=excluded_symbols,
                      min_price=args.min_price, max_price=args.max_price,
                      min_dollar_adv=args.min_dollar_adv, adv_sessions=args.adv_sessions,
@@ -587,6 +599,7 @@ def train(args):
                      downside_risk_aversion=downside_risk_aversion,
                      intraday_stop_loss=args.intraday_stop_loss_pct / 100.0,
                      stop_slippage_bps=args.stop_slippage_bps,
+                     short_benchmark_trend_sma=args.short_benchmark_trend_sma,
                      excluded_symbols=excluded_symbols,
                      borrow_apr=args.borrow_apr, min_price=args.min_price,
                      max_price=args.max_price, min_dollar_adv=args.min_dollar_adv,
@@ -662,6 +675,7 @@ def train(args):
             downside_risk_aversion=downside_risk_aversion,
             intraday_stop_loss=args.intraday_stop_loss_pct / 100.0,
             stop_slippage_bps=args.stop_slippage_bps,
+            short_benchmark_trend_sma=args.short_benchmark_trend_sma,
             excluded_symbols=excluded_symbols,
             signal_lag_sessions=args.signal_lag_sessions,
             selection_probability_threshold=args.selection_probability_threshold,
@@ -699,6 +713,7 @@ def train(args):
             downside_risk_aversion=downside_risk_aversion,
             intraday_stop_loss=args.intraday_stop_loss_pct / 100.0,
             stop_slippage_bps=args.stop_slippage_bps,
+            short_benchmark_trend_sma=args.short_benchmark_trend_sma,
             excluded_symbols=excluded_symbols,
             signal_lag_sessions=args.signal_lag_sessions,
             selection_probability_threshold=args.selection_probability_threshold,
@@ -767,6 +782,7 @@ def train(args):
             "side": args.side,
             "borrow_apr": args.borrow_apr,
             "downside_risk_aversion": downside_risk_aversion,
+            "short_benchmark_trend_sma": args.short_benchmark_trend_sma,
             "intraday_stop_loss_pct": args.intraday_stop_loss_pct,
             "stop_slippage_bps": args.stop_slippage_bps,
             "rule201_trigger_drop_pct": args.rule201_trigger_drop_pct,
@@ -809,6 +825,7 @@ def train(args):
         downside_risk_aversion=downside_risk_aversion,
         intraday_stop_loss=args.intraday_stop_loss_pct / 100.0,
         stop_slippage_bps=args.stop_slippage_bps,
+        short_benchmark_trend_sma=args.short_benchmark_trend_sma,
         signal_lag_sessions=args.signal_lag_sessions,
         selection_probability_threshold=args.selection_probability_threshold,
         min_price=args.min_price, max_price=args.max_price,
@@ -827,6 +844,7 @@ def train(args):
         rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
         rule201_open_gap_drop_pct=args.rule201_open_gap_drop_pct,
         excluded_symbols=excluded_symbols,
+        short_benchmark_trend_sma=args.short_benchmark_trend_sma,
     )
     equal_raw, equal_metrics, equal_daily = _evaluate_momentum(
         prices, panels, membership, token_ids, start=val_end, stop=n-1,
@@ -838,6 +856,7 @@ def train(args):
         rule201_trigger_drop_pct=args.rule201_trigger_drop_pct,
         rule201_open_gap_drop_pct=args.rule201_open_gap_drop_pct,
         excluded_symbols=excluded_symbols,
+        short_benchmark_trend_sma=args.short_benchmark_trend_sma,
     )
     random_raw, random_metrics, random_daily = _evaluate_random(
         prices, panels, membership, token_ids, start=val_end, stop=n-1,
@@ -925,6 +944,7 @@ def train(args):
         "exposure": args.exposure, "all_in_turnover_cost_bps": args.fee_bps,
         "side": args.side, "borrow_apr": args.borrow_apr,
         "downside_risk_aversion": downside_risk_aversion,
+        "short_benchmark_trend_sma": args.short_benchmark_trend_sma,
         "intraday_stop_loss_pct": args.intraday_stop_loss_pct,
         "stop_slippage_bps": args.stop_slippage_bps,
         "selection_probability_threshold": args.selection_probability_threshold,
@@ -984,6 +1004,8 @@ def main():
                         help="Annual borrow charge applied to short gross exposure per session")
     parser.add_argument("--downside-risk-aversion", type=float, default=0.0,
                         help="Penalty per squared negative daily return in the training reward; 0 keeps log-growth reward")
+    parser.add_argument("--short-benchmark-trend-sma", type=int, default=0,
+                        help="For daily short runs, block new positions unless the benchmark close is below its causal N-session SMA; 0 disables")
     parser.add_argument("--intraday-stop-loss-pct", type=float, default=0.0,
                         help="OHLC stop distance from the session open, as a percent; short positions trigger on the session high")
     parser.add_argument("--stop-slippage-bps", type=float, default=10.0,
@@ -1082,6 +1104,10 @@ def main():
         parser.error("selection-probability-threshold must be in [0, 1]")
     if not np.isfinite(args.downside_risk_aversion) or args.downside_risk_aversion < 0:
         parser.error("downside-risk-aversion must be finite and non-negative")
+    if args.short_benchmark_trend_sma < 0:
+        parser.error("short-benchmark-trend-sma must be non-negative")
+    if args.short_benchmark_trend_sma and args.side != "short":
+        parser.error("short-benchmark-trend-sma is only valid with --side short")
     if not np.isfinite(args.intraday_stop_loss_pct) or not 0.0 <= args.intraday_stop_loss_pct < 100.0:
         parser.error("intraday-stop-loss-pct must be finite and in [0, 100)")
     if (not np.isfinite(args.stop_slippage_bps)
