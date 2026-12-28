@@ -1,0 +1,1443 @@
+{
+  "created_utc": "2026-12-28T06:13:50.405161+00:00",
+  "reason": "Remove completed validation-rejected temporary training outputs after verifying their configs, checkpoint scores, selected daily returns, decisions, and statistical summaries were archived byte-for-byte. No selected policy weights or replay buffers were needed for subsequent evaluation.",
+  "directories_removed": 6,
+  "files_removed": 276,
+  "bytes_removed": 3311909935,
+  "runs": [
+    {
+      "seed": 110,
+      "temporary_run_directory": "/tmp/stockfish-split-aware-10-50-seed110",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_split_aware_price10_adv50_validation_seed110",
+      "file_count": 46,
+      "bytes_removed": 649444300,
+      "files": [
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/buffer/fifo/IntradayTrain_0c793c22_1798437970.8196442.npz",
+          "size_bytes": 64110682,
+          "sha256": "c18b6bbd476fd6ea43391d4726ecc2f548a20d55a8a9a5028c4b049e44c8251d"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/buffer/fifo/IntradayTrain_88429573_1798437724.4496992.npz",
+          "size_bytes": 64110682,
+          "sha256": "758d67ccd8b7e4fff6822e4ab52a6924ba2200c5221f6ae68b1a938cec36959f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/buffer/fifo/IntradayTrain_ad0ab8f6_1798437936.4879794.npz",
+          "size_bytes": 64110682,
+          "sha256": "116218aa383feefe524f4b9784f628726f56995b71c0e7961aac3099e10df5c5"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/buffer/fifo/IntradayTrain_c88d3305_1798437970.8311865.npz",
+          "size_bytes": 64110682,
+          "sha256": "358f2b80cf5af1381f08ef30d9df119b7679fa8bfad7c67c14e1c366a6afaa2b"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/buffer/fifo/IntradayTrain_c9a987c4_1798437936.497475.npz",
+          "size_bytes": 64110682,
+          "sha256": "ec325a88f66c30d33911ddd252cad012bcbddb8a28bb1fd6349799e7d7583b94"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/buffer/fifo/IntradayTrain_cc59e121_1798437996.1308074.npz",
+          "size_bytes": 64110682,
+          "sha256": "cc3b6897d4441c1f182921e7b7b31290245982a790663bfc0ea3541849fe7ca7"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/buffer/fifo/IntradayTrain_d58e9be5_1798437996.1198013.npz",
+          "size_bytes": 64110682,
+          "sha256": "0691ce4ac977070fa85e0f4498e118347a5c2d08210093c27710630aa416aab9"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/buffer/fifo/IntradayTrain_ea844387_1798437724.4303951.npz",
+          "size_bytes": 14039150,
+          "sha256": "9fa7044cc796a155de1457719a47cbc8e10fec005d82cdd4c00731c7fb1c41ca"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "241cc9bab9d3158b69553d76f9507f28710726d219c98a0086da7561b704b08d"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/latest/policy.pt",
+          "size_bytes": 11434641,
+          "sha256": "45e0e5b4bc565a431e30bdb69054ebcb517f5e958fe5a34bd20811ee303ff901"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt",
+          "size_bytes": 11442345,
+          "sha256": "89785026df6f6264de7ac3298e023ee50e6e901adc0923891169a9ee527ae9c6"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt",
+          "size_bytes": 11442636,
+          "sha256": "669d40616223d0151f2a8bdb8f1836faaf185b3710f87ece0ad704f805d174cc"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt",
+          "size_bytes": 11442636,
+          "sha256": "28a4a9bdc80e51003766fd9a39259e9affd04fb4a80cc8708b16abbc63fb4176"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt",
+          "size_bytes": 11442345,
+          "sha256": "5442b7230d8c5f3ebafac0eff94e18bdfbd547221b38813e91718796fc24b1b4"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/policy_weights/policy_epoch_8.pt",
+          "size_bytes": 11442345,
+          "sha256": "e6756a6a5e518e5fe1acb1aef9726561789ba4348f0a78a6e8bdcf0805302e08"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "ba0d68d3a6847f07831089c24e5313d739933b06e4c55e66d3d688329824dabb"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "7c588149b9baec0f9491e053d0f65004aaf10761486d21e3ad3b0d6aa3ec3170"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "f6d9ba7998ba5392758ed867c65d52549c33a102df06f006c1a1df1b92096173"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/random_states_0.pkl",
+          "size_bytes": 14408,
+          "sha256": "e56830115413413c7bc702ac1fa814961c61c8d022e68bd05694ecc658847c80"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "2edae4816b3033e6d220069fe12c4b7fd59b4b809ff646df2a44e3c750b0cb45"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "b0441eaf92a5d0f90c86553739df5998975da52e276f2f569dd2e37047e43ca6"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "d6c9cfca0a9e8539060f362b328194366bc58013595a2be78d1f0901752deb1e"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "9531bfef6881c987ef771955667537e19962cb1c6a91019b5068838387d0dbdb"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/random_states_0.pkl",
+          "size_bytes": 14344,
+          "sha256": "8c856296b5c3ca624af6ee85575af98c69a4432aa6ed6867b381d6305e96abef"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "c921c839d58b8222af6d8d8116037fb6a4d73b73f4fdd7ae71283a769862676f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/custom_checkpoint_0.pkl",
+          "size_bytes": 1104,
+          "sha256": "8bede3af7d3d15c92723f3a081a7f9ecdc44518283d3a50296e75e275be11e1b"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "723c3a9a5f620252707af580fa519631c1a4a1a5d1385eda63bcbb014101ca5b"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "55fc38cd903716ae62707fde88c976cefea679d952d6fc31ccdc2886afe353c0"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/random_states_0.pkl",
+          "size_bytes": 14344,
+          "sha256": "70fc97e4b297b5df2681fc7dbb4e3264edf7ed25da869ea0c478d5ce98b1ac4a"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "e7cd497dd1e4715c81d345983ca685a4875534e27e11e9690b3dde8c3d7701f8"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "d379bf6d859ad13a437a2cb9887a6b4862bddf2fe67f06b6d1613af2badafb4f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "59f84fbc8e9b67278c661f1dfea69738dfb63404105248a38071271572106479"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "ad40b24d6e1d57ef3551a02fc38f6ea676be44a7592657a862a1d95a115cb5fe"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/random_states_0.pkl",
+          "size_bytes": 14408,
+          "sha256": "cb62397924962d344a5f0d3338d914aa174043cd00c1b281564adacb85ea6621"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "89debce1604c335cd7df1be9868f197166ba4f8b23d447257004b66fc13c5364"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "677e62af621aa5f65cd34ce45e743dc4fe06d41040ead27f52a9d0630c7ef00a"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "43f112bfc176e811dc401037347197080840eae4cf67f560fa0475b1992aefee"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "b0187d3a27a208eb9ce44200e8d8399a8de6843c6ec70a1eece8d4931e39208c"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/random_states_0.pkl",
+          "size_bytes": 14408,
+          "sha256": "61bc65dac3f13734ca933cbd797146fb6f671227acd7e6c758b9024866e0518a"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "1e86da36ba8f94b365b52fb7382f4548644cfb248eb1f2e8e90abd1badb7fe2f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/run_config.json",
+          "size_bytes": 1540,
+          "sha256": "ec2684751bc4d0d146db273f1b6041b20250ec9b1cfbae84bc32879587372c50"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/validation_checkpoint_scores.csv",
+          "size_bytes": 1004,
+          "sha256": "bcc73447d4d9e6fdefe2257ce47681c5888511d9f8326bed543df61754dfb5b0"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/validation_only_metrics.json",
+          "size_bytes": 7205,
+          "sha256": "9afe737814a9f9a4a6ec0c6298fe359f106628813024a13c343a516e4d06971b"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/validation_selected_daily_returns.csv",
+          "size_bytes": 39300,
+          "sha256": "48b49c54ee42beb3a4ee03a2d99428f3bce5c2937383af3c50c1f58ba9454945"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/validation_selected_decisions.csv",
+          "size_bytes": 19954,
+          "sha256": "e8eedb6df7d9e863220947a2efdfcf3804844a574104a70f35dfae0eda56cda9"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed110/validation_selected_statistical_evidence.json",
+          "size_bytes": 2446,
+          "sha256": "ff5830c4b70b4be473cbadf1ade2a2826ac3c971ee96eec7acd8d85dd4bead7c"
+        }
+      ]
+    },
+    {
+      "seed": 111,
+      "temporary_run_directory": "/tmp/stockfish-split-aware-10-50-seed111",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_split_aware_price10_adv50_validation_seed111",
+      "file_count": 46,
+      "bytes_removed": 584813678,
+      "files": [
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/buffer/fifo/IntradayTrain_33284b78_1798437776.1793756.npz",
+          "size_bytes": 64110682,
+          "sha256": "c775231cb6ddb1cededa17939978170ef9242e3a87a8afc5f3c0f5b175eebfd3"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/buffer/fifo/IntradayTrain_3a8c6f1f_1798437775.6434727.npz",
+          "size_bytes": 61300545,
+          "sha256": "7b8363e435bdbc03ea1c8cc6f8c6a2e982167c0cacf5954543520c4c6dbb50d1"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/buffer/fifo/IntradayTrain_43178993_1798437715.5080805.npz",
+          "size_bytes": 13272749,
+          "sha256": "d562e2d285821517e7c8ebff6268113c3736e820cb4dcc84ead17b1fa8f44257"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/buffer/fifo/IntradayTrain_856a32ab_1798437739.7290606.npz",
+          "size_bytes": 64110682,
+          "sha256": "a7c75f48490dd1af5859e609aecc2a12136b619db98f92fa484b38c63292af1f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/buffer/fifo/IntradayTrain_9bbab552_1798437739.7042768.npz",
+          "size_bytes": 64110682,
+          "sha256": "dad4892377717228dd19ffed76d3796a5004f798f2f447c242eef4701029c205"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/buffer/fifo/IntradayTrain_a70db1cd_1798437758.8714585.npz",
+          "size_bytes": 64110682,
+          "sha256": "069687c400f5aa5d1708f50714189b0d3812655972f48e2b11b59327efa7485e"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/buffer/fifo/IntradayTrain_de9c1ce1_1798437758.8843207.npz",
+          "size_bytes": 64110682,
+          "sha256": "bfa1c9d1f54de4a5d453b1b381ea9135b22a8ccd07aff95863498b52a3cde786"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/buffer/fifo/IntradayTrain_e509a29a_1798437776.1681402.npz",
+          "size_bytes": 3054069,
+          "sha256": "15c671e1f6164e2b44309329a63484f43d0d0399930de58f5a212995ae742b5c"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "2fbd5830aa0a9440ea613e5b59ca700fc7014f980cfb76b6481906fae73166e9"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/latest/policy.pt",
+          "size_bytes": 11434641,
+          "sha256": "dbea802c02e7da9002c7f397fa5b384269cc8bea4038c14e769b4e4c7c46a1cf"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt",
+          "size_bytes": 11442345,
+          "sha256": "fbc496d5e12eff575aac29beff2c3c2527fe2be1082e6e1d41c9e34b8eacf4a9"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt",
+          "size_bytes": 11442636,
+          "sha256": "089c38ae786b2c8a816d38184690d985dbb2fba0eb04314c3016c07965887ec5"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt",
+          "size_bytes": 11442636,
+          "sha256": "a5fab61db24d3aee39835a51b10ea4cc57171dc44c8ddba144be87a161df7c82"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt",
+          "size_bytes": 11442345,
+          "sha256": "183f5e7de7a739d3334adceb3d1430540a065437e24b43d6c9e66ba7fe84a26f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/policy_weights/policy_epoch_8.pt",
+          "size_bytes": 11442345,
+          "sha256": "0d9389a4f78c94ec59bfa666bee466f748ee6efa2dd3875272d31d426df9c511"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "ba0d68d3a6847f07831089c24e5313d739933b06e4c55e66d3d688329824dabb"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "7e854ff120bc5d8555d9e0f9e8bc4a18926031fa154e0bc935a293018c1e6470"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "746b9d24db5af96afe32bb2f7b9dd202e6425d6c670bf553d4c4892af321cac6"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/random_states_0.pkl",
+          "size_bytes": 14408,
+          "sha256": "b54bb1edd195402d6bc2536b1bb5f8dd7b0eb4deba601f700380ebf01f0fa126"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "2edae4816b3033e6d220069fe12c4b7fd59b4b809ff646df2a44e3c750b0cb45"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "b0441eaf92a5d0f90c86553739df5998975da52e276f2f569dd2e37047e43ca6"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "c905005457a60eec7aeb55650835bd7f556aced6616d7f8beea152869096c148"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "7592b0c04f0d72ef4e7233c9cfa7cc00d32436a9684df040dde0da40e29159f1"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/random_states_0.pkl",
+          "size_bytes": 14344,
+          "sha256": "37977282bc429bc98a299ff2110b58e41cf13fb208e560230c07c317c20a7c08"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "c921c839d58b8222af6d8d8116037fb6a4d73b73f4fdd7ae71283a769862676f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/custom_checkpoint_0.pkl",
+          "size_bytes": 1104,
+          "sha256": "8bede3af7d3d15c92723f3a081a7f9ecdc44518283d3a50296e75e275be11e1b"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "7c6b072fd22f66ae358456526e207397cd29fdb6131179aa17af5cbd52e08cc3"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "34060ddcc95002f44bb6335142b53121d911e74a93f8b15ffaa411ef6b0a0508"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/random_states_0.pkl",
+          "size_bytes": 14344,
+          "sha256": "4df4de501a5dbc92a14a58e15b33c8e6fbba896cad52a4f2e9dbf3800f82cc05"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "e7cd497dd1e4715c81d345983ca685a4875534e27e11e9690b3dde8c3d7701f8"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "d379bf6d859ad13a437a2cb9887a6b4862bddf2fe67f06b6d1613af2badafb4f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "09ac49126b9fc89416cadf0d1959b6bcf3cad7f9630a87bee026a9d3fe1ab6bc"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "9a91f85798c12234d7c1c1b46150f55cbf49fcac9bf89a2a1328d6ac69c591a6"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/random_states_0.pkl",
+          "size_bytes": 14408,
+          "sha256": "b5109878e720617cd023330ed44e14b4462886c05279955546ef50c0560a49ed"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "89debce1604c335cd7df1be9868f197166ba4f8b23d447257004b66fc13c5364"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "677e62af621aa5f65cd34ce45e743dc4fe06d41040ead27f52a9d0630c7ef00a"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "d647f6c3e70f36b64ad67cd4ca3beeb966ba6fd4cb8cd724d10ae66e2b81fcbc"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "6edb70e7bbfc61380b5417a507ec8e8fa6316d0c2e963d9f33a2d7927460b851"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/random_states_0.pkl",
+          "size_bytes": 14408,
+          "sha256": "19e25d30889efd607068192c12a199487ce73b29024e94727fed7bad0ea501a0"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "1e86da36ba8f94b365b52fb7382f4548644cfb248eb1f2e8e90abd1badb7fe2f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/run_config.json",
+          "size_bytes": 1539,
+          "sha256": "0f518ed09fc74f9c58cfee54379accb0514a8212a3b06bd71381833664653207"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/validation_checkpoint_scores.csv",
+          "size_bytes": 1009,
+          "sha256": "4c73b6d7a3ef607dfb4660660c0c33b608c576ac453da9dc11f70187e14844f2"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/validation_only_metrics.json",
+          "size_bytes": 7235,
+          "sha256": "28df8c648b1177b9d0bed74a0bbff096b303567a0a9850c636413e9d09910f86"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/validation_selected_daily_returns.csv",
+          "size_bytes": 39383,
+          "sha256": "74a137f7b00776237a04413afaf557be9b189879e47c0e4d3bbbe3bda2041eff"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/validation_selected_decisions.csv",
+          "size_bytes": 22364,
+          "sha256": "dd53363390d872c4dd99fc6e35058eef151c7876e14c931765375fa3e5c21479"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed111/validation_selected_statistical_evidence.json",
+          "size_bytes": 2448,
+          "sha256": "6b5133447f7bdeb110b604797dc23c4a6de7cfade565101625b15e71eefc6b7d"
+        }
+      ]
+    },
+    {
+      "seed": 114,
+      "temporary_run_directory": "/tmp/stockfish-split-aware-10-50-seed114",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_split_aware_price10_adv50_validation_seed114",
+      "file_count": 46,
+      "bytes_removed": 468575526,
+      "files": [
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/buffer/fifo/IntradayTrain_0abb9371_1798438213.2503116.npz",
+          "size_bytes": 64110682,
+          "sha256": "1d17cbed53265d8ee1af90fc60ec89c0c093194403cd40b3aec97869b14d7542"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/buffer/fifo/IntradayTrain_281382a5_1798438195.3878098.npz",
+          "size_bytes": 13017282,
+          "sha256": "c9646099da4553fe2c147fed91f81c831a8cb4ff3bbddb44de9aece5fd28a26e"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/buffer/fifo/IntradayTrain_291ea0f4_1798438192.8966408.npz",
+          "size_bytes": 51337332,
+          "sha256": "d00abf7e3d9bba6c367090ea4a81b4d6ce3e6951f58ab4ddfda8f754bdca2d95"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/buffer/fifo/IntradayTrain_b9f813be_1798438177.711804.npz",
+          "size_bytes": 15827419,
+          "sha256": "cf83e302eda382dcaea911dcc546a2cfa2a5491ac26b217f06b90be81a7ac22a"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/buffer/fifo/IntradayTrain_c61cd431_1798438213.2315516.npz",
+          "size_bytes": 64110682,
+          "sha256": "cad1f546b162c860d792b822e7e8db41a2df32954832d35df7f2d6c6f54fa31b"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/buffer/fifo/IntradayTrain_ce41eaf3_1798438177.7199156.npz",
+          "size_bytes": 9185277,
+          "sha256": "305170825cd4bee622a501791a017875bba348383d8fe1c9812c875bfd4429c6"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/buffer/fifo/IntradayTrain_ee9e21df_1798438194.4450781.npz",
+          "size_bytes": 58745875,
+          "sha256": "909bb1aaabdeb7fbece6a6c9be72cc1cb5824bafcfa2d9c2389e72b61c4b54c5"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/buffer/fifo/IntradayTrain_f428290d_1798438195.3198316.npz",
+          "size_bytes": 5608739,
+          "sha256": "20b410a395b5446c9a131579571af1c9a7e56e49438e7b23ce275d9ac174130c"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "1306fe291d816fa89585ad102871b29c033121717a5cb29a90171d099637da70"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/latest/policy.pt",
+          "size_bytes": 11434641,
+          "sha256": "8815822fc7fdc21d4e62a2e1ef9f9153fb1102067040bf78285f4a421f10947e"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt",
+          "size_bytes": 11442345,
+          "sha256": "a9646951220c21a94094449fbec001b40fdb69e47ee8915761a028fcf66075c0"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt",
+          "size_bytes": 11442636,
+          "sha256": "da9b3473cadab9b19d7be4e6e5db8d44d7d54e7503b2d002e6c118d2e44e169d"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt",
+          "size_bytes": 11442636,
+          "sha256": "94b9c0465e474562cf9e248080cd0dc24de9c5b543bc7bde77656b65771b2f6d"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt",
+          "size_bytes": 11442345,
+          "sha256": "49d8780faff6bf8d074efbb4c6d4ca7bdc69490c4fd9f9d2e78c19b6d473e001"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/policy_weights/policy_epoch_8.pt",
+          "size_bytes": 11442345,
+          "sha256": "72e19195138275bee8731ff7437b015f8230a0499052ffc2acb9a49899530f09"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "ba0d68d3a6847f07831089c24e5313d739933b06e4c55e66d3d688329824dabb"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "a63016f45be1455df0544121e959cadfe9c25775aeec8f0cd38f477f75d3e289"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "93f8cebfd552ad5edc147b550dd12002390a19296c147e2b6eb3024a73a5e123"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/random_states_0.pkl",
+          "size_bytes": 14344,
+          "sha256": "ba4aa01377ed07cafa7b533df7c465e7312c8cc6c86e1e5a9fb6199b9cff7875"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "2edae4816b3033e6d220069fe12c4b7fd59b4b809ff646df2a44e3c750b0cb45"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "b0441eaf92a5d0f90c86553739df5998975da52e276f2f569dd2e37047e43ca6"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "7dbb1c0b80dfc6a1316bc815ce69b913b7c98f0f39ede65062392e6991c66f30"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "6f371990475d2398a4a983313be9e6660111349eef9d9876cf0f48f0979d80e7"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/random_states_0.pkl",
+          "size_bytes": 14280,
+          "sha256": "17a393c5fe39dc3ef815ff9f39815211ef9d3605ec48e9a0b3bade44d103dd8c"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "c921c839d58b8222af6d8d8116037fb6a4d73b73f4fdd7ae71283a769862676f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/custom_checkpoint_0.pkl",
+          "size_bytes": 1104,
+          "sha256": "8bede3af7d3d15c92723f3a081a7f9ecdc44518283d3a50296e75e275be11e1b"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "df3e24ab78e0dcda49fbbe6a09e372311925a9294eb7d3dc5c8a4a467de99efb"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "be73433f8837bf7675008b378beedc9548e5c627a92f899d28ca2dcc724fcdf7"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/random_states_0.pkl",
+          "size_bytes": 14280,
+          "sha256": "b23c9b53104e72ac281dbdad38bf6ee85970482ab312deef766d209c0de1a63b"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "e7cd497dd1e4715c81d345983ca685a4875534e27e11e9690b3dde8c3d7701f8"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "d379bf6d859ad13a437a2cb9887a6b4862bddf2fe67f06b6d1613af2badafb4f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "56cc33cfed9d09d1c37c250329f81a45484ad3b03cb83d46144510423200d866"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "6f8339ac18cb1679ad68ed495e016515128e2058409ae6a8dd6e4e3ecef2c23b"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/random_states_0.pkl",
+          "size_bytes": 14344,
+          "sha256": "52f4249f631b355a2beb468d57bf2463d42214e6fd40c1e4586fac617cfb63a0"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "89debce1604c335cd7df1be9868f197166ba4f8b23d447257004b66fc13c5364"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "677e62af621aa5f65cd34ce45e743dc4fe06d41040ead27f52a9d0630c7ef00a"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "bbe909736f2ef178568d139b15c7c6aa76ca103d8957508c8a9cf44a8880b703"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "e90dff3a08d195e9af5ea9f2829b178d018e78e88ba5b4cbaffa39d938b0d483"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/random_states_0.pkl",
+          "size_bytes": 14344,
+          "sha256": "26047306cacc5fd3cd85e94be20a7027e29b390059a4a468c4fabbdc866bf030"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "1e86da36ba8f94b365b52fb7382f4548644cfb248eb1f2e8e90abd1badb7fe2f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/run_config.json",
+          "size_bytes": 1539,
+          "sha256": "ebd5dea9cdbb730b636d461b273bd132b04990cccc993f2e1f15c56cde920e37"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/validation_checkpoint_scores.csv",
+          "size_bytes": 1007,
+          "sha256": "ad77c86cb98d321dc5bf0a412428f9bf230e943a8eb09adfa373dc6898bc6093"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/validation_only_metrics.json",
+          "size_bytes": 7200,
+          "sha256": "54fca770a4f2a5e1918ac9239a5e2d4184c7653a9b95699610028ecab24de74c"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/validation_selected_daily_returns.csv",
+          "size_bytes": 39064,
+          "sha256": "cb79fcced4665187b1bd81e1474d9437d18ef7ed423b7e7f99b8f8e7e78304d1"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/validation_selected_decisions.csv",
+          "size_bytes": 22379,
+          "sha256": "70b0daf96fd43728c7fd1d9067828e6a9fd9e436da636029fa60e240e8f9e0b0"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed114/validation_selected_statistical_evidence.json",
+          "size_bytes": 2442,
+          "sha256": "c8b0130f3b48bc94139709ac8cd49b4f8f1ebcd2c89a0d2d94e053d9691d6548"
+        }
+      ]
+    },
+    {
+      "seed": 115,
+      "temporary_run_directory": "/tmp/stockfish-split-aware-10-50-seed115",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_split_aware_price10_adv50_validation_seed115",
+      "file_count": 46,
+      "bytes_removed": 575872063,
+      "files": [
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/buffer/fifo/IntradayTrain_02713e3d_1798437785.6595514.npz",
+          "size_bytes": 4331404,
+          "sha256": "a50a61f5c4a0a9838f15826aff34cdfccf65bfa84c4b0ec71873bc7283b64552"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/buffer/fifo/IntradayTrain_453ad29a_1798437806.1354315.npz",
+          "size_bytes": 64110682,
+          "sha256": "18e3367b350131a0fc8fe143034df09dcaccb1f830e0e0245b64927edf57b767"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/buffer/fifo/IntradayTrain_56a90a3d_1798437827.6724298.npz",
+          "size_bytes": 64110682,
+          "sha256": "e95594ad6fa4fbf2f3f342b5c2fd5bc1a3c90624516ea81a30ac9b33608239db"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/buffer/fifo/IntradayTrain_6a5689eb_1798437827.6603143.npz",
+          "size_bytes": 64110682,
+          "sha256": "91e0dc8ed8f1c79a774170c0334d8fa5d2cf7419f4c7167681a7171266749bfa"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/buffer/fifo/IntradayTrain_9df604dc_1798437847.6709082.npz",
+          "size_bytes": 64110682,
+          "sha256": "220391c9c2a7dde1bde86c46da95cc565e48e59675134d003c06e14d994a28d0"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/buffer/fifo/IntradayTrain_a71ccec4_1798437806.11398.npz",
+          "size_bytes": 64110682,
+          "sha256": "cb457519cc35a949aacae923af69eae4decc30357526e52e2ca66d7526d487b7"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/buffer/fifo/IntradayTrain_d601519f_1798437844.8854785.npz",
+          "size_bytes": 50570931,
+          "sha256": "d23c4eaec38bc2afe2d48045286544dcdfcc59e74b91f6fd00c81e767e5da70c"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/buffer/fifo/IntradayTrain_ea3bf66d_1798437847.660043.npz",
+          "size_bytes": 13783683,
+          "sha256": "46342b09637c98b5c43d51306f25ad175e14a58521e46cf49f1b86ee7b2d3814"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6253,
+          "sha256": "37ed8592381b984c5800b2c0781e062f01cf92e07b44c84d37bc2f9a7f78b318"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/latest/policy.pt",
+          "size_bytes": 11434641,
+          "sha256": "1168136c0cf7fc453d20e502c8dc911df883b3de2d074d844cd6a85088657261"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt",
+          "size_bytes": 11442345,
+          "sha256": "d7946529ce970bbbcb6676097281ff703dc9cd0dc752fa8a4800d6de02d0ba57"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt",
+          "size_bytes": 11442636,
+          "sha256": "943f17a8c89600db5cbcfa5574b26c7bcd8b5f1532f632ca9f0552b13ba1d04c"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt",
+          "size_bytes": 11442636,
+          "sha256": "c97e232153cc597c07005539257857e534bba238ed425d454e5a9180f5056b50"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt",
+          "size_bytes": 11442345,
+          "sha256": "cae411a82081f2395f41b4e2815291b549bff83ecd2fc3c3c1f56851b54f0468"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/policy_weights/policy_epoch_8.pt",
+          "size_bytes": 11442345,
+          "sha256": "cee50efc837fb844ef810117bb76d45d127d85c587be7ebe61b4a7a0a7503baf"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "ba0d68d3a6847f07831089c24e5313d739933b06e4c55e66d3d688329824dabb"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "29ffadc121adaa206e8f7194b5e096bafc54d1b05c8100dd1f729b03173fbe92"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "7c709325233a4f90e906ad2885216c90e8c33353ed2b63f9ad0d1a259a4e3c57"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/random_states_0.pkl",
+          "size_bytes": 14408,
+          "sha256": "325f070ef49187d8c1047ec029020bca63babc588fbf7400861696ca18ea7ace"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "2edae4816b3033e6d220069fe12c4b7fd59b4b809ff646df2a44e3c750b0cb45"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "b0441eaf92a5d0f90c86553739df5998975da52e276f2f569dd2e37047e43ca6"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "1c8562574a61e50693b3e8d13dcd602140487f84bccef9429e722db0634fd9ee"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "15149784a2ad285528e31b0c7db094f85c021291c778ca63eea12f2e71895f26"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/random_states_0.pkl",
+          "size_bytes": 14344,
+          "sha256": "db094c7e7f0b2d2ef87d6d16e70a7b8038fbb071b2eee74f77dbbd53cdfd1fe1"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "c921c839d58b8222af6d8d8116037fb6a4d73b73f4fdd7ae71283a769862676f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/custom_checkpoint_0.pkl",
+          "size_bytes": 1104,
+          "sha256": "8bede3af7d3d15c92723f3a081a7f9ecdc44518283d3a50296e75e275be11e1b"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "62be34d56fd9ede2b8a2b1f51a6d494a95b5fa57fdf344bb7d69f78420d94f19"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "02972b49bb3f4eab72d69341ecb22a1ec001eab48e5ce02cc8117a537fcf2e23"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/random_states_0.pkl",
+          "size_bytes": 14344,
+          "sha256": "fc9bd194e74092f58591ce374e97e2a7a0c67968ce5b4ac5ad920fe2d09f049e"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "e7cd497dd1e4715c81d345983ca685a4875534e27e11e9690b3dde8c3d7701f8"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "d379bf6d859ad13a437a2cb9887a6b4862bddf2fe67f06b6d1613af2badafb4f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "2a0f3d5544c0d58a729edb1ad3016dca549e7ab16d9192f24223732cf5625d6b"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "79b6eec09ec59d9cf2b54bb26c200df226a65e4ad3574562bec8578d44a35df4"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/random_states_0.pkl",
+          "size_bytes": 14408,
+          "sha256": "3b3f8c40d74c044cb7af28c88be75fb64458f4aab4abf076c4e3fbfe9403d182"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "89debce1604c335cd7df1be9868f197166ba4f8b23d447257004b66fc13c5364"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "677e62af621aa5f65cd34ce45e743dc4fe06d41040ead27f52a9d0630c7ef00a"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "2fe64925c776499d94675d72a3998d5ed4dccfea4185d48a18f0064ec681d74e"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "8edeebab7bbe9794f6c610f74346dae83fd60012d880b7b83687c4a601f45916"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/random_states_0.pkl",
+          "size_bytes": 14408,
+          "sha256": "31dc7d882569616605b4a3ba1554769c2bc4489543376ed231995c6606c0780c"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "1e86da36ba8f94b365b52fb7382f4548644cfb248eb1f2e8e90abd1badb7fe2f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/run_config.json",
+          "size_bytes": 1539,
+          "sha256": "0a48aa11e8cb7a00536988aaab5622659eb86a7d2a224fa17b41eba2688234fc"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/validation_checkpoint_scores.csv",
+          "size_bytes": 1005,
+          "sha256": "e2e6fe2c6e8dc2c508d9d3e0057bd56bc7c895070905aade5f72cdc2a9272a1f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/validation_only_metrics.json",
+          "size_bytes": 7220,
+          "sha256": "46868cb8ddf76fd306658b811e00a2be9892299cae51d92c6453c4c989bd624f"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/validation_selected_daily_returns.csv",
+          "size_bytes": 39057,
+          "sha256": "3decf542ddb41ed1e45d8d3f070d4da026af398bfb0229af0e239082dc207c12"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/validation_selected_decisions.csv",
+          "size_bytes": 22452,
+          "sha256": "a2e36930246ecc7c3ac86a0240b6ccb73dbc67fcaab8d2d9c7c2152c831f9e7b"
+        },
+        {
+          "path": "/tmp/stockfish-split-aware-10-50-seed115/validation_selected_statistical_evidence.json",
+          "size_bytes": 2435,
+          "sha256": "5582ad93e773fcfc08f100b8cac6eb34db2de89d1f6043cec20c1fd85f970e36"
+        }
+      ]
+    },
+    {
+      "seed": 120,
+      "temporary_run_directory": "/tmp/stockfish-long-momentum-seed120",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_long_momentum_split_aware_price20_adv100_validation_seed120",
+      "file_count": 46,
+      "bytes_removed": 461416990,
+      "files": [
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/buffer/fifo/IntradayTrain_1535bffb_1798437549.501928.npz",
+          "size_bytes": 64110682,
+          "sha256": "69a47b43070a95a75a7831e31bdc8eb0711879577a431d6d6e66efeaa290b615"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/buffer/fifo/IntradayTrain_261e8431_1798437549.5283425.npz",
+          "size_bytes": 5608739,
+          "sha256": "49dae138dae86ea942ba2717ce87e669aab9f2f18864371e9756bd4564bcdf3f"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/buffer/fifo/IntradayTrain_2cba94d1_1798437548.873749.npz",
+          "size_bytes": 58745875,
+          "sha256": "ec20a09139cb0686eac86aad9db07f6eab660c689ca9478d3a9168d6d1686840"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/buffer/fifo/IntradayTrain_2cf69d67_1798437562.4496984.npz",
+          "size_bytes": 59001342,
+          "sha256": "8daba7ba1b8db37a8e3f1bcb34ba76f330dda5143c4c9aa5b2e35a3f05e4dcff"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/buffer/fifo/IntradayTrain_6b5a5f0f_1798437532.3142283.npz",
+          "size_bytes": 8929810,
+          "sha256": "f6442b348df4bb8428112d183e43bb69164f8040091b67cdaca7800deab7e2d4"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/buffer/fifo/IntradayTrain_a0e306c7_1798437563.0707202.npz",
+          "size_bytes": 64110682,
+          "sha256": "e81858dfc1eb40844df96107aef01a716fad226cc1a1895d87be785fa5bc3f87"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/buffer/fifo/IntradayTrain_e2788043_1798437532.301364.npz",
+          "size_bytes": 8929810,
+          "sha256": "b9d93572dc8d87851287f2ce1a88bf3c146c1ac7b25f1507583ca2b3b951cb5d"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/buffer/fifo/IntradayTrain_f5cfd8a1_1798437563.0619504.npz",
+          "size_bytes": 5353272,
+          "sha256": "a8594cf80577ca8dd0a5502a300ee38534c60436b92faf7d583eb7d4b3ee12fc"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6257,
+          "sha256": "e140939ef469c7e3af33589591c3c01360cabae20e21ad97dedf298dca99dcfb"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/latest/policy.pt",
+          "size_bytes": 11434641,
+          "sha256": "fea49a8d5d10290a142aebc50e25a962627a558def0af59d9dba676afe22a96e"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt",
+          "size_bytes": 11442345,
+          "sha256": "0d929f1692b1ffb1c344dfea9c07a6f9e323ae31448512b006811d416575d632"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt",
+          "size_bytes": 11442636,
+          "sha256": "ae573c878b5db83dbe8dfae58088798b70d98d9d6a3dd6bba806d7c83af95d2a"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt",
+          "size_bytes": 11442636,
+          "sha256": "0c8850c3056dd1672909ec6fe6e4c0d8a1dd8292e77d6da6c9402594ab7a97b0"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt",
+          "size_bytes": 11442345,
+          "sha256": "f606171571aa36c4f8abe9ed9a1a6f259d29ca26d99069f0c47fce267c434097"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/policy_weights/policy_epoch_8.pt",
+          "size_bytes": 11442345,
+          "sha256": "9f4334df67ef3c422d6f2ebdeac7374a65e2ea4ea971d5874fffef1e84346876"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "ba0d68d3a6847f07831089c24e5313d739933b06e4c55e66d3d688329824dabb"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "74a34cdb139f51ece546fe838f771b4335e4470c3b76e086ca328f0a3f7f4ce6"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "c5529ef60113d0889f7acee4d4b199941b1e490eb6351995a52278a6b4eb2789"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/random_states_0.pkl",
+          "size_bytes": 14408,
+          "sha256": "d844fd4a159efc1b0c331e0f1516a318a4e582489555f61de5ce078b1bd01b24"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "2edae4816b3033e6d220069fe12c4b7fd59b4b809ff646df2a44e3c750b0cb45"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "b0441eaf92a5d0f90c86553739df5998975da52e276f2f569dd2e37047e43ca6"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "ba729ea53b1353128c4c461e8a35084049ab508bd0688c63faef0dcf7fe0e586"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "a0c572eda44c004fa851bd1374a81441a8d794e9010d6fd408dd8ca7899dc029"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/random_states_0.pkl",
+          "size_bytes": 14344,
+          "sha256": "c388a322eb76207553ac607f307975249eb154cabae21936faa8841fde4cc0ba"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "c921c839d58b8222af6d8d8116037fb6a4d73b73f4fdd7ae71283a769862676f"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/custom_checkpoint_0.pkl",
+          "size_bytes": 1104,
+          "sha256": "8bede3af7d3d15c92723f3a081a7f9ecdc44518283d3a50296e75e275be11e1b"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "9abb072dabe36227eec3a385a04fc63e264b9d4302f7a3197e19da39079fde81"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "716251af0ea79f2a909a26616f0307b3f486bfdd15e63e950c7edd083a79c2cd"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/random_states_0.pkl",
+          "size_bytes": 14344,
+          "sha256": "7c9e59c5f4c681461f532a1b0d0c23fcaec17049bfa8fed84360bc3724296055"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "e7cd497dd1e4715c81d345983ca685a4875534e27e11e9690b3dde8c3d7701f8"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "d379bf6d859ad13a437a2cb9887a6b4862bddf2fe67f06b6d1613af2badafb4f"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "dc25dcc6ed445d159798a219495565034710bdbcd9d788a2112ec65d8a0139e7"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "4a2ccc6fe92b41ed38b9b2848f6879de19d533c69dcaa9e066f357f3275d99d2"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/random_states_0.pkl",
+          "size_bytes": 14408,
+          "sha256": "5ea9bb7ee14b70e9550b641c96c566d82b19ce8e3a765c5650f3c42fb6ebe80f"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "89debce1604c335cd7df1be9868f197166ba4f8b23d447257004b66fc13c5364"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "677e62af621aa5f65cd34ce45e743dc4fe06d41040ead27f52a9d0630c7ef00a"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "7cc10c2d0745d811705b07763b113e7f3519281fde97e123d32c9d1fa63ab1f2"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "ec985ba389ef37869401df23585e67cab42651dbec4e05a20bb53c777c506f65"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/random_states_0.pkl",
+          "size_bytes": 14408,
+          "sha256": "350e518e8866a5140612f07c7a6c22033c3c54d63139fed49dba20da1427b8b3"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "1e86da36ba8f94b365b52fb7382f4548644cfb248eb1f2e8e90abd1badb7fe2f"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/run_config.json",
+          "size_bytes": 1508,
+          "sha256": "1615b68ebabad38cc5bd77f7f07714ac436116a9e0ed7f998752b81dfc334208"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/validation_checkpoint_scores.csv",
+          "size_bytes": 980,
+          "sha256": "de0c5fa50209f3f27fd3de1268edf3911825c872ed697274893b895ac72c256b"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/validation_only_metrics.json",
+          "size_bytes": 7205,
+          "sha256": "1eda8e7fe9e011d09dd2d52d5e16e8578a7413942be6b2b676a7c7ce25807d98"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/validation_selected_daily_returns.csv",
+          "size_bytes": 35516,
+          "sha256": "e0ba726c57dde978203dbd74fb0a2515f7502d8f7baaa2ea169175f04662d914"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/validation_selected_decisions.csv",
+          "size_bytes": 20211,
+          "sha256": "5d40a57a0b4cf56053b88c85352f4d0ea6eb73f369d5459134b5858356b373b4"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed120/validation_selected_statistical_evidence.json",
+          "size_bytes": 2427,
+          "sha256": "4689e7e41e7e9bad091001bd46d5c2af5e8a0cdbcb82dd6f45601f44d11e2273"
+        }
+      ]
+    },
+    {
+      "seed": 121,
+      "temporary_run_directory": "/tmp/stockfish-long-momentum-seed121",
+      "archived_result_directory": "results/daytrade_sp500_nasdaq_listed_5y/rl_long_momentum_split_aware_price20_adv100_validation_seed121",
+      "file_count": 46,
+      "bytes_removed": 571787378,
+      "files": [
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/buffer/fifo/IntradayTrain_03a69a01_1798437452.461393.npz",
+          "size_bytes": 64110682,
+          "sha256": "a04b5c3b81d5d95126f832bf9e8970e253f619ad0e02487c42670e1354aaf760"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/buffer/fifo/IntradayTrain_50137180_1798437467.0635645.npz",
+          "size_bytes": 5608739,
+          "sha256": "987565c9a220c8226bb76f0efffc9e9d1409cb64996f32b3f8cb30f4e3027e81"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/buffer/fifo/IntradayTrain_5f1d7bc0_1798437467.0727267.npz",
+          "size_bytes": 64110682,
+          "sha256": "d0e026431d789b016f2f07e33e05be39b274193b83f902829b59e301e9878c7b"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/buffer/fifo/IntradayTrain_9eaabd6c_1798437437.8588629.npz",
+          "size_bytes": 64110682,
+          "sha256": "814e1b66593b791f121722d1f48f764999cae7b98c8bbea80f67ea81f2283233"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/buffer/fifo/IntradayTrain_aab95177_1798437466.30962.npz",
+          "size_bytes": 58745875,
+          "sha256": "ed4e0f3081480dd40565f584422c8da771e6e7cfb6bd689606428858b53b9d1c"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/buffer/fifo/IntradayTrain_c8cd5dc7_1798437437.7443745.npz",
+          "size_bytes": 63344281,
+          "sha256": "1e0490a40a1206b8612786a0a8177f83f498e066466142f0ec8a2e3ddae56d33"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/buffer/fifo/IntradayTrain_d7a343eb_1798437452.4498675.npz",
+          "size_bytes": 64110682,
+          "sha256": "0770fa4e1f95fa981ad7faa4782f3231fbe6686609ff3f5dceef2cd32d030a88"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/buffer/fifo/IntradayTrain_e9d6cec9_1798437437.833051.npz",
+          "size_bytes": 1010333,
+          "sha256": "8dadc31245bf87f60c92a6ab145cb08c5a8fe3867e7a7444ffecaf1311a3c64e"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/config.txt",
+          "size_bytes": 6257,
+          "sha256": "b5b73ed16e1016095e1ac03b8256069b3542d9bee24f255909740cda4a89d2f4"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/latest/policy.pt",
+          "size_bytes": 11434641,
+          "sha256": "8a32b91fffdca19d673fb2856b8bea6f789c9a508ccd62efdcdf2db260db4f05"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt",
+          "size_bytes": 11442345,
+          "sha256": "d39b0e480ed86f902bc2fec300f145639f0c34539b0a22093110a6ba31d4ba7e"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/policy_weights/policy_epoch_12.pt",
+          "size_bytes": 11442636,
+          "sha256": "819caefd036cd299fe5d68200a420d724af3e1c96be23d4e3027204569f76f07"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/policy_weights/policy_epoch_16.pt",
+          "size_bytes": 11442636,
+          "sha256": "513e9bb784e23fe3ee1b02d0a784a0538c479b94f8b5dd6d11a41ba4c785e9eb"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/policy_weights/policy_epoch_4.pt",
+          "size_bytes": 11442345,
+          "sha256": "bcfb030585e7f6bfa952e0462c8b89de07cbb8c14964a7d6c5134792b29ae28c"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/policy_weights/policy_epoch_8.pt",
+          "size_bytes": 11442345,
+          "sha256": "335defd17308761f79a667841c7af2e0572df2fe77e45ccab743010eefae921a"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "ba0d68d3a6847f07831089c24e5313d739933b06e4c55e66d3d688329824dabb"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "102a6812b0b35017c8b4a5ccae00087ea38d0f1e64a9424a60779cc4470ff483"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "2c08f109ca012d6341b7352e1582867a9af2d1ae4da34cfdcfe4ebc15bc34cfb"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/random_states_0.pkl",
+          "size_bytes": 14280,
+          "sha256": "7288000ae51ef7d40a679729be211acbdffb387bbf21c065e4ddb2061b02a780"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_0/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "2edae4816b3033e6d220069fe12c4b7fd59b4b809ff646df2a44e3c750b0cb45"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "b0441eaf92a5d0f90c86553739df5998975da52e276f2f569dd2e37047e43ca6"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "6064b597899a56147c7789a37a690e017f03be49193592a6d4c72e9c6787735e"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "f2d8d78618e133ff2e54d8781cdf4eb520ef361f2e3f75f570543dd2af42c973"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/random_states_0.pkl",
+          "size_bytes": 14344,
+          "sha256": "9b6bfdbc1d1d395f1ae53e32c73af5aaf8b6794079ac480b56a10fefacb616fd"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_12/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "c921c839d58b8222af6d8d8116037fb6a4d73b73f4fdd7ae71283a769862676f"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/custom_checkpoint_0.pkl",
+          "size_bytes": 1104,
+          "sha256": "8bede3af7d3d15c92723f3a081a7f9ecdc44518283d3a50296e75e275be11e1b"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "d4eb18227aa2b9308426f663bf5c72566e03de8cb7fcd4135e767e8253cf81fa"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "84c729cf9204d8256b7ffc97a3f7c6eb6aa52460f141ef2da5596995d4fd3ccb"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/random_states_0.pkl",
+          "size_bytes": 14344,
+          "sha256": "ee35c9cb586908fa839ef9b654de8e8145a3f8c49d32c2d26df9caafaa7f7eb9"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_16/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "e7cd497dd1e4715c81d345983ca685a4875534e27e11e9690b3dde8c3d7701f8"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "d379bf6d859ad13a437a2cb9887a6b4862bddf2fe67f06b6d1613af2badafb4f"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "b2783371e0fecc66e0eaf9d781eec3a0d76a257ba17546745aa2e40c1ac20f3a"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "30df3789b0b647b0a53b4bb8b77e473bab4d949af7504fda6a413c1d948096f1"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/random_states_0.pkl",
+          "size_bytes": 14280,
+          "sha256": "e9d8fc26d4886979141bbf6cc82653a9096552ca8e8824e3d1adb5a0210263e8"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_4/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "89debce1604c335cd7df1be9868f197166ba4f8b23d447257004b66fc13c5364"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/custom_checkpoint_0.pkl",
+          "size_bytes": 1040,
+          "sha256": "677e62af621aa5f65cd34ce45e743dc4fe06d41040ead27f52a9d0630c7ef00a"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/model.safetensors",
+          "size_bytes": 11361964,
+          "sha256": "f79b852f09fb2fd0b9eda151757f688c6150b91997669c4d5754ce613f06444f"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/optimizer.bin",
+          "size_bytes": 12202746,
+          "sha256": "4e7429b983526f75120f5457d8652f765d4be0c1e094c077ddac5816d7653888"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/random_states_0.pkl",
+          "size_bytes": 14280,
+          "sha256": "c6a834129c4ed93668595ae6799e69a8f158c20fda0d25500dda00eaccbec83f"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/intraday_manager/ckpts/training_states/intraday_manager_epoch_8/scheduler.bin",
+          "size_bytes": 1000,
+          "sha256": "1e86da36ba8f94b365b52fb7382f4548644cfb248eb1f2e8e90abd1badb7fe2f"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/run_config.json",
+          "size_bytes": 1508,
+          "sha256": "d3ccfe079dae46cc7b13d8d2f9547e823d16102487757e56b5a18a5bcbdac3ef"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/validation_checkpoint_scores.csv",
+          "size_bytes": 987,
+          "sha256": "ad2b107eee1e5929719a747ff6390670e6bea150dff4d065de1d23c9b877a9fd"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/validation_only_metrics.json",
+          "size_bytes": 7243,
+          "sha256": "3e0bf69c25b0f5e0cfe74884ad83e957d8df99fb1c4ab28d68ffd2e87e76a294"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/validation_selected_daily_returns.csv",
+          "size_bytes": 35107,
+          "sha256": "2c8c7718086e54b3d5db52388edbd54355957cdea0f116b846977c8423fa1e2c"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/validation_selected_decisions.csv",
+          "size_bytes": 29599,
+          "sha256": "014e4dc965850ccf3ff916b031b98ef0bae5d3894a984da4e053947dbb94541e"
+        },
+        {
+          "path": "/tmp/stockfish-long-momentum-seed121/validation_selected_statistical_evidence.json",
+          "size_bytes": 2431,
+          "sha256": "2815acebd39191b1fcf0e45d8726294ca3c462caa89c48aaeb03bcbf6c510584"
+        }
+      ]
+    }
+  ]
+}
