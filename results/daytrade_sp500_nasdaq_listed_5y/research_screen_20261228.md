@@ -178,21 +178,30 @@ screen rows use zero extra stale sessions; the separate range-reversal screen
 tests one stale session, but still cannot model quote latency or executable
 fills.
 
-The environment has no Massive, Polygon, Alpaca, or other market-data API
-credential configured. Massive offers minute aggregates with two years of
-history on Basic and five years on Starter, but those tiers do not include
-historical NBBO quotes. Its current access table puts quotes on Advanced, listed
-at $199/month; the quote endpoint exposes timestamped bid and ask updates and
-sizes ([subscription access](https://massive.com/knowledge-base/article/what-are-the-different-massive-subscriptions-i-can-use),
+No market-data API credential is configured in this environment. A free route
+does exist: Alpaca Basic provides historical SIP quote queries after a
+15-minute delay, from a history dating to 2016, with a documented 200-request
+per-minute limit ([plans and feed rules](https://docs.alpaca.markets/us/v1.4.2/docs/market-data-faq),
+[historical quote endpoint](https://docs.alpaca.markets/us/reference/stockquotes-1)).
+I added `stockfish-alpaca-sip-nbbo` to fetch only short windows around the
+saved order times. This removes the paid-data gate for a preliminary NBBO price,
+spread, size, and quote-coverage audit. Alpaca's historical quote response
+does not include the LULD or Rule 201 state; the replay leaves those fields
+unknown and fails closed instead of scoring returns. A quote touch also is not
+a confirmed broker fill. The free feed is therefore a practical next data
+source, but its output cannot clear the full execution gate until missing
+status and fill information is independently resolved.
+
+For comparison, Massive's Basic and Starter tiers provide two and five years
+of aggregate bars but do not include historical NBBO quotes; its current access
+table puts quotes on Advanced, listed at $199/month ([subscription
+access](https://massive.com/knowledge-base/article/what-are-the-different-massive-subscriptions-i-can-use),
 [quote endpoint](https://massive.com/docs/rest/stocks/trades-quotes/quotes),
 [plans](https://massive.com/pricing)). NYSE Daily TAQ provides consolidated
 trades, quotes, and NBBO history for U.S. equities, with the current
 specification estimating an 11 GB compressed NBBO file per trading day
 ([product](https://www.nyse.com/data-products/catalog/daily-taq),
 [file sizes and history](https://www.nyse.com/publicdocs/nyse/data/Daily_TAQ_Client_Spec_v4.4.pdf#page=5)).
-No paid dataset or account was acquired for these runs. Quote-level replay
-remains the next empirical gate; daily OHLC results cannot validate intraday
-entry timing or execution.
 
 The 260-test repository suite passed after the GPU scheduler, ridge-grid,
 roster-filter, and factor-proxy sensitivity changes (five warnings: the

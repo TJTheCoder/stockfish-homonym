@@ -22,9 +22,9 @@ NY = ZoneInfo("America/New_York")
 POSITION_COLUMNS = {"fill_timestamp", "symbol", "side", "weight"}
 QUOTE_COLUMNS = {
     "timestamp", "symbol", "sequence", "bid", "bid_size", "ask", "ask_size",
-    "firm", "luld",
+    "firm",
 }
-OPTIONAL_QUOTE_COLUMNS = {"short_sale_restricted"}
+OPTIONAL_QUOTE_COLUMNS = {"luld", "short_sale_restricted"}
 QUOTE_CHUNK_ROWS = 200_000
 
 
@@ -55,6 +55,19 @@ def _bool_column(values: pd.Series, name: str) -> np.ndarray:
     if normalized.isna().any():
         raise ValueError(f"{name} values must be true/false, yes/no, or 1/0")
     return normalized.to_numpy(dtype=bool)
+
+
+def _nullable_bool_column(values: pd.Series, name: str) -> np.ndarray:
+    mapping = {
+        "true": True, "1": True, "yes": True,
+        "false": False, "0": False, "no": False,
+    }
+    raw = values.astype("string").str.strip().str.lower()
+    parsed = raw.map(mapping)
+    invalid = raw.notna() & raw.ne("") & parsed.isna()
+    if invalid.any():
+        raise ValueError(f"{name} values must be true/false, yes/no, 1/0, or blank")
+    return parsed.astype(object).where(parsed.notna(), None).to_numpy()
 
 
 def _read_positions(path: Path) -> pd.DataFrame:
@@ -108,7 +121,11 @@ def _read_quotes(path: Path, targets: list[dict]) -> dict[int, dict | None]:
             "timestamp": row["timestamp"], "bid": float(row["bid"]),
             "bid_size": int(row["bid_size"]), "ask": float(row["ask"]),
             "ask_size": int(row["ask_size"]), "firm": bool(row["firm"]),
-            "luld": bool(row["luld"]), "sequence": int(row["sequence"]),
+            "luld": (
+                None if "luld" not in row.index or pd.isna(row["luld"])
+                else bool(row["luld"])
+            ),
+            "sequence": int(row["sequence"]),
             "short_sale_restricted": (
                 None if "short_sale_restricted" not in row.index
                 or pd.isna(row["short_sale_restricted"])
@@ -160,7 +177,8 @@ def _read_quotes(path: Path, targets: list[dict]) -> dict[int, dict | None]:
                     or (quotes.bid_size % 1 != 0).any() or (quotes.ask_size % 1 != 0).any()):
                 raise ValueError("displayed quote sizes must be nonnegative whole shares")
             quotes["firm"] = _bool_column(quotes.firm, "firm")
-            quotes["luld"] = _bool_column(quotes.luld, "luld")
+            if "luld" in quotes:
+                quotes["luld"] = _nullable_bool_column(quotes.luld, "luld")
             if "short_sale_restricted" in quotes:
                 raw_restriction = (
                     quotes["short_sale_restricted"].astype("string").str.strip().str.lower()
@@ -258,6 +276,8 @@ def _validate_quote(
         return None, "stale_quote"
     if not quote["firm"]:
         return None, "nonfirm_quote"
+    if quote["luld"] is None:
+        return None, "luld_status_unknown"
     if quote["luld"]:
         return None, "luld_quote"
     if quote["bid"] <= 0.0 or quote["ask"] <= 0.0 or quote["bid"] > quote["ask"]:
@@ -284,6 +304,11 @@ def _metrics_if_complete(returns: list[float], *, seed: int, replicates: int) ->
     if len(returns) < 2:
         return None
     return _metrics(np.asarray(returns, dtype=np.float64), seed=seed, replicates=replicates)
+
+
+def _status_counts(values: list[str]) -> dict[str, int]:
+    counts = pd.Series(values, dtype="string").value_counts(dropna=False).sort_index()
+    return {str(status): int(count) for status, count in counts.items()}
 
 
 def run(
@@ -394,6 +419,8 @@ def run(
                 "entry_short_sale_restricted": (
                     entry_quote["short_sale_restricted"] if entry_quote else None
                 ),
+                "entry_quote_status": entry_status,
+                "exit_quote_status": exit_status,
                 "shares": shares,
                 "entry_price": entry_price,
                 "exit_price": exit_price,
@@ -460,6 +487,13 @@ def run(
         "position_rows_in_input": int(len(positions)),
         "position_rows_scored": int(sum(row["status"] in {"ok", "zero_target_shares"} for row in trade_rows)),
         "unresolved_order_rows": int(sum(row["status"] not in {"ok", "zero_target_shares"} for row in trade_rows)),
+        "position_status_counts": _status_counts([row["status"] for row in trade_rows]),
+        "entry_quote_status_counts": _status_counts([
+            row["entry_quote_status"] for row in trade_rows
+        ]),
+        "exit_quote_status_counts": _status_counts([
+            row["exit_quote_status"] for row in trade_rows
+        ]),
         "unprocessed_position_rows": int(len(positions) - len(trade_rows)),
         "starting_capital_usd": float(starting_capital),
         "ending_equity_usd": float(equity) if complete else None,

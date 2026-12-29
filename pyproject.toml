@@ -50,6 +50,7 @@ stockfish-intraday-execution-stress = "stockfish_homonym.train.intraday_executio
 stockfish-daytrade-factor-execution-stress = "stockfish_homonym.train.day_trade_factor_execution_stress:main"
 stockfish-small-account-share-stress = "stockfish_homonym.train.small_account_share_stress:main"
 stockfish-nbbo-replay = "stockfish_homonym.train.quote_nbbo_replay:main"
+stockfish-alpaca-sip-nbbo = "stockfish_homonym.train.alpaca_sip_nbbo_adapter:main"
 stockfish-nyse-taq-normalize = "stockfish_homonym.train.nyse_taq_nbbo_adapter:main"
 stockfish-gpu-queue = "stockfish_homonym.train.gpu_scheduler:main"
 

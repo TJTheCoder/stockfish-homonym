@@ -706,6 +706,29 @@ plumbing checks rather than scoreable returns.
 The input schema, assumptions, limitations, and reproduction commands are in
 the [NBBO replay gate report](results/daytrade_sp500_nasdaq_listed_5y/split_proxy_adv_correction.md#normalized-nbbo-replay-gate).
 
+For a no-subscription historical quote audit, Alpaca's Basic plan allows SIP
+history with a 15-minute delay. Set `APCA_API_KEY_ID` and
+`APCA_API_SECRET_KEY` from a free Alpaca account, then fetch two-second windows
+around the saved order times and pass them through the same fail-closed replay:
+
+```bash
+stockfish-alpaca-sip-nbbo \
+  --positions results/daytrade_sp500_nasdaq_listed_5y/range_reversal_proxy_lag_cost_20261228/fee5bp_proxy_on_lag1/test_positions.csv \
+  --output /tmp/range_reversal_alpaca_sip_quotes.csv
+stockfish-nbbo-replay \
+  --positions results/daytrade_sp500_nasdaq_listed_5y/range_reversal_proxy_lag_cost_20261228/fee5bp_proxy_on_lag1/test_positions.csv \
+  --quotes /tmp/range_reversal_alpaca_sip_quotes.csv \
+  --output /tmp/range_reversal_alpaca_sip_replay.json
+```
+
+The collector rate-limits itself below 200 requests per minute, records quote
+coverage and input hashes, and preserves the source condition codes. Alpaca's
+historical quotes omit LULD and Rule 201 status, so this feed always produces
+`luld_status_unknown`; the replay emits no Sharpe. If LULD status is supplied
+separately, short positions still fail closed when Rule 201 status is unknown.
+This supplies observed NBBO spread and size samples without a paid feed; it is
+not an execution-readiness pass.
+
 A December 28 paired retraining changed the range-prior scale, downside penalty,
 liquidity floor, and stop model. Validation Sharpe rose to 1.31 and 1.36, but a
 one-session signal delay reduced it to 0.39 and 0.44; the frozen checkpoints

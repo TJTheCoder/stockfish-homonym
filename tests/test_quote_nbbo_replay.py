@@ -91,6 +91,31 @@ def test_quote_replay_rejects_quotes_stamped_exactly_at_order_time(tmp_path):
     assert orders.iloc[0].status == "no_quote_before_order_time"
 
 
+def test_quote_replay_fails_closed_when_luld_status_is_missing(tmp_path):
+    positions = [{
+        "fill_timestamp": "2024-01-02", "symbol": "AAA", "side": "long", "weight": 1.0,
+    }]
+    quotes = [
+        _quote("2024-01-02 09:30:04", "AAA", 9.0, 10.0),
+        _quote("2024-01-02 15:59:54", "AAA", 10.0, 11.0),
+    ]
+    for quote in quotes:
+        quote.pop("luld")
+    positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
+    result = run(
+        positions_path=positions_path, quotes_path=quotes_path,
+        output_path=tmp_path / "replay.json", replicates=20,
+    )
+
+    assert result["summary"]["status"] == "unscored_incomplete_quote_coverage"
+    assert result["summary"]["metrics"] is None
+    assert result["summary"]["position_status_counts"] == {"luld_status_unknown": 1}
+    assert result["summary"]["entry_quote_status_counts"] == {"luld_status_unknown": 1}
+    assert result["summary"]["exit_quote_status_counts"] == {"luld_status_unknown": 1}
+    orders = pd.read_csv(tmp_path / "replay_orders.csv")
+    assert set(orders.status) == {"luld_status_unknown"}
+
+
 @pytest.mark.parametrize(
     "latest, expected",
     [
