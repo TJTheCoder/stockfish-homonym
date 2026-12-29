@@ -196,7 +196,8 @@ I also verified a public NYSE FTP archive of daily Regulation SHO trigger files
 and LULD circuit-breaker files. The public directory runs from 2015 through
 2026; I fetched and parsed sample files for 2022-01-03 and 2026-12-24. The SSR
 rows carry trigger time and anticipated deactivation date, while LULD rows
-carry halt/resume times and band prices ([NYSE archive](https://ftp.nyse.com/NYSEGroupLULDCircuitBreakers/),
+carry halt/resume times and band prices ([SSR archive](https://ftp.nyse.com/NYSEGroupSSRCircuitBreakers/),
+[LULD archive](https://ftp.nyse.com/NYSEGroupLULDCircuitBreakers/),
 [NYSE daily-file notice](https://www.nyse.com/publicdocs/nyse/markets/nyse/LULD-SSR_Trader_Update_20150522.pdf)).
 Those files can support short-restriction and trading-pause checks, but they do
 not provide the per-update NBBO LULD executability indicators needed to certify

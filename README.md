@@ -729,10 +729,11 @@ separately, short positions still fail closed when Rule 201 status is unknown.
 This supplies observed NBBO spread and size samples without a paid feed; it is
 not an execution-readiness pass.
 
-NYSE also publishes free daily SSR trigger and LULD pause files in its [public
-FTP archive](https://ftp.nyse.com/NYSEGroupLULDCircuitBreakers/). They contain
-SSR trigger/deactivation dates and times plus LULD halt/resume intervals, but
-not every NBBO LULD executability update; they cannot establish that a quote
+NYSE also publishes free daily SSR trigger and LULD pause files in its [SSR
+archive](https://ftp.nyse.com/NYSEGroupSSRCircuitBreakers/) and [LULD
+archive](https://ftp.nyse.com/NYSEGroupLULDCircuitBreakers/). They contain SSR
+trigger/deactivation dates and times plus LULD halt/resume intervals, but not
+every NBBO LULD executability update; they cannot establish that a quote
 outside a recorded pause was executable.
 
 A December 28 paired retraining changed the range-prior scale, downside penalty,
