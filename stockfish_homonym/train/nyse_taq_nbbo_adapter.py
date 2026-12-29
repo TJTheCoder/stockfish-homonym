@@ -58,6 +58,10 @@ GOOD_QUOTE_CONDITIONS = {
 DIRECT_NBBO_INDICATORS = {"C": "G", "N": "4"}
 APPENDAGE_NBBO_INDICATORS = {"C": {"T", "U"}, "N": {"2", "3"}}
 NO_NBBO_INDICATORS = {"C": "O", "N": "1"}
+# B-H indicate a non-executable side or limit state; I is crossed (not a
+# limit state), but still cannot be replayed as an executable two-sided quote.
+LULD_NBBO_UNSAFE = {"B", "C", "D", "E", "F", "G", "H", "I"}
+LULD_NBBO_EXECUTABLE = {"", "A"}
 
 
 def _normalize_label(value: object) -> str:
@@ -130,6 +134,16 @@ def _update_side(state: dict, price_value: object, size_value: object, *, side: 
 
 def _condition_ok(value: object, source: str) -> bool:
     return str(value).strip().upper() in GOOD_QUOTE_CONDITIONS[source]
+
+
+def _luld_nbbo_unsafe(value: object) -> bool:
+    indicator = str(value).strip().upper()
+    if indicator in LULD_NBBO_UNSAFE:
+        return True
+    if indicator in LULD_NBBO_EXECUTABLE:
+        return False
+    # An unrecognized market-state code must never pass as executable.
+    return True
 
 
 def _empty_state() -> dict:
@@ -209,11 +223,7 @@ def _apply_record(record: tuple, indexes: dict[str, int], state: dict) -> dict:
     else:
         raise ValueError(f"unsupported TAQ NBBO indicator {indicator!r} for source {source!r}")
 
-    luld = str(record[indexes["luld"]]).strip().upper()
-    if luld not in {"", "A"}:
-        state["luld"] = True
-    else:
-        state["luld"] = False
+    state["luld"] = _luld_nbbo_unsafe(record[indexes["luld"]])
     if str(record[indexes["security_status"]]).strip():
         state["bid_firm"] = False
         state["ask_firm"] = False

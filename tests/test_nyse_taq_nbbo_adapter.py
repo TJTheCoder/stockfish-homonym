@@ -181,6 +181,18 @@ def test_taq_maps_nonfirm_and_luld_updates_to_nonexecutable_snapshots(tmp_path):
     assert quotes.iloc[1].ask == 12.0
 
 
+@pytest.mark.parametrize(
+    "indicator,unsafe",
+    [
+        ("", False), ("A", False), ("B", True), ("C", True),
+        ("D", True), ("E", True), ("F", True), ("G", True),
+        ("H", True), ("I", True), ("?", True),
+    ],
+)
+def test_taq_luld_nbbo_indicator_uses_execution_semantics(indicator, unsafe):
+    assert taq_adapter._luld_nbbo_unsafe(indicator) is unsafe
+
+
 def test_taq_fast_trading_condition_is_tape_specific(tmp_path):
     positions, taq = _input_files(tmp_path, [
         _record(
