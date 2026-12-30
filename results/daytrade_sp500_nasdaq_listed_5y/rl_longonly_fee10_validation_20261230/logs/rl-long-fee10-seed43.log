@@ -1,0 +1,55 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/tanuj/stockfish-homonym/stockfish_homonym/rl/utils.py:29: RLWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+[RANK 0] Detected kernel version 5.4.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 1138, in <module>
+    main()
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 1134, in main
+    train(args)
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 629, in train
+    experiment.start()
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/rl/experiment.py", line 207, in start
+    env_summary = self.init_envs()
+                  ^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/rl/experiment.py", line 350, in init_envs
+    self.train_envs = Par(make_train, **par_kwargs)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/rl/envs/env_utils.py", line 64, in __init__
+    self.envs = [e() for e in env_funcs]
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/rl/envs/env_utils.py", line 64, in <listcomp>
+    self.envs = [e() for e in env_funcs]
+                 ^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/rl/envs/market_rl_wrapper.py", line 380, in __call__
+    env = self.make_env()
+          ^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 578, in <lambda>
+    _make_market(prices, panels, membership, token_ids, train_end=train_end,
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 137, in _make_market
+    return DayTradePortfolioEnv(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/env/day_trade_env.py", line 100, in __init__
+    super().__init__(
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/env/dynamic_sp100_env.py", line 120, in __init__
+    self._build_features(train_end)
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/env/day_trade_env.py", line 122, in _build_features
+    super()._build_features(train_end)
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/env/dynamic_sp100_env.py", line 188, in _build_features
+    self._stock_market_features = normalize_features(stock_raw, stock_mean, stock_std)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/env/dynamic_sp100_env.py", line 62, in normalize_features
+    return np.clip(np.nan_to_num((values - mean) / std, nan=0.0, posinf=0.0, neginf=0.0), -8.0, 8.0).astype(np.float32)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/numpy/lib/type_check.py", line 515, in nan_to_num
+    idx_posinf = isposinf(d)
+                 ^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/numpy/lib/ufunclike.py", line 131, in isposinf
+    is_inf = nx.isinf(x)
+             ^^^^^^^^^^^
+KeyboardInterrupt

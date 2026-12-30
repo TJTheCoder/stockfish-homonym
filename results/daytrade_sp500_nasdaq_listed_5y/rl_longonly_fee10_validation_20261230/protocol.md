@@ -32,14 +32,18 @@ continue a job, pauses a job if utilization stays above 80% for two seconds,
 and resumes it below 50%. Jobs are serialized per GPU; the queue will stop a
 managed run if another workload consumes the required memory. GPU 4 and GPU 5
 were already at 100% utilization at the time this protocol was prepared and
-are not assigned.
+are not assigned. An initial two-seed attempt with batch size 2 reached the
+learner but ran out of memory at the 25% PyTorch cap (5.92 GiB); its error
+logs are retained, and incomplete replay buffers were removed. The five-seed
+retry uses batch size 1 with the same 25% memory cap and 128-step sequence
+length.
 
 ## Reproduction
 
 ```bash
 stockfish-gpu-queue \
   results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/jobs.json \
-  --log-dir results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/logs \
+  --log-dir results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/logs_batch1 \
   --poll-seconds 1 --memory-fraction 0.25 \
   --max-gpu-utilization-pct 80 --resume-gpu-utilization-pct 50 \
   --utilization-stop-grace-seconds 2 --max-managed-jobs 2
