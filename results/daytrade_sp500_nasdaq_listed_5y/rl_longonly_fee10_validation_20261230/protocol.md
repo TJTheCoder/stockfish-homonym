@@ -1,0 +1,51 @@
+# Stockfish RL long-only validation screen — 2026-12-30
+
+## Predeclared screen
+
+This screen trains five independent Stockfish RL seeds on the refreshed
+2021-12-27 through 2026-12-30 Yahoo adjusted daily panel. It uses the pinned
+common-stock roster, long-only positions, 75% maximum exposure, an eight-name
+portfolio, a $10 adjusted-price floor, $50M trailing dollar ADV floor, 10 bp
+per-side turnover cost, and one additional session of signal delay. Dated
+reverse-split ratios are applied to price eligibility. The run is
+validation-only; the reused 2026 test block is not evaluated in this stage.
+
+The 10 bp one-way cost is a conservative long-only screen relative to the
+related quote audit's 20 bp median long round-trip spread. It remains a flat
+cost proxy and does not model exact entry/exit quotes, market impact, queue
+priority, or partial fills. Maximum gross exposure is 0.75 times the portfolio
+equity, below the project's strict 1x cap; no shorts are enabled.
+
+The validation dates and roster have appeared in earlier research variants,
+so this is still development evidence. Advancement requires all five seeds
+to have positive validation returns and validation Sharpe at least 1.5, with
+no seed's maximum drawdown worse than 25%. If that bar is met, a separate
+test-only evaluation can be run for evidence, with the known limitation that
+the final dates have also been examined in prior work. This threshold does
+not imply future returns.
+
+## Resource policy
+
+The saved queue pins one job to each of GPU 6 and GPU 7, limits PyTorch
+allocations to 25% of each device, requires 8 GiB free VRAM to admit or
+continue a job, pauses a job if utilization stays above 80% for two seconds,
+and resumes it below 50%. Jobs are serialized per GPU; the queue will stop a
+managed run if another workload consumes the required memory. GPU 4 and GPU 5
+were already at 100% utilization at the time this protocol was prepared and
+are not assigned.
+
+## Reproduction
+
+```bash
+stockfish-gpu-queue \
+  results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/jobs.json \
+  --log-dir results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/logs \
+  --poll-seconds 1 --memory-fraction 0.25 \
+  --max-gpu-utilization-pct 80 --resume-gpu-utilization-pct 50 \
+  --utilization-stop-grace-seconds 2 --max-managed-jobs 2
+```
+
+Per-seed output directories, scheduler logs, run manifests, and validation
+metrics are generated locally. The large source CSV remains ignored under
+`data/`; its SHA-256 is
+`b3318b23b5c950f3d059224d699969ff7677cc850e100a2efae35121f4531fcf`.

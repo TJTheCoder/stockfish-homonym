@@ -1,0 +1,89 @@
+{
+  "jobs": [
+    {
+      "id": "rl-long-fee10-seed7",
+      "gpu": "6",
+      "min_free_memory_gib": 8,
+      "command": [
+        "/tmp/stockfish-rl-venv/bin/python", "-m", "stockfish_homonym.train.intraday_manager",
+        "--bars", "data/yahoo_adjusted_daily_5y_2021-12-27_2026-12-30.csv",
+        "--symbols-file", "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt",
+        "--reverse-split-actions", "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
+        "--output", "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/seed7",
+        "--side", "long", "--top-k", "8", "--exposure", "0.75", "--fee-bps", "10",
+        "--min-price", "10", "--max-price", "10000", "--min-dollar-adv", "50000000",
+        "--signal-lag-sessions", "1", "--validation-only", "--epochs", "20", "--actors", "4",
+        "--steps-per-epoch", "252", "--batches-per-epoch", "16", "--batch-size", "2",
+        "--max-seq-len", "128", "--episode-bars", "252", "--seed", "7"
+      ]
+    },
+    {
+      "id": "rl-long-fee10-seed19",
+      "gpu": "7",
+      "min_free_memory_gib": 8,
+      "command": [
+        "/tmp/stockfish-rl-venv/bin/python", "-m", "stockfish_homonym.train.intraday_manager",
+        "--bars", "data/yahoo_adjusted_daily_5y_2021-12-27_2026-12-30.csv",
+        "--symbols-file", "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt",
+        "--reverse-split-actions", "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
+        "--output", "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/seed19",
+        "--side", "long", "--top-k", "8", "--exposure", "0.75", "--fee-bps", "10",
+        "--min-price", "10", "--max-price", "10000", "--min-dollar-adv", "50000000",
+        "--signal-lag-sessions", "1", "--validation-only", "--epochs", "20", "--actors", "4",
+        "--steps-per-epoch", "252", "--batches-per-epoch", "16", "--batch-size", "2",
+        "--max-seq-len", "128", "--episode-bars", "252", "--seed", "19"
+      ]
+    },
+    {
+      "id": "rl-long-fee10-seed31",
+      "gpu": "6",
+      "min_free_memory_gib": 8,
+      "command": [
+        "/tmp/stockfish-rl-venv/bin/python", "-m", "stockfish_homonym.train.intraday_manager",
+        "--bars", "data/yahoo_adjusted_daily_5y_2021-12-27_2026-12-30.csv",
+        "--symbols-file", "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt",
+        "--reverse-split-actions", "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
+        "--output", "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/seed31",
+        "--side", "long", "--top-k", "8", "--exposure", "0.75", "--fee-bps", "10",
+        "--min-price", "10", "--max-price", "10000", "--min-dollar-adv", "50000000",
+        "--signal-lag-sessions", "1", "--validation-only", "--epochs", "20", "--actors", "4",
+        "--steps-per-epoch", "252", "--batches-per-epoch", "16", "--batch-size", "2",
+        "--max-seq-len", "128", "--episode-bars", "252", "--seed", "31"
+      ]
+    },
+    {
+      "id": "rl-long-fee10-seed43",
+      "gpu": "7",
+      "min_free_memory_gib": 8,
+      "command": [
+        "/tmp/stockfish-rl-venv/bin/python", "-m", "stockfish_homonym.train.intraday_manager",
+        "--bars", "data/yahoo_adjusted_daily_5y_2021-12-27_2026-12-30.csv",
+        "--symbols-file", "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt",
+        "--reverse-split-actions", "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
+        "--output", "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/seed43",
+        "--side", "long", "--top-k", "8", "--exposure", "0.75", "--fee-bps", "10",
+        "--min-price", "10", "--max-price", "10000", "--min-dollar-adv", "50000000",
+        "--signal-lag-sessions", "1", "--validation-only", "--epochs", "20", "--actors", "4",
+        "--steps-per-epoch", "252", "--batches-per-epoch", "16", "--batch-size", "2",
+        "--max-seq-len", "128", "--episode-bars", "252", "--seed", "43"
+      ]
+    },
+    {
+      "id": "rl-long-fee10-seed59",
+      "gpu": "6",
+      "min_free_memory_gib": 8,
+      "command": [
+        "/tmp/stockfish-rl-venv/bin/python", "-m", "stockfish_homonym.train.intraday_manager",
+        "--bars", "data/yahoo_adjusted_daily_5y_2021-12-27_2026-12-30.csv",
+        "--symbols-file", "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_stocks_20261224.txt",
+        "--reverse-split-actions", "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
+        "--output", "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/seed59",
+        "--side", "long", "--top-k", "8", "--exposure", "0.75", "--fee-bps", "10",
+        "--min-price", "10", "--max-price", "10000", "--min-dollar-adv", "50000000",
+        "--signal-lag-sessions", "1", "--validation-only", "--epochs", "20", "--actors", "4",
+        "--steps-per-epoch", "252", "--batches-per-epoch", "16", "--batch-size", "2",
+        "--max-seq-len", "128", "--episode-bars", "252", "--seed", "59"
+      ]
+    }
+  ]
+}
