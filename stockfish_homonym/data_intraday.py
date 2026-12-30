@@ -222,7 +222,9 @@ def load_symbol_list(path: str | Path, *, benchmark: str | None = None
 
 def download_yfinance_intraday(symbols: list[str], *, interval: str = "60m",
                                period: str = "2y", batch_size: int = 40,
-                               timezone_name: str = "America/New_York") -> pd.DataFrame:
+                               timezone_name: str = "America/New_York",
+                               start: str | None = None,
+                               end: str | None = None) -> pd.DataFrame:
     """Download split/dividend-adjusted Yahoo OHLCV bars as a convenience.
 
     Yahoo limits sub-hour bars to 60 days. Hourly bars are available for up to
@@ -233,21 +235,34 @@ def download_yfinance_intraday(symbols: list[str], *, interval: str = "60m",
 
     if interval not in {"1d", "1m", "2m", "5m", "15m", "30m", "60m", "1h"}:
         raise ValueError(f"Unsupported Yahoo intraday interval: {interval}")
-    if interval == "1d" and period not in {"1y", "2y", "5y", "10y", "max"}:
+    if (start is None) != (end is None):
+        raise ValueError("Yahoo explicit date windows require both start and end")
+    if start is not None:
+        start_date, end_date = pd.Timestamp(start), pd.Timestamp(end)
+        if (pd.isna(start_date) or pd.isna(end_date) or start_date >= end_date
+                or start_date.tzinfo is not None or end_date.tzinfo is not None):
+            raise ValueError("Yahoo start and end must be ordered timezone-naive dates")
+    elif interval == "1d" and period not in {"1y", "2y", "5y", "10y", "max"}:
         raise ValueError("Yahoo daily period must be 1y, 2y, 5y, 10y, or max")
-    if interval in {"1m", "2m", "5m", "15m", "30m"} and period not in {"1d", "5d", "1mo", "2mo"}:
+    elif start is None and interval in {"1m", "2m", "5m", "15m", "30m"} and period not in {"1d", "5d", "1mo", "2mo"}:
         raise ValueError("Yahoo sub-hour intraday history is limited to about 60 days")
-    if interval in {"60m", "1h"} and period not in {"1d", "5d", "1mo", "3mo", "6mo", "1y", "2y"}:
+    elif start is None and interval in {"60m", "1h"} and period not in {"1d", "5d", "1mo", "3mo", "6mo", "1y", "2y"}:
         raise ValueError("Yahoo hourly intraday period must be between 1 day and 2 years")
     pieces = []
     symbols = list(dict.fromkeys(str(symbol).upper() for symbol in symbols))
     for offset in range(0, len(symbols), batch_size):
         batch = symbols[offset:offset + batch_size]
-        downloaded = yf.download(
-            batch, period=period, interval=interval, auto_adjust=True,
-            actions=False, group_by="ticker", progress=False, threads=True,
-            multi_level_index=True,
-        )
+        request = {
+            "interval": interval, "auto_adjust": True, "actions": False,
+            "group_by": "ticker", "progress": False, "threads": True,
+            "multi_level_index": True,
+        }
+        if start is None:
+            request["period"] = period
+        else:
+            request["start"] = start_date.date().isoformat()
+            request["end"] = end_date.date().isoformat()
+        downloaded = yf.download(batch, **request)
         if downloaded.empty:
             continue
         if isinstance(downloaded.columns, pd.MultiIndex):

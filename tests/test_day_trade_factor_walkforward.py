@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 
 from stockfish_homonym.train.day_trade_factor_walkforward import (
+    _apply_max_range_filter,
     _position_audit,
     _rule201_proxy_description,
 )
@@ -12,6 +13,16 @@ def test_rule201_proxy_description_reports_reallocation_mode():
         "reallocate to next-ranked eligible short"
     )
     assert _rule201_proxy_description(reallocate=False).endswith("no reallocation")
+
+
+def test_max_range_filter_applies_only_to_known_bounded_signals():
+    eligible = pd.DataFrame([[True, True, False]], columns=["AAA", "BBB", "CCC"])
+    ranges = pd.DataFrame([[0.02, 0.08, 0.01]], columns=["AAA", "BBB", "CCC"])
+
+    filtered = _apply_max_range_filter(eligible, ranges, 0.05)
+
+    assert filtered.iloc[0].tolist() == [True, False, False]
+    assert _apply_max_range_filter(eligible, ranges, None) is eligible
 
 
 def test_position_audit_omits_rule201_blocked_short_without_reallocation():

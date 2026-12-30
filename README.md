@@ -97,6 +97,8 @@ The later 60/20/20 RL screen used a 2025 validation year and four fresh seeds; i
 
 `stockfish-daytrade-walkforward` can filter to an explicit stock roster with `--symbols-file` and narrow its nested ridge/rule grid with `--target-modes`, `--alphas`, `--clip-quantiles`, `--top-k-values`, and `--gate-windows`; existing defaults are unchanged. The current screen also uses `--min-scores`, `--stop-losses`, and `--max-spy-vols` to compare cash abstention, OHLC stop proxies, and market-volatility limits. Exact 5 bp and 25 bp commands and full validation grids are archived in the ridge risk results linked above. For the factor walk-forward, the daily-OHLC short-entry proxy is on by default; `--disable-rule201-proxy` reproduces the no-proxy sensitivity and should not be interpreted as quote-level Rule 201 evidence.
 
+The factor walk-forward also accepts `--max-range-mean20` as a signal-date ceiling on the prior 20-session mean `(high-low)/close` range. The fixed 2.5% and 5% ceiling sensitivity lost money in both frozen test folds at 10 bp and 25 bp per side, so these filters were rejected; see the [range-cap sensitivity report](results/daytrade_sp500_nasdaq_listed_5y/range_cap_sensitivity_20261230/report.md). Yahoo can refresh a bounded date window with `--start YYYY-MM-DD --end YYYY-MM-DD` (`--end` is exclusive), which is useful for prospective data checks without splicing recent bars into the frozen five-year panel.
+
 The canonical bar file is a long-form CSV with `timestamp,symbol,open,high,low,close,volume` columns. Keep OHLC prices consistently adjusted for splits and distributions across the supplied history; the Yahoo helper requests adjusted OHLC. The canonical loader rejects non-finite values, quarantines individual bars with impossible high/low bounds, and records removed-row counts in its source manifest. When a symbol filter is supplied, it reads the CSV in bounded chunks and discards unrequested symbols before normalizing and retaining rows; duplicate bars are checked across chunk boundaries. Direct CSV readers used by replay, stress, and capacity tools apply the same OHLC bounds check, reject duplicate selected symbol/date bars, and treat quarantined price rows as unavailable; invalid dates remain gaps in rolling ADV windows. Fetch five years of S&P 500 daily bars and train an open-to-close day-trading manager with:
 
 ```bash
@@ -106,6 +108,17 @@ stockfish-intraday-manager --bars data/intraday_sp500_daytrade_5y.csv \
   --output results/daytrade_seed19 --min-history-sessions 750 \
   --episode-bars 252 --fee-bps 1 --seed 19
 ```
+
+For an explicit Yahoo window, add both date bounds, for example:
+
+```bash
+stockfish-intraday-fetch --universe nasdaq_stocks --provider yfinance \
+  --interval 1d --start 2026-12-01 --end 2026-12-30 \
+  --output data/yahoo_adjusted_daily_2026-12-01_2026-12-29.csv
+```
+
+The fetched window is recorded in the source manifest and remains a separate
+data file; it is not an independent long-horizon backtest.
 
 The default research gate requires 750 sessions. Train/validation/test are chronological 60/20/20 splits, and final Sharpe is computed from daily open-to-close returns after entry and exit costs. The test report includes a block-bootstrap interval and 63-session rolling Sharpe summary alongside the full-period Sharpe. Each run selects its checkpoint on validation and evaluates the test dates once; those same dates were reused across variants and are no longer a fresh holdout. The roster is current membership, so historical survivorship bias remains.
 

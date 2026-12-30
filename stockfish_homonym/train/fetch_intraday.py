@@ -32,8 +32,12 @@ def main():
     parser.add_argument("--interval", default="60m")
     parser.add_argument("--period", default="2y",
                         help="Yahoo-supported window or explicit Massive duration such as 5y")
+    parser.add_argument("--start", help="inclusive Yahoo start date (requires --end)")
+    parser.add_argument("--end", help="exclusive Yahoo end date (requires --start)")
     parser.add_argument("--include-benchmark", default="SPY")
     args = parser.parse_args()
+    if bool(args.start) != bool(args.end):
+        parser.error("--start and --end must be supplied together")
     if args.symbols_file:
         symbols = [line.strip().upper() for line in Path(args.symbols_file).read_text().splitlines()
                    if line.strip() and not line.lstrip().startswith("#")]
@@ -59,10 +63,15 @@ def main():
             membership_sources = roster.attrs.get("membership_sources", {"sp500": SP500_URL})
     symbols = list(dict.fromkeys([*symbols, args.include_benchmark.upper()]))
     if args.provider == "massive":
+        if args.start is not None:
+            parser.error("--start and --end are currently supported only by Yahoo")
         bars = download_massive_intraday(symbols, interval=args.interval, period=args.period)
         provider_manifest = dict(bars.attrs.get("provider_manifest", {}))
     else:
-        bars = download_yfinance_intraday(symbols, interval=args.interval, period=args.period)
+        bars = download_yfinance_intraday(
+            symbols, interval=args.interval, period=args.period,
+            start=args.start, end=args.end,
+        )
         provider_manifest = {
             "provider": "Yahoo Finance via yfinance",
             "price_adjustment": "auto-adjusted OHLCV",
@@ -78,7 +87,9 @@ def main():
     manifest = {
         **provider_manifest,
         "interval": args.interval,
-        "period_requested": args.period,
+        "period_requested": args.period if args.start is None else None,
+        "start_requested": args.start,
+        "end_requested": args.end,
         "symbols_requested": len(symbols),
         "symbols_returned": int(bars.symbol.nunique()),
         "rows": int(len(bars)),

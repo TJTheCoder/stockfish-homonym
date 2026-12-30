@@ -90,6 +90,20 @@ def _make_signals(opens: pd.DataFrame, closes: pd.DataFrame, highs: pd.DataFrame
     }
 
 
+def _apply_max_range_filter(eligible: pd.DataFrame, range_mean_20: pd.DataFrame,
+                            maximum: float | None) -> pd.DataFrame:
+    """Exclude names above a fixed trailing-range risk ceiling at signal time."""
+    if eligible.shape != range_mean_20.shape or not eligible.index.equals(range_mean_20.index):
+        raise ValueError("eligibility and range signals must have matching shapes and dates")
+    if list(eligible.columns) != list(range_mean_20.columns):
+        raise ValueError("eligibility and range signals must have matching symbols")
+    if maximum is None:
+        return eligible
+    if not np.isfinite(maximum) or maximum <= 0.0:
+        raise ValueError("maximum 20-session mean range must be finite and positive")
+    return eligible & range_mean_20.notna() & range_mean_20.le(float(maximum))
+
+
 def _position_audit(timestamps: pd.DatetimeIndex, symbols: list[str], opens: np.ndarray,
                     closes: np.ndarray, eligible: np.ndarray, signal: np.ndarray,
                     spy: pd.Series, *, first_fill: int, stop_fill: int, top_k: int,
@@ -264,6 +278,9 @@ def run(args: argparse.Namespace) -> dict:
     eligible = (eligibility_closes.ge(args.min_price) & eligibility_closes.le(args.max_price)
                 & adv.ge(args.min_dollar_adv))
     signals = _make_signals(opens, closes, highs, lows, volumes)
+    eligible = _apply_max_range_filter(
+        eligible, signals["range_mean_20"], args.max_range_mean20,
+    )
     position_weights = None
     if args.weighting == "inverse_vol20":
         intraday_returns = closes / opens - 1.0
@@ -492,7 +509,8 @@ def run(args: argparse.Namespace) -> dict:
         ),
         "liquidity": {"min_price": args.min_price, "min_dollar_adv": args.min_dollar_adv,
                       "max_price": (float(args.max_price) if np.isfinite(args.max_price) else None),
-                      "adv_sessions": args.adv_sessions},
+                      "adv_sessions": args.adv_sessions,
+                      "max_range_mean_20": args.max_range_mean20},
         "reverse_split_proxy": {
             "actions_path": str(split_actions_path.resolve()) if split_actions_path else None,
             "actions_sha256": hashlib.sha256(split_actions_path.read_bytes()).hexdigest()
@@ -558,6 +576,8 @@ def main() -> None:
                         help="optional adjusted-price ceiling to screen split-adjustment outliers")
     parser.add_argument("--min-dollar-adv", type=float, default=10_000_000.0)
     parser.add_argument("--adv-sessions", type=int, default=20)
+    parser.add_argument("--max-range-mean20", type=float, default=None,
+                        help="optional maximum trailing 20-session mean (high-low)/close ratio")
     parser.add_argument("--gross-exposure", type=float, default=0.75)
     parser.add_argument("--fee-bps", type=float, default=5.0)
     parser.add_argument("--borrow-apr", type=float, default=0.05)
