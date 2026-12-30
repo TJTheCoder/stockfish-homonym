@@ -1,0 +1,94 @@
+{
+  "protocol": "Historical delayed SIP NBBO diagnostics around frozen daily entry and exit targets; strict LULD and Rule 201 checks; $100,000 per-session gross entry cap.",
+  "sessions": 502,
+  "position_rows": 19482,
+  "target_order_snapshots": 38964,
+  "quote_updates_returned": 852611,
+  "target_windows_with_quote_within_2s": 29399,
+  "target_window_coverage": 0.7545169900420902,
+  "quote_replay": {
+    "status": "unscored_incomplete_quote_coverage",
+    "quote_complete": false,
+    "first_unresolved_date": "2024-12-24",
+    "insolvency_date": null,
+    "position_sessions_in_input": 502,
+    "position_sessions_scored": 0,
+    "position_sessions_with_complete_order_quotes": 0,
+    "position_rows_in_input": 19482,
+    "position_rows_scored": 0,
+    "orders_with_two_sided_size_diagnostic": 12215,
+    "orders_with_sufficient_top_size": 7785,
+    "orders_with_top_size_shortfall": 4430,
+    "unresolved_order_rows": 19482,
+    "position_status_counts": {
+      "luld_status_unknown": 13431,
+      "no_quote_before_order_time": 1119,
+      "nonfirm_quote": 10,
+      "stale_quote": 4922
+    },
+    "entry_quote_status_counts": {
+      "luld_status_unknown": 13431,
+      "no_quote_before_order_time": 1119,
+      "nonfirm_quote": 10,
+      "stale_quote": 4922
+    },
+    "exit_quote_status_counts": {
+      "luld_status_unknown": 15958,
+      "no_quote_before_order_time": 938,
+      "stale_quote": 2586
+    },
+    "unprocessed_position_rows": 0,
+    "max_target_gross_entry_notional_usd": 99999.9999999,
+    "max_realized_gross_entry_notional_usd": 0.0,
+    "sessions_hard_cap_bound": 501,
+    "starting_capital_usd": 250000.0,
+    "ending_equity_usd": null,
+    "metrics": null
+  },
+  "round_trip_spread_bps": {
+    "long": {
+      "round_trip_spread_sample_count": 9484,
+      "median_bps": 20.038894309425682,
+      "p90_bps": 52.05426433633638,
+      "p95_bps": 66.62857572486097
+    },
+    "short": {
+      "round_trip_spread_sample_count": 2728,
+      "median_bps": 95.2393111209034,
+      "p90_bps": 283.8186222322289,
+      "p95_bps": 379.97519128957373
+    },
+    "all": {
+      "round_trip_spread_sample_count": 12212,
+      "median_bps": 26.931052034741427,
+      "p90_bps": 112.3963707507341,
+      "p95_bps": 189.34195785851128
+    }
+  },
+  "displayed_size": {
+    "two_sided_diagnostic_rows": 12215,
+    "target_covered_rows": 7785,
+    "target_shortfall_rows": 4430,
+    "coverage_fraction_when_diagnostic_available": 0.637331150225133
+  },
+  "inputs": {
+    "positions_path": "results/daytrade_sp500_nasdaq_listed_5y/range_reversal_proxy_lag_cost_20261228/fee5bp_proxy_on_lag1/test_positions.csv",
+    "positions_sha256": "6783db307ce909f295bccb4270a9dddb4747a972d8c88b4ded67b88a1a573d38",
+    "quote_data_sha256": "5e2f541386c0f53bdb78dd9781edd50d74f24c07c7ec21cce114e4cff76d7fc7",
+    "market_calendar_sha256": "abf297d92c142a560fe9f840bf3d2c6097eeb3ad15b942bae52abf7d828298d4"
+  },
+  "assumptions": {
+    "timezone": "America/New_York",
+    "entry_time": "09:30:05",
+    "exit_time": "15:59:55",
+    "max_quote_age_seconds": 2.0,
+    "market_calendar_path": "data/alpaca_market_calendar_2024-12-24_2026-12-24.json",
+    "fee_bps_per_side": 5.0,
+    "borrow_apr": 0.05,
+    "starting_capital_usd": 250000.0,
+    "max_gross_entry_notional_usd": 100000.0,
+    "bootstrap_replicates": 10000,
+    "seed": 20261230
+  },
+  "data_retention": "Raw Alpaca quote data and detailed order output remain in ignored local data/ files and are not committed."
+}

@@ -101,6 +101,66 @@ def test_alpaca_adapter_honors_pagination_and_uses_headers(monkeypatch):
     assert second["next_page_token"] is None
 
 
+def test_alpaca_adapter_translates_local_share_class_symbols(monkeypatch, tmp_path):
+    positions = tmp_path / "positions.csv"
+    output = tmp_path / "quotes.csv"
+    pd.DataFrame([{
+        "fill_timestamp": "2025-12-24", "symbol": "BRK-B",
+        "side": "long", "weight": 1.0,
+    }]).to_csv(positions, index=False)
+    calls = []
+
+    def fake_page(**kwargs):
+        calls.append(kwargs)
+        quote_time = kwargs["end"] - pd.Timedelta(milliseconds=250)
+        return {
+            "quotes": {"BRK.B": [_quote(quote_time.tz_convert("UTC"))]},
+            "next_page_token": None,
+        }
+
+    monkeypatch.setattr(adapter, "_request_page", fake_page)
+    adapter.run(
+        positions_path=positions, output_path=output,
+        key_id="test-key", secret_key="test-secret",
+        now_utc=pd.Timestamp("2026-12-29 12:00:00", tz="UTC"),
+        request_interval_seconds=0.0,
+    )
+
+    assert len(calls) == 2
+    assert {tuple(call["symbols"]) for call in calls} == {("BRK.B",)}
+    assert set(pd.read_csv(output).symbol) == {"BRK-B"}
+
+
+def test_alpaca_adapter_uses_early_close_calendar_for_exit_window(monkeypatch, tmp_path):
+    positions = tmp_path / "positions.csv"
+    output = tmp_path / "quotes.csv"
+    calendar = tmp_path / "calendar.json"
+    _write_positions(positions, date="2025-12-24")
+    calendar.write_text(json.dumps([{
+        "date": "2025-12-24", "open": "09:30", "close": "13:00",
+    }]))
+    calls = []
+
+    def fake_page(**kwargs):
+        calls.append(kwargs)
+        quote_time = kwargs["end"] - pd.Timedelta(milliseconds=250)
+        return {"quotes": {"AAA": [_quote(quote_time.tz_convert("UTC"))]},
+                "next_page_token": None}
+
+    monkeypatch.setattr(adapter, "_request_page", fake_page)
+    result = adapter.run(
+        positions_path=positions, output_path=output,
+        market_calendar_path=calendar, key_id="test-key", secret_key="test-secret",
+        now_utc=pd.Timestamp("2026-12-29 12:00:00", tz="UTC"),
+        request_interval_seconds=0.0,
+    )
+
+    assert len(calls) == 2
+    assert calls[1]["end"] == pd.Timestamp("2025-12-24 12:59:54.999999999",
+                                              tz="America/New_York")
+    assert result["target_order_snapshots"] == 2
+
+
 def test_alpaca_adapter_rejects_recent_sip_orders_before_network(tmp_path, monkeypatch):
     positions = tmp_path / "positions.csv"
     _write_positions(positions, date="2026-12-29")

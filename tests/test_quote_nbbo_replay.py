@@ -72,6 +72,80 @@ def test_quote_replay_uses_side_correct_nbbo_and_asof_without_future_leak(tmp_pa
     assert json.loads(output.read_text())["summary"]["quote_complete"] is True
 
 
+def test_quote_replay_enforces_daily_gross_entry_notional_cap(tmp_path):
+    positions = [
+        {"fill_timestamp": "2024-01-02", "symbol": "AAA", "side": "long", "weight": 0.75},
+        {"fill_timestamp": "2024-01-02", "symbol": "BBB", "side": "long", "weight": 0.75},
+    ]
+    quotes = [
+        _quote("2024-01-02 09:30:04", "AAA", 9.0, 10.0),
+        _quote("2024-01-02 15:59:54", "AAA", 10.0, 11.0),
+        _quote("2024-01-02 09:30:04", "BBB", 19.0, 20.0),
+        _quote("2024-01-02 15:59:54", "BBB", 20.0, 21.0),
+    ]
+    positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
+
+    result = run(
+        positions_path=positions_path, quotes_path=quotes_path,
+        output_path=tmp_path / "capped_replay.json", starting_capital=1000.0,
+        fee_bps_per_side=0.0, borrow_apr=0.0, replicates=20,
+        max_gross_entry_notional_usd=300.0,
+    )
+
+    summary = result["summary"]
+    assert summary["max_target_gross_entry_notional_usd"] < 300.0
+    assert summary["max_target_gross_entry_notional_usd"] == pytest.approx(300.0)
+    assert summary["max_realized_gross_entry_notional_usd"] <= 300.0
+    assert summary["sessions_hard_cap_bound"] == 1
+    orders = pd.read_csv(tmp_path / "capped_replay_orders.csv")
+    assert orders.target_entry_notional_usd.sum() == pytest.approx(300.0)
+    assert orders.realized_entry_notional_usd.sum() <= 300.0
+
+
+def test_quote_replay_moves_exit_to_early_close_from_calendar(tmp_path):
+    positions = [{
+        "fill_timestamp": "2024-12-24", "symbol": "AAA", "side": "long", "weight": 1.0,
+    }]
+    quotes = [
+        _quote("2024-12-24 09:30:04", "AAA", 9.0, 10.0),
+        _quote("2024-12-24 12:59:54", "AAA", 10.0, 11.0),
+    ]
+    positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
+    calendar = tmp_path / "calendar.json"
+    calendar.write_text(json.dumps([{
+        "date": "2024-12-24", "open": "09:30", "close": "13:00",
+    }]))
+
+    result = run(
+        positions_path=positions_path, quotes_path=quotes_path,
+        output_path=tmp_path / "early_close_replay.json",
+        market_calendar_path=calendar, starting_capital=1000.0,
+        fee_bps_per_side=0.0, borrow_apr=0.0, replicates=20,
+    )
+
+    assert result["summary"]["quote_complete"] is True
+    orders = pd.read_csv(tmp_path / "early_close_replay_orders.csv")
+    assert orders.iloc[0].target_exit_time_et.endswith("12:59:55-05:00")
+
+
+def test_quote_replay_rejects_invalid_gross_entry_notional_cap(tmp_path):
+    positions = [{
+        "fill_timestamp": "2024-01-02", "symbol": "AAA", "side": "long", "weight": 1.0,
+    }]
+    quotes = [
+        _quote("2024-01-02 09:30:04", "AAA", 9.0, 10.0),
+        _quote("2024-01-02 15:59:54", "AAA", 10.0, 11.0),
+    ]
+    positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
+
+    with pytest.raises(ValueError, match="maximum gross entry notional"):
+        run(
+            positions_path=positions_path, quotes_path=quotes_path,
+            output_path=tmp_path / "capped_replay.json",
+            max_gross_entry_notional_usd=0.0,
+        )
+
+
 def test_quote_replay_rejects_quotes_stamped_exactly_at_order_time(tmp_path):
     positions = [{
         "fill_timestamp": "2024-01-02", "symbol": "AAA", "side": "long", "weight": 1.0,
@@ -114,6 +188,36 @@ def test_quote_replay_fails_closed_when_luld_status_is_missing(tmp_path):
     assert result["summary"]["exit_quote_status_counts"] == {"luld_status_unknown": 1}
     orders = pd.read_csv(tmp_path / "replay_orders.csv")
     assert set(orders.status) == {"luld_status_unknown"}
+    assert orders.iloc[0].entry_spread_bps == pytest.approx(1052.6315789473683)
+    assert orders.iloc[0].target_shares == 1000
+    assert bool(orders.iloc[0].displayed_size_covers_target)
+
+
+def test_quote_replay_audits_later_sessions_after_first_unresolved_session(tmp_path):
+    positions = [
+        {"fill_timestamp": "2024-01-02", "symbol": "AAA", "side": "long", "weight": 0.5},
+        {"fill_timestamp": "2024-01-03", "symbol": "AAA", "side": "long", "weight": 0.5},
+    ]
+    quotes = [
+        _quote("2024-01-03 09:30:04", "AAA", 9.0, 10.0),
+        _quote("2024-01-03 15:59:54", "AAA", 10.0, 11.0),
+    ]
+    positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
+
+    result = run(
+        positions_path=positions_path, quotes_path=quotes_path,
+        output_path=tmp_path / "full_audit.json", starting_capital=1000.0,
+        replicates=20,
+    )
+
+    assert result["summary"]["quote_complete"] is False
+    assert result["summary"]["position_sessions_in_input"] == 2
+    assert result["summary"]["position_sessions_with_complete_order_quotes"] == 1
+    assert result["summary"]["unprocessed_position_rows"] == 0
+    assert result["summary"]["metrics"] is None
+    orders = pd.read_csv(tmp_path / "full_audit_orders.csv")
+    assert len(orders) == 2
+    assert set(orders.date) == {"2024-01-02", "2024-01-03"}
 
 
 @pytest.mark.parametrize(

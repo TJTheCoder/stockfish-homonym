@@ -721,12 +721,23 @@ history with a 15-minute delay. Set `APCA_API_KEY_ID` and
 around the saved order times and pass them through the same fail-closed replay:
 
 ```bash
+. ~/.config/stockfish-homonym/alpaca.env
+
+stockfish-alpaca-market-calendar \
+  --start 2024-12-24 --end 2026-12-24 \
+  --output data/alpaca_market_calendar_2024-12-24_2026-12-24.json
+
 stockfish-alpaca-sip-nbbo \
   --positions results/daytrade_sp500_nasdaq_listed_5y/range_reversal_proxy_lag_cost_20261228/fee5bp_proxy_on_lag1/test_positions.csv \
+  --market-calendar data/alpaca_market_calendar_2024-12-24_2026-12-24.json \
+  --symbols-per-request 200 --max-quote-age-seconds 2 \
   --output /tmp/range_reversal_alpaca_sip_quotes.csv
 stockfish-nbbo-replay \
   --positions results/daytrade_sp500_nasdaq_listed_5y/range_reversal_proxy_lag_cost_20261228/fee5bp_proxy_on_lag1/test_positions.csv \
   --quotes /tmp/range_reversal_alpaca_sip_quotes.csv \
+  --market-calendar data/alpaca_market_calendar_2024-12-24_2026-12-24.json \
+  --starting-capital 250000 --max-gross-entry-notional-usd 100000 \
+  --fee-bps-per-side 5 --borrow-apr 0.05 --max-quote-age-seconds 2 \
   --output /tmp/range_reversal_alpaca_sip_replay.json
 ```
 
@@ -737,6 +748,18 @@ historical quotes omit LULD and Rule 201 status, so this feed always produces
 separately, short positions still fail closed when Rule 201 status is unknown.
 This supplies observed NBBO spread and size samples without a paid feed; it is
 not an execution-readiness pass.
+
+Fetch the calendar first with `stockfish-alpaca-market-calendar`; the collector
+and replay use it to move exits to five seconds before early closes. Alpaca
+share-class symbols are translated between the project's `BRK-B` form and
+Alpaca's `BRK.B` form. The latest [502-session Alpaca quote audit](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_quote_execution_audit_20261230.md)
+found recent two-second quotes for 75.45% of target windows, median round-trip
+spread estimates of 20.04 bp for longs and 95.24 bp for shorts, and top-of-book
+size shortfalls on 4,430 of 12,215 measurable position rows. Because LULD and
+Rule 201 state are missing, it emits no Sharpe; the current short-heavy
+candidate does not pass the quote and size diagnostics at a $100,000 daily cap.
+The [machine-readable aggregate](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_quote_execution_audit_20261230.json)
+contains status counts and input hashes; raw quotes stay in ignored local data.
 
 NYSE also publishes free daily SSR trigger and LULD pause files in its [SSR
 archive](https://ftp.nyse.com/NYSEGroupSSRCircuitBreakers/) and [LULD

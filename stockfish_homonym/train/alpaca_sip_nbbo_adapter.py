@@ -21,6 +21,7 @@ import pandas as pd
 import requests
 
 from stockfish_homonym.train.quote_nbbo_replay import _order_time, _read_positions
+from stockfish_homonym.train.market_calendar import load_market_calendar, session_exit_time
 
 
 BASE_URL = "https://data.alpaca.markets/v2/stocks/quotes"
@@ -159,11 +160,15 @@ def _collect_window(
     all_rows: list[dict] = []
     for first in range(0, len(symbols), symbols_per_request):
         batch = symbols[first:first + symbols_per_request]
+        # The local price panel normalizes share classes to a hyphen, while
+        # Alpaca's data API expects the canonical dotted symbol (for example,
+        # BRK.B). Responses are normalized back to the local convention below.
+        api_batch = [symbol.replace("-", ".") for symbol in batch]
         page_token: str | None = None
         seen_tokens: set[str] = set()
         while True:
             payload = _request_page(
-                symbols=batch, start=start, end=end, asof=target.date().isoformat(),
+                symbols=api_batch, start=start, end=end, asof=target.date().isoformat(),
                 key_id=key_id, secret=secret, page_token=page_token,
                 timeout_seconds=timeout_seconds, max_retries=max_retries,
                 request_gate=request_gate,
@@ -217,6 +222,7 @@ def run(
     max_retries: int = 4, key_id: str | None = None,
     secret_key: str | None = None, now_utc: pd.Timestamp | None = None,
     request_interval_seconds: float = 0.32,
+    market_calendar_path: Path | None = None,
 ) -> dict:
     positions_path, output_path = Path(positions_path), Path(output_path)
     manifest_path = output_path.with_suffix(output_path.suffix + ".json")
@@ -245,9 +251,19 @@ def run(
         )
     positions = _read_positions(positions_path)
     sessions = pd.DatetimeIndex(positions.fill_timestamp.unique()).sort_values()
+    market_calendar = (
+        load_market_calendar(market_calendar_path, sessions)
+        if market_calendar_path is not None else None
+    )
+    exit_times = {
+        pd.Timestamp(session): session_exit_time(
+            pd.Timestamp(session), exit_time, market_calendar,
+        )
+        for session in sessions
+    }
     targets: list[tuple[pd.Timestamp, str, list[str]]] = []
     for session, group in positions.groupby("fill_timestamp", sort=True):
-        for clock_time in (entry_time, exit_time):
+        for clock_time in (entry_time, exit_times[pd.Timestamp(session)]):
             target = _order_time(pd.Timestamp(session), clock_time)
             targets.append((target, clock_time, sorted(group.symbol.astype(str).unique())))
     now = now_utc if now_utc is not None else _utc_now()
@@ -290,7 +306,7 @@ def run(
     row_targets = []
     for position in positions.itertuples(index=False):
         session = pd.Timestamp(position.fill_timestamp)
-        for clock_time in (entry_time, exit_time):
+        for clock_time in (entry_time, exit_times[session]):
             target = _order_time(session, clock_time)
             row_targets.append((str(position.symbol), target))
     covered = 0
@@ -311,6 +327,12 @@ def run(
         "positions_sha256": _sha256(positions_path),
         "output_path": str(output_path),
         "output_sha256": _sha256(output_path),
+        "market_calendar_path": (
+            str(Path(market_calendar_path)) if market_calendar_path is not None else None
+        ),
+        "market_calendar_sha256": (
+            _sha256(Path(market_calendar_path)) if market_calendar_path is not None else None
+        ),
         "sessions": int(len(sessions)),
         "position_rows": int(len(positions)),
         "target_order_snapshots": int(len(row_targets)),
@@ -341,6 +363,7 @@ def main() -> None:
     parser.add_argument("--exit-time", default="15:59:55")
     parser.add_argument("--max-quote-age-seconds", type=float, default=2.0)
     parser.add_argument("--symbols-per-request", type=int, default=50)
+    parser.add_argument("--market-calendar", type=Path, default=None)
     parser.add_argument("--timeout-seconds", type=float, default=30.0)
     parser.add_argument("--max-retries", type=int, default=4)
     args = parser.parse_args()
@@ -350,6 +373,7 @@ def main() -> None:
         max_quote_age_seconds=args.max_quote_age_seconds,
         symbols_per_request=args.symbols_per_request,
         timeout_seconds=args.timeout_seconds, max_retries=args.max_retries,
+        market_calendar_path=args.market_calendar,
     )
     print(json.dumps({
         "provider": result["provider"],

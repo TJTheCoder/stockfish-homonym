@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 from stockfish_homonym.train.frozen_position_cost_stress import _metrics
+from stockfish_homonym.train.market_calendar import load_market_calendar, session_exit_time
 
 
 NY = ZoneInfo("America/New_York")
@@ -317,6 +318,8 @@ def run(
     borrow_apr: float = 0.05, entry_time: str = "09:30:05",
     exit_time: str = "15:59:55", max_quote_age_seconds: float | None = 2.0,
     replicates: int = 10_000, seed: int = 20261227,
+    max_gross_entry_notional_usd: float | None = None,
+    market_calendar_path: Path | None = None,
 ) -> dict:
     """Score a frozen position log only when all target orders are quote-covered."""
     for value, name, allow_zero in (
@@ -329,12 +332,28 @@ def run(
         not np.isfinite(max_quote_age_seconds) or max_quote_age_seconds < 0.0
     ):
         raise ValueError("quote age must be finite and nonnegative, or None")
+    if max_gross_entry_notional_usd is not None and (
+        not np.isfinite(max_gross_entry_notional_usd)
+        or max_gross_entry_notional_usd <= 0.0
+    ):
+        raise ValueError("maximum gross entry notional must be finite and positive, or None")
     if replicates < 1:
         raise ValueError("replicates must be positive")
     positions_path, quotes_path, output_path = map(
         Path, (positions_path, quotes_path, output_path),
     )
     positions = _read_positions(positions_path)
+    sessions = pd.DatetimeIndex(positions.fill_timestamp.unique()).sort_values()
+    market_calendar = (
+        load_market_calendar(market_calendar_path, sessions)
+        if market_calendar_path is not None else None
+    )
+    exit_times = {
+        pd.Timestamp(session): session_exit_time(
+            pd.Timestamp(session), exit_time, market_calendar,
+        )
+        for session in sessions
+    }
     reference_date = pd.Timestamp("2000-01-03")
     entry_clock = _order_time(reference_date, entry_time)
     exit_clock = _order_time(reference_date, exit_time)
@@ -346,6 +365,7 @@ def run(
     targets: list[dict] = []
     for row in positions.itertuples(index=False):
         session = pd.Timestamp(row.fill_timestamp)
+        session_exit = exit_times[session]
         targets.extend([
             {
                 "order_id": int(row.position_id) * 2,
@@ -355,7 +375,7 @@ def run(
             {
                 "order_id": int(row.position_id) * 2 + 1,
                 "symbol": str(row.symbol),
-                "timestamp": _order_time(session, exit_time),
+                "timestamp": _order_time(session, session_exit),
             },
         ])
     quote_by_order = _read_quotes(quotes_path, targets)
@@ -365,19 +385,36 @@ def run(
     trade_rows: list[dict] = []
     daily_returns: list[float] = []
     equity = float(starting_capital)
+    cap_binding_sessions = 0
     first_unresolved_date: str | None = None
     insolvency_date: str | None = None
+    quote_complete_sessions = 0
 
     for session, group in positions.groupby("fill_timestamp", sort=True):
-        if first_unresolved_date is not None:
-            break
         session = pd.Timestamp(session)
         session_return = 0.0
         session_trades: list[dict] = []
         unresolved = 0
+        session_weights = group.weight.to_numpy(dtype=np.float64)
+        total_target_weight = float(np.sum(session_weights, dtype=np.float64))
+        cap_scale = 1.0
+        if max_gross_entry_notional_usd is not None and total_target_weight > 0.0:
+            uncapped_target_notional = equity * total_target_weight
+            cap_scale = min(1.0, max_gross_entry_notional_usd / uncapped_target_notional)
+        target_gross_entry_notional = equity * total_target_weight * cap_scale
+        if (max_gross_entry_notional_usd is not None
+                and cap_scale < 1.0):
+            target_gross_entry_notional = min(
+                target_gross_entry_notional,
+                max_gross_entry_notional_usd
+                - max(1e-8, max_gross_entry_notional_usd * 1e-12),
+            )
+            cap_scale = target_gross_entry_notional / (equity * total_target_weight)
+        session_realized_entry_notional = 0.0
+        cap_binding_sessions += int(cap_scale < 1.0)
         for row in group.itertuples(index=False):
             entry_ts = _order_time(session, entry_time)
-            exit_ts = _order_time(session, exit_time)
+            exit_ts = _order_time(session, exit_times[session])
             entry_quote, entry_status = _validate_quote(
                 quote_by_order.get(int(row.position_id) * 2), entry_ts,
                 max_quote_age_seconds,
@@ -386,14 +423,50 @@ def run(
                 quote_by_order.get(int(row.position_id) * 2 + 1), exit_ts,
                 max_quote_age_seconds,
             )
+            raw_entry_quote = quote_by_order.get(int(row.position_id) * 2)
+            raw_exit_quote = quote_by_order.get(int(row.position_id) * 2 + 1)
+            # Preserve fresh, firm two-sided quotes for spread and displayed-
+            # size diagnostics when LULD state alone prevents scoring.
+            diagnostic_entry_quote = entry_quote or (
+                raw_entry_quote if entry_status == "luld_status_unknown" else None
+            )
+            diagnostic_exit_quote = exit_quote or (
+                raw_exit_quote if exit_status == "luld_status_unknown" else None
+            )
             shares = 0
             entry_price = exit_price = None
+            target_entry_notional = equity * float(row.weight) * cap_scale
+            realized_entry_notional = 0.0
             status = entry_status if entry_status != "ok" else exit_status
+            target_entry_price = None
+            target_shares = 0
+            if diagnostic_entry_quote is not None:
+                target_entry_price = (
+                    diagnostic_entry_quote["bid"] if row.side == "short"
+                    else diagnostic_entry_quote["ask"]
+                )
+                if target_entry_price > 0.0:
+                    target_shares = int(np.floor(
+                        target_entry_notional / target_entry_price + 1e-12,
+                    ))
+            displayed_size_covers_target: bool | None = None
+            if target_shares > 0 and diagnostic_entry_quote and diagnostic_exit_quote:
+                entry_top_size = (
+                    diagnostic_entry_quote["bid_size"] if row.side == "short"
+                    else diagnostic_entry_quote["ask_size"]
+                )
+                exit_top_size = (
+                    diagnostic_exit_quote["ask_size"] if row.side == "short"
+                    else diagnostic_exit_quote["bid_size"]
+                )
+                displayed_size_covers_target = bool(
+                    target_shares <= entry_top_size and target_shares <= exit_top_size
+                )
             if status == "ok":
                 short = row.side == "short"
                 entry_price = entry_quote["bid"] if short else entry_quote["ask"]
                 exit_price = exit_quote["ask"] if short else exit_quote["bid"]
-                shares = int(np.floor(equity * float(row.weight) / entry_price + 1e-12))
+                shares = int(np.floor(target_entry_notional / entry_price + 1e-12))
                 if shares == 0:
                     status = "zero_target_shares"
                 elif short and entry_quote["short_sale_restricted"] is None:
@@ -403,25 +476,79 @@ def run(
                 elif (shares > (entry_quote["bid_size"] if short else entry_quote["ask_size"])
                       or shares > (exit_quote["ask_size"] if short else exit_quote["bid_size"])):
                     status = "insufficient_top_size"
+                if status == "ok":
+                    realized_entry_notional = shares * entry_price
+                    session_realized_entry_notional += realized_entry_notional
             record = {
                 "date": session.date().isoformat(), "symbol": str(row.symbol),
                 "side": str(row.side), "weight": float(row.weight),
+                "effective_weight": float(row.weight) * cap_scale,
                 "target_entry_time_et": entry_ts.isoformat(),
                 "target_exit_time_et": exit_ts.isoformat(),
-                "entry_quote_time_et": entry_quote["timestamp"].isoformat() if entry_quote else None,
-                "exit_quote_time_et": exit_quote["timestamp"].isoformat() if exit_quote else None,
-                "entry_quote_age_seconds": entry_quote["age_seconds"] if entry_quote else None,
-                "exit_quote_age_seconds": exit_quote["age_seconds"] if exit_quote else None,
-                "entry_bid": entry_quote["bid"] if entry_quote else None,
-                "entry_ask": entry_quote["ask"] if entry_quote else None,
-                "exit_bid": exit_quote["bid"] if exit_quote else None,
-                "exit_ask": exit_quote["ask"] if exit_quote else None,
+                "entry_quote_time_et": (
+                    diagnostic_entry_quote["timestamp"].isoformat()
+                    if diagnostic_entry_quote else None
+                ),
+                "exit_quote_time_et": (
+                    diagnostic_exit_quote["timestamp"].isoformat()
+                    if diagnostic_exit_quote else None
+                ),
+                "entry_quote_age_seconds": (
+                    diagnostic_entry_quote.get(
+                        "age_seconds",
+                        (entry_ts - diagnostic_entry_quote["timestamp"]).total_seconds(),
+                    )
+                    if diagnostic_entry_quote else None
+                ),
+                "exit_quote_age_seconds": (
+                    diagnostic_exit_quote.get(
+                        "age_seconds",
+                        (exit_ts - diagnostic_exit_quote["timestamp"]).total_seconds(),
+                    )
+                    if diagnostic_exit_quote else None
+                ),
+                "entry_bid": diagnostic_entry_quote["bid"] if diagnostic_entry_quote else None,
+                "entry_ask": diagnostic_entry_quote["ask"] if diagnostic_entry_quote else None,
+                "exit_bid": diagnostic_exit_quote["bid"] if diagnostic_exit_quote else None,
+                "exit_ask": diagnostic_exit_quote["ask"] if diagnostic_exit_quote else None,
+                "entry_bid_size": (
+                    diagnostic_entry_quote["bid_size"] if diagnostic_entry_quote else None
+                ),
+                "entry_ask_size": (
+                    diagnostic_entry_quote["ask_size"] if diagnostic_entry_quote else None
+                ),
+                "exit_bid_size": (
+                    diagnostic_exit_quote["bid_size"] if diagnostic_exit_quote else None
+                ),
+                "exit_ask_size": (
+                    diagnostic_exit_quote["ask_size"] if diagnostic_exit_quote else None
+                ),
+                "entry_spread_bps": (
+                    20_000.0 * (diagnostic_entry_quote["ask"] - diagnostic_entry_quote["bid"])
+                    / (diagnostic_entry_quote["ask"] + diagnostic_entry_quote["bid"])
+                    if diagnostic_entry_quote
+                    and diagnostic_entry_quote["bid"] > 0.0
+                    and diagnostic_entry_quote["ask"] >= diagnostic_entry_quote["bid"] else None
+                ),
+                "exit_spread_bps": (
+                    20_000.0 * (diagnostic_exit_quote["ask"] - diagnostic_exit_quote["bid"])
+                    / (diagnostic_exit_quote["ask"] + diagnostic_exit_quote["bid"])
+                    if diagnostic_exit_quote
+                    and diagnostic_exit_quote["bid"] > 0.0
+                    and diagnostic_exit_quote["ask"] >= diagnostic_exit_quote["bid"] else None
+                ),
                 "entry_short_sale_restricted": (
-                    entry_quote["short_sale_restricted"] if entry_quote else None
+                    diagnostic_entry_quote["short_sale_restricted"]
+                    if diagnostic_entry_quote else None
                 ),
                 "entry_quote_status": entry_status,
                 "exit_quote_status": exit_status,
                 "shares": shares,
+                "target_entry_price": target_entry_price,
+                "target_shares": target_shares,
+                "displayed_size_covers_target": displayed_size_covers_target,
+                "target_entry_notional_usd": target_entry_notional,
+                "realized_entry_notional_usd": realized_entry_notional,
                 "entry_price": entry_price,
                 "exit_price": exit_price,
                 "status": status,
@@ -445,20 +572,38 @@ def run(
         trade_rows.extend(session_trades)
         date_label = session.date().isoformat()
         if unresolved:
-            first_unresolved_date = date_label
+            if first_unresolved_date is None:
+                first_unresolved_date = date_label
             daily_rows.append({
                 "date": date_label, "daily_return": None,
                 "equity_multiple": equity / starting_capital,
                 "scored_positions": len(group) - unresolved,
                 "unresolved_positions": unresolved,
+                "target_gross_entry_notional_usd": target_gross_entry_notional,
+                "realized_gross_entry_notional_usd": session_realized_entry_notional,
             })
-            break
+            continue
+        quote_complete_sessions += 1
+        if first_unresolved_date is not None:
+            # Keep auditing later quote windows and cap notionals, but do not
+            # compound a path across a missing order or report a daily return
+            # whose account equity is no longer known.
+            daily_rows.append({
+                "date": date_label, "daily_return": None,
+                "equity_multiple": equity / starting_capital,
+                "scored_positions": len(group), "unresolved_positions": 0,
+                "target_gross_entry_notional_usd": target_gross_entry_notional,
+                "realized_gross_entry_notional_usd": session_realized_entry_notional,
+            })
+            continue
         if session_return <= -1.0:
             insolvency_date = date_label
             daily_rows.append({
                 "date": date_label, "daily_return": float(session_return),
                 "equity_multiple": 0.0, "scored_positions": len(group),
                 "unresolved_positions": 0,
+                "target_gross_entry_notional_usd": target_gross_entry_notional,
+                "realized_gross_entry_notional_usd": session_realized_entry_notional,
             })
             break
         equity *= 1.0 + session_return
@@ -467,6 +612,8 @@ def run(
             "date": date_label, "daily_return": float(session_return),
             "equity_multiple": equity / starting_capital,
             "scored_positions": len(group), "unresolved_positions": 0,
+            "target_gross_entry_notional_usd": target_gross_entry_notional,
+            "realized_gross_entry_notional_usd": session_realized_entry_notional,
         })
 
     complete = (
@@ -484,8 +631,18 @@ def run(
         "insolvency_date": insolvency_date,
         "position_sessions_in_input": int(positions.fill_timestamp.nunique()),
         "position_sessions_scored": int(len(daily_returns)),
+        "position_sessions_with_complete_order_quotes": int(quote_complete_sessions),
         "position_rows_in_input": int(len(positions)),
         "position_rows_scored": int(sum(row["status"] in {"ok", "zero_target_shares"} for row in trade_rows)),
+        "orders_with_two_sided_size_diagnostic": int(sum(
+            row["displayed_size_covers_target"] is not None for row in trade_rows
+        )),
+        "orders_with_sufficient_top_size": int(sum(
+            row["displayed_size_covers_target"] is True for row in trade_rows
+        )),
+        "orders_with_top_size_shortfall": int(sum(
+            row["displayed_size_covers_target"] is False for row in trade_rows
+        )),
         "unresolved_order_rows": int(sum(row["status"] not in {"ok", "zero_target_shares"} for row in trade_rows)),
         "position_status_counts": _status_counts([row["status"] for row in trade_rows]),
         "entry_quote_status_counts": _status_counts([
@@ -495,6 +652,13 @@ def run(
             row["exit_quote_status"] for row in trade_rows
         ]),
         "unprocessed_position_rows": int(len(positions) - len(trade_rows)),
+        "max_target_gross_entry_notional_usd": float(max(
+            (row["target_gross_entry_notional_usd"] for row in daily_rows), default=0.0,
+        )),
+        "max_realized_gross_entry_notional_usd": float(max(
+            (row["realized_gross_entry_notional_usd"] for row in daily_rows), default=0.0,
+        )),
+        "sessions_hard_cap_bound": int(cap_binding_sessions),
         "starting_capital_usd": float(starting_capital),
         "ending_equity_usd": float(equity) if complete else None,
         "metrics": _metrics_if_complete(daily_returns, seed=seed, replicates=replicates) if complete else None,
@@ -520,6 +684,12 @@ def run(
             "The normalized input must map vendor quote conditions to firm and LULD flags correctly.",
             "Entry and exit times are configurable approximations and must match a predeclared live order protocol.",
             (
+                "Per-session position weights are scaled pro rata before share rounding when their combined "
+                "entry notional would exceed the configured hard cap."
+                if max_gross_entry_notional_usd is not None else
+                "No gross entry notional cap is applied unless configured."
+            ),
+            (
                 "No quote-age cutoff assumes the normalized TAQ stream contains all state changes and cancels."
                 if max_quote_age_seconds is None else
                 "Quote snapshots older than the configured age are rejected."
@@ -532,9 +702,13 @@ def run(
             "max_quote_age_seconds": (
                 None if max_quote_age_seconds is None else float(max_quote_age_seconds)
             ),
+            "market_calendar_path": (
+                str(Path(market_calendar_path)) if market_calendar_path is not None else None
+            ),
             "fee_bps_per_side": float(fee_bps_per_side),
             "borrow_apr": float(borrow_apr),
             "starting_capital_usd": float(starting_capital),
+            "max_gross_entry_notional_usd": max_gross_entry_notional_usd,
             "bootstrap_replicates": int(replicates),
             "seed": int(seed),
         },
@@ -543,6 +717,10 @@ def run(
             "positions_sha256": _file_sha256(positions_path),
             "quotes_path": str(quotes_path),
             "quotes_sha256": _file_sha256(quotes_path),
+            "market_calendar_sha256": (
+                _file_sha256(Path(market_calendar_path))
+                if market_calendar_path is not None else None
+            ),
         },
         "summary": summary,
     }
@@ -559,6 +737,8 @@ def main() -> None:
     parser.add_argument("--quotes", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--starting-capital", type=float, default=10_000.0)
+    parser.add_argument("--max-gross-entry-notional-usd", type=float, default=None)
+    parser.add_argument("--market-calendar", type=Path, default=None)
     parser.add_argument("--fee-bps-per-side", type=float, default=5.0)
     parser.add_argument("--borrow-apr", type=float, default=0.05)
     parser.add_argument("--entry-time", default="09:30:05")
@@ -575,6 +755,8 @@ def main() -> None:
         positions_path=args.positions, quotes_path=args.quotes, output_path=args.output,
         starting_capital=args.starting_capital, fee_bps_per_side=args.fee_bps_per_side,
         borrow_apr=args.borrow_apr, entry_time=args.entry_time, exit_time=args.exit_time,
+        max_gross_entry_notional_usd=args.max_gross_entry_notional_usd,
+        market_calendar_path=args.market_calendar,
         max_quote_age_seconds=(
             None if args.allow_persistent_nbbo else args.max_quote_age_seconds
         ), replicates=args.replicates,
