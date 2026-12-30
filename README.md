@@ -761,6 +761,11 @@ candidate does not pass the quote and size diagnostics at a $100,000 daily cap.
 The [machine-readable aggregate](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_quote_execution_audit_20261230.json)
 contains status counts and input hashes; raw quotes stay in ignored local data.
 
+The [2026-12-30 Alpaca paper routing smoke check](results/daytrade_sp500_nasdaq_listed_5y/alpaca_paper_execution_smoke_20261230.md)
+filled one AAPL share in and out, realized -$0.02, and left no position or
+open order. This validates paper order plumbing only; no strategy orders were
+sent because the frozen candidate failed its out-of-sample and quote gates.
+
 NYSE also publishes free daily SSR trigger and LULD pause files in its [SSR
 archive](https://ftp.nyse.com/NYSEGroupSSRCircuitBreakers/) and [LULD
 archive](https://ftp.nyse.com/NYSEGroupLULDCircuitBreakers/). They contain SSR
