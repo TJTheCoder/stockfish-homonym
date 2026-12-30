@@ -765,6 +765,22 @@ The [2026-12-30 Alpaca paper routing smoke check](results/daytrade_sp500_nasdaq_
 filled one AAPL share in and out, realized -$0.02, and left no position or
 open order. This validates paper order plumbing only; no strategy orders were
 sent because the frozen candidate failed its out-of-sample and quote gates.
+The hard paper-risk guard is in
+[`paper_risk.py`](stockfish_homonym/train/paper_risk.py): it counts existing
+gross positions, open entry orders, and proposed long plus short entries
+together, ignores Alpaca's reported buying power, and rejects plans above the
+lower of current equity or the $100,000 daily cap. The quote and whole-share
+replay paths enforce the same 1x equity ceiling; algorithm orders remain
+gated until a prospective slate clears current-data and short-availability
+checks.
+
+The [2026-12-31 prospective signal audit](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_prospective_signal_audit_20261231.md)
+found that JEM's 1-for-20 reverse split effective 2026-12-29 was missing from
+the dated split file; the event is now recorded, but the provisional basket
+remains blocked pending a clean split-adjusted refresh and current
+short-availability checks. Nasdaq's
+[corporate-action notice](https://www.nasdaqtrader.com/TraderNews.aspx?id=ECA2026-988)
+documents the event.
 
 NYSE also publishes free daily SSR trigger and LULD pause files in its [SSR
 archive](https://ftp.nyse.com/NYSEGroupSSRCircuitBreakers/) and [LULD

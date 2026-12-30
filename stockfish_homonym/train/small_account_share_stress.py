@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from stockfish_homonym.train.frozen_position_cost_stress import _metrics
+from stockfish_homonym.train.paper_risk import one_x_gross_limit
 
 
 POSITION_COLUMNS = {"fill_timestamp", "symbol", "side", "weight", "open", "close"}
@@ -110,26 +111,30 @@ def _simulate_capital(positions: pd.DataFrame, dates: pd.DatetimeIndex, *,
         daily_return = realized_exposure = target_exposure = turnover = 0.0
         target_entry_notional = realized_entry_notional = 0.0
         target_count = filled_count = 0
-        if group is not None:
+        if group is not None and equity_multiple > 0.0:
             account_equity = starting_capital * equity_multiple
             rows_for_session = list(group.itertuples())
             weights = [float(row.weight) for row in rows_for_session]
             total_target_weight = math.fsum(weights)
             cap_scale = 1.0
             uncapped_target_notional = account_equity * total_target_weight
-            if max_gross_entry_notional_usd is not None and total_target_weight > 0.0:
-                cap_scale = min(
-                    1.0, max_gross_entry_notional_usd / uncapped_target_notional,
-                )
-                if cap_scale < 1.0:
-                    cap_binding_sessions += 1
+            session_gross_cap = one_x_gross_limit(
+                equity_usd=account_equity,
+                daily_cap_usd=(
+                    max_gross_entry_notional_usd
+                    if max_gross_entry_notional_usd is not None else account_equity
+                ),
+            )
+            if total_target_weight > 0.0:
+                cap_scale = min(1.0, session_gross_cap / uncapped_target_notional)
+            if cap_scale < 1.0:
+                cap_binding_sessions += 1
             if cap_scale < 1.0:
                 # Leave a sub-cent floating-point guard below the configured
                 # cap, then assign the final residual to the last position.
                 deployable_cap = max(
                     0.0,
-                    max_gross_entry_notional_usd
-                    - max(1e-8, max_gross_entry_notional_usd * 1e-12),
+                    session_gross_cap - max(1e-8, session_gross_cap * 1e-12),
                 )
                 target_notionals = [
                     deployable_cap * weight / total_target_weight for weight in weights
@@ -298,6 +303,8 @@ def run(*, positions_path: Path, daily_path: Path, output_path: Path,
         ),
         "assumptions": {
             "share_rule": "whole shares, rounded down; odd lots allowed",
+            "maximum_gross_leverage": 1.0,
+            "gross_exposure_cap": "lower of current account equity and configured hard dollar cap",
             "fee_bps_per_side": float(fee_bps_per_side),
             "borrow_apr": float(borrow_apr),
             "short_locates_and_broker_margin_modeled": False,

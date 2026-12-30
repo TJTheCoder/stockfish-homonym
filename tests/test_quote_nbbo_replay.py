@@ -102,6 +102,33 @@ def test_quote_replay_enforces_daily_gross_entry_notional_cap(tmp_path):
     assert orders.realized_entry_notional_usd.sum() <= 300.0
 
 
+def test_quote_replay_caps_gross_exposure_at_current_equity_without_flag(tmp_path):
+    positions = [
+        {"fill_timestamp": "2024-01-02", "symbol": "AAA", "side": "long", "weight": 0.75},
+        {"fill_timestamp": "2024-01-02", "symbol": "BBB", "side": "short", "weight": 0.75},
+    ]
+    quotes = [
+        _quote("2024-01-02 09:30:04", "AAA", 9.0, 10.0),
+        _quote("2024-01-02 15:59:54", "AAA", 10.0, 11.0),
+        _quote("2024-01-02 09:30:04", "BBB", 19.0, 20.0),
+        _quote("2024-01-02 15:59:54", "BBB", 20.0, 21.0),
+    ]
+    positions_path, quotes_path = _write_inputs(tmp_path, positions=positions, quotes=quotes)
+
+    result = run(
+        positions_path=positions_path, quotes_path=quotes_path,
+        output_path=tmp_path / "one_x_replay.json", starting_capital=1000.0,
+        fee_bps_per_side=0.0, borrow_apr=0.0, replicates=20,
+    )
+
+    summary = result["summary"]
+    assert summary["max_target_gross_entry_notional_usd"] == pytest.approx(1000.0)
+    assert summary["max_target_gross_entry_notional_usd"] <= summary["starting_capital_usd"]
+    assert result["settings"]["maximum_gross_leverage"] == 1.0
+    orders = pd.read_csv(tmp_path / "one_x_replay_orders.csv")
+    assert orders.target_entry_notional_usd.sum() == pytest.approx(1000.0)
+
+
 def test_quote_replay_moves_exit_to_early_close_from_calendar(tmp_path):
     positions = [{
         "fill_timestamp": "2024-12-24", "symbol": "AAA", "side": "long", "weight": 1.0,

@@ -17,6 +17,7 @@ import pandas as pd
 
 from stockfish_homonym.train.frozen_position_cost_stress import _metrics
 from stockfish_homonym.train.market_calendar import load_market_calendar, session_exit_time
+from stockfish_homonym.train.paper_risk import one_x_gross_limit
 
 
 NY = ZoneInfo("America/New_York")
@@ -398,16 +399,21 @@ def run(
         session_weights = group.weight.to_numpy(dtype=np.float64)
         total_target_weight = float(np.sum(session_weights, dtype=np.float64))
         cap_scale = 1.0
-        if max_gross_entry_notional_usd is not None and total_target_weight > 0.0:
+        session_gross_cap = one_x_gross_limit(
+            equity_usd=equity,
+            daily_cap_usd=(
+                max_gross_entry_notional_usd
+                if max_gross_entry_notional_usd is not None else equity
+            ),
+        )
+        if total_target_weight > 0.0:
             uncapped_target_notional = equity * total_target_weight
-            cap_scale = min(1.0, max_gross_entry_notional_usd / uncapped_target_notional)
+            cap_scale = min(1.0, session_gross_cap / uncapped_target_notional)
         target_gross_entry_notional = equity * total_target_weight * cap_scale
-        if (max_gross_entry_notional_usd is not None
-                and cap_scale < 1.0):
+        if cap_scale < 1.0:
             target_gross_entry_notional = min(
                 target_gross_entry_notional,
-                max_gross_entry_notional_usd
-                - max(1e-8, max_gross_entry_notional_usd * 1e-12),
+                max(0.0, session_gross_cap - max(1e-8, session_gross_cap * 1e-12)),
             )
             cap_scale = target_gross_entry_notional / (equity * total_target_weight)
         session_realized_entry_notional = 0.0
@@ -685,9 +691,11 @@ def run(
             "Entry and exit times are configurable approximations and must match a predeclared live order protocol.",
             (
                 "Per-session position weights are scaled pro rata before share rounding when their combined "
-                "entry notional would exceed the configured hard cap."
+                "entry notional would exceed the lower of current equity or the configured hard cap. "
+                "Gross leverage is capped at 1x, independent of broker buying power."
                 if max_gross_entry_notional_usd is not None else
-                "No gross entry notional cap is applied unless configured."
+                "Gross entry notional is capped at current equity (1x); an optional lower hard dollar cap "
+                "can be configured."
             ),
             (
                 "No quote-age cutoff assumes the normalized TAQ stream contains all state changes and cancels."
@@ -709,6 +717,7 @@ def run(
             "borrow_apr": float(borrow_apr),
             "starting_capital_usd": float(starting_capital),
             "max_gross_entry_notional_usd": max_gross_entry_notional_usd,
+            "maximum_gross_leverage": 1.0,
             "bootstrap_replicates": int(replicates),
             "seed": int(seed),
         },

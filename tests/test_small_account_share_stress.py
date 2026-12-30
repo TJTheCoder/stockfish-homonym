@@ -3,7 +3,7 @@ import json
 import pandas as pd
 import pytest
 
-from stockfish_homonym.train.small_account_share_stress import run
+from stockfish_homonym.train.small_account_share_stress import _simulate_capital, run
 
 
 def _fixture_files(tmp_path):
@@ -107,6 +107,24 @@ def test_share_rounding_enforces_daily_gross_entry_cap(tmp_path):
     assert daily_rows.target_gross_entry_notional_usd.max() <= 300.0
     assert daily_rows.realized_gross_entry_notional_usd.max() <= 300.0
     assert result["assumptions"]["max_gross_entry_notional_usd"] == 300.0
+
+
+def test_share_simulation_caps_gross_exposure_at_equity_by_default():
+    positions = pd.DataFrame([
+        {"fill_timestamp": pd.Timestamp("2024-01-02"), "weight": 0.75,
+         "open": 10.0, "close_ratio": 1.0, "side": "long"},
+        {"fill_timestamp": pd.Timestamp("2024-01-02"), "weight": 0.75,
+         "open": 20.0, "close_ratio": 1.0, "side": "short"},
+    ])
+
+    _, daily_rows, summary = _simulate_capital(
+        positions, pd.DatetimeIndex(["2024-01-02"]), starting_capital=100.0,
+        fee_bps_per_side=0.0, borrow_apr=0.0,
+    )
+
+    assert summary["max_target_gross_entry_notional_usd"] == pytest.approx(100.0)
+    assert summary["mean_target_gross_exposure"] == pytest.approx(1.0)
+    assert daily_rows[0]["realized_gross_entry_notional_usd"] <= 100.0
 
 
 def test_share_rounding_rejects_invalid_daily_gross_entry_cap(tmp_path):

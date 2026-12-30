@@ -14,9 +14,10 @@ round trip.
 | Sell | $339.31 | 1 | $339.33 | 2026-12-30 20:41:11.588696 |
 
 The realized paper P&L was -$0.02, about -0.59 bp on the entry notional.
-The routing preflight used fresh, regular-session IEX quotes and Alpaca's
-paper clock. No API keys, account identifiers, or order identifiers are
-stored in this report.
+The $339.35 entry was 0.34% of the account's starting equity, with no
+pre-existing positions or orders. The routing preflight used fresh,
+regular-session IEX quotes and Alpaca's paper clock. No API keys, account
+identifiers, or order identifiers are stored in this report.
 
 ## Scope
 
