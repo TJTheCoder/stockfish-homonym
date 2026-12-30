@@ -1,0 +1,357 @@
+{
+  "protocol": "Freeze the saved strategy positions and fill opens/closes. At each session open, floor each target dollar allocation to whole shares, charge the configured fee on realized entry and exit notional, charge annual borrow on realized short notional, and compound the resulting account return. No signal reselection is performed.",
+  "assumptions": {
+    "share_rule": "whole shares, rounded down; odd lots allowed",
+    "fee_bps_per_side": 5.0,
+    "borrow_apr": 0.05,
+    "short_locates_and_broker_margin_modeled": false,
+    "quote_spread_and_market_impact_modeled": false,
+    "account_stops_at_zero_equity": true,
+    "adjusted_price_basis_inherited_from_saved_position_log": true,
+    "risk_multiplier_column": null,
+    "max_gross_entry_notional_usd": 100000.0
+  },
+  "continuous_reconciliation": {
+    "maximum_absolute_daily_return_difference": 8.673617379884035e-18,
+    "sessions": 502
+  },
+  "inputs": {
+    "positions_path": "results/daytrade_sp500_nasdaq_listed_5y/range_reversal_proxy_lag_cost_20261228/fee5bp_proxy_on_lag1/test_positions.csv",
+    "positions_sha256": "6783db307ce909f295bccb4270a9dddb4747a972d8c88b4ded67b88a1a573d38",
+    "daily_reference_path": "results/daytrade_sp500_nasdaq_listed_5y/range_reversal_proxy_lag_cost_20261228/fee5bp_proxy_on_lag1/test_daily.csv",
+    "daily_reference_sha256": "aaf44cc969bbc60583b18e12ea3337d7b5beba1796e5687548bcbae8af123dc3",
+    "daily_return_column": "daily_return"
+  },
+  "bootstrap": {
+    "type": "circular moving-block bootstrap",
+    "block_sessions": 5,
+    "replicates": 10000,
+    "seed": 20261230
+  },
+  "capital_results": [
+    {
+      "starting_capital_usd": 1000.0,
+      "sessions_simulated": 502,
+      "target_order_count": 19482,
+      "filled_order_count": 4507,
+      "zero_share_order_count": 14975,
+      "order_fill_fraction": 0.23134175136022997,
+      "mean_target_gross_exposure": 0.6042859810756972,
+      "mean_realized_gross_exposure": 0.10924116645782883,
+      "max_target_gross_entry_notional_usd": 933.793482651135,
+      "max_realized_gross_entry_notional_usd": 287.95578312230884,
+      "sessions_hard_cap_bound": 0,
+      "ending_equity_usd": 1245.1304833421968,
+      "ruined": false,
+      "ruin_date": null,
+      "unfunded_loss_beyond_account_equity_pct": 0.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 1.8515774865938288,
+        "total_return_pct": 24.51304833421968,
+        "max_drawdown_pct": -4.855712218613018,
+        "positive_session_fraction": 0.5856573705179283,
+        "bootstrap_5session_sharpe_95pct": [
+          0.2998139088392847,
+          3.5839756295892156
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.9901,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 2.4023805437829466,
+          "fraction_at_or_above_1_5": 0.6909090909090909
+        },
+        "sharpe_after_dropping_top_5_sessions": 1.4078260630100388,
+        "top_5_session_return_sum_pct": 6.396202387461217
+      }
+    },
+    {
+      "starting_capital_usd": 5000.0,
+      "sessions_simulated": 502,
+      "target_order_count": 19482,
+      "filled_order_count": 12823,
+      "zero_share_order_count": 6659,
+      "order_fill_fraction": 0.6581973103377476,
+      "mean_target_gross_exposure": 0.6042859810756972,
+      "mean_realized_gross_exposure": 0.3404071095844213,
+      "max_target_gross_entry_notional_usd": 6034.605156308744,
+      "max_realized_gross_entry_notional_usd": 4372.298210418048,
+      "sessions_hard_cap_bound": 0,
+      "ending_equity_usd": 7889.59993809522,
+      "ruined": false,
+      "ruin_date": null,
+      "unfunded_loss_beyond_account_equity_pct": 0.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 2.3521172160273687,
+        "total_return_pct": 57.791998761904395,
+        "max_drawdown_pct": -7.112959592347123,
+        "positive_session_fraction": 0.5956175298804781,
+        "bootstrap_5session_sharpe_95pct": [
+          0.8661759796125272,
+          3.9323456259798046
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.9984,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 3.1913943355602847,
+          "fraction_at_or_above_1_5": 0.7454545454545455
+        },
+        "sharpe_after_dropping_top_5_sessions": 1.9411748688328732,
+        "top_5_session_return_sum_pct": 10.30439240472435
+      }
+    },
+    {
+      "starting_capital_usd": 10000.0,
+      "sessions_simulated": 502,
+      "target_order_count": 19482,
+      "filled_order_count": 16269,
+      "zero_share_order_count": 3213,
+      "order_fill_fraction": 0.8350785340314136,
+      "mean_target_gross_exposure": 0.6042859810756972,
+      "mean_realized_gross_exposure": 0.43653636132203916,
+      "max_target_gross_entry_notional_usd": 12429.023946409365,
+      "max_realized_gross_entry_notional_usd": 10605.46005227114,
+      "sessions_hard_cap_bound": 0,
+      "ending_equity_usd": 16154.682909971978,
+      "ruined": false,
+      "ruin_date": null,
+      "unfunded_loss_beyond_account_equity_pct": 0.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 2.2658567118060517,
+        "total_return_pct": 61.54682909971978,
+        "max_drawdown_pct": -7.671382614502631,
+        "positive_session_fraction": 0.5836653386454184,
+        "bootstrap_5session_sharpe_95pct": [
+          0.791695159761942,
+          3.8158608452698024
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.9983,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 3.006132469167249,
+          "fraction_at_or_above_1_5": 0.759090909090909
+        },
+        "sharpe_after_dropping_top_5_sessions": 1.8593452802642552,
+        "top_5_session_return_sum_pct": 10.9807325576655
+      }
+    },
+    {
+      "starting_capital_usd": 25000.0,
+      "sessions_simulated": 502,
+      "target_order_count": 19482,
+      "filled_order_count": 18374,
+      "zero_share_order_count": 1108,
+      "order_fill_fraction": 0.9431269890155015,
+      "mean_target_gross_exposure": 0.6042859810756972,
+      "mean_realized_gross_exposure": 0.5204170223814665,
+      "max_target_gross_entry_notional_usd": 33458.80267458052,
+      "max_realized_gross_entry_notional_usd": 31517.366045504248,
+      "sessions_hard_cap_bound": 0,
+      "ending_equity_usd": 43118.96353068176,
+      "ruined": false,
+      "ruin_date": null,
+      "unfunded_loss_beyond_account_equity_pct": 0.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 2.381109519641811,
+        "total_return_pct": 72.47585412272703,
+        "max_drawdown_pct": -8.5026336606988,
+        "positive_session_fraction": 0.5856573705179283,
+        "bootstrap_5session_sharpe_95pct": [
+          0.9108168368343363,
+          3.900076557418224
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.9992,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 3.072932650763102,
+          "fraction_at_or_above_1_5": 0.7772727272727272
+        },
+        "sharpe_after_dropping_top_5_sessions": 1.9762604616105386,
+        "top_5_session_return_sum_pct": 12.038850448893067
+      }
+    },
+    {
+      "starting_capital_usd": 50000.0,
+      "sessions_simulated": 502,
+      "target_order_count": 19482,
+      "filled_order_count": 18937,
+      "zero_share_order_count": 545,
+      "order_fill_fraction": 0.972025459398419,
+      "mean_target_gross_exposure": 0.6042859810756972,
+      "mean_realized_gross_exposure": 0.5554658645338921,
+      "max_target_gross_entry_notional_usd": 73352.23123896692,
+      "max_realized_gross_entry_notional_usd": 71830.1075544271,
+      "sessions_hard_cap_bound": 0,
+      "ending_equity_usd": 94459.43616592888,
+      "ruined": false,
+      "ruin_date": null,
+      "unfunded_loss_beyond_account_equity_pct": 0.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 2.690055359348718,
+        "total_return_pct": 88.91887233185776,
+        "max_drawdown_pct": -8.569970784112114,
+        "positive_session_fraction": 0.5916334661354582,
+        "bootstrap_5session_sharpe_95pct": [
+          1.2480246305643157,
+          4.213816788580664
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.9998,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 3.2818134301246125,
+          "fraction_at_or_above_1_5": 0.8204545454545454
+        },
+        "sharpe_after_dropping_top_5_sessions": 2.305988256868015,
+        "top_5_session_return_sum_pct": 12.221616389320028
+      }
+    },
+    {
+      "starting_capital_usd": 100000.0,
+      "sessions_simulated": 502,
+      "target_order_count": 19482,
+      "filled_order_count": 19054,
+      "zero_share_order_count": 428,
+      "order_fill_fraction": 0.9780310029771071,
+      "mean_target_gross_exposure": 0.5774474955012336,
+      "mean_realized_gross_exposure": 0.5449454424541156,
+      "max_target_gross_entry_notional_usd": 99999.9999999,
+      "max_realized_gross_entry_notional_usd": 98760.03746764717,
+      "sessions_hard_cap_bound": 150,
+      "ending_equity_usd": 194027.286790312,
+      "ruined": false,
+      "ruin_date": null,
+      "unfunded_loss_beyond_account_equity_pct": 0.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 2.8898266155523653,
+        "total_return_pct": 94.027286790312,
+        "max_drawdown_pct": -7.538848042669766,
+        "positive_session_fraction": 0.5896414342629482,
+        "bootstrap_5session_sharpe_95pct": [
+          1.4373479948628667,
+          4.385945668000472
+        ],
+        "bootstrap_probability_positive_terminal_return": 1.0,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 3.3745711407530035,
+          "fraction_at_or_above_1_5": 0.8727272727272727
+        },
+        "sharpe_after_dropping_top_5_sessions": 2.5243302308019295,
+        "top_5_session_return_sum_pct": 11.450298889259233
+      }
+    },
+    {
+      "starting_capital_usd": 250000.0,
+      "sessions_simulated": 502,
+      "target_order_count": 19482,
+      "filled_order_count": 19084,
+      "zero_share_order_count": 398,
+      "order_fill_fraction": 0.9795708859460014,
+      "mean_target_gross_exposure": 0.3266510493556995,
+      "mean_realized_gross_exposure": 0.3106583604362311,
+      "max_target_gross_entry_notional_usd": 99999.9999999,
+      "max_realized_gross_entry_notional_usd": 99187.79727693321,
+      "sessions_hard_cap_bound": 502,
+      "ending_equity_usd": 355403.77992507134,
+      "ruined": false,
+      "ruin_date": null,
+      "unfunded_loss_beyond_account_equity_pct": 0.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 2.57642453432855,
+        "total_return_pct": 42.16151197002853,
+        "max_drawdown_pct": -4.973260045375816,
+        "positive_session_fraction": 0.5856573705179283,
+        "bootstrap_5session_sharpe_95pct": [
+          1.1272285030784486,
+          4.10690086933133
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.9995,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 2.9351481756189557,
+          "fraction_at_or_above_1_5": 0.8068181818181818
+        },
+        "sharpe_after_dropping_top_5_sessions": 2.230013719818214,
+        "top_5_session_return_sum_pct": 6.0020721449089915
+      }
+    },
+    {
+      "starting_capital_usd": 500000.0,
+      "sessions_simulated": 502,
+      "target_order_count": 19482,
+      "filled_order_count": 19084,
+      "zero_share_order_count": 398,
+      "order_fill_fraction": 0.9795708859460014,
+      "mean_target_gross_exposure": 0.17929138520409482,
+      "mean_realized_gross_exposure": 0.17061853011636371,
+      "max_target_gross_entry_notional_usd": 99999.9999999,
+      "max_realized_gross_entry_notional_usd": 99187.79727693321,
+      "sessions_hard_cap_bound": 502,
+      "ending_equity_usd": 605403.779925071,
+      "ruined": false,
+      "ruin_date": null,
+      "unfunded_loss_beyond_account_equity_pct": 0.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 2.545249505439396,
+        "total_return_pct": 21.08075598501422,
+        "max_drawdown_pct": -2.7437745563826943,
+        "positive_session_fraction": 0.5856573705179283,
+        "bootstrap_5session_sharpe_95pct": [
+          1.075761859282568,
+          4.077416116310671
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.9994,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 2.8992705306128785,
+          "fraction_at_or_above_1_5": 0.8
+        },
+        "sharpe_after_dropping_top_5_sessions": 2.1928686122098373,
+        "top_5_session_return_sum_pct": 3.341500943788092
+      }
+    },
+    {
+      "starting_capital_usd": 999000.0,
+      "sessions_simulated": 502,
+      "target_order_count": 19482,
+      "filled_order_count": 19084,
+      "zero_share_order_count": 398,
+      "order_fill_fraction": 0.9795708859460014,
+      "mean_target_gross_exposure": 0.0945480038663246,
+      "mean_realized_gross_exposure": 0.09000720134617651,
+      "max_target_gross_entry_notional_usd": 99999.9999999,
+      "max_realized_gross_entry_notional_usd": 99187.79727693321,
+      "sessions_hard_cap_bound": 502,
+      "ending_equity_usd": 1104403.7799250714,
+      "ruined": false,
+      "ruin_date": null,
+      "unfunded_loss_beyond_account_equity_pct": 0.0,
+      "metrics": {
+        "sessions": 502,
+        "sharpe": 2.5235997482869386,
+        "total_return_pct": 10.550928921428572,
+        "max_drawdown_pct": -1.4480580510161434,
+        "positive_session_fraction": 0.5856573705179283,
+        "bootstrap_5session_sharpe_95pct": [
+          1.071119789139128,
+          4.0467945246444215
+        ],
+        "bootstrap_probability_positive_terminal_return": 0.9998,
+        "rolling_63session_sharpe": {
+          "windows": 440,
+          "median": 2.883411339595557,
+          "fraction_at_or_above_1_5": 0.7954545454545454
+        },
+        "sharpe_after_dropping_top_5_sessions": 2.164505887233971,
+        "top_5_session_return_sum_pct": 1.7971061011936782
+      }
+    }
+  ]
+}

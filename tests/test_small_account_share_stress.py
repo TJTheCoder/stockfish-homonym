@@ -87,3 +87,35 @@ def test_share_rounding_replays_daily_risk_multipliers(tmp_path):
     assert result["continuous_reconciliation"]["maximum_absolute_daily_return_difference"] < 1e-15
     daily_rows = pd.read_csv(tmp_path / "risk_share_stress_daily.csv")
     assert daily_rows.iloc[0].target_gross_exposure == pytest.approx(0.5)
+
+
+def test_share_rounding_enforces_daily_gross_entry_cap(tmp_path):
+    positions, daily = _fixture_files(tmp_path)
+    result = run(
+        positions_path=positions, daily_path=daily,
+        output_path=tmp_path / "capped_share_stress.json",
+        capital_levels=[1000.0], fee_bps_per_side=5.0,
+        borrow_apr=0.05, replicates=20,
+        max_gross_entry_notional_usd=300.0,
+    )
+
+    summary = result["capital_results"][0]
+    assert summary["sessions_hard_cap_bound"] == 2
+    assert summary["max_target_gross_entry_notional_usd"] == pytest.approx(300.0)
+    assert summary["max_realized_gross_entry_notional_usd"] == pytest.approx(200.0)
+    daily_rows = pd.read_csv(tmp_path / "capped_share_stress_daily.csv")
+    assert daily_rows.target_gross_entry_notional_usd.max() <= 300.0
+    assert daily_rows.realized_gross_entry_notional_usd.max() <= 300.0
+    assert result["assumptions"]["max_gross_entry_notional_usd"] == 300.0
+
+
+def test_share_rounding_rejects_invalid_daily_gross_entry_cap(tmp_path):
+    positions, daily = _fixture_files(tmp_path)
+
+    with pytest.raises(ValueError, match="settings must be valid"):
+        run(
+            positions_path=positions, daily_path=daily,
+            output_path=tmp_path / "capped_share_stress.json",
+            capital_levels=[1000.0], replicates=20,
+            max_gross_entry_notional_usd=0.0,
+        )
