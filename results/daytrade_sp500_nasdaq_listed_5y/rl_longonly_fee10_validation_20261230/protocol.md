@@ -32,11 +32,12 @@ continue a job, pauses a job if utilization stays above 80% for two seconds,
 and resumes it below 50%. Jobs are serialized per GPU; the queue will stop a
 managed run if another workload consumes the required memory. GPU 4 and GPU 5
 were already at 100% utilization at the time this protocol was prepared and
-are not assigned. An initial two-seed attempt with batch size 2 reached the
-learner but ran out of memory at the 25% PyTorch cap (5.92 GiB); its error
-logs are retained, and incomplete replay buffers were removed. The five-seed
-retry uses batch size 1 with the same 25% memory cap and 128-step sequence
-length.
+are not assigned. Initial batch-size-2 and batch-size-1 attempts reached the
+learner but ran out of memory at the 25% PyTorch cap (5.92 GiB), by 96–474
+MiB. Their error logs are retained, and incomplete replay buffers were
+removed. The next five-seed retry uses batch size 1, 128-step sequences, and
+a 30% PyTorch memory fraction (about 7.1 GiB) while retaining the 8 GiB free
+memory floor.
 
 ## Reproduction
 
@@ -44,12 +45,13 @@ length.
 stockfish-gpu-queue \
   results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/jobs.json \
   --log-dir results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/logs_batch1 \
-  --poll-seconds 1 --memory-fraction 0.25 \
+  --poll-seconds 1 --memory-fraction 0.30 \
   --max-gpu-utilization-pct 80 --resume-gpu-utilization-pct 50 \
   --utilization-stop-grace-seconds 2 --max-managed-jobs 2
 ```
 
 Per-seed output directories, scheduler logs, run manifests, and validation
-metrics are generated locally. The large source CSV remains ignored under
+metrics are generated locally. The earlier OOM logs remain in `logs/` and
+`logs_batch1/`. The large source CSV remains ignored under
 `data/`; its SHA-256 is
 `b3318b23b5c950f3d059224d699969ff7677cc850e100a2efae35121f4531fcf`.

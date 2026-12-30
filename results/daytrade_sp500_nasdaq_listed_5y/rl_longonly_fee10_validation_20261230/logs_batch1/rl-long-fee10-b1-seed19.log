@@ -1,0 +1,47 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/tanuj/stockfish-homonym/stockfish_homonym/rl/utils.py:29: RLWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+[RANK 0] Detected kernel version 5.4.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+/tmp/stockfish-rl-venv/lib/python3.11/site-packages/gymnasium/core.py:311: UserWarning: [33mWARN: env.env_name to get variables from other wrappers is deprecated and will be removed in v1.0, to get this variable you can do `env.unwrapped.env_name` for environment variables or `env.get_wrapper_attr('env_name')` that will search the reminding wrappers.[0m
+  logger.warn(
+/tmp/stockfish-rl-venv/lib/python3.11/site-packages/gymnasium/core.py:311: UserWarning: [33mWARN: env.envs to get variables from other wrappers is deprecated and will be removed in v1.0, to get this variable you can do `env.unwrapped.envs` for environment variables or `env.get_wrapper_attr('envs')` that will search the reminding wrappers.[0m
+  logger.warn(
+/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:167: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 1138, in <module>
+    main()
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 1134, in main
+    train(args)
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 644, in train
+    experiment.learn()
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/rl/experiment.py", line 966, in learn
+    loss_dict = self.train_step(batch, log_step=log_step)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/rl/experiment.py", line 873, in train_step
+    loss = self.policy_aclr(batch, log_step=log_step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/env/manager_agent.py", line 96, in forward
+    q_next = self.target_critics(
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/env/manager_model.py", line 236, in forward
+    pooled_max = encoded.masked_fill(mask == 0, -1e4).max(-2).values
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 256.00 MiB. GPU 0 has a total capacity of 23.68 GiB of which 12.41 GiB is free. Process 1783107 has 1012.00 MiB memory in use. Process 1793472 has 268.00 MiB memory in use. Process 1793635 has 272.00 MiB memory in use. Process 1793731 has 522.00 MiB memory in use. Process 1793733 has 272.00 MiB memory in use. Process 1793890 has 448.00 MiB memory in use. Process 1803665 has 794.00 MiB memory in use. Process 1803828 has 1010.00 MiB memory in use. Process 1803935 has 794.00 MiB memory in use. Including non-PyTorch memory, this process has 5.97 GiB memory in use. 5.92 GiB allowed; Of the allocated memory 5.39 GiB is allocated by PyTorch, with 2.00 MiB allocated in private pools (e.g., CUDA Graphs), and 324.81 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)

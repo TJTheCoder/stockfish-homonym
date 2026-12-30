@@ -1,0 +1,36 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/tanuj/stockfish-homonym/stockfish_homonym/rl/utils.py:29: RLWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 1138, in <module>
+    main()
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 1134, in main
+    train(args)
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 425, in train
+    frame, source_manifest = load_intraday_bars(
+                             ^^^^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/data_intraday.py", line 145, in load_intraday_bars
+    for chunk in pd.read_csv(path, chunksize=CSV_READ_CHUNK_ROWS):
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/io/parsers/readers.py", line 1843, in __next__
+    return self.get_chunk()
+           ^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/io/parsers/readers.py", line 1985, in get_chunk
+    return self.read(nrows=size)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/io/parsers/readers.py", line 1923, in read
+    ) = self._engine.read(  # type: ignore[attr-defined]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/io/parsers/c_parser_wrapper.py", line 234, in read
+    chunks = self._reader.read_low_memory(nrows)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "parsers.pyx", line 850, in pandas._libs.parsers.TextReader.read_low_memory
+  File "parsers.pyx", line 905, in pandas._libs.parsers.TextReader._read_rows
+  File "parsers.pyx", line 874, in pandas._libs.parsers.TextReader._tokenize_rows
+  File "parsers.pyx", line 891, in pandas._libs.parsers.TextReader._check_tokenize_status
+  File "parsers.pyx", line 2061, in pandas._libs.parsers.raise_parser_error
+pandas.errors.ParserError: Error tokenizing data. C error: Calling read(nbytes) on source failed. Try engine='python'.

@@ -1,0 +1,36 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/tanuj/stockfish-homonym/stockfish_homonym/rl/utils.py:29: RLWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 1138, in <module>
+    main()
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 1134, in main
+    train(args)
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 479, in train
+    timestamps, panels = intraday_panels(frame, symbols, benchmark=args.benchmark)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/data_intraday.py", line 455, in intraday_panels
+    panel = frame.pivot(index="timestamp", columns="symbol", values=field)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/frame.py", line 9339, in pivot
+    return pivot(self, index=index, columns=columns, values=values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/reshape/pivot.py", line 570, in pivot
+    result = indexed.unstack(columns_listlike)  # type: ignore[arg-type]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/series.py", line 4615, in unstack
+    return unstack(self, level, fill_value, sort)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/reshape/reshape.py", line 517, in unstack
+    unstacker = _Unstacker(
+                ^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/reshape/reshape.py", line 154, in __init__
+    self._make_selectors()
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/reshape/reshape.py", line 207, in _make_selectors
+    mask.put(selector, True)
+KeyboardInterrupt
