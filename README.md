@@ -789,9 +789,14 @@ checks.
 
 The [2026-12-31 prospective signal audit](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_prospective_signal_audit_20261231.md)
 found that JEM's 1-for-20 reverse split effective 2026-12-29 was missing from
-the dated split file; the event is now recorded, but the provisional basket
-remains blocked pending a clean split-adjusted refresh and current
-short-availability checks. Nasdaq's
+the dated split file; the event is now recorded and the separate adjusted
+history refreshed through Dec 30. JEM and USAR were not shortable or easy to
+borrow in the current Alpaca metadata snapshot, and no strategy orders were
+sent. The [refreshed five-year replay](results/daytrade_sp500_nasdaq_listed_5y/factor_refresh_through_20261230_report.md)
+scored 1.52 Sharpe at 5 bp per side, but its five-session bootstrap interval
+was [0.20, 3.08], 25 bp costs reduced Sharpe to 0.56, and 50 bp costs lost
+money. This remains a development backtest with no quote-complete historical
+fills or borrow evidence. Nasdaq's
 [corporate-action notice](https://www.nasdaqtrader.com/TraderNews.aspx?id=ECA2026-988)
 documents the event.
 
