@@ -858,8 +858,11 @@ Its lower-initial-gate five-seed follow-up also failed, with mean Sharpe
 seeds selected a zero-name policy action on recorded decisions. All five
 five-session block-bootstrap Sharpe intervals were below zero. See the
 [lower-gate report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/rl_longonly_fee10_lag1_noid_gate0/report.md).
-The selection-persistence follow-up is staged with the corrected forced-flat
-mask, while broad current-universe bars are still being fetched.
+The corrected-mask persistence-prior follow-up completed five predeclared
+seeds on 2025 validation: mean Sharpe -22.59, mean return -95.58%, and mean
+annual turnover 3,407x. All five five-session bootstrap intervals were below
+zero; the [full report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/rl_longonly_fee10_lag1_noid_gate0_persist1/report.md)
+records each seed. The later test block was not evaluated for this RL screen.
 
 The 78-bar cross-sectional momentum baseline on that 15-symbol pilot also
 failed validation: -68.84% return, -5.74 Sharpe, -68.84% maximum drawdown, and
@@ -869,8 +872,22 @@ interval was [-8.48, -3.65]; see the saved
 With costs set to zero as a diagnostic, the same signal still returned
 -7.33% with -0.29 Sharpe, so the signal itself was weak in addition to its
 high turnover costs; its five-session block-bootstrap Sharpe interval was
-[-1.89, 1.23]. The fee-free result is not realistic, and the test block
-remained untouched.
+[-1.89, 1.23]. The fee-free result is not realistic; this validation-only
+diagnostic did not access the test block.
+
+The [session-level factor stress](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/session_level_factor_stress_report.md)
+selected range reversal on validation, but its session-open test Sharpe was
+-1.18 at 5 bp per side and -2.39 at 10 bp with one stale-bar delay. Every
+tested cost from 5 to 50 bp and delay from zero to four extra bars lost money.
+This pilot test year is not an independent holdout.
+
+The [SPY first-half-hour hypothesis report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/literature_spy_first_halfhour_final_halfhour_report.md)
+tests the published [market intraday momentum hypothesis](https://doi.org/10.1016/j.jfineco.2018.05.009)
+on current 2021–2026 bars. At one bp per side, the long-or-cash version scored
+-1.87 test Sharpe and the directional 1x-gross version scored -3.63; costs and
+one-bar execution delay worsened both. The older-sample result did not
+replicate in this current pilot, so neither version is eligible for paper
+strategy orders.
 
 The [2026-12-30 Alpaca paper routing smoke check](results/daytrade_sp500_nasdaq_listed_5y/alpaca_paper_execution_smoke_20261230.md)
 filled one AAPL share in and out, realized -$0.02, and left no position or
@@ -881,9 +898,9 @@ The hard paper-risk guard is in
 gross positions, open entry orders, and proposed long plus short entries
 together, ignores Alpaca's reported buying power, and rejects plans above the
 lower of current equity or the $100,000 daily cap. The quote and whole-share
-replay paths enforce the same 1x equity ceiling; algorithm orders remain
-gated until a prospective slate clears current-data and short-availability
-checks.
+replay paths enforce the same 1x equity ceiling. The repository does not yet
+have a broker order-submit path wired to this helper; the AAPL paper smoke
+check validated plumbing only, and no strategy orders have been sent.
 
 The updated validation-only RL retry completed all five predeclared seeds
 with Sharpe ratios from -0.97 to -1.96 and returns from -16% to -28%; the
