@@ -38,6 +38,44 @@ def combine_validation_reports(*, slot_report: Path, rl_report: Path) -> dict:
 
     slot_gate = slot.get("validation_gate", {})
     slot_evidence = slot.get("validation_evidence", {}).get("block_bootstrap", {}).get("5", {})
+    slot_robust = slot.get("validation_execution_robustness", {})
+    if not isinstance(slot_robust, dict):
+        slot_robust = {}
+    slot_robust_metrics = slot_robust.get("metrics", {})
+    if not isinstance(slot_robust_metrics, dict):
+        slot_robust_metrics = {}
+    slot_robust_statistics = slot_robust.get("statistical_evidence", {})
+    if not isinstance(slot_robust_statistics, dict):
+        slot_robust_statistics = {}
+    slot_robust_bootstrap = slot_robust_statistics.get("block_bootstrap", {})
+    if not isinstance(slot_robust_bootstrap, dict):
+        slot_robust_bootstrap = {}
+    slot_robust_five_day = slot_robust_bootstrap.get("5", {})
+    if not isinstance(slot_robust_five_day, dict):
+        slot_robust_five_day = {}
+    slot_robust_interval = slot_robust_five_day.get("sharpe_ci95")
+    try:
+        slot_robust_fee = float(slot_robust.get("fee_bps_per_side"))
+        slot_robust_delay = float(slot_robust.get("entry_delay_minutes"))
+        slot_robust_sharpe = float(slot_robust_metrics.get("annualized_sharpe"))
+        slot_robust_bounds = (
+            [float(value) for value in slot_robust_interval]
+            if isinstance(slot_robust_interval, list) else []
+        )
+        slot_robust_pass = (
+            all(math.isfinite(value) for value in (
+                slot_robust_fee, slot_robust_delay, slot_robust_sharpe,
+                *slot_robust_bounds,
+            ))
+            and len(slot_robust_bounds) == 2
+            and slot_robust_bounds[0] <= slot_robust_bounds[1]
+            and slot_robust_fee >= 10.0
+            and slot_robust_delay >= 15
+            and slot_robust_sharpe >= 1.5
+            and slot_robust_bounds[0] >= 0.0
+        )
+    except (TypeError, ValueError):
+        slot_robust_pass = False
     rl_gate = rl.get("gate", {})
     rl_evidence = rl.get("selected_candidate_evidence", {}).get("block_bootstrap", {}).get("5", {})
     families = {
@@ -48,6 +86,11 @@ def combine_validation_reports(*, slot_report: Path, rl_report: Path) -> dict:
             ),
             "five_session_sharpe_ci95": slot_evidence.get("sharpe_ci95"),
             "internal_adjusted_p": slot.get("selection_adjusted_bootstrap", {}).get("p_value"),
+            "robust_execution_fee_bps_per_side": slot_robust.get("fee_bps_per_side"),
+            "robust_execution_entry_delay_minutes": slot_robust.get("entry_delay_minutes"),
+            "robust_execution_validation_sharpe": slot_robust_metrics.get("annualized_sharpe"),
+            "robust_execution_five_session_sharpe_ci95": slot_robust_interval,
+            "robust_execution_gate_passed": slot_robust_pass,
         },
         "stockfish_rl_seed_checkpoint_batch": {
             "internal_gate_status": rl_gate.get("status"),
@@ -81,6 +124,7 @@ def combine_validation_reports(*, slot_report: Path, rl_report: Path) -> dict:
             and float(sharpe) >= 1.5
             and float(interval[0]) >= 0.0
             and family_adjusted <= 0.05
+            and (name != "same_slot_intraday_rule" or slot_robust_pass)
         )
         evidence["family_gate_status"] = "passed" if passed else "rejected_before_test"
         if not passed:

@@ -23,11 +23,44 @@ LOOKBACK_SESSIONS = (20, 40)
 TOP_K_VALUES = (4, 8)
 ENTRY_DELAYS_MINUTES = (0, 15)
 VALIDATION_STRESS_COSTS_BPS = (0.0, 1.0, 5.0, 10.0, 25.0)
+ROBUST_EXECUTION_FEE_BPS = 10.0
+ROBUST_EXECUTION_DELAY_MINUTES = 15
 
 
 def _should_open_test(*, gate_failures: list[str], validation_only: bool) -> bool:
     """Keep the frozen test closed after a failed gate or an exploratory run."""
     return not gate_failures and not validation_only
+
+
+def _robust_execution_passes(evidence: dict | None) -> bool:
+    """Require a 10 bp/side, 15-minute-lag validation Sharpe with positive CI."""
+    if not isinstance(evidence, dict):
+        return False
+    metrics = evidence.get("metrics", {})
+    statistical = evidence.get("statistical_evidence", {})
+    if not isinstance(metrics, dict) or not isinstance(statistical, dict):
+        return False
+    block_bootstrap = statistical.get("block_bootstrap", {})
+    if not isinstance(block_bootstrap, dict):
+        return False
+    five_day = block_bootstrap.get("5", {})
+    if not isinstance(five_day, dict):
+        return False
+    interval = five_day.get("sharpe_ci95")
+    try:
+        fee = float(evidence.get("fee_bps_per_side"))
+        delay = float(evidence.get("entry_delay_minutes"))
+        sharpe = float(metrics.get("annualized_sharpe"))
+        bounds = [float(value) for value in interval] if isinstance(interval, list) else []
+        return (
+            all(math.isfinite(value) for value in (fee, delay, sharpe, *bounds))
+            and len(bounds) == 2 and bounds[0] <= bounds[1]
+            and fee >= ROBUST_EXECUTION_FEE_BPS
+            and delay >= ROBUST_EXECUTION_DELAY_MINUTES
+            and sharpe >= 1.5 and bounds[0] >= 0.0
+        )
+    except (TypeError, ValueError):
+        return False
 
 
 def _sha256(path: Path) -> str:
@@ -350,6 +383,7 @@ def run(args: argparse.Namespace) -> dict:
         * selected_sign
     )
     validation_stress = []
+    validation_execution_robustness = None
     for delay in ENTRY_DELAYS_MINUTES:
         for cost in VALIDATION_STRESS_COSTS_BPS:
             daily = replay_candidate(
@@ -362,11 +396,32 @@ def run(args: argparse.Namespace) -> dict:
                 daily_entry_cap=args.daily_entry_cap, exposure=args.exposure,
                 fee_bps_per_side=cost,
             )
-            validation_stress.append({
+            summary = _summary(daily)
+            stress_row = {
                 "entry_delay_minutes": int(delay),
                 "fee_bps_per_side": float(cost),
-                **_summary(daily),
-            })
+                **summary,
+            }
+            validation_stress.append(stress_row)
+            if (delay >= ROBUST_EXECUTION_DELAY_MINUTES
+                    and cost >= ROBUST_EXECUTION_FEE_BPS):
+                stress_returns = daily.daily_return.to_numpy(dtype=np.float64)
+                validation_execution_robustness = {
+                    "entry_delay_minutes": int(delay),
+                    "fee_bps_per_side": float(cost),
+                    "metrics": summary,
+                    "statistical_evidence": analyze_return_stream(
+                        stress_returns,
+                        replicates=args.validation_bootstrap_replicates,
+                        bootstrap_seed=args.bootstrap_seed + 75_000,
+                        sharpe_threshold=1.5,
+                        block_days=(5,),
+                    ),
+                }
+    if not _robust_execution_passes(validation_execution_robustness):
+        gate_failures.append(
+            "10 bp per-side cost with a 15-minute entry delay failed the robust execution gate"
+        )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     grid_path = output_path.with_name(output_path.stem + "_validation_grid.csv")
@@ -423,12 +478,15 @@ def run(args: argparse.Namespace) -> dict:
             "maximum_gross_leverage": 1.0,
             "shorting": False,
             "selection_fee_bps_per_side": float(args.selection_fee_bps),
+            "robust_validation_fee_bps_per_side": ROBUST_EXECUTION_FEE_BPS,
+            "robust_validation_entry_delay_minutes": ROBUST_EXECUTION_DELAY_MINUTES,
         },
         "candidate_count": int(len(candidate_rows)),
         "selected_validation_rule": best,
         "validation_evidence": validation_evidence,
         "selection_adjusted_bootstrap": adjusted,
         "validation_fixed_rule_cost_delay_stress": validation_stress,
+        "validation_execution_robustness": validation_execution_robustness,
         "validation_gate": {
             "minimum_sharpe": float(args.min_validation_sharpe),
             "minimum_five_session_bootstrap_lower": float(args.min_validation_bootstrap_lower),

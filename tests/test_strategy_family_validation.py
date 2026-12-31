@@ -16,6 +16,14 @@ def _write_reports(tmp_path, *, slot_p=0.01, rl_p=0.20, slot_test=False,
         "selected_validation_rule": {"validation_annualized_sharpe": 1.8},
         "validation_evidence": {"block_bootstrap": {"5": {"sharpe_ci95": [0.1, 2.8]}}},
         "selection_adjusted_bootstrap": {"p_value": slot_p},
+        "validation_execution_robustness": {
+            "fee_bps_per_side": 10.0,
+            "entry_delay_minutes": 15,
+            "metrics": {"annualized_sharpe": 1.6},
+            "statistical_evidence": {
+                "block_bootstrap": {"5": {"sharpe_ci95": [0.1, 2.5]}},
+            },
+        },
         "validation_gate": {"status": "passed"},
     }
     rl = {
@@ -64,3 +72,29 @@ def test_family_gate_requires_matching_dates_and_closed_tests(tmp_path):
     slot_path, rl_path = _write_reports(tmp_path, slot_test=True)
     with pytest.raises(ValueError, match="slot report must have kept"):
         combine_validation_reports(slot_report=slot_path, rl_report=rl_path)
+
+
+def test_family_gate_rejects_slot_candidate_without_robust_cost_delay_evidence(tmp_path):
+    slot_path, rl_path = _write_reports(tmp_path, slot_p=0.001, rl_p=0.001)
+    slot = json.loads(slot_path.read_text())
+    slot["validation_execution_robustness"]["metrics"]["annualized_sharpe"] = 1.49
+    slot_path.write_text(json.dumps(slot))
+
+    result = combine_validation_reports(slot_report=slot_path, rl_report=rl_path)
+
+    assert result["families"]["same_slot_intraday_rule"]["robust_execution_gate_passed"] is False
+    assert result["families"]["same_slot_intraday_rule"]["family_gate_status"] == "rejected_before_test"
+
+
+def test_family_gate_rejects_nonfinite_robust_interval(tmp_path):
+    slot_path, rl_path = _write_reports(tmp_path, slot_p=0.001, rl_p=0.001)
+    slot = json.loads(slot_path.read_text())
+    slot["validation_execution_robustness"]["statistical_evidence"]["block_bootstrap"]["5"][
+        "sharpe_ci95"
+    ] = [0.1, float("nan")]
+    slot_path.write_text(json.dumps(slot))
+
+    result = combine_validation_reports(slot_report=slot_path, rl_report=rl_path)
+
+    assert result["families"]["same_slot_intraday_rule"]["robust_execution_gate_passed"] is False
+    assert result["families"]["same_slot_intraday_rule"]["family_gate_status"] == "rejected_before_test"

@@ -965,6 +965,13 @@ run kept the later block closed and failed the evidence gate. This is a
 diagnostic re-selection on the 14-name pilot, not a broad-universe result; see
 the [1 bp report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/intraday_slot_momentum_1bp_validation_only_report.md).
 
+A full-universe continuation screen is queued on the five-year Alpaca SIP
+15-minute dataset at 10 bp per side. Its selection grid includes a 15-minute
+entry lag, and the final validation gate also requires a nonnegative
+five-session Sharpe interval at 10 bp per side with that 15-minute lag. The
+later test block stays closed in this run; the report will be saved at
+[`alpaca_sip_full_universe_slot_10bp_validation_only_20261231.json`](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_full_universe_slot_10bp_validation_only_20261231.json).
+
 The [2026-12-30 Alpaca paper routing smoke check](results/daytrade_sp500_nasdaq_listed_5y/alpaca_paper_execution_smoke_20261230.md)
 filled one AAPL share in and out, realized -$0.02, and left no position or
 open order. This validates paper order plumbing only; no strategy orders were
@@ -974,10 +981,9 @@ The hard paper-risk guard is in
 gross positions, open entry orders, and proposed long plus short entries
 together, ignores Alpaca's reported buying power, and rejects plans above the
 lower of current equity or the $100,000 daily cap. The quote and whole-share
-replay paths enforce the same 1x equity ceiling. The repository does not yet
-have a broker order-submit path wired to this helper; the AAPL paper smoke
-check validated routing only, and no strategy orders have been sent because
-the candidate gates failed.
+replay paths enforce the same 1x equity ceiling. The paper executor below
+calls this guard, and no strategy orders have been sent because the candidate
+gates failed.
 
 `stockfish-paper-execute` now provides a paper-only, long-only order path. It
 checks that each planned symbol is an active, tradable U.S. equity, then reads

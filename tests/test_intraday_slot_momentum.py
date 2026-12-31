@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from stockfish_homonym.train.intraday_slot_momentum import (
+    _robust_execution_passes,
     _should_open_test,
     build_slot_panels,
     replay_candidate,
@@ -101,3 +102,26 @@ def test_validation_only_mode_keeps_test_closed_even_when_gate_passes():
 
 def test_passing_gate_opens_test_only_in_non_exploratory_mode():
     assert _should_open_test(gate_failures=[], validation_only=False)
+
+
+def test_robust_execution_gate_requires_ten_bp_and_fifteen_minute_delay():
+    evidence = {
+        "fee_bps_per_side": 10.0,
+        "entry_delay_minutes": 15,
+        "metrics": {"annualized_sharpe": 1.6},
+        "statistical_evidence": {
+            "block_bootstrap": {"5": {"sharpe_ci95": [0.1, 2.8]}},
+        },
+    }
+    assert _robust_execution_passes(evidence)
+    evidence["fee_bps_per_side"] = 5.0
+    assert not _robust_execution_passes(evidence)
+    evidence["fee_bps_per_side"] = 10.0
+    evidence["entry_delay_minutes"] = 0
+    assert not _robust_execution_passes(evidence)
+    evidence["entry_delay_minutes"] = 15
+    evidence["statistical_evidence"]["block_bootstrap"]["5"]["sharpe_ci95"][0] = -0.01
+    assert not _robust_execution_passes(evidence)
+    evidence["statistical_evidence"]["block_bootstrap"]["5"]["sharpe_ci95"] = [0.1, float("nan")]
+    assert not _robust_execution_passes(evidence)
+    assert not _robust_execution_passes({"statistical_evidence": None})
