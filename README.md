@@ -585,7 +585,9 @@ The batch gate applies a single five-session max-Sharpe bootstrap across all
 supplied seed/checkpoint streams and keeps the test block closed. It corrects
 for those seeds and checkpoints only; it does not correct for prior feature,
 hyperparameter, universe, or strategy-family searches. Fix those choices
-before treating the seed/checkpoint correction as a prospective gate.
+before treating the seed/checkpoint correction as a prospective gate. The tool
+requires identical saved run configurations apart from the random seed and
+output directory, and all runs must cover the same validation dates.
 Daily simulations stop at the equity floor and mark an account as ruined so a
 Sharpe ratio cannot continue accumulating hypothetical returns after a total
 loss.

@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -5,7 +7,7 @@ import pytest
 from stockfish_homonym.train.rl_batch_validation import run_batch_validation
 
 
-def _write_checkpoint_streams(run_dir, *, dates, streams):
+def _write_checkpoint_streams(run_dir, *, dates, streams, config_overrides=None):
     rows = []
     for checkpoint, values in streams.items():
         rows.extend({
@@ -17,6 +19,14 @@ def _write_checkpoint_streams(run_dir, *, dates, streams):
     pd.DataFrame(rows).to_csv(
         run_dir / "validation_checkpoint_daily_returns.csv", index=False,
     )
+    config = {
+        "seed": int(run_dir.name.removeprefix("seed")),
+        "output": str(run_dir),
+        "fee_bps": 10.0,
+        "capacity": 4096,
+    }
+    config.update(config_overrides or {})
+    (run_dir / "run_config.json").write_text(json.dumps(config))
 
 
 def test_joint_batch_validation_combines_all_seed_checkpoints_without_opening_test(tmp_path):
@@ -44,6 +54,7 @@ def test_joint_batch_validation_combines_all_seed_checkpoints_without_opening_te
         tmp_path / "evidence/rl_batch_validation_selected_daily_returns.csv",
     )
     assert result["selected_candidate"]["candidate_id"] == candidates.iloc[0].candidate_id
+    assert result["selection_scope"]["random_seeds"] == [7, 19]
     assert selected_returns.candidate_id.nunique() == 1
     assert selected_returns.candidate_id.iloc[0] == result["selected_candidate"]["candidate_id"]
     assert result["test_block_opened"] is False
@@ -65,6 +76,27 @@ def test_joint_batch_validation_rejects_misaligned_validation_dates(tmp_path):
     )
 
     with pytest.raises(ValueError, match="same ordered validation sessions"):
+        run_batch_validation(
+            [first, second], output=tmp_path / "evidence", replicates=100,
+        )
+
+
+def test_joint_batch_validation_rejects_different_training_configurations(tmp_path):
+    dates = pd.bdate_range("2024-01-02", periods=30)
+    rng = np.random.default_rng(8)
+    first = tmp_path / "seed7"
+    second = tmp_path / "seed19"
+    _write_checkpoint_streams(
+        first, dates=dates,
+        streams={"epoch-0": rng.normal(0.0, 0.01, size=30)},
+    )
+    _write_checkpoint_streams(
+        second, dates=dates,
+        streams={"epoch-0": rng.normal(0.0, 0.01, size=30)},
+        config_overrides={"fee_bps": 5.0},
+    )
+
+    with pytest.raises(ValueError, match="identical run configurations"):
         run_batch_validation(
             [first, second], output=tmp_path / "evidence", replicates=100,
         )

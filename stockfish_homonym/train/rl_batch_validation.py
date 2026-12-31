@@ -79,6 +79,40 @@ def _load_checkpoint_streams(run_dirs: list[Path]) -> tuple[pd.DatetimeIndex, li
     return reference_sessions, rows, np.stack(streams)
 
 
+def _load_frozen_configuration(run_dirs: list[Path]) -> tuple[dict, list[int], str]:
+    reference: dict | None = None
+    seeds: list[int] = []
+    for run_dir in run_dirs:
+        path = run_dir / "run_config.json"
+        if not path.is_file():
+            raise FileNotFoundError(f"missing RL run configuration: {path}")
+        config = json.loads(path.read_text())
+        if not isinstance(config, dict) or "seed" not in config:
+            raise ValueError(f"{path} must contain an object with a random seed")
+        try:
+            seed = int(config["seed"])
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{path} contains an invalid random seed") from exc
+        seeds.append(seed)
+        normalized = {
+            key: value for key, value in config.items()
+            if key not in {"seed", "output"}
+        }
+        if reference is None:
+            reference = normalized
+        elif normalized != reference:
+            raise ValueError(
+                "joint seed correction requires identical run configurations "
+                "apart from seed and output path"
+            )
+    if len(seeds) > 1 and len(set(seeds)) != len(seeds):
+        raise ValueError("joint seed correction requires unique random seeds")
+    if reference is None:
+        raise ValueError("no frozen RL configuration was found")
+    payload = json.dumps(reference, sort_keys=True, separators=(",", ":"), default=str)
+    return reference, seeds, hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
 def run_batch_validation(
     run_dirs: list[Path],
     *,
@@ -98,6 +132,7 @@ def run_batch_validation(
             or not 0.0 <= maximum_adjusted_p <= 1.0):
         raise ValueError("validation thresholds must be finite and adjusted p must be in [0, 1]")
 
+    _, seeds, frozen_configuration_sha256 = _load_frozen_configuration(run_dirs)
     sessions, candidate_rows, streams = _load_checkpoint_streams(run_dirs)
     best_index = int(np.argmax([row["annualized_sharpe"] for row in candidate_rows]))
     best = candidate_rows[best_index]
@@ -138,6 +173,8 @@ def run_batch_validation(
         "selection_scope": {
             "run_directories": [str(path) for path in run_dirs],
             "seed_and_checkpoint_search_corrected": True,
+            "random_seeds": seeds,
+            "frozen_configuration_sha256": frozen_configuration_sha256,
             "hyperparameter_or_strategy_family_search_corrected": False,
             "scope_note": "The p-value corrects only the checkpoint and random-seed candidates supplied to this run; broader strategy development remains outside this correction.",
         },
