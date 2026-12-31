@@ -98,3 +98,15 @@ def test_family_gate_rejects_nonfinite_robust_interval(tmp_path):
 
     assert result["families"]["same_slot_intraday_rule"]["robust_execution_gate_passed"] is False
     assert result["families"]["same_slot_intraday_rule"]["family_gate_status"] == "rejected_before_test"
+
+
+def test_family_gate_requires_the_declared_exact_cost_and_delay(tmp_path):
+    slot_path, rl_path = _write_reports(tmp_path, slot_p=0.001, rl_p=0.001)
+    slot = json.loads(slot_path.read_text())
+    slot["validation_execution_robustness"]["fee_bps_per_side"] = 25.0
+    slot_path.write_text(json.dumps(slot))
+
+    result = combine_validation_reports(slot_report=slot_path, rl_report=rl_path)
+
+    assert result["families"]["same_slot_intraday_rule"]["robust_execution_gate_passed"] is False
+    assert result["families"]["same_slot_intraday_rule"]["family_gate_status"] == "rejected_before_test"

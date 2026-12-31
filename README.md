@@ -965,6 +965,14 @@ run kept the later block closed and failed the evidence gate. This is a
 diagnostic re-selection on the 14-name pilot, not a broad-universe result; see
 the [1 bp report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/intraday_slot_momentum_1bp_validation_only_report.md).
 
+A follow-up pilot screen selected on the same 14-name universe at 10 bp per
+side also failed before the test block. The selected rule scored -4.41
+validation Sharpe at zero delay; with a 15-minute delay at the same cost,
+Sharpe was -9.65 and the five-session bootstrap interval was [-11.69, -7.56].
+The selection-adjusted p-value was 1.00. The machine-readable report and its
+208-rule validation grid are saved in the
+[10 bp/15-minute pilot results](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/intraday_slot_momentum_10bp_15m_validation_only_20261231.json).
+
 A full-universe continuation screen is queued on the five-year Alpaca SIP
 15-minute dataset at 10 bp per side. Its selection grid includes a 15-minute
 entry lag, and the final validation gate also requires a nonnegative

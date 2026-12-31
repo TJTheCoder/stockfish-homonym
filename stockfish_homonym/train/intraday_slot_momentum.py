@@ -55,8 +55,8 @@ def _robust_execution_passes(evidence: dict | None) -> bool:
         return (
             all(math.isfinite(value) for value in (fee, delay, sharpe, *bounds))
             and len(bounds) == 2 and bounds[0] <= bounds[1]
-            and fee >= ROBUST_EXECUTION_FEE_BPS
-            and delay >= ROBUST_EXECUTION_DELAY_MINUTES
+            and fee == ROBUST_EXECUTION_FEE_BPS
+            and delay == ROBUST_EXECUTION_DELAY_MINUTES
             and sharpe >= 1.5 and bounds[0] >= 0.0
         )
     except (TypeError, ValueError):
@@ -403,8 +403,8 @@ def run(args: argparse.Namespace) -> dict:
                 **summary,
             }
             validation_stress.append(stress_row)
-            if (delay >= ROBUST_EXECUTION_DELAY_MINUTES
-                    and cost >= ROBUST_EXECUTION_FEE_BPS):
+            if (delay == ROBUST_EXECUTION_DELAY_MINUTES
+                    and cost == ROBUST_EXECUTION_FEE_BPS):
                 stress_returns = daily.daily_return.to_numpy(dtype=np.float64)
                 validation_execution_robustness = {
                     "entry_delay_minutes": int(delay),

@@ -1,0 +1,297 @@
+{
+  "protocol": "Heston-Korajczyk-Sadka same-time-of-day cross-sectional continuation hypothesis; signal is prior-session mean return for one 30-minute slot; long-only; one slot per session; next same-slot open entry and slot-close exit",
+  "hypothesis_source": {
+    "citation": "Heston, Korajczyk, and Sadka (2010), Intraday Patterns in the Cross-section of Stock Returns, Journal of Finance 65(4), 1369-1407",
+    "url": "https://doi.org/10.1111/j.1540-6261.2010.01573.x",
+    "scope_note": "Published historical continuation is a hypothesis; this is a current-period test on SIP bars, not inherited performance evidence."
+  },
+  "data": {
+    "provider": "Alpaca historical SIP 1-minute bars resampled locally to 15-minute OHLCV",
+    "source_interval": "15m",
+    "feed": "sip",
+    "roster_sha256": null,
+    "resampled_intervals": [
+      15,
+      30,
+      390
+    ],
+    "start": "2021-12-27 00:00:00",
+    "end": "2026-12-30 00:00:00",
+    "sessions": 1258,
+    "symbols": 14,
+    "symbols_sha256": "9c036b0b07cb5437935099ed08ef22bd22ad5e2dd75ab1745e40112fecf60c8b",
+    "source_sha256": "ec1ad110b8f032f8c6ad19f062d3eb5179705ea729c4b5aabaf37246ad9970a1",
+    "calendar_sha256": "6cbea4cfa7ae76a90aebd9a0c7ca9445b27a27178705c02dda91373827c62278",
+    "complete_30m_symbol_slot_pairs": 228032,
+    "limitations": [
+      "current roster applied historically; survivorship and ticker-identity bias remain",
+      "15-minute SIP OHLCV bars do not confirm quotes or executable fills",
+      "fees are fixed stress assumptions; actual spread and market impact can be larger"
+    ]
+  },
+  "split": {
+    "train_sessions": 503,
+    "validation_start": "2023-12-27 00:00:00",
+    "validation_end": "2024-12-24 00:00:00",
+    "test_start": "2024-12-26 00:00:00",
+    "test_end": "2026-12-30 00:00:00",
+    "test_sessions": 504,
+    "validation_only_mode": true,
+    "test_block_opened": false
+  },
+  "risk": {
+    "starting_capital_usd": 100000.0,
+    "daily_entry_cap_usd": 100000.0,
+    "exposure_fraction": 0.75,
+    "maximum_gross_leverage": 1.0,
+    "shorting": false,
+    "selection_fee_bps_per_side": 10.0,
+    "robust_validation_fee_bps_per_side": 10.0,
+    "robust_validation_entry_delay_minutes": 15
+  },
+  "candidate_count": 208,
+  "selected_validation_rule": {
+    "slot_offset_minutes": 0,
+    "slot_start_et": "09:30",
+    "lookback_sessions": 40,
+    "direction": "momentum",
+    "top_k": 4,
+    "entry_delay_minutes": 0,
+    "fee_bps_per_side": 10.0,
+    "validation_sessions": 251,
+    "validation_active_session_fraction": 1.0,
+    "validation_annual_turnover": 375.6205545626317,
+    "validation_maximum_gross_leverage_at_entry": 0.7491022681306417,
+    "validation_annualized_sharpe": -4.410425184459132,
+    "validation_terminal_return_pct": -28.546015635599996,
+    "validation_max_drawdown_pct": -28.917316975003615
+  },
+  "validation_evidence": {
+    "observations": 251,
+    "target_annualized_sharpe": 1.5,
+    "annualized_sharpe": -4.410425184459132,
+    "hac_lag20_annualized_sharpe": -5.352472809513732,
+    "iid_psr_probability_sharpe_above_zero": 2.6470823867252857e-05,
+    "iid_psr_probability_sharpe_at_least_target": 3.029908679508253e-08,
+    "terminal_return_pct": -28.546015635599996,
+    "max_drawdown_pct": -28.917316975003615,
+    "annualized_volatility_pct": 7.581272277252863,
+    "sortino_ratio": -5.150723530840125,
+    "profit_factor": 0.4704221438011819,
+    "positive_day_fraction": 0.3665338645418327,
+    "worst_day_return_pct": -1.7306168576563266,
+    "best_day_return_pct": 2.364977753139377,
+    "skewness": 0.3129514062226477,
+    "pearson_kurtosis": 5.874531236185863,
+    "ruined": false,
+    "block_bootstrap": {
+      "5": {
+        "replicates": 2000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          -6.473509260204702,
+          -2.4780329618770898
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "terminal_return_ci95_pct": [
+          -37.5403005861352,
+          -18.258973294222454
+        ]
+      }
+    },
+    "method_notes": {
+      "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+      "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+      "hac": "Newey-West/Bartlett long-run variance through 20 daily lags."
+    }
+  },
+  "selection_adjusted_bootstrap": {
+    "replicates": 2000,
+    "block_days": 5,
+    "candidates": 208,
+    "observed_max_sharpe": -4.410425184459132,
+    "p_value": 1.0,
+    "null_max_sharpe_95": 3.9313003361431846
+  },
+  "validation_fixed_rule_cost_delay_stress": [
+    {
+      "entry_delay_minutes": 0,
+      "fee_bps_per_side": 0.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 368.93003613334093,
+      "maximum_gross_leverage_at_entry": 0.7484549721217044,
+      "annualized_sharpe": 0.5846962549410225,
+      "terminal_return_pct": 4.129090099999977,
+      "max_drawdown_pct": -5.582607379324022
+    },
+    {
+      "entry_delay_minutes": 0,
+      "fee_bps_per_side": 1.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 373.8360998094646,
+      "maximum_gross_leverage_at_entry": 0.7489540979977543,
+      "annualized_sharpe": 0.07745789312176042,
+      "terminal_return_pct": 0.30045908149978207,
+      "max_drawdown_pct": -6.315916198421146
+    },
+    {
+      "entry_delay_minutes": 0,
+      "fee_bps_per_side": 5.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 375.8998988402661,
+      "maximum_gross_leverage_at_entry": 0.749520520522861,
+      "annualized_sharpe": -1.9229135784225304,
+      "terminal_return_pct": -13.78509431474997,
+      "max_drawdown_pct": -15.735747591516214
+    },
+    {
+      "entry_delay_minutes": 0,
+      "fee_bps_per_side": 10.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 375.6205545626317,
+      "maximum_gross_leverage_at_entry": 0.7491022681306417,
+      "annualized_sharpe": -4.410425184459132,
+      "terminal_return_pct": -28.546015635599996,
+      "max_drawdown_pct": -28.917316975003615
+    },
+    {
+      "entry_delay_minutes": 0,
+      "fee_bps_per_side": 25.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 374.5282246778994,
+      "maximum_gross_leverage_at_entry": 0.7489865083433074,
+      "annualized_sharpe": -11.876835795058234,
+      "terminal_return_pct": -59.20539856900013,
+      "max_drawdown_pct": -59.20539856900013
+    },
+    {
+      "entry_delay_minutes": 15,
+      "fee_bps_per_side": 0.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 375.60141866069364,
+      "maximum_gross_leverage_at_entry": 0.7492932987678826,
+      "annualized_sharpe": -0.1635663681027672,
+      "terminal_return_pct": -0.722022899999919,
+      "max_drawdown_pct": -3.7405564021084747
+    },
+    {
+      "entry_delay_minutes": 15,
+      "fee_bps_per_side": 1.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 375.845877654819,
+      "maximum_gross_leverage_at_entry": 0.7492881545754309,
+      "annualized_sharpe": -1.113159174164283,
+      "terminal_return_pct": -4.379172420719835,
+      "max_drawdown_pct": -6.030185306450841
+    },
+    {
+      "entry_delay_minutes": 15,
+      "fee_bps_per_side": 5.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 375.73143798074176,
+      "maximum_gross_leverage_at_entry": 0.749585927092786,
+      "annualized_sharpe": -4.904454870967113,
+      "terminal_return_pct": -17.69030103359992,
+      "max_drawdown_pct": -17.866215313149926
+    },
+    {
+      "entry_delay_minutes": 15,
+      "fee_bps_per_side": 10.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 375.4693730310389,
+      "maximum_gross_leverage_at_entry": 0.749034358971546,
+      "annualized_sharpe": -9.648276334974677,
+      "terminal_return_pct": -31.72995130319999,
+      "max_drawdown_pct": -31.72995130319999
+    },
+    {
+      "entry_delay_minutes": 15,
+      "fee_bps_per_side": 25.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 374.5265296956447,
+      "maximum_gross_leverage_at_entry": 0.7488394973935059,
+      "annualized_sharpe": -23.891873070226772,
+      "terminal_return_pct": -61.01287479899995,
+      "max_drawdown_pct": -61.01287479899995
+    }
+  ],
+  "validation_execution_robustness": {
+    "entry_delay_minutes": 15,
+    "fee_bps_per_side": 10.0,
+    "metrics": {
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 375.4693730310389,
+      "maximum_gross_leverage_at_entry": 0.749034358971546,
+      "annualized_sharpe": -9.648276334974677,
+      "terminal_return_pct": -31.72995130319999,
+      "max_drawdown_pct": -31.72995130319999
+    },
+    "statistical_evidence": {
+      "observations": 251,
+      "target_annualized_sharpe": 1.5,
+      "annualized_sharpe": -9.648276334974677,
+      "hac_lag20_annualized_sharpe": -11.43140072644656,
+      "iid_psr_probability_sharpe_above_zero": 0.0,
+      "iid_psr_probability_sharpe_at_least_target": 0.0,
+      "terminal_return_pct": -31.72995130319999,
+      "max_drawdown_pct": -31.72995130319999,
+      "annualized_volatility_pct": 3.9607665959442278,
+      "sortino_ratio": -8.780425320219901,
+      "profit_factor": 0.19224194660020028,
+      "positive_day_fraction": 0.2549800796812749,
+      "worst_day_return_pct": -1.076997653059002,
+      "best_day_return_pct": 0.7867336903774623,
+      "skewness": -0.27369092476885226,
+      "pearson_kurtosis": 4.197325082933037,
+      "ruined": false,
+      "block_bootstrap": {
+        "5": {
+          "replicates": 2000,
+          "block_days": 5,
+          "sharpe_ci95": [
+            -11.690932817431209,
+            -7.558570399471954
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+          "bootstrap_probability_positive_terminal_return": 0.0,
+          "terminal_return_ci95_pct": [
+            -36.317352530383296,
+            -26.87302567465223
+          ]
+        }
+      },
+      "method_notes": {
+        "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+        "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+        "hac": "Newey-West/Bartlett long-run variance through 20 daily lags."
+      }
+    }
+  },
+  "validation_gate": {
+    "minimum_sharpe": 1.5,
+    "minimum_five_session_bootstrap_lower": 0.0,
+    "maximum_selection_adjusted_p": 0.05,
+    "status": "rejected_before_test",
+    "failures": [
+      "selected validation Sharpe is below the configured minimum",
+      "selected validation bootstrap lower bound is below the configured minimum",
+      "selection-adjusted validation p-value is above the configured maximum",
+      "10 bp per-side cost with a 15-minute entry delay failed the robust execution gate"
+    ]
+  },
+  "validation_grid_file": "/tmp/stockfish_pilot_slot_10bp_gate_validation_grid.csv",
+  "test_scenarios": [],
+  "test_daily_file": null
+}

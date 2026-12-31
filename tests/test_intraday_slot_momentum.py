@@ -114,6 +114,8 @@ def test_robust_execution_gate_requires_ten_bp_and_fifteen_minute_delay():
         },
     }
     assert _robust_execution_passes(evidence)
+    evidence["fee_bps_per_side"] = 25.0
+    assert not _robust_execution_passes(evidence)
     evidence["fee_bps_per_side"] = 5.0
     assert not _robust_execution_passes(evidence)
     evidence["fee_bps_per_side"] = 10.0

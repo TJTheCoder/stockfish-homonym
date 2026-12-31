@@ -69,8 +69,8 @@ def combine_validation_reports(*, slot_report: Path, rl_report: Path) -> dict:
             ))
             and len(slot_robust_bounds) == 2
             and slot_robust_bounds[0] <= slot_robust_bounds[1]
-            and slot_robust_fee >= 10.0
-            and slot_robust_delay >= 15
+            and slot_robust_fee == 10.0
+            and slot_robust_delay == 15.0
             and slot_robust_sharpe >= 1.5
             and slot_robust_bounds[0] >= 0.0
         )
