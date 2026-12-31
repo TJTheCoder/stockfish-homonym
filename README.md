@@ -856,7 +856,8 @@ interval was [-8.48, -3.65]; see the saved
 [baseline report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/momentum_top4_fee10_validation_20261231/REPORT.md).
 With costs set to zero as a diagnostic, the same signal still returned
 -7.33% with -0.29 Sharpe, so the signal itself was weak in addition to its
-high turnover costs. The fee-free result is not realistic; the test block
+high turnover costs; its five-session block-bootstrap Sharpe interval was
+[-1.89, 1.23]. The fee-free result is not realistic, and the test block
 remained untouched.
 
 The [2026-12-30 Alpaca paper routing smoke check](results/daytrade_sp500_nasdaq_listed_5y/alpaca_paper_execution_smoke_20261230.md)

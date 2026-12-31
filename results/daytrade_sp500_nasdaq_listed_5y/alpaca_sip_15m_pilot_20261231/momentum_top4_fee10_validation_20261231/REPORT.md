@@ -16,7 +16,10 @@ support paper strategy orders.
 At zero fees, the identical signal still returned **-7.33%** with **-0.29
 Sharpe** and **-12.74% maximum drawdown**. That diagnostic isolates the weak
 gross signal from the additional damage caused by trading costs; zero-cost
-execution is not a realistic scenario.
+execution is not a realistic scenario. Its five-session block-bootstrap
+Sharpe interval was **[-1.89, 1.23]**, the bootstrap probability of Sharpe at
+least 1.5 was **1.0%**, and the probability of positive terminal return was
+**31.4%**.
 
 The daily return series, per-bar actions, full metrics, and bootstrap evidence
 are saved next to this report. The metrics JSON records the input data hash,
