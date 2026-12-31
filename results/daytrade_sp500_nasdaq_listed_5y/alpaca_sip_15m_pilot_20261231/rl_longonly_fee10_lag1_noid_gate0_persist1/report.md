@@ -24,17 +24,19 @@ change.
 | 19 | -13.98 | -90.22% | -90.22% | 2,343x | 1.85 | 16.33% | 0.093 | [-18.15, -10.55] |
 | 31 | -25.24 | -97.23% | -97.23% | 3,557x | 1.85 | 1.59% | 0.022 | [-31.60, -20.52] |
 | 43 | -23.58 | -95.04% | -95.04% | 3,098x | 1.90 | 5.98% | 0.025 | [-29.45, -18.52] |
+| 59 | -22.94 | -96.38% | -96.38% | 3,414x | 1.85 | 4.38% | 0.031 | [-31.08, -17.09] |
 
-Mean Sharpe across completed seeds is -22.50 and mean return is -95.38%.
-All four bootstrap intervals are entirely below zero. The policy selected no
-names on 3.87% of its actual decisions; another 3.87% of recorded transitions
+Mean Sharpe across the five seeds is -22.59, mean return is -95.58%, and mean
+annual turnover is 3,407x. All five bootstrap intervals are entirely below
+zero. The policy selected no names on 3.87% of its actual decisions; another
+3.87% of recorded transitions
 were forced-flat environment transitions, so those counts are not attributed
 to the policy. This persistence setting sharply fails the validation screen
 and is not a candidate for paper strategy orders.
 
-Seed 59 is still queued or training. Per-seed configurations,
-checkpoint score tables, selected daily returns, decision logs, statistical
-evidence, and training logs are retained beside this report. Completed model
-checkpoint trees and redundant compressed per-bar action archives are removed
-after each seed is recorded.
+All five predeclared seeds completed. Per-seed configurations, checkpoint
+score tables, selected daily returns, decision logs, statistical evidence,
+and training logs are retained beside this report. Completed model checkpoint
+trees and redundant compressed per-bar action archives are removed after each
+seed is recorded.
 
