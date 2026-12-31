@@ -566,6 +566,13 @@ This remains a daily-bar simulation with current historical membership and no
 point-in-time locate availability or quote-level impact model. Evaluation
 includes the frozen checkpoint's per-session returns, bootstrap interval,
 rolling Sharpe, turnover, and liquidity-screen configuration.
+With `--validation-only`, every saved checkpoint's daily validation returns
+are retained and a joint five-session block bootstrap adjusts for the
+checkpoint search. The validation gate requires Sharpe at least 1.5, a
+nonnegative selected-checkpoint bootstrap lower bound, and adjusted p-value at
+most 0.05 before a separate run may open test data. This correction covers
+saved checkpoints in one run; seed and hyperparameter selection still need a
+joint correction across the complete research batch.
 Daily simulations stop at the equity floor and mark an account as ruined so a
 Sharpe ratio cannot continue accumulating hypothetical returns after a total
 loss.

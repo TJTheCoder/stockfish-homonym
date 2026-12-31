@@ -40,6 +40,9 @@ from stockfish_homonym.train.day_trade_factor_execution_stress import (
     _future_split_factors,
     _split_aware_eligibility_inputs,
 )
+from stockfish_homonym.train.day_trade_factor_walkforward import (
+    _selection_adjusted_bootstrap_pvalue,
+)
 from stockfish_homonym.train.gpu_scheduler import configure_torch_gpu_budget
 
 OBS_KEYS = ["stock_features", "security_ids", "active_mask", "price_valid_mask",
@@ -661,13 +664,14 @@ def train(args):
     if not checkpoint_paths:
         checkpoint_paths = [None]
     validation_scores = []
+    validation_checkpoint_returns = []
     selected_path = None
     for candidate in checkpoint_paths:
         if candidate is not None:
             state = torch.load(candidate, map_location=experiment.DEVICE, weights_only=True)
             model.load_state_dict(state)
             model.eval()
-        _, _, candidate_metrics, _ = _evaluate_policy(
+        _, _, candidate_metrics, candidate_daily = _evaluate_policy(
             model, experiment.DEVICE, prices, panels, membership, token_ids,
             start=train_end, stop=val_end-1, train_end=train_end, capacity=capacity,
             top_k=args.top_k, exposure=args.exposure, fee_bps=args.fee_bps, seed=args.seed+20_000,
@@ -690,6 +694,16 @@ def train(args):
             "validation_total_return_pct": candidate_metrics["total_return_pct"],
             "validation_max_drawdown_pct": candidate_metrics["max_drawdown_pct"],
         })
+        checkpoint_name = (
+            str(candidate) if candidate is not None else "final_in_memory_policy"
+        )
+        validation_checkpoint_returns.extend({
+            "checkpoint": checkpoint_name,
+            "session": pd.Timestamp(session),
+            "daily_return": float(daily_return),
+        } for session, daily_return in zip(
+            candidate_daily.index, candidate_daily.daily_return.to_numpy(dtype=np.float64),
+        ))
     best_row = max(validation_scores, key=lambda row: (
         row["validation_sharpe"], row["validation_max_drawdown_pct"],
         row["validation_total_return_pct"],
@@ -699,6 +713,9 @@ def train(args):
         model.load_state_dict(torch.load(selected_path, map_location=experiment.DEVICE, weights_only=True))
         model.eval()
     pd.DataFrame(validation_scores).to_csv(output / "validation_checkpoint_scores.csv", index=False)
+    checkpoint_returns_path = output / "validation_checkpoint_daily_returns.csv"
+    checkpoint_returns_frame = pd.DataFrame(validation_checkpoint_returns)
+    checkpoint_returns_frame.to_csv(checkpoint_returns_path, index=False)
 
     if args.validation_only:
         # Preserve the exact daily series used to rank the chosen checkpoint so
@@ -739,6 +756,25 @@ def train(args):
         statistical_evidence["rolling_63_session_sharpe"] = _rolling_sharpe_summary(
             selected_daily.daily_return
         )
+        checkpoint_streams = [
+            group.daily_return.to_numpy(dtype=np.float64)
+            for _, group in checkpoint_returns_frame.groupby("checkpoint", sort=False)
+        ]
+        checkpoint_search_evidence = _selection_adjusted_bootstrap_pvalue(
+            np.stack(checkpoint_streams),
+            replicates=args.validation_bootstrap_replicates,
+            block_days=5, seed=args.seed + 20_002,
+        )
+        validation_lower = float(
+            statistical_evidence["block_bootstrap"]["5"]["sharpe_ci95"][0]
+        )
+        gate_failures = []
+        if float(best_row["validation_sharpe"]) < 1.5:
+            gate_failures.append("selected validation Sharpe is below 1.5")
+        if validation_lower < 0.0:
+            gate_failures.append("selected five-session bootstrap lower bound is below 0")
+        if float(checkpoint_search_evidence["p_value"]) > 0.05:
+            gate_failures.append("checkpoint-search adjusted p-value is above 0.05")
         (output / "validation_selected_statistical_evidence.json").write_text(
             json.dumps(statistical_evidence, indent=2, default=str) + "\n"
         )
@@ -759,6 +795,10 @@ def train(args):
             ),
             "validation_selected_daily_returns_sha256": hashlib.sha256(
                 daily_path.read_bytes()
+            ).hexdigest(),
+            "validation_checkpoint_daily_returns_file": str(checkpoint_returns_path),
+            "validation_checkpoint_daily_returns_sha256": hashlib.sha256(
+                checkpoint_returns_path.read_bytes()
             ).hexdigest(),
             "selected_validation_metrics": best_row,
             "selection_persistence_prior": args.selection_persistence_prior,
@@ -795,6 +835,14 @@ def train(args):
             "seed": args.seed,
             "validation_daily_returns_file": str(daily_path),
             "validation_statistical_evidence": statistical_evidence,
+            "checkpoint_search_adjusted_bootstrap": checkpoint_search_evidence,
+            "validation_gate": {
+                "minimum_sharpe": 1.5,
+                "minimum_five_session_bootstrap_lower": 0.0,
+                "maximum_checkpoint_search_adjusted_p": 0.05,
+                "status": "passed" if not gate_failures else "rejected_before_test",
+                "failures": gate_failures,
+            },
             "validation_action_summary": {
                 "manager_decisions": int(len(selected_counts)),
                 "no_trade_decisions": int(np.count_nonzero(selected_counts == 0)),
@@ -1061,6 +1109,8 @@ def main():
                         help="Use only causal features and cross-sectional context; suppress learned security-ID effects")
     parser.add_argument("--validation-only", action="store_true",
                         help="Evaluate checkpoints on validation and return before touching test data")
+    parser.add_argument("--validation-bootstrap-replicates", type=int, default=2000,
+                        help="Joint five-session bootstrap repetitions across saved validation checkpoints")
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--actors", type=int, default=2)
     parser.add_argument("--steps-per-epoch", type=int, default=256)
@@ -1077,8 +1127,9 @@ def main():
     if (args.capacity < 0 or args.top_k < 1 or args.actors < 1 or args.batch_size < 1
             or args.max_seq_len < 1
             or args.replay_max_trajectories < 1 or args.signal_lag_sessions < 0
+            or args.validation_bootstrap_replicates < 100
             or (args.resume_from_epoch is not None and args.resume_from_epoch < 0)):
-        parser.error("capacity must be non-negative; top-k, actors, batch-size, max-seq-len, replay size, and signal lag must be valid")
+        parser.error("capacity, bootstrap repetitions, top-k, actors, batch-size, max-seq-len, replay size, and signal lag must be valid")
     if args.eval_checkpoint and args.resume_from_epoch is not None:
         parser.error("--eval-checkpoint and --resume-from-epoch cannot be used together")
     if (not 0 <= args.exposure <= 1 or args.fee_bps < 0 or args.borrow_apr < 0

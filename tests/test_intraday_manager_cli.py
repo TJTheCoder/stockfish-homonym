@@ -175,6 +175,26 @@ def test_cli_accepts_nonnegative_signal_lag(monkeypatch):
     assert args.signal_lag_sessions == 1
 
 
+def test_cli_accepts_validation_checkpoint_bootstrap_replicates(monkeypatch):
+    args = _parse_with_stubbed_train(
+        monkeypatch,
+        ["--validation-only", "--validation-bootstrap-replicates", "321"],
+    )
+
+    assert args.validation_only
+    assert args.validation_bootstrap_replicates == 321
+
+
+def test_cli_rejects_too_few_validation_checkpoint_bootstrap_replicates(monkeypatch):
+    monkeypatch.setattr(
+        sys, "argv",
+        ["intraday_manager", "--bars", "bars.csv",
+         "--validation-bootstrap-replicates", "99"],
+    )
+    with pytest.raises(SystemExit):
+        intraday_manager.main()
+
+
 def test_cli_accepts_signal_lag_steps_alias(monkeypatch):
     args = _parse_with_stubbed_train(
         monkeypatch, ["--signal-lag-steps", "1"],
