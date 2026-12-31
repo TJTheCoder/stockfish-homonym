@@ -482,6 +482,10 @@ def download_alpaca_sip_intraday(
         "APCA-API-KEY-ID": token,
         "APCA-API-SECRET-KEY": secret,
     }
+    # Reuse TLS connections for paginated history. A fresh requests.get call
+    # creates and closes a Session for every page and makes broad roster pulls
+    # needlessly slow.
+    request_session = requests.Session()
     records: list[dict] = []
     symbols_without_bars: list[str] = []
     next_request_at = 0.0
@@ -513,18 +517,20 @@ def download_alpaca_sip_intraday(
                     time.sleep(next_request_at - current)
                 next_request_at = time.monotonic() + request_interval_seconds
                 try:
-                    response = requests.get(
+                    response = request_session.get(
                         base_url, params=request_params, headers=headers,
                         timeout=timeout_seconds,
                     )
                 except requests.RequestException:
                     if attempt >= max_retries:
+                        request_session.close()
                         raise RuntimeError("Alpaca SIP bars request failed after retries") from None
                     time.sleep(min(30.0, 2.0 ** attempt))
                     continue
                 request_count += 1
                 if response.status_code == 429 or response.status_code >= 500:
                     if attempt >= max_retries:
+                        request_session.close()
                         raise RuntimeError(
                             f"Alpaca SIP bars request failed with HTTP {response.status_code}"
                         )
@@ -538,21 +544,25 @@ def download_alpaca_sip_intraday(
                     time.sleep(delay)
                     continue
                 if response.status_code != 200:
+                    request_session.close()
                     raise RuntimeError(
                         f"Alpaca SIP bars request rejected with HTTP {response.status_code}"
                     )
                 try:
                     payload = response.json()
                 except ValueError as exc:
+                    request_session.close()
                     raise RuntimeError("Alpaca returned invalid SIP bars JSON") from exc
                 break
             else:
                 raise RuntimeError("Alpaca SIP bars request did not complete")
             if not isinstance(payload, dict) or not isinstance(payload.get("bars"), dict):
+                request_session.close()
                 raise RuntimeError("Alpaca returned an invalid multi-symbol bars response")
             for response_symbol, bars in payload["bars"].items():
                 symbol = str(response_symbol).strip().upper().replace(".", "-")
                 if symbol not in per_symbol_counts or not isinstance(bars, list):
+                    request_session.close()
                     raise RuntimeError("Alpaca returned an unexpected symbol or bars list")
                 for bar in bars:
                     try:
@@ -566,8 +576,10 @@ def download_alpaca_sip_intraday(
                             "volume": float(bar["v"]),
                         }
                     except (KeyError, TypeError, ValueError) as exc:
+                        request_session.close()
                         raise RuntimeError("Alpaca returned a malformed SIP bar") from exc
                     if timestamp < start_ts or timestamp > end_ts:
+                        request_session.close()
                         raise RuntimeError("Alpaca returned a bar outside the requested time range")
                     # Alpaca's historical bars end bound can be inclusive. The
                     # local interval is [start, end), so discard that boundary
@@ -575,6 +587,7 @@ def download_alpaca_sip_intraday(
                     if timestamp == end_ts:
                         continue
                     if not np.isfinite(list(values.values())).all():
+                        request_session.close()
                         raise RuntimeError("Alpaca returned nonfinite SIP bar values")
                     records.append({"timestamp": timestamp, "symbol": symbol, **values})
                     per_symbol_counts[symbol] += 1
@@ -582,13 +595,16 @@ def download_alpaca_sip_intraday(
             if page_token is None:
                 break
             if not isinstance(page_token, str) or not page_token or page_token in seen_tokens:
+                request_session.close()
                 raise RuntimeError("Alpaca returned an invalid or repeating bars pagination token")
             seen_tokens.add(page_token)
         symbols_without_bars.extend(
             symbol for symbol, count in per_symbol_counts.items() if count == 0
         )
     if not records:
+        request_session.close()
         raise RuntimeError("Alpaca returned no SIP bars for the requested symbols and dates")
+    request_session.close()
     normalized = _normalize_intraday_frame(
         pd.DataFrame.from_records(records), timezone_name=timezone_name,
         regular_hours_only=True,

@@ -18,6 +18,30 @@ class _Response:
         return self.payload
 
 
+class _Session:
+    def __init__(self, get):
+        self._get = get
+        self.closed = False
+
+    def get(self, *args, **kwargs):
+        return self._get(*args, **kwargs)
+
+    def close(self):
+        self.closed = True
+
+
+def _patch_session(monkeypatch, get):
+    sessions = []
+
+    def factory():
+        session = _Session(get)
+        sessions.append(session)
+        return session
+
+    monkeypatch.setattr("requests.Session", factory)
+    return sessions
+
+
 def _bar(timestamp, close=10.0):
     return {
         "t": timestamp.isoformat().replace("+00:00", "Z"),
@@ -40,7 +64,7 @@ def test_alpaca_sip_bars_use_split_adjustment_headers_and_pagination(monkeypatch
         calls.append((url, params.copy(), headers.copy(), timeout))
         return next(responses)
 
-    monkeypatch.setattr("requests.get", fake_get)
+    sessions = _patch_session(monkeypatch, fake_get)
     bars = data_intraday.download_alpaca_sip_intraday(
         ["AAA", "BRK-B"], interval="1m", start="2025-12-24", end="2025-12-25",
         api_key="test-key", secret_key="test-secret",
@@ -49,6 +73,7 @@ def test_alpaca_sip_bars_use_split_adjustment_headers_and_pagination(monkeypatch
     )
 
     assert len(calls) == 2
+    assert len(sessions) == 1 and sessions[0].closed
     assert all(call[0] == "https://data.alpaca.markets/v2/stocks/bars" for call in calls)
     assert calls[0][1]["symbols"] == "AAA,BRK.B"
     assert calls[0][1]["timeframe"] == "1Min"
@@ -71,8 +96,7 @@ def test_alpaca_sip_bars_use_split_adjustment_headers_and_pagination(monkeypatch
 
 
 def test_alpaca_sip_bars_reject_recent_end_before_network(monkeypatch):
-    called = []
-    monkeypatch.setattr("requests.get", lambda *args, **kwargs: called.append(args))
+    sessions = _patch_session(monkeypatch, lambda *args, **kwargs: None)
 
     with pytest.raises(ValueError, match="at least 15 minutes old"):
         data_intraday.download_alpaca_sip_intraday(
@@ -81,13 +105,13 @@ def test_alpaca_sip_bars_reject_recent_end_before_network(monkeypatch):
             now_utc=pd.Timestamp("2026-12-30 20:00:00", tz="UTC"),
             request_interval_seconds=0.0,
         )
-    assert called == []
+    assert sessions == []
 
 
 def test_alpaca_sip_bars_drop_inclusive_end_boundary(monkeypatch):
     first = pd.Timestamp("2025-12-24 10:30", tz="America/New_York").tz_convert("UTC")
     end = pd.Timestamp("2025-12-24 10:31", tz="America/New_York").tz_convert("UTC")
-    monkeypatch.setattr("requests.get", lambda *args, **kwargs: _Response({
+    sessions = _patch_session(monkeypatch, lambda *args, **kwargs: _Response({
         "bars": {"AAA": [_bar(first), _bar(end)]}, "next_page_token": None,
     }))
 
@@ -99,6 +123,7 @@ def test_alpaca_sip_bars_drop_inclusive_end_boundary(monkeypatch):
     )
 
     assert bars.timestamp.tolist() == [pd.Timestamp("2025-12-24 10:30")]
+    assert sessions[0].closed
 
 
 def test_alpaca_sip_bars_require_credentials(monkeypatch):
@@ -113,7 +138,7 @@ def test_alpaca_sip_bars_require_credentials(monkeypatch):
 
 
 def test_alpaca_sip_bars_reject_repeating_page_token(monkeypatch):
-    monkeypatch.setattr("requests.get", lambda *args, **kwargs: _Response({
+    sessions = _patch_session(monkeypatch, lambda *args, **kwargs: _Response({
         "bars": {"AAA": []}, "next_page_token": "same",
     }))
     with pytest.raises(RuntimeError, match="repeating bars pagination token"):
@@ -123,6 +148,7 @@ def test_alpaca_sip_bars_reject_repeating_page_token(monkeypatch):
             now_utc=pd.Timestamp("2026-12-30 20:00:00", tz="UTC"),
             request_interval_seconds=0.0,
         )
+    assert sessions[0].closed
 
 
 def test_fetch_cli_selects_alpaca_sip_and_writes_provider_manifest(monkeypatch, tmp_path):
