@@ -512,6 +512,12 @@ stable 1.5+ result. The frozen-rule output JSON, daily return series, and
 position audits are stored under `results/daytrade_sp500_nasdaq_listed_5y/`
 with `frozen_fold1` in their filenames.
 
+The factor walk-forward runner can now gate test evaluation with
+`--min-validation-sharpe` and `--min-validation-bootstrap-lower`. For example,
+requiring validation Sharpe at least 1.5 and a nonnegative five-session
+bootstrap lower bound writes a `rejected_before_test` result when the selected
+rule misses either threshold, leaving the later test return series unevaluated.
+
 The side and latency controls are available on the walk-forward command, for
 example:
 

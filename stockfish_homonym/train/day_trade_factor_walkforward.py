@@ -67,6 +67,27 @@ def _rolling_sharpe_summary(daily_returns: pd.Series, *, window: int = 63) -> di
     }
 
 
+def _validation_gate_failures(
+    validation_sharpe: float,
+    bootstrap_ci_lower: float,
+    *,
+    minimum_sharpe: float | None,
+    minimum_bootstrap_lower: float | None,
+) -> list[str]:
+    failures = []
+    if minimum_sharpe is not None and validation_sharpe < minimum_sharpe:
+        failures.append(
+            f"validation Sharpe {validation_sharpe:.6g} is below {minimum_sharpe:.6g}"
+        )
+    if (minimum_bootstrap_lower is not None
+            and bootstrap_ci_lower < minimum_bootstrap_lower):
+        failures.append(
+            "five-session validation bootstrap lower bound "
+            f"{bootstrap_ci_lower:.6g} is below {minimum_bootstrap_lower:.6g}"
+        )
+    return failures
+
+
 def _make_signals(opens: pd.DataFrame, closes: pd.DataFrame, highs: pd.DataFrame,
                   lows: pd.DataFrame, volumes: pd.DataFrame) -> dict[str, pd.DataFrame]:
     previous_close = closes.shift(1)
@@ -303,6 +324,7 @@ def run(args: argparse.Namespace) -> dict:
     grid_signals = tuple(signals)
     grid_directions = (1, -1)
     first_fold_rule = None
+    first_fold_validation_returns = None
 
     for fold_id, (_, validation_fraction, test_fraction) in enumerate(folds, 1):
         train_day = int(len(sessions) * (0.40 if fold_id == 1 else 0.60))
@@ -310,12 +332,13 @@ def run(args: argparse.Namespace) -> dict:
         test_day = min(len(sessions) - 1, int(len(sessions) * test_fraction))
         validation_start = int(timestamps.searchsorted(sessions[train_day]))
         validation_stop = int(timestamps.searchsorted(sessions[validation_day]))
-        best, grid_rows = None, []
+        best, best_validation_returns, grid_rows = None, None, []
         use_frozen_rule = args.freeze_first_fold_rule and fold_id > 1
         if use_frozen_rule:
             if first_fold_rule is None:
                 raise RuntimeError("fold-one validation rule was not selected")
             best = dict(first_fold_rule)
+            best_validation_returns = first_fold_validation_returns
             best["fold"] = fold_id
             best["rule_source"] = "frozen_from_fold_one_validation"
         else:
@@ -369,9 +392,46 @@ def run(args: argparse.Namespace) -> dict:
                             grid_rows.append(row)
                             if best is None or row["validation_sharpe"] > best["validation_sharpe"]:
                                 best = row
+                                best_validation_returns = np.asarray(returns, dtype=np.float64)
             best["rule_source"] = "current_fold_validation"
-            if fold_id == 1:
-                first_fold_rule = dict(best)
+
+        if best_validation_returns is None:
+            raise RuntimeError("selected validation rule has no matching return stream")
+        validation_bootstrap = _bootstrap_sharpe(
+            pd.Series(best_validation_returns), seed=1701 + fold_id,
+        )
+        best["validation_sharpe_bootstrap_5session"] = validation_bootstrap
+        gate_failures = _validation_gate_failures(
+            float(best["validation_sharpe"]), float(validation_bootstrap["ci_2_5"]),
+            minimum_sharpe=args.min_validation_sharpe,
+            minimum_bootstrap_lower=args.min_validation_bootstrap_lower,
+        )
+        if fold_id == 1 and not use_frozen_rule:
+            first_fold_rule = dict(best)
+            first_fold_validation_returns = best_validation_returns
+        if gate_failures:
+            if grid_rows:
+                pd.DataFrame(grid_rows).sort_values(
+                    "validation_sharpe", ascending=False,
+                ).to_csv(
+                    output_path.with_name(output_path.stem + f"_fold{fold_id}_grid.csv"),
+                    index=False,
+                )
+            fold_results.append({
+                "training_end": str(sessions[train_day - 1]),
+                "validation_start": str(sessions[train_day]),
+                "validation_end": str(sessions[validation_day - 1]),
+                "test_start": str(sessions[validation_day]),
+                "test_end": None,
+                "selected_validation_rule": best,
+                "rule_source": best["rule_source"],
+                "validation_gate": {"passed": False, "failures": gate_failures},
+                "test": None,
+                "test_not_run": "selected rule did not pass the predeclared validation gate",
+            })
+            if args.freeze_first_fold_rule:
+                break
+            continue
 
         test_start = validation_stop
         test_stop = int(timestamps.searchsorted(sessions[test_day])) if test_day < len(sessions) - 1 else len(timestamps)
@@ -472,6 +532,7 @@ def run(args: argparse.Namespace) -> dict:
             "test_end": str(test_end_session),
             "selected_validation_rule": best,
             "rule_source": best["rule_source"],
+            "validation_gate": {"passed": True, "failures": []},
             "test": metrics,
             "test_sharpe_block_bootstrap_5session": _bootstrap_sharpe(daily.daily_return),
             "test_63session_rolling_sharpe": _rolling_sharpe_summary(daily.daily_return),
@@ -480,6 +541,30 @@ def run(args: argparse.Namespace) -> dict:
             pd.DataFrame(grid_rows).sort_values("validation_sharpe", ascending=False).to_csv(
                 output_path.with_name(output_path.stem + f"_fold{fold_id}_grid.csv"), index=False,
             )
+
+    if not daily_parts:
+        result = {
+            "protocol": (
+                "test evaluation is skipped when the selected validation rule fails "
+                "the configured validation Sharpe or five-session bootstrap gate"
+            ),
+            "validation_gate": {
+                "minimum_validation_sharpe": args.min_validation_sharpe,
+                "minimum_five_session_bootstrap_lower": args.min_validation_bootstrap_lower,
+                "status": "rejected_before_test",
+            },
+            "portfolio_side": args.side,
+            "gross_exposure": args.gross_exposure,
+            "fee_bps_per_side": args.fee_bps,
+            "folds": fold_results,
+            "test_daily_file": None,
+            "test_positions_file": None,
+            "combined_test": None,
+            "data_manifest": manifest,
+        }
+        output_path.write_text(json.dumps(result, indent=2, default=str) + "\n")
+        print(json.dumps(result, indent=2, default=str))
+        return result
 
     combined = pd.concat(daily_parts).sort_index()
     combined["equity"] = (1.0 + combined.daily_return).cumprod()
@@ -497,6 +582,10 @@ def run(args: argparse.Namespace) -> dict:
         "weighting": args.weighting,
         "candidate_count_per_fold": len(grid_signals) * len(grid_directions) * 4 * 3,
         "validation_sweeps_run": 1 if args.freeze_first_fold_rule else len(folds),
+        "validation_gate": {
+            "minimum_validation_sharpe": args.min_validation_sharpe,
+            "minimum_five_session_bootstrap_lower": args.min_validation_bootstrap_lower,
+        },
         "gross_exposure": args.gross_exposure,
         "fee_bps_per_side": args.fee_bps,
         "borrow_apr": args.borrow_apr,
@@ -590,6 +679,10 @@ def main() -> None:
                         help="equal weights or inverse trailing 20-session open-to-close volatility")
     parser.add_argument("--freeze-first-fold-rule", action="store_true",
                         help="select on fold-one validation, then freeze that rule across both test folds")
+    parser.add_argument("--min-validation-sharpe", type=float, default=None,
+                        help="skip the test window if the selected validation Sharpe is lower")
+    parser.add_argument("--min-validation-bootstrap-lower", type=float, default=None,
+                        help="skip the test window if the five-session validation bootstrap CI lower bound is lower")
     parser.add_argument("--disable-rule201-proxy", action="store_true",
                         help="disable the conservative daily-OHLC short-entry proxy for sensitivity analysis")
     parser.add_argument(
@@ -619,6 +712,10 @@ def main() -> None:
         parser.error("liquidity, exposure, cost, and borrow assumptions are invalid")
     if args.reallocate_rule201_blocked_shorts and args.side != "short_only":
         parser.error("Rule 201 reallocation is supported only for --side short_only")
+    if any(value is not None and not np.isfinite(value) for value in (
+        args.min_validation_sharpe, args.min_validation_bootstrap_lower,
+    )):
+        parser.error("validation gate thresholds must be finite")
     run(args)
 
 

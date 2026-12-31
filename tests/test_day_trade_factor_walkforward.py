@@ -5,6 +5,7 @@ from stockfish_homonym.train.day_trade_factor_walkforward import (
     _apply_max_range_filter,
     _position_audit,
     _rule201_proxy_description,
+    _validation_gate_failures,
 )
 
 
@@ -23,6 +24,22 @@ def test_max_range_filter_applies_only_to_known_bounded_signals():
 
     assert filtered.iloc[0].tolist() == [True, False, False]
     assert _apply_max_range_filter(eligible, ranges, None) is eligible
+
+
+def test_validation_gate_rejects_weak_sharpe_and_bootstrap_evidence():
+    failures = _validation_gate_failures(
+        1.2, -0.1, minimum_sharpe=1.5, minimum_bootstrap_lower=0.0,
+    )
+
+    assert len(failures) == 2
+    assert "validation Sharpe" in failures[0]
+    assert "bootstrap lower bound" in failures[1]
+
+
+def test_validation_gate_allows_rule_that_meets_both_thresholds():
+    assert _validation_gate_failures(
+        1.8, 0.2, minimum_sharpe=1.5, minimum_bootstrap_lower=0.0,
+    ) == []
 
 
 def test_position_audit_omits_rule201_blocked_short_without_reallocation():
