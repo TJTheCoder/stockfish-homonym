@@ -1,0 +1,75 @@
+{
+  "observations": 251,
+  "target_annualized_sharpe": 1.5,
+  "annualized_sharpe": -6.743697023864392,
+  "hac_lag20_annualized_sharpe": -10.22564310709056,
+  "iid_psr_probability_sharpe_above_zero": 6.782764062962521e-06,
+  "iid_psr_probability_sharpe_at_least_target": 5.230697780467253e-08,
+  "terminal_return_pct": -78.80547291698812,
+  "max_drawdown_pct": -78.80547291698812,
+  "annualized_volatility_pct": 22.648900962809574,
+  "sortino_ratio": -7.311071803665176,
+  "profit_factor": 0.2735181649594821,
+  "positive_day_fraction": 0.2868525896414343,
+  "worst_day_return_pct": -7.16620914308117,
+  "best_day_return_pct": 10.738167684819722,
+  "skewness": 1.29010916778295,
+  "pearson_kurtosis": 19.515858037760502,
+  "ruined": false,
+  "block_bootstrap": {
+    "1": {
+      "replicates": 5000,
+      "block_days": 1,
+      "sharpe_ci95": [
+        -9.824869001647581,
+        -4.101172792903683
+      ],
+      "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+      "bootstrap_probability_positive_terminal_return": 0.0,
+      "terminal_return_ci95_pct": [
+        -86.2038941019126,
+        -66.96847527993701
+      ]
+    },
+    "5": {
+      "replicates": 5000,
+      "block_days": 5,
+      "sharpe_ci95": [
+        -9.715794510101304,
+        -4.465110615950757
+      ],
+      "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+      "bootstrap_probability_positive_terminal_return": 0.0,
+      "terminal_return_ci95_pct": [
+        -84.60349690075913,
+        -70.84925282948251
+      ]
+    },
+    "20": {
+      "replicates": 5000,
+      "block_days": 20,
+      "sharpe_ci95": [
+        -10.11764539580436,
+        -4.348786469540561
+      ],
+      "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+      "bootstrap_probability_positive_terminal_return": 0.0,
+      "terminal_return_ci95_pct": [
+        -84.53302046216369,
+        -71.42165069978002
+      ]
+    }
+  },
+  "method_notes": {
+    "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+    "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+    "hac": "Newey-West/Bartlett long-run variance through 20 daily lags."
+  },
+  "rolling_63_session_sharpe": {
+    "window_sessions": 63,
+    "windows": 189,
+    "fraction_at_or_above_target": 0.0,
+    "minimum": -13.307460703655138,
+    "median": -8.885138928472655
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "protocol": "exact IntradayPortfolioEnv fills and portfolio carry; chronological 60/20/20",
+  "rule": {
+    "factor": "momentum_3_12",
+    "side": "long",
+    "top_k": 4,
+    "exposure": 0.75,
+    "spy_sma_bars": 26,
+    "fill_hour": null,
+    "min_score": -8.0,
+    "fee_bps_per_side": 10.0
+  },
+  "splits": {
+    "train": {
+      "total_return_pct": -99.52027785809733,
+      "cagr_pct": -83.21404010738878,
+      "annual_volatility_pct": 15.106008701448136,
+      "sharpe": -11.696356024434964,
+      "max_drawdown_pct": -99.52027785809733,
+      "annual_turnover": 1903.477190710661,
+      "observations": 754.0,
+      "ruined": false,
+      "ruin_observation": null
+    },
+    "validation": {
+      "total_return_pct": -87.83329371540592,
+      "cagr_pct": -87.83329371540592,
+      "annual_volatility_pct": 17.08576530600781,
+      "sharpe": -12.19315428538097,
+      "max_drawdown_pct": -87.83329371540592,
+      "annual_turnover": 2038.0554714443797,
+      "observations": 252.0,
+      "ruined": false,
+      "ruin_observation": null
+    },
+    "test": {
+      "total_return_pct": -79.14281040799416,
+      "cagr_pct": -79.14281040799416,
+      "annual_volatility_pct": 15.386152747566722,
+      "sharpe": -10.078736754770889,
+      "max_drawdown_pct": -79.14281040799416,
+      "annual_turnover": 1791.891053291818,
+      "observations": 252.0,
+      "ruined": false,
+      "ruin_observation": null
+    }
+  },
+  "data_manifest": {
+    "source_file": "/home/tanuj/stockfish-homonym/data/alpaca_sip_15m_pilot_2021-12-27_2026-12-30.csv.gz",
+    "created_utc": "2026-12-31T02:04:08.236875+00:00",
+    "timezone": "America/New_York",
+    "regular_hours_only": true,
+    "start": "2021-12-27 09:30:00",
+    "end": "2026-12-30 15:45:00",
+    "symbols": 15,
+    "rows": 490429,
+    "sha256": "242ca2b002e99c0970a0a1f99b6e1b446a50cfe494f328b247922c09ade43edb",
+    "bar_validation": {
+      "input_rows": 490429,
+      "missing_numeric_rows_dropped": 0,
+      "nonpositive_price_or_negative_volume_rows_dropped": 0,
+      "impossible_ohlc_rows_dropped": 0,
+      "outside_regular_hours_rows_dropped": 0,
+      "validated_rows": 490429
+    },
+    "fetch_manifest": {
+      "provider": "Alpaca historical SIP 1-minute bars resampled locally to 15-minute OHLCV",
+      "feed": "sip",
+      "interval": "15m",
+      "source_interval": "1m",
+      "start": "2021-12-27 09:30:00",
+      "end": "2026-12-30 15:45:00",
+      "source_rows": 7336164,
+      "rows": 490429,
+      "symbols": 15,
+      "source_sha256": "adbdee4a047b851ff58b6c685cb0b0f6c12a0a48b83515d229343743fb6c7a85",
+      "close_boundary_handling": "discard timestamp 16:00 bars before resampling; final 15-minute bar begins 15:45 and ends at the 16:00 close",
+      "fill_model": "signal at completed 15-minute bar close, next-bar open fill; 10 bp per-side turnover cost in backtest",
+      "limitations": "OHLCV does not provide quote-level NBBO or exact fills; the 14-stock pilot is not a broad-universe performance claim"
+    }
+  }
+}
