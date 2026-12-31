@@ -75,16 +75,21 @@ def _validation_gate_failures(
     minimum_bootstrap_lower: float | None,
 ) -> list[str]:
     failures = []
-    if minimum_sharpe is not None and validation_sharpe < minimum_sharpe:
-        failures.append(
-            f"validation Sharpe {validation_sharpe:.6g} is below {minimum_sharpe:.6g}"
-        )
-    if (minimum_bootstrap_lower is not None
-            and bootstrap_ci_lower < minimum_bootstrap_lower):
-        failures.append(
-            "five-session validation bootstrap lower bound "
-            f"{bootstrap_ci_lower:.6g} is below {minimum_bootstrap_lower:.6g}"
-        )
+    if minimum_sharpe is not None:
+        if not np.isfinite(validation_sharpe):
+            failures.append("validation Sharpe is non-finite")
+        elif validation_sharpe < minimum_sharpe:
+            failures.append(
+                f"validation Sharpe {validation_sharpe:.6g} is below {minimum_sharpe:.6g}"
+            )
+    if minimum_bootstrap_lower is not None:
+        if not np.isfinite(bootstrap_ci_lower):
+            failures.append("five-session validation bootstrap lower bound is non-finite")
+        elif bootstrap_ci_lower < minimum_bootstrap_lower:
+            failures.append(
+                "five-session validation bootstrap lower bound "
+                f"{bootstrap_ci_lower:.6g} is below {minimum_bootstrap_lower:.6g}"
+            )
     return failures
 
 

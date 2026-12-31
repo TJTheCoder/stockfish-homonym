@@ -42,6 +42,14 @@ def test_validation_gate_allows_rule_that_meets_both_thresholds():
     ) == []
 
 
+def test_validation_gate_rejects_missing_bootstrap_evidence():
+    failures = _validation_gate_failures(
+        2.0, float("nan"), minimum_sharpe=1.5, minimum_bootstrap_lower=0.0,
+    )
+
+    assert failures == ["five-session validation bootstrap lower bound is non-finite"]
+
+
 def test_position_audit_omits_rule201_blocked_short_without_reallocation():
     timestamps = pd.date_range("2026-01-02", periods=2, freq="B")
     symbols = ["AAA", "BBB"]
