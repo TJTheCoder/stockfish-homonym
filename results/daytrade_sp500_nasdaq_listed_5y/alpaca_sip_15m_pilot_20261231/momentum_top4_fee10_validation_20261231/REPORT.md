@@ -13,6 +13,11 @@ zero bootstrap samples with Sharpe at least 1.5, and zero with positive
 terminal return. These results reject this baseline on validation; they do not
 support paper strategy orders.
 
+At zero fees, the identical signal still returned **-7.33%** with **-0.29
+Sharpe** and **-12.74% maximum drawdown**. That diagnostic isolates the weak
+gross signal from the additional damage caused by trading costs; zero-cost
+execution is not a realistic scenario.
+
 The daily return series, per-bar actions, full metrics, and bootstrap evidence
 are saved next to this report. The metrics JSON records the input data hash,
 symbol roster, validation dates, and exact protocol.

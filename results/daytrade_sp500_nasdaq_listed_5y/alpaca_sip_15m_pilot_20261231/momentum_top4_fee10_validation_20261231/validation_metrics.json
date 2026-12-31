@@ -134,5 +134,89 @@
       "fill_model": "signal at completed 15-minute bar close, next-bar open fill; 10 bp per-side turnover cost in backtest",
       "limitations": "OHLCV does not provide quote-level NBBO or exact fills; the 14-stock pilot is not a broad-universe performance claim"
     }
+  },
+  "gross_diagnostic_fee0": {
+    "warning": "zero trading cost is an intentionally unrealistic diagnostic, not a candidate result",
+    "metrics": {
+      "total_return_pct": -7.328492565897482,
+      "cagr_pct": -7.328492565897482,
+      "annual_volatility_pct": 19.69139577921123,
+      "sharpe": -0.2892060361171382,
+      "max_drawdown_pct": -12.73793160356439,
+      "annual_turnover": 1089.7269504543556,
+      "observations": 252.0,
+      "ruined": false,
+      "ruin_observation": null
+    },
+    "statistical_evidence": {
+      "observations": 252,
+      "target_annualized_sharpe": 1.5,
+      "annualized_sharpe": -0.2892060361171382,
+      "hac_lag20_annualized_sharpe": -0.4506170680467353,
+      "iid_psr_probability_sharpe_above_zero": 0.3876956029601054,
+      "iid_psr_probability_sharpe_at_least_target": 0.0387627685999386,
+      "terminal_return_pct": -7.328492565897482,
+      "max_drawdown_pct": -12.73793160356439,
+      "annualized_volatility_pct": 19.69139577921123,
+      "sortino_ratio": -0.41624657606610826,
+      "profit_factor": 0.9456379719109748,
+      "positive_day_fraction": 0.503968253968254,
+      "worst_day_return_pct": -5.379602856627319,
+      "best_day_return_pct": 9.718444902390777,
+      "skewness": 1.196503238048534,
+      "pearson_kurtosis": 18.801993365342508,
+      "ruined": false,
+      "block_bootstrap": {
+        "1": {
+          "replicates": 5000,
+          "block_days": 1,
+          "sharpe_ci95": [
+            -2.3498094447473443,
+            1.5814860214916173
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.0318,
+          "bootstrap_probability_positive_terminal_return": 0.3454,
+          "terminal_return_ci95_pct": [
+            -36.540412008335906,
+            36.207884112332145
+          ]
+        },
+        "5": {
+          "replicates": 5000,
+          "block_days": 5,
+          "sharpe_ci95": [
+            -1.8916499822967472,
+            1.225246654173802
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.01,
+          "bootstrap_probability_positive_terminal_return": 0.314,
+          "terminal_return_ci95_pct": [
+            -30.24107779685031,
+            23.713553455983075
+          ]
+        },
+        "20": {
+          "replicates": 5000,
+          "block_days": 20,
+          "sharpe_ci95": [
+            -1.570405700627042,
+            1.1238599561038485
+          ],
+          "bootstrap_probability_sharpe_at_least_threshold": 0.0078,
+          "bootstrap_probability_positive_terminal_return": 0.3408,
+          "terminal_return_ci95_pct": [
+            -24.376850860273564,
+            24.640524475051308
+          ]
+        }
+      },
+      "method_notes": {
+        "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+        "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+        "hac": "Newey-West/Bartlett long-run variance through 20 daily lags."
+      }
+    },
+    "per_side_fee_bps": 0,
+    "decision_rule": "same actions as the 10 bp baseline; fees set to zero only to isolate gross signal"
   }
 }
