@@ -29,7 +29,9 @@ class IntradayPortfolioEnv(DynamicSP100Env):
     be reused. Features use only bars through the current close. Existing
     holdings are marked from that close to the next open, target weights trade
     at the next open, and the new holdings are marked to the next close. Orders
-    flatten before the final bar of each session and each sampled episode.
+    flatten before the final bar of each session and each sampled episode. The
+    observation masks entries on those transitions so the policy never gets
+    credit for a selection that execution will force flat.
     """
 
     def __init__(self, prices: pd.DataFrame, bars: dict[str, pd.DataFrame], membership: pd.DataFrame,
@@ -51,6 +53,20 @@ class IntradayPortfolioEnv(DynamicSP100Env):
             raise TypeError("Intraday timestamps must be a DatetimeIndex")
         session_keys = self.dates.normalize()
         self._last_session_bar = np.r_[session_keys[:-1] != session_keys[1:], True]
+
+    def _obs(self):
+        observation = super()._obs()
+        next_index = self._index + 1
+        force_flat = self._index >= self._episode_end - 1
+        if next_index >= len(self.dates):
+            force_flat = True
+        elif self._last_session_bar[next_index]:
+            force_flat = True
+        if force_flat:
+            observation["trade_eligible_mask"] = np.zeros_like(
+                observation["trade_eligible_mask"], dtype=np.int8,
+            )
+        return observation
 
     def _build_features(self, train_end: int):
         """Build causal intraday cross-sectional and broad-market features."""
