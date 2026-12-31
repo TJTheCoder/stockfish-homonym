@@ -317,3 +317,23 @@ def test_cli_help_mentions_downside_reward_penalty(monkeypatch, capsys):
         intraday_manager.main()
     assert exc.value.code == 0
     assert "--downside-risk-aversion" in capsys.readouterr().out
+
+
+def test_daily_metrics_report_the_hard_notional_and_leverage_limits():
+    frame = pd.DataFrame({
+        "fill_timestamp": pd.to_datetime([
+            "2024-01-02 10:00", "2024-01-02 10:15", "2024-01-03 10:00",
+        ]),
+        "daily_return": [0.01, -0.005, 0.002],
+        "turnover": [0.7, 0.4, 0.5],
+        "transaction_cost": [0.0007, 0.0004, 0.0005],
+        "borrow_cost": [0.0, 0.0, 0.0],
+        "daily_entry_notional_usd": [70_000.0, 100_000.0, 75_000.0],
+        "gross_leverage_at_entry": [0.7, 0.5, 0.75],
+    })
+
+    metrics, daily = intraday_manager._daily_metrics(frame)
+
+    assert metrics["maximum_daily_entry_notional_usd"] == pytest.approx(100_000.0)
+    assert metrics["maximum_gross_leverage_at_entry"] == pytest.approx(0.75)
+    assert daily.loc[pd.Timestamp("2024-01-02"), "maximum_daily_entry_notional_usd"] == pytest.approx(100_000.0)
