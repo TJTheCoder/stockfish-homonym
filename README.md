@@ -801,7 +801,44 @@ limits](https://docs.alpaca.markets/us/docs/about-market-data-api) and
 [historical stock data reference](https://docs.alpaca.markets/us/docs/historical-stock-data-1).
 The checked-in 14-stock pilot roster is a small data and strategy-development
 slice; it does not establish coverage or performance for every NASDAQ or S&P
-500 name.
+500 name. For broader coverage, the chunked collector writes a large universe
+without holding all bars in memory and can resume after an interrupted run:
+
+```bash
+stockfish-intraday-fetch-universe \
+  --symbols-file results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/alpaca_sp500_nasdaq_common_symbols_current_20261231.txt \
+  --calendar data/alpaca_market_calendar_2021-12-27_2026-12-30.json \
+  --start 2021-12-27 --end '2026-12-30 16:00' --interval 15m \
+  --chunk-symbols 50 --request-interval-seconds 0.32 \
+  --output data/alpaca_sip_15m_sp500_nasdaq_common_current_2021-12-27_2026-12-30.csv.gz
+```
+
+The current S&P 500 and Nasdaq common-stock roster is not point-in-time
+membership, so backtests on it retain survivorship and ticker-history bias.
+The collector applies the official session calendar to every chunk and writes
+a progress manifest; use the same arguments plus `--resume` to continue a
+partial fetch. Its compressed CSV consists of concatenated gzip members and
+can be loaded by the normal intraday data loader.
+
+Minute bars must be cut against the exchange calendar before resampling:
+early-close sessions otherwise include post-close bars under a fixed 16:00
+clock filter. Fetch the calendar and build 15-minute bars with:
+
+```bash
+stockfish-alpaca-market-calendar \
+  --start 2021-12-27 --end 2026-12-30 \
+  --output data/alpaca_market_calendar_2021-12-27_2026-12-30.json
+stockfish-intraday-resample \
+  --bars data/alpaca_sip_1m_pilot_2021-12-27_2026-12-30.csv.gz \
+  --calendar data/alpaca_market_calendar_2021-12-27_2026-12-30.json \
+  --interval-minutes 15 \
+  --output data/alpaca_sip_15m_pilot_2021-12-27_2026-12-30.csv.gz
+```
+
+The resampler excludes timestamps at or after each day's official close and
+records both input and calendar hashes in the output manifest. This leaves
+the last full 15-minute bar ending at the session close, including on early
+closes.
 
 The [2026-12-30 Alpaca paper routing smoke check](results/daytrade_sp500_nasdaq_listed_5y/alpaca_paper_execution_smoke_20261230.md)
 filled one AAPL share in and out, realized -$0.02, and left no position or

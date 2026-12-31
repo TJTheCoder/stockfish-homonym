@@ -122,6 +122,101 @@ def _normalize_intraday_frame(frame: pd.DataFrame, *, timezone_name: str = "Amer
     return result
 
 
+def resample_intraday_bars(
+    frame: pd.DataFrame, calendar: pd.DataFrame | list[dict], *,
+    interval_minutes: int = 15, timezone_name: str = "America/New_York",
+) -> pd.DataFrame:
+    """Aggregate minute bars inside each official session, including early closes.
+
+    Calendar rows must contain ``date``, ``open``, and ``close`` values. Bars
+    at or after the session close are discarded before aggregation, so the
+    final output bar ends at the official close and cannot create a simulated
+    after-hours fill.
+    """
+    if isinstance(interval_minutes, bool) or not isinstance(interval_minutes, int) or interval_minutes < 1:
+        raise ValueError("interval_minutes must be a positive integer")
+    calendar_frame = pd.DataFrame(calendar)
+    missing_calendar = sorted({"date", "open", "close"} - set(calendar_frame.columns))
+    if missing_calendar:
+        raise ValueError(f"Calendar is missing required columns: {missing_calendar}")
+    calendar_frame = calendar_frame.loc[:, ["date", "open", "close"]].copy()
+    calendar_frame["date"] = pd.to_datetime(calendar_frame["date"], errors="coerce").dt.normalize()
+    if calendar_frame.date.isna().any() or calendar_frame.date.duplicated().any():
+        raise ValueError("Calendar dates must be valid and unique")
+
+    def parse_minute(value: object) -> int:
+        if not isinstance(value, str):
+            value = str(value)
+        parts = value.strip().split(":")
+        if len(parts) < 2:
+            raise ValueError("Calendar open and close values must use HH:MM format")
+        try:
+            hour, minute = int(parts[0]), int(parts[1])
+        except ValueError as exc:
+            raise ValueError("Calendar open and close values must use HH:MM format") from exc
+        if not (0 <= hour < 24 and 0 <= minute < 60):
+            raise ValueError("Calendar open and close times must be valid clock values")
+        return hour * 60 + minute
+
+    calendar_frame["_open_minute"] = calendar_frame.open.map(parse_minute)
+    calendar_frame["_close_minute"] = calendar_frame.close.map(parse_minute)
+    if (calendar_frame._open_minute >= calendar_frame._close_minute).any():
+        raise ValueError("Every calendar session must open before it closes")
+
+    normalized = _normalize_intraday_frame(
+        frame, timezone_name=timezone_name, regular_hours_only=False,
+    )
+    session = normalized.timestamp.dt.normalize()
+    calendar_index = calendar_frame.set_index("date")
+    open_minute = session.map(calendar_index._open_minute)
+    close_minute = session.map(calendar_index._close_minute)
+    clock_minute = normalized.timestamp.dt.hour * 60 + normalized.timestamp.dt.minute
+    in_session = (
+        open_minute.notna() & close_minute.notna()
+        & clock_minute.ge(open_minute) & clock_minute.lt(close_minute)
+    )
+    regular = normalized.loc[in_session].copy()
+    if regular.empty:
+        raise ValueError("No intraday bars fall inside the supplied market calendar")
+    regular_open_minute = open_minute.loc[in_session].astype(np.int64)
+    regular_clock_minute = clock_minute.loc[in_session].astype(np.int64)
+    bucket_minute = regular_open_minute + (
+        (regular_clock_minute - regular_open_minute) // interval_minutes
+    ) * interval_minutes
+    regular["_bucket"] = (
+        regular.timestamp.dt.normalize() + pd.to_timedelta(bucket_minute, unit="m")
+    )
+    aggregated = (
+        regular.groupby(["symbol", "_bucket"], sort=False, as_index=False)
+        .agg(
+            open=("open", "first"), high=("high", "max"),
+            low=("low", "min"), close=("close", "last"),
+            volume=("volume", "sum"),
+        )
+        .rename(columns={"_bucket": "timestamp"})
+    )
+    aggregated = aggregated.loc[:, list(REQUIRED_COLUMNS)]
+    aggregated = _normalize_intraday_frame(
+        aggregated, timezone_name=timezone_name, regular_hours_only=False,
+    )
+    early_close_dates = calendar_frame.loc[
+        calendar_frame._close_minute - calendar_frame._open_minute < 390, "date"
+    ].dt.strftime("%Y-%m-%d").tolist()
+    aggregated.attrs["calendar_resampling"] = {
+        "interval_minutes": interval_minutes,
+        "input_rows": int(len(normalized)),
+        "input_rows_dropped_outside_calendar_session": int(len(normalized) - len(regular)),
+        "rows_inside_calendar_sessions": int(len(regular)),
+        "output_rows": int(len(aggregated)),
+        "symbols": int(aggregated.symbol.nunique()),
+        "sessions": int(aggregated.timestamp.dt.normalize().nunique()),
+        "calendar_sessions": int(len(calendar_frame)),
+        "early_close_dates": early_close_dates,
+        "bar_validation": dict(aggregated.attrs.get("validation", {})),
+    }
+    return aggregated
+
+
 def load_intraday_bars(path: str | Path, *, symbols: list[str] | None = None,
                        start: str | None = None, end: str | None = None,
                        timezone_name: str = "America/New_York",
