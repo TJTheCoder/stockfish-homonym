@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from stockfish_homonym.data_intraday import resample_intraday_bars
+from stockfish_homonym.train import aggregate_intraday_daily
 from stockfish_homonym.train import fetch_intraday_universe
 from stockfish_homonym.train import resample_intraday
 
@@ -105,6 +106,65 @@ def test_resample_cli_writes_calendar_and_output_manifest(tmp_path, monkeypatch)
     assert manifest["input_rows_dropped_outside_calendar_session"] == 1
     assert manifest["early_close_dates"] == ["2025-12-24"]
     assert manifest["output_sha256"]
+
+
+def test_daily_aggregate_uses_official_session_bounds_and_writes_source_manifest(tmp_path):
+    bars_path = tmp_path / "bars.csv.gz"
+    pd.DataFrame([
+        _bar("2025-12-24 09:30:00", 0),
+        _bar("2025-12-24 09:45:00", 1),
+        _bar("2025-12-24 12:45:00", 2),
+        _bar("2025-12-24 13:00:00", 3),
+    ]).to_csv(bars_path, index=False, compression="gzip")
+    bars_path.with_suffix(bars_path.suffix + ".manifest.json").write_text(
+        '{"interval":"15m","feed":"sip"}\n'
+    )
+    calendar_path = tmp_path / "calendar.json"
+    calendar_path.write_text(
+        '[{"date":"2025-12-24","open":"09:30","close":"13:00"}]\n'
+    )
+    output_path = tmp_path / "daily.csv.gz"
+
+    manifest = aggregate_intraday_daily.run(
+        bars_path=bars_path, calendar_path=calendar_path, output_path=output_path,
+    )
+
+    daily = pd.read_csv(output_path, compression="gzip")
+    assert len(daily) == 1
+    assert daily.iloc[0].timestamp == "2025-12-24 09:30:00"
+    assert daily.iloc[0].open == pytest.approx(10.0)
+    assert daily.iloc[0].high == pytest.approx(14.0)
+    assert daily.iloc[0].low == pytest.approx(9.0)
+    assert daily.iloc[0].close == pytest.approx(13.0)
+    assert daily.iloc[0].volume == pytest.approx(303.0)
+    assert manifest["interval"] == "1d"
+    assert manifest["source_interval"] == "15m"
+    assert manifest["rows"] == 1
+    assert manifest["output_sha256"]
+
+
+def test_daily_aggregate_rejects_existing_daily_source_and_same_path(tmp_path):
+    bars_path = tmp_path / "bars.csv.gz"
+    pd.DataFrame([_bar("2025-12-24 09:30:00", 0)]).to_csv(
+        bars_path, index=False, compression="gzip",
+    )
+    bars_path.with_suffix(bars_path.suffix + ".manifest.json").write_text(
+        '{"interval":"1d"}\n'
+    )
+    calendar_path = tmp_path / "calendar.json"
+    calendar_path.write_text(
+        '[{"date":"2025-12-24","open":"09:30","close":"13:00"}]\n'
+    )
+    with pytest.raises(ValueError, match="differ from the source"):
+        aggregate_intraday_daily.run(
+            bars_path=bars_path, calendar_path=calendar_path, output_path=bars_path,
+        )
+
+    with pytest.raises(ValueError, match="intraday bar interval"):
+        aggregate_intraday_daily.run(
+            bars_path=bars_path, calendar_path=calendar_path,
+            output_path=tmp_path / "daily.csv.gz",
+        )
 
 
 def _stream_inputs(tmp_path):

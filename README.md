@@ -889,6 +889,15 @@ one-bar execution delay worsened both. The older-sample result did not
 replicate in this current pilot, so neither version is eligible for paper
 strategy orders.
 
+Aggregating the pilot's 15-minute SIP bars into official-session OHLCV bars
+also failed a frozen daily-factor screen. The best of 240 rules already had
+-0.26 validation Sharpe; the frozen 2025–2026 long-only test returned -31.65%
+with -1.31 Sharpe, -32.09% maximum drawdown, and 289x annual turnover at 5 bp
+per side. Its five-session bootstrap Sharpe interval was [-2.71, 0.22]. This
+is a 14-name pilot rejection, not a broad-universe result; the [report and
+reproduction command](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/daily_factor_sip_pilot_5bp_longonly_frozen_report.md)
+record the data aggregation and selection protocol.
+
 The [2026-12-30 Alpaca paper routing smoke check](results/daytrade_sp500_nasdaq_listed_5y/alpaca_paper_execution_smoke_20261230.md)
 filled one AAPL share in and out, realized -$0.02, and left no position or
 open order. This validates paper order plumbing only; no strategy orders were

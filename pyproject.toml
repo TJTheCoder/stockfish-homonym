@@ -50,6 +50,7 @@ stockfish-daytrade-factor-walkforward = "stockfish_homonym.train.day_trade_facto
 stockfish-intraday-rule = "stockfish_homonym.train.intraday_rule:main"
 stockfish-intraday-execution-stress = "stockfish_homonym.train.intraday_execution_stress:main"
 stockfish-literature-intraday-momentum = "stockfish_homonym.train.literature_intraday_momentum:main"
+stockfish-intraday-daily-aggregate = "stockfish_homonym.train.aggregate_intraday_daily:main"
 stockfish-daytrade-factor-execution-stress = "stockfish_homonym.train.day_trade_factor_execution_stress:main"
 stockfish-small-account-share-stress = "stockfish_homonym.train.small_account_share_stress:main"
 stockfish-nbbo-replay = "stockfish_homonym.train.quote_nbbo_replay:main"
