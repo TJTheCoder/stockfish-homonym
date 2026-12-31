@@ -967,6 +967,11 @@ stockfish-gpu-queue jobs.json --poll-seconds 1 --memory-fraction 0.25 \
 
 The queue admits at most two managed jobs by default, with no more than one managed job on each GPU. It pauses a managed job after total GPU utilization stays above 80% for two seconds, then resumes after utilization falls to 50%; the pause grace is configurable with `--utilization-stop-grace-seconds`. The short grace avoids repeatedly stopping a training process on brief utilization bursts while still yielding to sustained peer demand. If another workload leaves less than the job's requested free VRAM, it sends a clean interrupt and stops that job after a grace period. It passes a PyTorch memory budget to GPU-aware training and evaluation entrypoints, which apply it before CUDA allocations; non-PyTorch allocations remain governed by utilization and free-memory checks. When GPU telemetry disappears, the queue pauses running jobs immediately; because pausing does not release VRAM, it interrupts and stops a job if telemetry remains unavailable for 30 seconds. The timeout is configurable with `--telemetry-failure-grace-seconds`.
 
+The live Dec 31 screen observed two GPU-6 jobs pause at 82% after the two-second
+grace and resume when utilization fell to 0%; the GPU-7 job continued. The
+training processes retained their state through the pause. See the
+[pause/resume observation](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/gpu_queue_pause_resume_20261231.md).
+
 `intraday_manager` exposes `--batch-size` and `--max-seq-len` to bound replay
 training memory for wider stock universes. Lower values reduce GPU activation
 memory while preserving the loaded universe and market data; the defaults are
