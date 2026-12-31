@@ -1,0 +1,332 @@
+"""Fail-closed, long-only Alpaca paper order entry with a hard 1x cap.
+
+This module is deliberately pinned to Alpaca's paper endpoint. It accepts only
+whole-share limit buys so the maximum notional is known before submission.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, time as day_start
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import requests
+
+from stockfish_homonym.risk_limits import DEFAULT_DAILY_GROSS_ENTRY_CAP_USD
+from stockfish_homonym.train.paper_risk import require_entry_plan_within_one_x
+
+
+PAPER_TRADING_URL = "https://paper-api.alpaca.markets"
+_SYMBOL_RE = re.compile(r"^[A-Z][A-Z0-9.-]{0,14}$")
+
+
+class PaperAPIError(RuntimeError):
+    """Paper API failed without exposing credentials or response contents."""
+
+
+class AmbiguousPaperSubmit(PaperAPIError):
+    """A submit timed out and may have reached Alpaca; it was not retried."""
+
+
+def _finite_number(value: Any, name: str) -> float:
+    try:
+        number = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be numeric") from exc
+    if not math.isfinite(number):
+        raise ValueError(f"{name} must be finite")
+    return number
+
+
+def load_order_plan(path: str | Path) -> list[dict[str, Any]]:
+    """Load one or more bounded, whole-share limit-buy orders from JSON."""
+    payload = json.loads(Path(path).read_text())
+    if not isinstance(payload, dict) or not isinstance(payload.get("orders"), list):
+        raise ValueError("order plan must be an object with an 'orders' list")
+    if not payload["orders"]:
+        raise ValueError("order plan must contain at least one order")
+    result: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for row in payload["orders"]:
+        if not isinstance(row, dict) or set(row) != {"symbol", "qty", "limit_price"}:
+            raise ValueError("each order must contain only symbol, qty, and limit_price")
+        symbol = str(row["symbol"]).strip().upper()
+        if not _SYMBOL_RE.fullmatch(symbol):
+            raise ValueError("order plan contains an invalid stock symbol")
+        if symbol in seen:
+            raise ValueError("order plan may contain each symbol only once")
+        seen.add(symbol)
+        qty_value = row["qty"]
+        if isinstance(qty_value, bool):
+            raise ValueError("order quantity must be a positive whole share count")
+        qty_numeric = _finite_number(qty_value, "order quantity")
+        if qty_numeric <= 0 or not qty_numeric.is_integer():
+            raise ValueError("order quantity must be a positive whole share count")
+        price = _finite_number(row["limit_price"], "limit price")
+        if price <= 0:
+            raise ValueError("limit price must be positive")
+        result.append({"symbol": symbol, "qty": int(qty_numeric), "limit_price": price})
+    return result
+
+
+def validate_paper_snapshot(*, account: dict[str, Any],
+                            positions: list[dict[str, Any]],
+                            open_orders: list[dict[str, Any]],
+                            orders_today: list[dict[str, Any]],
+                            proposed_orders: list[dict[str, Any]],
+                            daily_cap_usd: float = DEFAULT_DAILY_GROSS_ENTRY_CAP_USD
+                            ) -> dict[str, Any]:
+    """Validate a long-only order plan against current equity and commitments.
+
+    Any open sell order or existing short position blocks entry. Open market
+    buys also block entry because their maximum notional is unbounded.
+    """
+    if account.get("trading_blocked") is not False or account.get("account_blocked") is True:
+        raise ValueError("Alpaca reports this paper account as blocked")
+    equity = _finite_number(account.get("equity"), "account equity")
+    status = str(account.get("status", "")).strip().upper()
+    if status != "ACTIVE":
+        raise ValueError("Alpaca paper account is not active")
+    position_gross = 0.0
+    for position in positions:
+        asset_class = position.get("asset_class")
+        if asset_class is not None and str(asset_class).lower() != "us_equity":
+            raise ValueError("non-equity positions block paper entry")
+        side = str(position.get("side", "")).strip().lower()
+        if side == "short":
+            raise ValueError("existing short positions block long-only paper entry")
+        if side != "long":
+            raise ValueError("unknown position side blocks paper entry")
+        value = _finite_number(position.get("market_value"), "position market value")
+        if value < 0:
+            raise ValueError("position market value cannot be negative")
+        position_gross += abs(value)
+
+    open_buy_gross = 0.0
+    for order in open_orders:
+        asset_class = order.get("asset_class")
+        if asset_class is not None and str(asset_class).lower() != "us_equity":
+            raise ValueError("non-equity open orders block paper entry")
+        side = str(order.get("side", "")).strip().lower()
+        if side != "buy":
+            raise ValueError("open sell orders block paper entry; shorts are disabled")
+        if str(order.get("type", "")).strip().lower() != "limit":
+            raise ValueError("open market or unbounded buy orders block paper entry")
+        qty = _finite_number(order.get("qty"), "open order quantity")
+        filled = _finite_number(order.get("filled_qty", 0), "filled order quantity")
+        limit_price = _finite_number(order.get("limit_price"), "open order limit price")
+        if qty <= 0 or filled < 0 or filled > qty or limit_price <= 0:
+            raise ValueError("open order has invalid quantity or price")
+        open_buy_gross += max(0.0, qty - filled) * limit_price
+
+    filled_buy_gross_today = 0.0
+    for order in orders_today:
+        asset_class = order.get("asset_class")
+        if asset_class is not None and str(asset_class).lower() != "us_equity":
+            raise ValueError("non-equity orders today block paper entry")
+        if str(order.get("side", "")).strip().lower() != "buy":
+            continue
+        filled = _finite_number(order.get("filled_qty", 0), "daily filled order quantity")
+        if filled < 0:
+            raise ValueError("daily filled order quantity cannot be negative")
+        if filled == 0:
+            continue
+        average_fill = order.get("filled_avg_price")
+        if average_fill is None:
+            if str(order.get("type", "")).strip().lower() != "limit":
+                raise ValueError("filled buy order has no bounded execution price")
+            average_fill = order.get("limit_price")
+        fill_price = _finite_number(average_fill, "daily filled order price")
+        if fill_price <= 0:
+            raise ValueError("daily filled order price must be positive")
+        filled_buy_gross_today += filled * fill_price
+
+    proposed_gross = 0.0
+    proposed_symbols: set[str] = set()
+    for order in proposed_orders:
+        if set(order) != {"symbol", "qty", "limit_price"}:
+            raise ValueError("proposed orders must be validated long limit buys")
+        symbol = str(order["symbol"]).upper()
+        if not _SYMBOL_RE.fullmatch(symbol):
+            raise ValueError("proposed order contains an invalid symbol")
+        if symbol in proposed_symbols:
+            raise ValueError("proposed orders may contain each symbol only once")
+        proposed_symbols.add(symbol)
+        qty = _finite_number(order["qty"], "proposed order quantity")
+        price = _finite_number(order["limit_price"], "proposed limit price")
+        if qty <= 0 or not qty.is_integer() or price <= 0:
+            raise ValueError("proposed orders require positive whole shares and limit prices")
+        decimals = 2 if price >= 1.0 else 4
+        if not math.isclose(price, round(price, decimals), rel_tol=0.0, abs_tol=1e-9):
+            raise ValueError(f"limit price must use at most {decimals} decimals")
+        proposed_gross += qty * price
+
+    check = require_entry_plan_within_one_x(
+        equity_usd=equity,
+        proposed_entry_gross_usd=proposed_gross,
+        existing_position_gross_usd=position_gross,
+        open_entry_order_gross_usd=open_buy_gross,
+        daily_cap_usd=daily_cap_usd,
+    )
+    daily_gross_after_proposed = math.fsum((
+        filled_buy_gross_today, open_buy_gross, proposed_gross,
+    ))
+    if daily_gross_after_proposed > daily_cap_usd:
+        raise ValueError(
+            f"proposed orders exceed the daily gross buy cap of ${daily_cap_usd:,.0f}"
+        )
+    return {
+        **check,
+        "paper_endpoint": PAPER_TRADING_URL,
+        "existing_position_count": len(positions),
+        "open_buy_order_count": len(open_orders),
+        "filled_buy_gross_today_usd": filled_buy_gross_today,
+        "daily_gross_after_proposed_usd": daily_gross_after_proposed,
+        "daily_entry_budget_remaining_usd": max(
+            0.0, float(daily_cap_usd) - daily_gross_after_proposed,
+        ),
+        "proposed_order_count": len(proposed_orders),
+        "buying_power_used_for_limit": False,
+        "short_selling_enabled": False,
+    }
+
+
+class AlpacaPaperClient:
+    """Minimal Alpaca paper REST client; the live endpoint cannot be selected."""
+
+    def __init__(self, *, session: requests.Session | None = None,
+                 timeout_seconds: float = 15.0):
+        key = os.environ.get("APCA_API_KEY_ID")
+        secret = os.environ.get("APCA_API_SECRET_KEY")
+        if not key or not secret:
+            raise PaperAPIError("APCA paper credentials are not configured")
+        if not math.isfinite(timeout_seconds) or timeout_seconds <= 0:
+            raise ValueError("timeout must be finite and positive")
+        self._session = session or requests.Session()
+        self._session.headers.update({
+            "APCA-API-KEY-ID": key,
+            "APCA-API-SECRET-KEY": secret,
+            "Content-Type": "application/json",
+        })
+        self._timeout = float(timeout_seconds)
+
+    def _request(self, method: str, path: str, *, payload: dict | None = None,
+                 ambiguous_submit: bool = False) -> Any:
+        try:
+            response = self._session.request(
+                method, f"{PAPER_TRADING_URL}{path}", json=payload,
+                timeout=self._timeout, allow_redirects=False,
+            )
+        except requests.RequestException as exc:
+            if ambiguous_submit:
+                raise AmbiguousPaperSubmit(
+                    "paper order submit timed out or failed ambiguously; check Alpaca activity before retrying"
+                ) from exc
+            raise PaperAPIError("Alpaca paper account request failed") from exc
+        if not 200 <= response.status_code < 300:
+            raise PaperAPIError(
+                f"Alpaca paper API returned HTTP {response.status_code}; no retry was attempted"
+            )
+        try:
+            return response.json()
+        except ValueError as exc:
+            raise PaperAPIError("Alpaca paper API returned invalid JSON") from exc
+
+    def snapshot(self) -> tuple[
+        dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]],
+    ]:
+        account = self._request("GET", "/v2/account")
+        positions = self._request("GET", "/v2/positions")
+        orders = self._request("GET", "/v2/orders?status=open&limit=500&direction=asc")
+        eastern = ZoneInfo("America/New_York")
+        midnight = datetime.combine(datetime.now(eastern).date(), day_start(), tzinfo=eastern)
+        after_utc = midnight.astimezone(ZoneInfo("UTC")).isoformat().replace("+00:00", "Z")
+        today_orders = self._request(
+            "GET", f"/v2/orders?status=all&after={after_utc}&limit=500&direction=asc",
+        )
+        if (not isinstance(account, dict) or not isinstance(positions, list)
+                or not isinstance(orders, list) or not isinstance(today_orders, list)):
+            raise PaperAPIError("Alpaca paper snapshot has an unexpected shape")
+        if len(orders) >= 500 or len(today_orders) >= 500:
+            raise PaperAPIError("order snapshot reached its page limit; entry is blocked")
+        return account, positions, orders, today_orders
+
+    def submit_limit_buy(self, order: dict[str, Any]) -> dict[str, Any]:
+        order_day = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+        fingerprint = json.dumps(
+            [order_day, order["symbol"], order["qty"], order["limit_price"]],
+            separators=(",", ":"),
+        ).encode()
+        client_order_id = "sfh-" + hashlib.sha256(fingerprint).hexdigest()[:32]
+        payload = {
+            "symbol": order["symbol"],
+            "qty": str(order["qty"]),
+            "side": "buy",
+            "type": "limit",
+            "time_in_force": "day",
+            "limit_price": f"{order['limit_price']:.2f}" if order["limit_price"] >= 1.0
+            else f"{order['limit_price']:.4f}",
+            "client_order_id": client_order_id,
+        }
+        try:
+            result = self._request(
+                "POST", "/v2/orders", payload=payload, ambiguous_submit=True,
+            )
+        except AmbiguousPaperSubmit as exc:
+            raise AmbiguousPaperSubmit(
+                f"{exc}; client_order_id={client_order_id}"
+            ) from exc
+        if not isinstance(result, dict):
+            raise PaperAPIError("Alpaca accepted a request but returned an unexpected order shape")
+        return {
+            "id": result.get("id"),
+            "client_order_id": result.get("client_order_id", client_order_id),
+            "symbol": result.get("symbol", order["symbol"]),
+            "qty": result.get("qty", str(order["qty"])),
+            "limit_price": result.get("limit_price", payload["limit_price"]),
+            "status": result.get("status", "unknown"),
+        }
+
+
+def execute_order_plan(*, client: AlpacaPaperClient,
+                       orders: list[dict[str, Any]], submit: bool = False) -> dict[str, Any]:
+    """Preflight a plan; optional submission is restricted to exactly one order."""
+    if submit and len(orders) != 1:
+        raise ValueError("paper submission accepts exactly one order per snapshot")
+    account, positions, open_orders, orders_today = client.snapshot()
+    risk = validate_paper_snapshot(
+        account=account, positions=positions, open_orders=open_orders,
+        orders_today=orders_today, proposed_orders=orders,
+    )
+    result: dict[str, Any] = {"mode": "paper_submit" if submit else "paper_dry_run", "risk": risk}
+    if submit:
+        result["submitted_order"] = client.submit_limit_buy(orders[0])
+    else:
+        result["orders"] = orders
+    return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plan", required=True, type=Path,
+                        help="JSON object with an orders list of symbol/qty/limit_price")
+    parser.add_argument("--submit", action="store_true",
+                        help="submit exactly one checked limit buy to Alpaca paper trading")
+    args = parser.parse_args()
+    try:
+        orders = load_order_plan(args.plan)
+        client = AlpacaPaperClient()
+        result = execute_order_plan(client=client, orders=orders, submit=args.submit)
+    except (OSError, json.JSONDecodeError, ValueError, PaperAPIError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

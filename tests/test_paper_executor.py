@@ -1,0 +1,185 @@
+import json
+
+import pytest
+import requests
+
+from stockfish_homonym.train.paper_executor import (
+    AlpacaPaperClient,
+    AmbiguousPaperSubmit,
+    execute_order_plan,
+    load_order_plan,
+    validate_paper_snapshot,
+)
+
+
+def _orders(*, qty=2, price=100.0):
+    return [{"symbol": "AAPL", "qty": qty, "limit_price": price}]
+
+
+def test_paper_snapshot_caps_gross_at_equity_and_ignores_buying_power():
+    result = validate_paper_snapshot(
+        account={"status": "ACTIVE", "trading_blocked": False,
+                 "equity": "1000", "buying_power": "2000"},
+        positions=[{"side": "long", "market_value": "400"}],
+        open_orders=[{
+            "side": "buy", "type": "limit", "qty": "2",
+            "filled_qty": "1", "limit_price": "100",
+        }],
+        orders_today=[],
+        proposed_orders=_orders(qty=3, price=100),
+        daily_cap_usd=1000,
+    )
+    assert result["gross_after_proposed_usd"] == pytest.approx(800)
+    assert result["maximum_gross_leverage"] == 1.0
+    assert result["buying_power_used_for_limit"] is False
+
+
+def test_paper_snapshot_rejects_plan_above_one_x_equity():
+    with pytest.raises(ValueError, match="exceeds the 1x"):
+        validate_paper_snapshot(
+            account={"status": "ACTIVE", "trading_blocked": False,
+                     "equity": "1000", "buying_power": "5000"},
+            positions=[{"side": "long", "market_value": "600"}],
+            open_orders=[], orders_today=[], proposed_orders=_orders(qty=5, price=100),
+            daily_cap_usd=1000,
+        )
+
+
+@pytest.mark.parametrize(
+    "positions,open_orders,match",
+    [
+        ([{"side": "short", "market_value": "100"}], [], "short positions"),
+        ([], [{"side": "sell", "type": "limit", "qty": "1", "limit_price": "10"}], "open sell"),
+        ([], [{"side": "buy", "type": "market", "qty": "1"}], "unbounded buy"),
+    ],
+)
+def test_paper_snapshot_fails_closed_for_shorts_and_unbounded_orders(
+    positions, open_orders, match,
+):
+    with pytest.raises(ValueError, match=match):
+        validate_paper_snapshot(
+            account={"status": "ACTIVE", "trading_blocked": False,
+                     "equity": "1000"}, positions=positions,
+            open_orders=open_orders, orders_today=[],
+            proposed_orders=_orders(qty=1, price=10),
+        )
+
+
+def test_paper_snapshot_enforces_cumulative_daily_buy_budget():
+    with pytest.raises(ValueError, match=r"daily gross buy cap of \$100,000"):
+        validate_paper_snapshot(
+            account={"status": "ACTIVE", "trading_blocked": False,
+                     "equity": "100000"},
+            positions=[], open_orders=[],
+            orders_today=[{
+                "asset_class": "us_equity", "side": "buy", "type": "limit",
+                "qty": "900", "filled_qty": "900", "filled_avg_price": "100",
+                "limit_price": "100",
+            }],
+            proposed_orders=_orders(qty=101, price=100),
+        )
+
+
+def test_paper_snapshot_rejects_subpenny_limit_prices():
+    with pytest.raises(ValueError, match="at most 2 decimals"):
+        validate_paper_snapshot(
+            account={"status": "ACTIVE", "trading_blocked": False,
+                     "equity": "1000"},
+            positions=[], open_orders=[], orders_today=[],
+            proposed_orders=_orders(qty=1, price=10.001),
+        )
+
+
+def test_order_plan_accepts_only_unique_whole_share_limit_buys(tmp_path):
+    plan = tmp_path / "orders.json"
+    plan.write_text(json.dumps({"orders": _orders(qty=2, price=123.45)}))
+    assert load_order_plan(plan) == _orders(qty=2, price=123.45)
+    plan.write_text(json.dumps({"orders": _orders(qty=1.5, price=10)}))
+    with pytest.raises(ValueError, match="whole share"):
+        load_order_plan(plan)
+
+
+def test_submit_mode_requires_one_order_and_checks_before_submit():
+    class Client:
+        submitted = False
+
+        def snapshot(self):
+            return {"status": "ACTIVE", "trading_blocked": False,
+                    "equity": "1000"}, [], [], []
+
+        def submit_limit_buy(self, order):
+            self.submitted = True
+            return {"symbol": order["symbol"], "status": "new"}
+
+    client = Client()
+    with pytest.raises(ValueError, match="exactly one"):
+        execute_order_plan(client=client, orders=_orders() * 2, submit=True)
+    assert not client.submitted
+    result = execute_order_plan(client=client, orders=_orders(), submit=True)
+    assert client.submitted
+    assert result["mode"] == "paper_submit"
+    assert result["risk"]["maximum_gross_leverage"] == 1.0
+
+
+def test_paper_client_is_pinned_to_paper_endpoint_and_does_not_retry_ambiguous_submit(monkeypatch):
+    monkeypatch.setenv("APCA_API_KEY_ID", "test-key")
+    monkeypatch.setenv("APCA_API_SECRET_KEY", "test-secret")
+    monkeypatch.setenv("APCA_API_BASE_URL", "https://api.alpaca.markets")
+
+    class Session:
+        def __init__(self):
+            self.headers = {}
+            self.calls = []
+
+        def request(self, method, url, **kwargs):
+            self.calls.append((method, url, kwargs))
+            raise requests.Timeout("local fake timeout")
+
+    session = Session()
+    client = AlpacaPaperClient(session=session)
+    with pytest.raises(AmbiguousPaperSubmit):
+        client.submit_limit_buy(_orders()[0])
+    assert len(session.calls) == 1
+    assert session.calls[0][1] == "https://paper-api.alpaca.markets/v2/orders"
+    assert session.calls[0][2]["json"]["type"] == "limit"
+    assert session.calls[0][2]["json"]["side"] == "buy"
+
+
+def test_paper_snapshot_fetches_positions_open_orders_and_daily_history(monkeypatch):
+    monkeypatch.setenv("APCA_API_KEY_ID", "test-key")
+    monkeypatch.setenv("APCA_API_SECRET_KEY", "test-secret")
+
+    class Response:
+        status_code = 200
+
+        def __init__(self, payload):
+            self.payload = payload
+
+        def json(self):
+            return self.payload
+
+    class Session:
+        def __init__(self):
+            self.headers = {}
+            self.urls = []
+
+        def request(self, method, url, **kwargs):
+            self.urls.append(url)
+            if url.endswith("/v2/account"):
+                return Response({"status": "ACTIVE", "trading_blocked": False, "equity": "1000"})
+            if url.endswith("/v2/positions"):
+                return Response([])
+            if "status=open" in url:
+                return Response([])
+            if "status=all" in url:
+                return Response([])
+            raise AssertionError("unexpected endpoint")
+
+    session = Session()
+    client = AlpacaPaperClient(session=session)
+    account, positions, open_orders, today_orders = client.snapshot()
+    assert account["equity"] == "1000"
+    assert positions == open_orders == today_orders == []
+    assert len(session.urls) == 4
+    assert all(url.startswith("https://paper-api.alpaca.markets/") for url in session.urls)
+    assert any("status=all&after=" in url for url in session.urls)

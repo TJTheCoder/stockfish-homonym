@@ -976,7 +976,25 @@ together, ignores Alpaca's reported buying power, and rejects plans above the
 lower of current equity or the $100,000 daily cap. The quote and whole-share
 replay paths enforce the same 1x equity ceiling. The repository does not yet
 have a broker order-submit path wired to this helper; the AAPL paper smoke
-check validated plumbing only, and no strategy orders have been sent.
+check validated routing only, and no strategy orders have been sent because
+the candidate gates failed.
+
+`stockfish-paper-execute` now provides a paper-only, long-only order path. It
+reads account equity, every current position, and open orders from Alpaca's
+fixed paper endpoint; it ignores reported buying power, rejects shorts and
+unbounded market orders, and checks whole-share limit-buy notional against the
+same 1x/$100,000 ceiling. It also counts today's filled buys and all remaining
+open buys against a cumulative $100,000 daily entry budget, including buys
+whose positions have since been closed. A JSON plan has the form
+`{"orders":[{"symbol":"AAPL","qty":1,"limit_price":100.00}]}`. Running
+without `--submit` performs a checked dry run; `--submit` submits exactly one
+limit buy per fresh account snapshot and never retries an ambiguous request.
+This order path does not generate RL decisions or approve a strategy; the
+existing candidate gates still fail, so it has not been used to send strategy
+orders. Alpaca documents the distinct paper host and credentials in its
+[authentication guide](https://docs.alpaca.markets/us/v1.1/reference/authentication-2),
+and its [order guide](https://docs.alpaca.markets/us/docs/orders-at-alpaca)
+specifies limit-price decimal precision and order behavior.
 
 The updated validation-only RL retry completed all five predeclared seeds
 with Sharpe ratios from -0.97 to -1.96 and returns from -16% to -28%; the
