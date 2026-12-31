@@ -517,6 +517,10 @@ The factor walk-forward runner can now gate test evaluation with
 requiring validation Sharpe at least 1.5 and a nonnegative five-session
 bootstrap lower bound writes a `rejected_before_test` result when the selected
 rule misses either threshold, leaving the later test return series unevaluated.
+`--max-validation-adjusted-p 0.05` also rejects a rule unless a joint
+five-session block bootstrap of the full candidate grid's maximum Sharpe is
+significant at 5%; candidate date blocks are shared and each stream is centered
+under the zero-mean null before resampling.
 
 The side and latency controls are available on the walk-forward command, for
 example:
@@ -900,9 +904,12 @@ also failed a frozen daily-factor screen. The best of 240 rules already had
 -0.26 validation Sharpe; the frozen 2025–2026 long-only test returned -31.65%
 with -1.31 Sharpe, -32.09% maximum drawdown, and 289x annual turnover at 5 bp
 per side. Its five-session bootstrap Sharpe interval was [-2.71, 0.22]. This
-is a 14-name pilot rejection, not a broad-universe result; the [report and
-reproduction command](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/daily_factor_sip_pilot_5bp_longonly_frozen_report.md)
-record the data aggregation and selection protocol.
+is a 14-name pilot rejection, not a broad-universe result. A joint block
+bootstrap across the 240 validation candidates gave an adjusted p-value of
+0.962 (95th-percentile null maximum Sharpe 2.69), so the candidate failed the
+new validation gate and the later test block was closed in the gated run. The
+[report and reproduction commands](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/daily_factor_sip_pilot_5bp_longonly_frozen_report.md)
+record both the earlier exploratory test and the gated validation screen.
 
 The [2026-12-30 Alpaca paper routing smoke check](results/daytrade_sp500_nasdaq_listed_5y/alpaca_paper_execution_smoke_20261230.md)
 filled one AAPL share in and out, realized -$0.02, and left no position or

@@ -1,0 +1,122 @@
+{
+  "protocol": "test evaluation is skipped when the selected validation rule fails the configured validation Sharpe or five-session bootstrap gate",
+  "validation_gate": {
+    "minimum_validation_sharpe": 1.5,
+    "minimum_five_session_bootstrap_lower": 0.0,
+    "maximum_selection_adjusted_p": 0.05,
+    "status": "rejected_before_test"
+  },
+  "portfolio_side": "long_only",
+  "gross_exposure": 0.75,
+  "fee_bps_per_side": 5.0,
+  "folds": [
+    {
+      "training_end": "2023-12-26 00:00:00",
+      "validation_start": "2023-12-27 00:00:00",
+      "validation_end": "2024-12-24 00:00:00",
+      "test_start": "2024-12-26 00:00:00",
+      "test_end": null,
+      "selected_validation_rule": {
+        "fold": 1,
+        "factor": "volume_surge_20",
+        "portfolio_side": "long_only",
+        "latency_sessions": 0,
+        "weighting": "equal",
+        "direction": "reversal",
+        "top_k_each_side": 4,
+        "spy_sma_sessions": 100,
+        "gross_exposure": 0.75,
+        "fee_bps_per_side": 5.0,
+        "borrow_apr": 0.05,
+        "validation_sharpe": -0.25603761208994635,
+        "validation_return_pct": -5.307208996400092,
+        "validation_max_drawdown_pct": -14.735361115227564,
+        "rule_source": "current_fold_validation",
+        "validation_sharpe_bootstrap_5session": {
+          "replicates": 2000,
+          "block_days": 5,
+          "ci_2_5": -2.3610293137732357,
+          "ci_97_5": 1.6409911176373109
+        },
+        "validation_selection_adjusted_bootstrap": {
+          "replicates": 2000,
+          "block_days": 5,
+          "candidates": 240,
+          "observed_max_sharpe": -0.2560376120899464,
+          "p_value": 0.9620189905047476,
+          "null_max_sharpe_95": 2.6925558932740934
+        }
+      },
+      "rule_source": "current_fold_validation",
+      "validation_gate": {
+        "passed": false,
+        "failures": [
+          "validation Sharpe -0.256038 is below 1.5",
+          "five-session validation bootstrap lower bound -2.36103 is below 0",
+          "selection-adjusted validation bootstrap p-value 0.962019 is above 0.05"
+        ]
+      },
+      "validation_selection_adjusted_bootstrap": {
+        "replicates": 2000,
+        "block_days": 5,
+        "candidates": 240,
+        "observed_max_sharpe": -0.2560376120899464,
+        "p_value": 0.9620189905047476,
+        "null_max_sharpe_95": 2.6925558932740934
+      },
+      "test": null,
+      "test_not_run": "selected rule did not pass the predeclared validation gate"
+    }
+  ],
+  "test_daily_file": null,
+  "test_positions_file": null,
+  "combined_test": null,
+  "data_manifest": {
+    "source_file": "/home/tanuj/stockfish-homonym/data/alpaca_sip_daily_pilot_2021-12-27_2026-12-30.csv.gz",
+    "created_utc": "2026-12-31T05:38:46.026588+00:00",
+    "timezone": "America/New_York",
+    "regular_hours_only": false,
+    "start": "2021-12-27 09:30:00",
+    "end": "2026-12-30 09:30:00",
+    "symbols": 15,
+    "rows": 18870,
+    "sha256": "7801895b9fb0cbeccdfd888891510389cb53f377f321bf0d1a24e3deef4c19ac",
+    "bar_validation": {
+      "input_rows": 18870,
+      "missing_numeric_rows_dropped": 0,
+      "nonpositive_price_or_negative_volume_rows_dropped": 0,
+      "impossible_ohlc_rows_dropped": 0,
+      "outside_regular_hours_rows_dropped": 0,
+      "validated_rows": 18870
+    },
+    "fetch_manifest": {
+      "provider": "Official-session OHLCV aggregated locally from source intraday bars",
+      "feed": "sip",
+      "interval": "1d",
+      "source_interval": "15m",
+      "source_file": "/home/tanuj/stockfish-homonym/data/alpaca_sip_15m_pilot_2021-12-27_2026-12-30.csv.gz",
+      "source_sha256": "ec1ad110b8f032f8c6ad19f062d3eb5179705ea729c4b5aabaf37246ad9970a1",
+      "calendar_file": "/home/tanuj/stockfish-homonym/data/alpaca_market_calendar_2021-12-27_2026-12-30.json",
+      "calendar_sha256": "6cbea4cfa7ae76a90aebd9a0c7ca9445b27a27178705c02dda91373827c62278",
+      "aggregation": "first in-session open; maximum high; minimum low; last in-session close; summed volume; session boundary from the official calendar",
+      "session_count": 1258,
+      "symbols": 15,
+      "rows": 18870,
+      "start": "2021-12-27 09:30:00",
+      "end": "2026-12-30 09:30:00",
+      "output_file": "/home/tanuj/stockfish-homonym/data/alpaca_sip_daily_pilot_2021-12-27_2026-12-30.csv.gz",
+      "output_sha256": "7801895b9fb0cbeccdfd888891510389cb53f377f321bf0d1a24e3deef4c19ac",
+      "limitations": [
+        "missing intraday bars remain missing and are not synthesized",
+        "OHLC prices are bar observations, not confirmed executable fills"
+      ]
+    },
+    "backtest_roster_filter": {
+      "path": "/home/tanuj/stockfish-homonym/results/daytrade_sp500_nasdaq_listed_5y/alpaca_minute_pilot_symbols_20261231.txt",
+      "sha256": "3ae817a4475827a2f834cdc7fbb8ceda07be33ce1c6ae7137f343d49061c25b6",
+      "requested_symbols": 14,
+      "symbols_with_bars": 14,
+      "missing_symbols": []
+    }
+  }
+}

@@ -19,9 +19,14 @@ One 240-rule grid was selected on the 2023-12-27 through 2024-12-24 validation
 year, then frozen across both subsequent test years. The selected rule was
 reversal of 20-session volume surge, top four names, with a 100-session SPY
 moving-average gate. Its validation Sharpe was already negative at -0.256;
-the repository's original walk-forward runner still evaluated the frozen
-test rule, so these test statistics are exploratory and do not represent a
-candidate that passed validation.
+its five-session bootstrap Sharpe interval was [-2.36, 1.64]. The joint-block
+bootstrap maximum-Sharpe p-value across all 240 candidates was 0.962, with a
+95th-percentile zero-mean null maximum Sharpe of 2.69. It failed the
+predeclared 1.5 validation Sharpe, nonnegative bootstrap lower bound, and 5%
+selection-adjusted p-value gates. The repository's original walk-forward
+runner still evaluated the frozen test rule before these gates were added, so
+the test statistics below are exploratory and do not represent a candidate
+that passed validation.
 
 ## Results
 
@@ -61,3 +66,21 @@ stockfish-daytrade-factor-walkforward \
 The JSON, validation grid, daily returns, and position audit are saved beside
 this report. SIP bars and their OHLC prices do not provide quote-level fills;
 5 bp per-side fees are assumptions, not measured spreads or market impact.
+The selection-adjusted validation-only result is saved as
+`daily_factor_sip_pilot_validation_gate.json`; its gated run wrote no test
+returns, although the earlier exploratory run above already evaluated those
+same dates.
+
+The validation gate can be reproduced without evaluating a test window:
+
+```bash
+stockfish-daytrade-factor-walkforward \
+  --bars data/alpaca_sip_daily_pilot_2021-12-27_2026-12-30.csv.gz \
+  --symbols-file results/daytrade_sp500_nasdaq_listed_5y/alpaca_minute_pilot_symbols_20261231.txt \
+  --output results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/daily_factor_sip_pilot_validation_gate.json \
+  --min-price 5 --min-dollar-adv 10000000 --adv-sessions 20 \
+  --gross-exposure 0.75 --fee-bps 5 --side long_only \
+  --freeze-first-fold-rule --min-validation-sharpe 1.5 \
+  --min-validation-bootstrap-lower 0 --max-validation-adjusted-p 0.05 \
+  --validation-bootstrap-replicates 2000
+```

@@ -5,6 +5,7 @@ from stockfish_homonym.train.day_trade_factor_walkforward import (
     _apply_max_range_filter,
     _position_audit,
     _rule201_proxy_description,
+    _selection_adjusted_bootstrap_pvalue,
     _validation_gate_failures,
 )
 
@@ -48,6 +49,32 @@ def test_validation_gate_rejects_missing_bootstrap_evidence():
     )
 
     assert failures == ["five-session validation bootstrap lower bound is non-finite"]
+
+
+def test_selection_adjusted_bootstrap_covers_the_entire_candidate_grid():
+    rng = np.random.default_rng(14)
+    streams = rng.normal(0.0, 0.01, size=(12, 100))
+
+    result = _selection_adjusted_bootstrap_pvalue(
+        streams, replicates=100, block_days=5, seed=91,
+    )
+
+    assert result["candidates"] == 12
+    assert result["replicates"] == 100
+    assert 1 / 101 <= result["p_value"] <= 1.0
+    assert np.isfinite(result["null_max_sharpe_95"])
+
+
+def test_selection_adjusted_bootstrap_rejects_nonfinite_streams():
+    streams = np.zeros((2, 30), dtype=float)
+    streams[1, 0] = np.nan
+
+    try:
+        _selection_adjusted_bootstrap_pvalue(streams, replicates=100)
+    except ValueError as exc:
+        assert "finite" in str(exc)
+    else:
+        raise AssertionError("nonfinite candidate returns should fail closed")
 
 
 def test_position_audit_omits_rule201_blocked_short_without_reallocation():

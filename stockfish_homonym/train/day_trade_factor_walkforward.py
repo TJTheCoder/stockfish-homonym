@@ -73,6 +73,8 @@ def _validation_gate_failures(
     *,
     minimum_sharpe: float | None,
     minimum_bootstrap_lower: float | None,
+    selection_adjusted_p_value: float | None = None,
+    maximum_selection_adjusted_p: float | None = None,
 ) -> list[str]:
     failures = []
     if minimum_sharpe is not None:
@@ -90,7 +92,78 @@ def _validation_gate_failures(
                 "five-session validation bootstrap lower bound "
                 f"{bootstrap_ci_lower:.6g} is below {minimum_bootstrap_lower:.6g}"
             )
+    if maximum_selection_adjusted_p is not None:
+        if selection_adjusted_p_value is None or not np.isfinite(selection_adjusted_p_value):
+            failures.append("selection-adjusted validation bootstrap p-value is non-finite")
+        elif selection_adjusted_p_value > maximum_selection_adjusted_p:
+            failures.append(
+                "selection-adjusted validation bootstrap p-value "
+                f"{selection_adjusted_p_value:.6g} is above {maximum_selection_adjusted_p:.6g}"
+            )
     return failures
+
+
+def _selection_adjusted_bootstrap_pvalue(
+    return_streams: np.ndarray,
+    *,
+    replicates: int = 2000,
+    block_days: int = 5,
+    seed: int = 7,
+) -> dict[str, float | int]:
+    """Block-bootstrap the maximum Sharpe across a jointly resampled rule grid.
+
+    Each candidate stream is centered before resampling to impose a zero-mean
+    null. The same date blocks are drawn for all candidates so their dependence
+    is retained while the candidate search is included in the null maximum.
+    """
+    values = np.asarray(return_streams, dtype=np.float64)
+    if values.ndim != 2 or values.shape[0] < 1 or values.shape[1] < 1:
+        raise ValueError("candidate return streams must be a nonempty 2D matrix")
+    if not np.isfinite(values).all():
+        raise ValueError("candidate return streams must be finite")
+    if replicates < 1 or block_days < 1:
+        raise ValueError("bootstrap replicates and block length must be positive")
+    if values.shape[1] < block_days * 4:
+        return {
+            "replicates": 0, "block_days": block_days,
+            "candidates": int(values.shape[0]), "observed_max_sharpe": float("nan"),
+            "p_value": float("nan"), "null_max_sharpe_95": float("nan"),
+        }
+
+    means = values.mean(axis=1)
+    deviations = values.std(axis=1, ddof=1)
+    sharpes = np.divide(
+        means * np.sqrt(252.0), deviations,
+        out=np.zeros_like(means), where=deviations > 0.0,
+    )
+    observed_max = float(np.max(sharpes))
+    centered = values - means[:, None]
+    rng = np.random.default_rng(seed)
+    n = values.shape[1]
+    block_count = int(np.ceil(n / block_days))
+    starts = np.arange(n - block_days + 1)
+    null_maxima = np.empty(replicates, dtype=np.float64)
+    for replicate in range(replicates):
+        selected = rng.choice(starts, size=block_count, replace=True)
+        indices = np.concatenate([
+            np.arange(start, start + block_days) for start in selected
+        ])[:n]
+        sample = centered[:, indices]
+        sample_mean = sample.mean(axis=1)
+        sample_std = sample.std(axis=1, ddof=1)
+        sample_sharpe = np.divide(
+            sample_mean * np.sqrt(252.0), sample_std,
+            out=np.zeros_like(sample_mean), where=sample_std > 0.0,
+        )
+        null_maxima[replicate] = np.max(sample_sharpe)
+    p_value = (1 + int(np.count_nonzero(null_maxima >= observed_max))) / (replicates + 1)
+    return {
+        "replicates": int(replicates), "block_days": int(block_days),
+        "candidates": int(values.shape[0]),
+        "observed_max_sharpe": observed_max,
+        "p_value": float(p_value),
+        "null_max_sharpe_95": float(np.quantile(null_maxima, 0.95)),
+    }
 
 
 def _make_signals(opens: pd.DataFrame, closes: pd.DataFrame, highs: pd.DataFrame,
@@ -330,6 +403,7 @@ def run(args: argparse.Namespace) -> dict:
     grid_directions = (1, -1)
     first_fold_rule = None
     first_fold_validation_returns = None
+    first_fold_selection_adjusted = None
 
     for fold_id, (_, validation_fraction, test_fraction) in enumerate(folds, 1):
         train_day = int(len(sessions) * (0.40 if fold_id == 1 else 0.60))
@@ -338,12 +412,14 @@ def run(args: argparse.Namespace) -> dict:
         validation_start = int(timestamps.searchsorted(sessions[train_day]))
         validation_stop = int(timestamps.searchsorted(sessions[validation_day]))
         best, best_validation_returns, grid_rows = None, None, []
+        validation_return_streams = []
         use_frozen_rule = args.freeze_first_fold_rule and fold_id > 1
         if use_frozen_rule:
             if first_fold_rule is None:
                 raise RuntimeError("fold-one validation rule was not selected")
             best = dict(first_fold_rule)
             best_validation_returns = first_fold_validation_returns
+            selection_adjusted = first_fold_selection_adjusted
             best["fold"] = fold_id
             best["rule_source"] = "frozen_from_fold_one_validation"
         else:
@@ -395,10 +471,21 @@ def run(args: argparse.Namespace) -> dict:
                                 "validation_max_drawdown_pct": metrics["max_drawdown_pct"],
                             }
                             grid_rows.append(row)
+                            validation_return_streams.append(
+                                np.asarray(returns, dtype=np.float64)
+                            )
                             if best is None or row["validation_sharpe"] > best["validation_sharpe"]:
                                 best = row
                                 best_validation_returns = np.asarray(returns, dtype=np.float64)
             best["rule_source"] = "current_fold_validation"
+            selection_adjusted = (
+                _selection_adjusted_bootstrap_pvalue(
+                    np.stack(validation_return_streams),
+                    replicates=args.validation_bootstrap_replicates,
+                    seed=2701 + fold_id,
+                )
+                if args.max_validation_adjusted_p is not None else None
+            )
 
         if best_validation_returns is None:
             raise RuntimeError("selected validation rule has no matching return stream")
@@ -406,14 +493,20 @@ def run(args: argparse.Namespace) -> dict:
             pd.Series(best_validation_returns), seed=1701 + fold_id,
         )
         best["validation_sharpe_bootstrap_5session"] = validation_bootstrap
+        best["validation_selection_adjusted_bootstrap"] = selection_adjusted
         gate_failures = _validation_gate_failures(
             float(best["validation_sharpe"]), float(validation_bootstrap["ci_2_5"]),
             minimum_sharpe=args.min_validation_sharpe,
             minimum_bootstrap_lower=args.min_validation_bootstrap_lower,
+            selection_adjusted_p_value=(
+                None if selection_adjusted is None else selection_adjusted["p_value"]
+            ),
+            maximum_selection_adjusted_p=args.max_validation_adjusted_p,
         )
         if fold_id == 1 and not use_frozen_rule:
             first_fold_rule = dict(best)
             first_fold_validation_returns = best_validation_returns
+            first_fold_selection_adjusted = selection_adjusted
         if gate_failures:
             if grid_rows:
                 pd.DataFrame(grid_rows).sort_values(
@@ -431,6 +524,7 @@ def run(args: argparse.Namespace) -> dict:
                 "selected_validation_rule": best,
                 "rule_source": best["rule_source"],
                 "validation_gate": {"passed": False, "failures": gate_failures},
+                "validation_selection_adjusted_bootstrap": selection_adjusted,
                 "test": None,
                 "test_not_run": "selected rule did not pass the predeclared validation gate",
             })
@@ -538,6 +632,7 @@ def run(args: argparse.Namespace) -> dict:
             "selected_validation_rule": best,
             "rule_source": best["rule_source"],
             "validation_gate": {"passed": True, "failures": []},
+            "validation_selection_adjusted_bootstrap": selection_adjusted,
             "test": metrics,
             "test_sharpe_block_bootstrap_5session": _bootstrap_sharpe(daily.daily_return),
             "test_63session_rolling_sharpe": _rolling_sharpe_summary(daily.daily_return),
@@ -556,6 +651,7 @@ def run(args: argparse.Namespace) -> dict:
             "validation_gate": {
                 "minimum_validation_sharpe": args.min_validation_sharpe,
                 "minimum_five_session_bootstrap_lower": args.min_validation_bootstrap_lower,
+                "maximum_selection_adjusted_p": args.max_validation_adjusted_p,
                 "status": "rejected_before_test",
             },
             "portfolio_side": args.side,
@@ -590,6 +686,8 @@ def run(args: argparse.Namespace) -> dict:
         "validation_gate": {
             "minimum_validation_sharpe": args.min_validation_sharpe,
             "minimum_five_session_bootstrap_lower": args.min_validation_bootstrap_lower,
+            "maximum_selection_adjusted_p": args.max_validation_adjusted_p,
+            "bootstrap_replicates": args.validation_bootstrap_replicates,
         },
         "gross_exposure": args.gross_exposure,
         "fee_bps_per_side": args.fee_bps,
@@ -688,6 +786,10 @@ def main() -> None:
                         help="skip the test window if the selected validation Sharpe is lower")
     parser.add_argument("--min-validation-bootstrap-lower", type=float, default=None,
                         help="skip the test window if the five-session validation bootstrap CI lower bound is lower")
+    parser.add_argument("--max-validation-adjusted-p", type=float, default=None,
+                        help="skip the test window if the joint-block-bootstrap max-Sharpe p-value across the rule grid is higher")
+    parser.add_argument("--validation-bootstrap-replicates", type=int, default=2000,
+                        help="replicates for selection-adjusted validation gate (at least 100)")
     parser.add_argument("--disable-rule201-proxy", action="store_true",
                         help="disable the conservative daily-OHLC short-entry proxy for sensitivity analysis")
     parser.add_argument(
@@ -719,8 +821,14 @@ def main() -> None:
         parser.error("Rule 201 reallocation is supported only for --side short_only")
     if any(value is not None and not np.isfinite(value) for value in (
         args.min_validation_sharpe, args.min_validation_bootstrap_lower,
+        args.max_validation_adjusted_p,
     )):
         parser.error("validation gate thresholds must be finite")
+    if (args.max_validation_adjusted_p is not None
+            and not 0.0 <= args.max_validation_adjusted_p <= 1.0):
+        parser.error("maximum selection-adjusted p-value must be in [0, 1]")
+    if args.validation_bootstrap_replicates < 100:
+        parser.error("validation bootstrap replicates must be at least 100")
     run(args)
 
 
