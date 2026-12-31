@@ -986,8 +986,9 @@ unbounded market orders, and checks whole-share limit-buy notional against the
 same 1x/$100,000 ceiling. It also counts today's filled buys and all remaining
 open buys against a cumulative daily entry budget capped at the lower of
 current equity or $100,000, including buys whose positions have since been
-closed. Prior-day working orders block entry because their fills cannot be
-attributed safely to today's cumulative total. A JSON plan has the form
+closed. Daily fill activity is reconciled to Alpaca order records so fills
+from prior-day working orders are still counted, and any non-equity fill
+blocks entry. A JSON plan has the form
 `{"orders":[{"symbol":"AAPL","qty":1,"limit_price":100.00}]}`. Running
 without `--submit` performs a checked dry run; `--submit` submits exactly one
 limit buy per fresh account snapshot and never retries an ambiguous request.
@@ -996,7 +997,9 @@ existing candidate gates still fail, so it has not been used to send strategy
 orders. Alpaca documents the distinct paper host and credentials in its
 [authentication guide](https://docs.alpaca.markets/us/v1.1/reference/authentication-2),
 and its [order guide](https://docs.alpaca.markets/us/docs/orders-at-alpaca)
-specifies limit-price decimal precision and order behavior.
+specifies limit-price decimal precision and order behavior; its
+[account-activity API](https://docs.alpaca.markets/us/docs/account-activities)
+provides the fill records used for the cumulative daily budget.
 
 The updated validation-only RL retry completed all five predeclared seeds
 with Sharpe ratios from -0.97 to -1.96 and returns from -16% to -28%; the

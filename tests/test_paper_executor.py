@@ -28,7 +28,7 @@ def test_paper_snapshot_caps_gross_at_equity_and_ignores_buying_power():
             "filled_qty": "1", "limit_price": "100", "time_in_force": "day",
             "created_at": datetime.now(ZoneInfo("America/New_York")).isoformat(),
         }],
-        orders_today=[],
+        fills_today=[],
         proposed_orders=_orders(qty=3, price=100),
         daily_cap_usd=1000,
     )
@@ -43,7 +43,7 @@ def test_paper_snapshot_rejects_plan_above_one_x_equity():
             account={"status": "ACTIVE", "trading_blocked": False,
                      "equity": "1000", "buying_power": "5000"},
             positions=[{"side": "long", "market_value": "600"}],
-            open_orders=[], orders_today=[], proposed_orders=_orders(qty=5, price=100),
+            open_orders=[], fills_today=[], proposed_orders=_orders(qty=5, price=100),
             daily_cap_usd=1000,
         )
 
@@ -63,7 +63,7 @@ def test_paper_snapshot_fails_closed_for_shorts_and_unbounded_orders(
         validate_paper_snapshot(
             account={"status": "ACTIVE", "trading_blocked": False,
                      "equity": "1000"}, positions=positions,
-            open_orders=open_orders, orders_today=[],
+            open_orders=open_orders, fills_today=[],
             proposed_orders=_orders(qty=1, price=10),
         )
 
@@ -74,11 +74,8 @@ def test_paper_snapshot_enforces_cumulative_daily_buy_budget():
             account={"status": "ACTIVE", "trading_blocked": False,
                      "equity": "100000"},
             positions=[], open_orders=[],
-            orders_today=[{
-                "asset_class": "us_equity", "side": "buy", "type": "limit",
-                "qty": "900", "filled_qty": "900", "filled_avg_price": "100",
-                "limit_price": "100",
-            }],
+            fills_today=[{"id": "fill-1", "asset_class": "us_equity", "side": "buy",
+                          "qty": "900", "price": "100"}],
             proposed_orders=_orders(qty=101, price=100),
         )
 
@@ -89,27 +86,21 @@ def test_paper_snapshot_daily_buy_budget_is_also_capped_at_account_equity():
             account={"status": "ACTIVE", "trading_blocked": False,
                      "equity": "10000"},
             positions=[], open_orders=[],
-            orders_today=[{
-                "asset_class": "us_equity", "side": "buy", "type": "limit",
-                "qty": "90", "filled_qty": "90", "filled_avg_price": "100",
-                "limit_price": "100",
-            }],
+            fills_today=[{"id": "fill-from-prior-day-order", "asset_class": "us_equity",
+                          "side": "buy", "qty": "90", "price": "100"}],
             proposed_orders=_orders(qty=11, price=100),
         )
 
 
-def test_paper_snapshot_blocks_prior_day_open_orders():
-    with pytest.raises(ValueError, match="prior-day open orders"):
+def test_paper_snapshot_counts_buy_fills_from_prior_day_open_orders():
+    with pytest.raises(ValueError, match=r"daily gross buy cap of \$100,000"):
         validate_paper_snapshot(
             account={"status": "ACTIVE", "trading_blocked": False,
-                     "equity": "1000"},
-            positions=[],
-            open_orders=[{
-                "side": "buy", "type": "limit", "qty": "1", "filled_qty": "0",
-                "limit_price": "10", "time_in_force": "day",
-                "created_at": "2020-01-01T12:00:00-05:00",
-            }],
-            orders_today=[], proposed_orders=_orders(qty=1, price=10),
+                     "equity": "100000"},
+            positions=[], open_orders=[],
+            fills_today=[{"id": "fill-from-prior-day-order", "asset_class": "us_equity",
+                          "side": "buy", "qty": "1000", "price": "100"}],
+            proposed_orders=_orders(qty=1, price=10),
         )
 
 
@@ -118,7 +109,7 @@ def test_paper_snapshot_rejects_subpenny_limit_prices():
         validate_paper_snapshot(
             account={"status": "ACTIVE", "trading_blocked": False,
                      "equity": "1000"},
-            positions=[], open_orders=[], orders_today=[],
+            positions=[], open_orders=[], fills_today=[],
             proposed_orders=_orders(qty=1, price=10.001),
         )
 
@@ -204,15 +195,65 @@ def test_paper_snapshot_fetches_positions_open_orders_and_daily_history(monkeypa
                 return Response([])
             if "status=open" in url:
                 return Response([])
-            if "status=all" in url:
+            if "/account/activities/FILL?" in url:
                 return Response([])
+            if "/v2/orders/" in url:
+                return Response({"asset_class": "us_equity"})
             raise AssertionError("unexpected endpoint")
 
     session = Session()
     client = AlpacaPaperClient(session=session)
-    account, positions, open_orders, today_orders = client.snapshot()
+    account, positions, open_orders, fills_today = client.snapshot()
     assert account["equity"] == "1000"
-    assert positions == open_orders == today_orders == []
+    assert positions == open_orders == fills_today == []
     assert len(session.urls) == 4
     assert all(url.startswith("https://paper-api.alpaca.markets/") for url in session.urls)
-    assert any("status=all&after=" in url for url in session.urls)
+    assert any("/account/activities/FILL?after=" in url for url in session.urls)
+
+
+def test_paper_snapshot_pages_daily_fill_activity(monkeypatch):
+    monkeypatch.setenv("APCA_API_KEY_ID", "test-key")
+    monkeypatch.setenv("APCA_API_SECRET_KEY", "test-secret")
+
+    class Response:
+        status_code = 200
+
+        def __init__(self, payload):
+            self.payload = payload
+
+        def json(self):
+            return self.payload
+
+    class Session:
+        def __init__(self):
+            self.headers = {}
+            self.fill_urls = []
+
+        def request(self, method, url, **kwargs):
+            if url.endswith("/v2/account"):
+                return Response({"status": "ACTIVE", "trading_blocked": False, "equity": "1000"})
+            if url.endswith("/v2/positions"):
+                return Response([])
+            if "status=open" in url:
+                return Response([])
+            if url.endswith("/v2/orders/order-1"):
+                return Response({"asset_class": "us_equity"})
+            if "/account/activities/FILL?" in url:
+                self.fill_urls.append(url)
+                if "page_token=" in url:
+                    return Response([{"id": "fill-100", "order_id": "order-1", "side": "buy",
+                                      "qty": "1", "price": "10"}])
+                return Response([
+                    {"id": f"fill-{index}", "order_id": "order-1", "side": "buy",
+                     "qty": "1", "price": "10"}
+                    for index in range(100)
+                ])
+            raise AssertionError("unexpected endpoint")
+
+    session = Session()
+    client = AlpacaPaperClient(session=session)
+    _, _, _, fills = client.snapshot()
+    assert len(fills) == 101
+    assert all(fill["asset_class"] == "us_equity" for fill in fills)
+    assert len(session.fill_urls) == 2
+    assert "page_token=fill-99" in session.fill_urls[1]

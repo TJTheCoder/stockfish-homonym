@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import re
 from typing import Any
+from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 import requests
@@ -78,7 +79,7 @@ def load_order_plan(path: str | Path) -> list[dict[str, Any]]:
 def validate_paper_snapshot(*, account: dict[str, Any],
                             positions: list[dict[str, Any]],
                             open_orders: list[dict[str, Any]],
-                            orders_today: list[dict[str, Any]],
+                            fills_today: list[dict[str, Any]],
                             proposed_orders: list[dict[str, Any]],
                             daily_cap_usd: float = DEFAULT_DAILY_GROSS_ENTRY_CAP_USD
                             ) -> dict[str, Any]:
@@ -109,7 +110,6 @@ def validate_paper_snapshot(*, account: dict[str, Any],
         position_gross += abs(value)
 
     open_buy_gross = 0.0
-    market_date = datetime.now(ZoneInfo("America/New_York")).date()
     for order in open_orders:
         asset_class = order.get("asset_class")
         if asset_class is not None and str(asset_class).lower() != "us_equity":
@@ -119,15 +119,6 @@ def validate_paper_snapshot(*, account: dict[str, Any],
             raise ValueError("open sell orders block paper entry; shorts are disabled")
         if str(order.get("type", "")).strip().lower() != "limit":
             raise ValueError("open market or unbounded buy orders block paper entry")
-        if str(order.get("time_in_force", "")).strip().lower() != "day":
-            raise ValueError("non-day open orders block paper entry")
-        created_at = order.get("created_at")
-        try:
-            created = datetime.fromisoformat(str(created_at).replace("Z", "+00:00"))
-        except ValueError as exc:
-            raise ValueError("open order has no valid creation timestamp") from exc
-        if created.tzinfo is None or created.astimezone(ZoneInfo("America/New_York")).date() != market_date:
-            raise ValueError("prior-day open orders block paper entry")
         qty = _finite_number(order.get("qty"), "open order quantity")
         filled = _finite_number(order.get("filled_qty", 0), "filled order quantity")
         limit_price = _finite_number(order.get("limit_price"), "open order limit price")
@@ -136,26 +127,21 @@ def validate_paper_snapshot(*, account: dict[str, Any],
         open_buy_gross += max(0.0, qty - filled) * limit_price
 
     filled_buy_gross_today = 0.0
-    for order in orders_today:
-        asset_class = order.get("asset_class")
-        if asset_class is not None and str(asset_class).lower() != "us_equity":
-            raise ValueError("non-equity orders today block paper entry")
-        if str(order.get("side", "")).strip().lower() != "buy":
+    for fill in fills_today:
+        if str(fill.get("asset_class", "")).strip().lower() != "us_equity":
+            raise ValueError("non-equity fills today block paper entry")
+        side = str(fill.get("side", "")).strip().lower()
+        if side == "sell_short":
+            raise ValueError("short-sale fills today block paper entry")
+        if side == "sell":
             continue
-        filled = _finite_number(order.get("filled_qty", 0), "daily filled order quantity")
-        if filled < 0:
-            raise ValueError("daily filled order quantity cannot be negative")
-        if filled == 0:
-            continue
-        average_fill = order.get("filled_avg_price")
-        if average_fill is None:
-            if str(order.get("type", "")).strip().lower() != "limit":
-                raise ValueError("filled buy order has no bounded execution price")
-            average_fill = order.get("limit_price")
-        fill_price = _finite_number(average_fill, "daily filled order price")
-        if fill_price <= 0:
-            raise ValueError("daily filled order price must be positive")
-        filled_buy_gross_today += filled * fill_price
+        if side != "buy":
+            raise ValueError("unknown fill side blocks paper entry")
+        fill_qty = _finite_number(fill.get("qty"), "daily fill quantity")
+        fill_price = _finite_number(fill.get("price"), "daily fill price")
+        if fill_qty <= 0 or fill_price <= 0:
+            raise ValueError("daily buy fill has invalid quantity or price")
+        filled_buy_gross_today += fill_qty * fill_price
 
     proposed_gross = 0.0
     proposed_symbols: set[str] = set()
@@ -253,21 +239,56 @@ class AlpacaPaperClient:
     def snapshot(self) -> tuple[
         dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]],
     ]:
+        orders = self._request("GET", "/v2/orders?status=open&limit=500&direction=asc")
         account = self._request("GET", "/v2/account")
         positions = self._request("GET", "/v2/positions")
-        orders = self._request("GET", "/v2/orders?status=open&limit=500&direction=asc")
         eastern = ZoneInfo("America/New_York")
         midnight = datetime.combine(datetime.now(eastern).date(), day_start(), tzinfo=eastern)
         after_utc = midnight.astimezone(ZoneInfo("UTC")).isoformat().replace("+00:00", "Z")
-        today_orders = self._request(
-            "GET", f"/v2/orders?status=all&after={after_utc}&limit=500&direction=asc",
-        )
+        today_fills = []
+        page_token = None
+        seen_page_tokens: set[str] = set()
+        for _ in range(100):
+            params = {"after": after_utc, "direction": "asc", "page_size": 100}
+            if page_token:
+                params["page_token"] = page_token
+            page = self._request(
+                "GET", "/v2/account/activities/FILL?" + urlencode(params),
+            )
+            if not isinstance(page, list):
+                raise PaperAPIError("Alpaca paper fill activity has an unexpected shape")
+            if any(not isinstance(fill, dict) for fill in page):
+                raise PaperAPIError("Alpaca paper fill activity has an invalid entry")
+            today_fills.extend(page)
+            if len(page) < 100:
+                break
+            page_token = page[-1].get("id")
+            if not isinstance(page_token, str) or not page_token or page_token in seen_page_tokens:
+                raise PaperAPIError("Alpaca paper fill activity pagination is invalid")
+            seen_page_tokens.add(page_token)
+        else:
+            raise PaperAPIError("daily fill history exceeds the safe pagination limit")
         if (not isinstance(account, dict) or not isinstance(positions, list)
-                or not isinstance(orders, list) or not isinstance(today_orders, list)):
+                or not isinstance(orders, list)):
             raise PaperAPIError("Alpaca paper snapshot has an unexpected shape")
-        if len(orders) >= 500 or len(today_orders) >= 500:
+        if len(orders) >= 500:
             raise PaperAPIError("order snapshot reached its page limit; entry is blocked")
-        return account, positions, orders, today_orders
+        order_ids = {str(fill.get("order_id", "")).strip() for fill in today_fills}
+        if "" in order_ids:
+            raise PaperAPIError("Alpaca fill activity omitted an order ID; entry is blocked")
+        if len(order_ids) > 100:
+            raise PaperAPIError("daily fills span too many orders to verify safely")
+        asset_classes: dict[str, str] = {}
+        for order_id in order_ids:
+            detail = self._request(
+                "GET", f"/v2/orders/{order_id}",
+            )
+            if not isinstance(detail, dict):
+                raise PaperAPIError("Alpaca order detail has an unexpected shape")
+            asset_classes[order_id] = str(detail.get("asset_class", "")).lower()
+        for fill in today_fills:
+            fill["asset_class"] = asset_classes[str(fill["order_id"]).strip()]
+        return account, positions, orders, today_fills
 
     def submit_limit_buy(self, order: dict[str, Any]) -> dict[str, Any]:
         order_day = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
@@ -311,10 +332,10 @@ def execute_order_plan(*, client: AlpacaPaperClient,
     """Preflight a plan; optional submission is restricted to exactly one order."""
     if submit and len(orders) != 1:
         raise ValueError("paper submission accepts exactly one order per snapshot")
-    account, positions, open_orders, orders_today = client.snapshot()
+    account, positions, open_orders, fills_today = client.snapshot()
     risk = validate_paper_snapshot(
         account=account, positions=positions, open_orders=open_orders,
-        orders_today=orders_today, proposed_orders=orders,
+        fills_today=fills_today, proposed_orders=orders,
     )
     result: dict[str, Any] = {"mode": "paper_submit" if submit else "paper_dry_run", "risk": risk}
     if submit:
