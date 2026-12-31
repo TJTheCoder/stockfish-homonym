@@ -1,7 +1,7 @@
 {
   "jobs": [
     {
-      "id": "rl-long-fee10-b1-m45-seed7",
+      "id": "rl-long-fee10-b1-s64-m40-seed7",
       "gpu": "6",
       "min_free_memory_gib": 8,
       "command": [
@@ -15,7 +15,7 @@
         "--reverse-split-actions",
         "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
         "--output",
-        "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/batch1_mem45/seed7",
+        "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/batch1_seq64_mem40/seed7",
         "--side",
         "long",
         "--top-k",
@@ -44,7 +44,7 @@
         "--batch-size",
         "1",
         "--max-seq-len",
-        "128",
+        "64",
         "--episode-bars",
         "252",
         "--seed",
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "id": "rl-long-fee10-b1-m45-seed19",
+      "id": "rl-long-fee10-b1-s64-m40-seed19",
       "gpu": "7",
       "min_free_memory_gib": 8,
       "command": [
@@ -66,7 +66,7 @@
         "--reverse-split-actions",
         "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
         "--output",
-        "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/batch1_mem45/seed19",
+        "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/batch1_seq64_mem40/seed19",
         "--side",
         "long",
         "--top-k",
@@ -95,7 +95,7 @@
         "--batch-size",
         "1",
         "--max-seq-len",
-        "128",
+        "64",
         "--episode-bars",
         "252",
         "--seed",
@@ -103,7 +103,7 @@
       ]
     },
     {
-      "id": "rl-long-fee10-b1-m45-seed31",
+      "id": "rl-long-fee10-b1-s64-m40-seed31",
       "gpu": "6",
       "min_free_memory_gib": 8,
       "command": [
@@ -117,7 +117,7 @@
         "--reverse-split-actions",
         "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
         "--output",
-        "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/batch1_mem45/seed31",
+        "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/batch1_seq64_mem40/seed31",
         "--side",
         "long",
         "--top-k",
@@ -146,7 +146,7 @@
         "--batch-size",
         "1",
         "--max-seq-len",
-        "128",
+        "64",
         "--episode-bars",
         "252",
         "--seed",
@@ -154,7 +154,7 @@
       ]
     },
     {
-      "id": "rl-long-fee10-b1-m45-seed43",
+      "id": "rl-long-fee10-b1-s64-m40-seed43",
       "gpu": "7",
       "min_free_memory_gib": 8,
       "command": [
@@ -168,7 +168,7 @@
         "--reverse-split-actions",
         "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
         "--output",
-        "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/batch1_mem45/seed43",
+        "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/batch1_seq64_mem40/seed43",
         "--side",
         "long",
         "--top-k",
@@ -197,7 +197,7 @@
         "--batch-size",
         "1",
         "--max-seq-len",
-        "128",
+        "64",
         "--episode-bars",
         "252",
         "--seed",
@@ -205,7 +205,7 @@
       ]
     },
     {
-      "id": "rl-long-fee10-b1-m45-seed59",
+      "id": "rl-long-fee10-b1-s64-m40-seed59",
       "gpu": "6",
       "min_free_memory_gib": 8,
       "command": [
@@ -219,7 +219,7 @@
         "--reverse-split-actions",
         "results/daytrade_sp500_nasdaq_listed_5y/nasdaq_common_reverse_splits_2021_2026.csv",
         "--output",
-        "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/batch1_mem45/seed59",
+        "results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/batch1_seq64_mem40/seed59",
         "--side",
         "long",
         "--top-k",
@@ -248,7 +248,7 @@
         "--batch-size",
         "1",
         "--max-seq-len",
-        "128",
+        "64",
         "--episode-bars",
         "252",
         "--seed",

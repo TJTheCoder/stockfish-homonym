@@ -1,0 +1,68 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/tanuj/stockfish-homonym/stockfish_homonym/rl/utils.py:29: RLWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+[RANK 0] Detected kernel version 5.4.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 1138, in <module>
+    main()
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 1134, in main
+    train(args)
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 629, in train
+    experiment.start()
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/rl/experiment.py", line 207, in start
+    env_summary = self.init_envs()
+                  ^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/rl/experiment.py", line 350, in init_envs
+    self.train_envs = Par(make_train, **par_kwargs)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/rl/envs/env_utils.py", line 64, in __init__
+    self.envs = [e() for e in env_funcs]
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/rl/envs/env_utils.py", line 64, in <listcomp>
+    self.envs = [e() for e in env_funcs]
+                 ^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/rl/envs/market_rl_wrapper.py", line 380, in __call__
+    env = self.make_env()
+          ^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 578, in <lambda>
+    _make_market(prices, panels, membership, token_ids, train_end=train_end,
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 137, in _make_market
+    return DayTradePortfolioEnv(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/env/day_trade_env.py", line 100, in __init__
+    super().__init__(
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/env/dynamic_sp100_env.py", line 120, in __init__
+    self._build_features(train_end)
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/env/day_trade_env.py", line 123, in _build_features
+    opens = self._source_opens.reindex(index=self.dates, columns=self.security_ids)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/frame.py", line 5378, in reindex
+    return super().reindex(
+           ^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/generic.py", line 5607, in reindex
+    return self._reindex_multi(axes, copy, fill_value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/frame.py", line 5313, in _reindex_multi
+    return self._reindex_with_indexers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/generic.py", line 5686, in _reindex_with_indexers
+    new_data = new_data.reindex_indexer(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/internals/managers.py", line 664, in reindex_indexer
+    result = self.copy(deep=copy)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/internals/managers.py", line 593, in copy
+    res = self.apply("copy", deep=deep)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/internals/managers.py", line 363, in apply
+    applied = getattr(b, f)(**kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/internals/blocks.py", line 796, in copy
+    values = values.copy()
+             ^^^^^^^^^^^^^
+KeyboardInterrupt
