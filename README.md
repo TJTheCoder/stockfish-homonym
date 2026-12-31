@@ -852,11 +852,12 @@ used a 15-minute extra signal delay, 10 bp per-side costs, long-only 0.75x
 exposure, and did not evaluate the later test block. No strategy orders were
 sent. The follow-up no-identity five-seed screen also failed: mean Sharpe
 -15.22, mean return -96.16%, and mean annualized turnover 3,318.5×; no seed
-selected cash. See the [screen report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/rl_longonly_fee10_lag1_noid/screen_results_20261231.md).
+selected a zero-name policy action. See the [screen report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/rl_longonly_fee10_lag1_noid/screen_results_20261231.md).
 Its lower-initial-gate five-seed follow-up also failed, with mean Sharpe
--14.97, mean return -88.09%, mean annualized turnover 2,210×, and zero
-no-trade decisions. All five five-session block-bootstrap Sharpe intervals
-were below zero. See the [lower-gate report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/rl_longonly_fee10_lag1_noid_gate0/report.md).
+-14.97, mean return -88.09%, and mean annualized turnover 2,210×; none of the
+seeds selected a zero-name policy action on recorded decisions. All five
+five-session block-bootstrap Sharpe intervals were below zero. See the
+[lower-gate report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/rl_longonly_fee10_lag1_noid_gate0/report.md).
 The selection-persistence follow-up is staged with the corrected forced-flat
 mask, while broad current-universe bars are still being fetched.
 

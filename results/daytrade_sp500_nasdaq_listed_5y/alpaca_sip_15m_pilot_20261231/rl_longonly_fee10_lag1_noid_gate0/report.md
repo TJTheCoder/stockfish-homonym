@@ -28,11 +28,11 @@ checkpoint selection or regime change.
 | 59 | -7.584 | -81.50% | -81.50% | 1,632x | 3.10 | 24.3% | 0.242 | [-10.87, -5.07] |
 
 Mean validation Sharpe was -14.965 (seed standard deviation 5.203), mean
-return was -88.09%, and mean annual turnover was 2,210x. None of the five
-seeds had a no-trade decision; the initialized gate did not learn to stay in
-cash. In the 5,000-replicate bootstrap, no seed had a positive-terminal-return
-replicate or a Sharpe-at-least-1.5 replicate; every Sharpe interval was below
-zero.
+return was -88.09%, and mean annual turnover was 2,210x. The policy selected
+zero names on 0% of recorded manager decisions in all five seeds; the
+initialized gate did not learn to stay in cash. In the 5,000-replicate
+bootstrap, no seed had a positive-terminal-return replicate or a
+Sharpe-at-least-1.5 replicate; every Sharpe interval was below zero.
 
 ## Interpretation and limits
 
