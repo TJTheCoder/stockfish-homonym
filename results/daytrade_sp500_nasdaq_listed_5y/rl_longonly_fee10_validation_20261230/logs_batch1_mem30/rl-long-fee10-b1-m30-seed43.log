@@ -1,0 +1,40 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/tanuj/stockfish-homonym/stockfish_homonym/rl/utils.py:29: RLWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 1138, in <module>
+    main()
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 1134, in main
+    train(args)
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/train/intraday_manager.py", line 425, in train
+    frame, source_manifest = load_intraday_bars(
+                             ^^^^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/data_intraday.py", line 152, in load_intraday_bars
+    normalized = _normalize_intraday_frame(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanuj/stockfish-homonym/stockfish_homonym/data_intraday.py", line 71, in _normalize_intraday_frame
+    explicit_zone = raw_timestamp.str.contains(r"(?:Z|[+-]\d{2}:?\d{2})$", case=False, regex=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/strings/accessor.py", line 137, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/strings/accessor.py", line 1335, in contains
+    result = self._data.array._str_contains(pat, case, flags, na, regex)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/strings/object_array.py", line 145, in _str_contains
+    return self._str_map(f, na, dtype=np.dtype("bool"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/strings/object_array.py", line 78, in _str_map
+    result = lib.map_infer_mask(arr, f, mask.view(np.uint8), map_convert)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "lib.pyx", line 2895, in pandas._libs.lib.map_infer_mask
+  File "lib.pyx", line 2932, in pandas._libs.lib._map_infer_mask
+  File "/tmp/stockfish-rl-venv/lib/python3.11/site-packages/pandas/core/strings/object_array.py", line 138, in <lambda>
+    f = lambda x: pat.search(x) is not None
+
+KeyboardInterrupt
