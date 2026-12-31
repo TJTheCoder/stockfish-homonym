@@ -913,6 +913,12 @@ fees worsened rather than created the loss. The
 [report and reproduction commands](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/daily_factor_sip_pilot_5bp_longonly_frozen_report.md)
 record both the earlier exploratory test and the gated validation screen.
 
+A separate [same-time-of-day momentum hypothesis](https://doi.org/10.1111/j.1540-6261.2010.01573.x)
+also failed the pilot validation gate. The best of 208 rules scored -1.84
+Sharpe, -12.07% return, and a five-session bootstrap interval of [-3.53,
+-0.25]; the search-adjusted p-value was 1.00. Its 2025–2026 test block was
+not replayed. See the [pilot report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/intraday_slot_momentum_sip_pilot_report.md).
+
 The [2026-12-30 Alpaca paper routing smoke check](results/daytrade_sp500_nasdaq_listed_5y/alpaca_paper_execution_smoke_20261230.md)
 filled one AAPL share in and out, realized -$0.02, and left no position or
 open order. This validates paper order plumbing only; no strategy orders were
