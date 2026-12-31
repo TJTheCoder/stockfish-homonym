@@ -570,9 +570,22 @@ With `--validation-only`, every saved checkpoint's daily validation returns
 are retained and a joint five-session block bootstrap adjusts for the
 checkpoint search. The validation gate requires Sharpe at least 1.5, a
 nonnegative selected-checkpoint bootstrap lower bound, and adjusted p-value at
-most 0.05 before a separate run may open test data. This correction covers
-saved checkpoints in one run; seed and hyperparameter selection still need a
-joint correction across the complete research batch.
+most 0.05 before a separate run may open test data. That in-run correction
+covers checkpoint search within one seed. For a frozen configuration
+trained with several random seeds, combine every checkpoint stream from every
+seed before any final test replay:
+
+```bash
+stockfish-rl-batch-validation \
+  --output results/rl_batch_evidence \
+  results/rl_seed7 results/rl_seed19 results/rl_seed31
+```
+
+The batch gate applies a single five-session max-Sharpe bootstrap across all
+supplied seed/checkpoint streams and keeps the test block closed. It corrects
+for those seeds and checkpoints only; it does not correct for prior feature,
+hyperparameter, universe, or strategy-family searches. Fix those choices
+before treating the seed/checkpoint correction as a prospective gate.
 Daily simulations stop at the equity floor and mark an account as ruined so a
 Sharpe ratio cannot continue accumulating hypothetical returns after a total
 loss.
