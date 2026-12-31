@@ -1,0 +1,190 @@
+{
+  "protocol": "validation-only checkpoint replay; no test interval evaluated",
+  "selected_validation_checkpoint": "results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/rl_longonly_fee10_lag1_noid/seed31/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt",
+  "selected_validation_checkpoint_sha256": "5a713e2b77a50a99a47a1525c5e198643961019ac82d545e060552a040952832",
+  "validation_selected_daily_returns_sha256": "81ee2b31eb761a6b9f2bffc8f5d83abe112a9a5e2eb74221dd7efd3fd640fa72",
+  "selected_validation_metrics": {
+    "checkpoint": "results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/rl_longonly_fee10_lag1_noid/seed31/intraday_manager/ckpts/policy_weights/policy_epoch_0.pt",
+    "validation_sharpe": -18.345445619119815,
+    "validation_total_return_pct": -98.22729368675616,
+    "validation_max_drawdown_pct": -98.22729368675616
+  },
+  "selection_persistence_prior": 0.0,
+  "momentum_prior_scale": 0.0,
+  "vol_adjusted_78bar_prior_scale": 0.0,
+  "return_reversal_prior_scale": 0.0,
+  "intraday_momentum_prior_scale": 0.0,
+  "range_reversal_prior_scale": 0.0,
+  "excluded_symbols_file": null,
+  "excluded_symbol_count": 0,
+  "reverse_split_actions_file": null,
+  "reverse_split_actions_count": 0,
+  "reverse_split_actions_sha256": null,
+  "signal_lag_sessions": 1,
+  "selection_probability_threshold": 0.0,
+  "cardinality_calibration": true,
+  "use_trade_gate": true,
+  "trade_gate_initial_logit": 2.0,
+  "use_identity_embeddings": false,
+  "all_in_turnover_cost_bps": 10.0,
+  "side": "long",
+  "borrow_apr": 0.05,
+  "downside_risk_aversion": 0.0,
+  "short_benchmark_trend_sma": 0,
+  "intraday_stop_loss_pct": 0.0,
+  "stop_slippage_bps": 10.0,
+  "rule201_trigger_drop_pct": null,
+  "rule201_open_gap_drop_pct": null,
+  "rule201_trigger_proxy_disabled": false,
+  "train_fraction": 0.6,
+  "validation_fraction": 0.2,
+  "train_end": "2024-12-26 00:00:00",
+  "validation_end": "2025-12-29 00:00:00",
+  "seed": 31,
+  "validation_daily_returns_file": "results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/rl_longonly_fee10_lag1_noid/seed31/validation_selected_daily_returns.csv",
+  "validation_statistical_evidence": {
+    "observations": 251,
+    "target_annualized_sharpe": 1.5,
+    "annualized_sharpe": -18.345445619119815,
+    "hac_lag20_annualized_sharpe": -28.268848906918464,
+    "iid_psr_probability_sharpe_above_zero": 1.3778413021636737e-08,
+    "iid_psr_probability_sharpe_at_least_target": 9.242134835218963e-10,
+    "terminal_return_pct": -98.22729368675616,
+    "max_drawdown_pct": -98.22729368675616,
+    "annualized_volatility_pct": 21.764494729857763,
+    "sortino_ratio": -12.637397400299593,
+    "profit_factor": 0.03621353993312449,
+    "positive_day_fraction": 0.06374501992031872,
+    "worst_day_return_pct": -6.4115542384073905,
+    "best_day_return_pct": 10.140578024669367,
+    "skewness": 1.9467367730106329,
+    "pearson_kurtosis": 23.658253390176018,
+    "ruined": false,
+    "block_bootstrap": {
+      "1": {
+        "replicates": 5000,
+        "block_days": 1,
+        "sharpe_ci95": [
+          -24.561737677701572,
+          -13.126297092732013
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "terminal_return_ci95_pct": [
+          -98.8488170191319,
+          -97.29587795948211
+        ]
+      },
+      "5": {
+        "replicates": 5000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          -25.43414407607949,
+          -12.957320167290593
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "terminal_return_ci95_pct": [
+          -98.72109855371399,
+          -97.56669767074985
+        ]
+      },
+      "20": {
+        "replicates": 5000,
+        "block_days": 20,
+        "sharpe_ci95": [
+          -26.722727940201352,
+          -12.953485933748896
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "terminal_return_ci95_pct": [
+          -98.67604457383858,
+          -97.6267099162691
+        ]
+      }
+    },
+    "method_notes": {
+      "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+      "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+      "hac": "Newey-West/Bartlett long-run variance through 20 daily lags."
+    },
+    "rolling_63_session_sharpe": {
+      "window_sessions": 63,
+      "windows": 189,
+      "fraction_at_or_above_target": 0.0,
+      "minimum": -35.83741547048256,
+      "median": -25.595437688082573
+    }
+  },
+  "validation_action_summary": {
+    "manager_decisions": 6490,
+    "no_trade_decisions": 0,
+    "no_trade_decision_fraction": 0.0,
+    "mean_selected_names_per_decision": 3.8399075500770414,
+    "stopped_position_count": 0,
+    "selected_count_histogram": {
+      "3": 1039,
+      "4": 5451
+    }
+  },
+  "data_manifest": {
+    "source_file": "/home/tanuj/stockfish-homonym/data/alpaca_sip_15m_pilot_2021-12-27_2026-12-30.csv.gz",
+    "created_utc": "2026-12-31T03:16:16.393011+00:00",
+    "timezone": "America/New_York",
+    "regular_hours_only": true,
+    "start": "2021-12-27 09:30:00",
+    "end": "2026-12-30 15:45:00",
+    "symbols": 15,
+    "rows": 488640,
+    "sha256": "ec1ad110b8f032f8c6ad19f062d3eb5179705ea729c4b5aabaf37246ad9970a1",
+    "bar_validation": {
+      "input_rows": 488640,
+      "missing_numeric_rows_dropped": 0,
+      "nonpositive_price_or_negative_volume_rows_dropped": 0,
+      "impossible_ohlc_rows_dropped": 0,
+      "outside_regular_hours_rows_dropped": 0,
+      "validated_rows": 488640
+    },
+    "fetch_manifest": {
+      "provider": "Alpaca historical SIP 1-minute bars resampled locally to 15-minute OHLCV",
+      "feed": "sip",
+      "interval": "15m",
+      "source_interval": "1m",
+      "start": "2021-12-27 09:30:00",
+      "end": "2026-12-30 15:45:00",
+      "source_rows_total": 7354558,
+      "source_rows_regular_sessions": 7320759,
+      "source_rows_removed_outside_calendar_session": 33799,
+      "rows": 488640,
+      "symbols": 15,
+      "sessions": 1258,
+      "source_sha256": "adbdee4a047b851ff58b6c685cb0b0f6c12a0a48b83515d229343743fb6c7a85",
+      "calendar_sha256": "6cbea4cfa7ae76a90aebd9a0c7ca9445b27a27178705c02dda91373827c62278",
+      "early_close_dates": [
+        "2022-11-25",
+        "2023-07-03",
+        "2023-11-24",
+        "2024-07-03",
+        "2024-11-29",
+        "2024-12-24",
+        "2025-07-03",
+        "2025-11-28",
+        "2025-12-24",
+        "2026-11-27",
+        "2026-12-24"
+      ],
+      "close_boundary_handling": "keep only 09:30 <= bar timestamp < Alpaca calendar close; final 15-minute bar begins 15 minutes before the official close",
+      "fill_model": "signal at completed 15-minute bar close, next-bar open fill; 10 bp per-side turnover cost in backtest",
+      "limitations": "OHLCV does not provide quote-level NBBO or exact fills; the 14-stock pilot is not a broad-universe performance claim"
+    },
+    "symbol_filter": {
+      "path": "/home/tanuj/stockfish-homonym/results/daytrade_sp500_nasdaq_listed_5y/alpaca_minute_pilot_symbols_20261231.txt",
+      "sha256": "3ae817a4475827a2f834cdc7fbb8ceda07be33ce1c6ae7137f343d49061c25b6",
+      "file_symbol_count": 14,
+      "requested_symbol_count_including_benchmark": 15,
+      "benchmark_added": true,
+      "matched_symbols_in_bars": 14
+    }
+  }
+}
