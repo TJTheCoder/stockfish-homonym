@@ -180,6 +180,9 @@ def validate_paper_snapshot(*, account: dict[str, Any],
         )
     return {
         **check,
+        "entry_budget_remaining_usd": max(
+            0.0, float(check["gross_limit_usd"]) - float(check["gross_after_proposed_usd"]),
+        ),
         "paper_endpoint": PAPER_TRADING_URL,
         "existing_position_count": len(positions),
         "open_buy_order_count": len(open_orders),
@@ -345,17 +348,35 @@ def execute_order_plan(*, client: AlpacaPaperClient,
     return result
 
 
+def preflight_paper_account(*, client: AlpacaPaperClient) -> dict[str, Any]:
+    """Read and validate account risk without constructing or sending orders."""
+    account, positions, open_orders, fills_today = client.snapshot()
+    risk = validate_paper_snapshot(
+        account=account, positions=positions, open_orders=open_orders,
+        fills_today=fills_today, proposed_orders=[],
+    )
+    return {"mode": "paper_account_preflight", "risk": risk}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--plan", required=True, type=Path,
-                        help="JSON object with an orders list of symbol/qty/limit_price")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--plan", type=Path,
+                      help="JSON object with an orders list of symbol/qty/limit_price")
+    mode.add_argument("--account-check", action="store_true",
+                      help="read the paper account and risk budget without planning or submitting orders")
     parser.add_argument("--submit", action="store_true",
                         help="submit exactly one checked limit buy to Alpaca paper trading")
     args = parser.parse_args()
     try:
-        orders = load_order_plan(args.plan)
         client = AlpacaPaperClient()
-        result = execute_order_plan(client=client, orders=orders, submit=args.submit)
+        if args.account_check:
+            if args.submit:
+                parser.error("--account-check cannot be combined with --submit")
+            result = preflight_paper_account(client=client)
+        else:
+            orders = load_order_plan(args.plan)
+            result = execute_order_plan(client=client, orders=orders, submit=args.submit)
     except (OSError, json.JSONDecodeError, ValueError, PaperAPIError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))

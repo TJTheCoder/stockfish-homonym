@@ -988,7 +988,8 @@ open buys against a cumulative daily entry budget capped at the lower of
 current equity or $100,000, including buys whose positions have since been
 closed. Daily fill activity is reconciled to Alpaca order records so fills
 from prior-day working orders are still counted, and any non-equity fill
-blocks entry. A JSON plan has the form
+blocks entry. Use `stockfish-paper-execute --account-check` for a read-only
+account and risk-budget check. A JSON plan has the form
 `{"orders":[{"symbol":"AAPL","qty":1,"limit_price":100.00}]}`. Running
 without `--submit` performs a checked dry run; `--submit` submits exactly one
 limit buy per fresh account snapshot and never retries an ambiguous request.

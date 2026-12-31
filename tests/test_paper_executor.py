@@ -10,6 +10,7 @@ from stockfish_homonym.train.paper_executor import (
     AmbiguousPaperSubmit,
     execute_order_plan,
     load_order_plan,
+    preflight_paper_account,
     validate_paper_snapshot,
 )
 
@@ -143,6 +144,26 @@ def test_submit_mode_requires_one_order_and_checks_before_submit():
     assert client.submitted
     assert result["mode"] == "paper_submit"
     assert result["risk"]["maximum_gross_leverage"] == 1.0
+
+
+def test_account_preflight_never_submits_an_order():
+    class Client:
+        def __init__(self):
+            self.submit_calls = 0
+
+        def snapshot(self):
+            return {"status": "ACTIVE", "trading_blocked": False,
+                    "equity": "1000"}, [], [], []
+
+        def submit_limit_buy(self, order):
+            self.submit_calls += 1
+            raise AssertionError("account preflight must not submit")
+
+    client = Client()
+    result = preflight_paper_account(client=client)
+    assert result["mode"] == "paper_account_preflight"
+    assert result["risk"]["entry_budget_remaining_usd"] == pytest.approx(1000)
+    assert client.submit_calls == 0
 
 
 def test_paper_client_is_pinned_to_paper_endpoint_and_does_not_retry_ambiguous_submit(monkeypatch):
