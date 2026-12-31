@@ -132,6 +132,9 @@ def test_submit_mode_requires_one_order_and_checks_before_submit():
             return {"status": "ACTIVE", "trading_blocked": False,
                     "equity": "1000"}, [], [], []
 
+        def validate_stock_symbols(self, orders):
+            self.validated_symbols = [order["symbol"] for order in orders]
+
         def submit_limit_buy(self, order):
             self.submitted = True
             return {"symbol": order["symbol"], "status": "new"}
@@ -142,6 +145,7 @@ def test_submit_mode_requires_one_order_and_checks_before_submit():
     assert not client.submitted
     result = execute_order_plan(client=client, orders=_orders(), submit=True)
     assert client.submitted
+    assert client.validated_symbols == ["AAPL"]
     assert result["mode"] == "paper_submit"
     assert result["risk"]["maximum_gross_leverage"] == 1.0
 
@@ -164,6 +168,41 @@ def test_account_preflight_never_submits_an_order():
     assert result["mode"] == "paper_account_preflight"
     assert result["risk"]["entry_budget_remaining_usd"] == pytest.approx(1000)
     assert client.submit_calls == 0
+
+
+def test_paper_asset_check_requires_active_tradable_us_equity(monkeypatch):
+    monkeypatch.setenv("APCA_API_KEY_ID", "test-key")
+    monkeypatch.setenv("APCA_API_SECRET_KEY", "test-secret")
+
+    class Response:
+        status_code = 200
+
+        def __init__(self, payload):
+            self.payload = payload
+
+        def json(self):
+            return self.payload
+
+    class Session:
+        def __init__(self):
+            self.headers = {}
+            self.urls = []
+            self.payload = {
+                "symbol": "AAPL", "class": "us_equity", "status": "active",
+                "tradable": True,
+            }
+
+        def request(self, method, url, **kwargs):
+            self.urls.append(url)
+            return Response(self.payload)
+
+    session = Session()
+    client = AlpacaPaperClient(session=session)
+    client.validate_stock_symbols(_orders())
+    assert session.urls == ["https://paper-api.alpaca.markets/v2/assets/AAPL"]
+    session.payload["class"] = "us_option"
+    with pytest.raises(ValueError, match="not a US equity"):
+        client.validate_stock_symbols(_orders())
 
 
 def test_paper_client_is_pinned_to_paper_endpoint_and_does_not_retry_ambiguous_submit(monkeypatch):

@@ -980,8 +980,9 @@ check validated routing only, and no strategy orders have been sent because
 the candidate gates failed.
 
 `stockfish-paper-execute` now provides a paper-only, long-only order path. It
-reads account equity, every current position, and open orders from Alpaca's
-fixed paper endpoint; it ignores reported buying power, rejects shorts and
+checks that each planned symbol is an active, tradable U.S. equity, then reads
+account equity, every current position, and open orders from Alpaca's fixed
+paper endpoint; it ignores reported buying power, rejects shorts and
 unbounded market orders, and checks whole-share limit-buy notional against the
 same 1x/$100,000 ceiling. It also counts today's filled buys and all remaining
 open buys against a cumulative daily entry budget capped at the lower of
@@ -1000,7 +1001,9 @@ orders. Alpaca documents the distinct paper host and credentials in its
 and its [order guide](https://docs.alpaca.markets/us/docs/orders-at-alpaca)
 specifies limit-price decimal precision and order behavior; its
 [account-activity API](https://docs.alpaca.markets/us/docs/account-activities)
-provides the fill records used for the cumulative daily budget.
+provides the fill records used for the cumulative daily budget, and the
+[asset API](https://docs.alpaca.markets/us/reference/get-v2-assets-symbol_or_asset_id)
+provides each symbol's active/tradable equity status.
 
 The updated validation-only RL retry completed all five predeclared seeds
 with Sharpe ratios from -0.97 to -1.96 and returns from -16% to -28%; the

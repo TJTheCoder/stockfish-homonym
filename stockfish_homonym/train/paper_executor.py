@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 import re
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from zoneinfo import ZoneInfo
 
 import requests
@@ -293,6 +293,21 @@ class AlpacaPaperClient:
             fill["asset_class"] = asset_classes[str(fill["order_id"]).strip()]
         return account, positions, orders, today_fills
 
+    def validate_stock_symbols(self, orders: list[dict[str, Any]]) -> None:
+        """Require every proposed symbol to be an active, tradable US equity."""
+        for order in orders:
+            symbol = str(order["symbol"]).upper()
+            asset = self._request("GET", f"/v2/assets/{quote(symbol, safe='')}")
+            if not isinstance(asset, dict):
+                raise PaperAPIError("Alpaca asset lookup has an unexpected shape")
+            asset_class = asset.get("asset_class") or asset.get("class")
+            if str(asset_class).lower() != "us_equity":
+                raise ValueError(f"{symbol} is not a US equity")
+            if str(asset.get("status", "")).lower() != "active" or asset.get("tradable") is not True:
+                raise ValueError(f"{symbol} is not active and tradable at Alpaca")
+            if str(asset.get("symbol", "")).upper() != symbol:
+                raise ValueError(f"Alpaca asset lookup did not match {symbol}")
+
     def submit_limit_buy(self, order: dict[str, Any]) -> dict[str, Any]:
         order_day = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
         fingerprint = json.dumps(
@@ -335,6 +350,7 @@ def execute_order_plan(*, client: AlpacaPaperClient,
     """Preflight a plan; optional submission is restricted to exactly one order."""
     if submit and len(orders) != 1:
         raise ValueError("paper submission accepts exactly one order per snapshot")
+    client.validate_stock_symbols(orders)
     account, positions, open_orders, fills_today = client.snapshot()
     risk = validate_paper_snapshot(
         account=account, positions=positions, open_orders=open_orders,
