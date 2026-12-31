@@ -1,0 +1,175 @@
+{
+  "created_utc": "2026-12-31T08:34:17.383939+00:00",
+  "reason": "Remove obsolete model weights and training-state checkpoint files from completed historical experiments; retain experiment configs, reports, validation scores, daily returns, and action traces.",
+  "files_removed": 26,
+  "bytes_removed": 237515223,
+  "preserved": [
+    "configs",
+    "reports",
+    "validation checkpoint score tables",
+    "daily returns",
+    "action traces"
+  ],
+  "excluded": [
+    "active Alpaca SIP download",
+    "queued broad-universe RL outputs not yet produced"
+  ],
+  "files": [
+    {
+      "path": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/persistence005/seed207/selected_policy.pt",
+      "size_bytes": 6446028,
+      "mtime_utc": "2026-12-28T09:55:18.066796+00:00",
+      "sha256": "d609a09507422489fb825157c1de9b0535f49551462ed002e65be4904b9a8659"
+    },
+    {
+      "path": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/persistence005/seed208/selected_policy.pt",
+      "size_bytes": 6446028,
+      "mtime_utc": "2026-12-28T09:55:32.342795+00:00",
+      "sha256": "e190d22dcb748d663a18c709011935293a49067dc21cd7af35b035ea591efb15"
+    },
+    {
+      "path": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/seed207/selected_policy.pt",
+      "size_bytes": 6446028,
+      "mtime_utc": "2026-12-28T09:00:32.982976+00:00",
+      "sha256": "fb9f275613379f295d85ea3f1259a337264adf2b85885888338f802e7fd7cd04"
+    },
+    {
+      "path": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/seed208/selected_policy.pt",
+      "size_bytes": 6446028,
+      "mtime_utc": "2026-12-28T08:59:53.902978+00:00",
+      "sha256": "584dd5da4b2550653e4c2aad07de8b01381072c8625eed5950aa6e198a17b7a9"
+    },
+    {
+      "path": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/zero_prior/seed207/selected_policy.pt",
+      "size_bytes": 6446028,
+      "mtime_utc": "2026-12-28T09:26:10.254892+00:00",
+      "sha256": "b26d322790909f8a7c88fb8a9d0add1b53aec874fb1ae8f793f22e3cb72b8633"
+    },
+    {
+      "path": "results/daytrade_sp500_60m_2y/rl_hourly_factorprior025/zero_prior/seed208/selected_policy.pt",
+      "size_bytes": 6446028,
+      "mtime_utc": "2026-12-28T09:18:53.298916+00:00",
+      "sha256": "7479298f4f2c02d12d82cc37be2f683c3a0b9faf4b49be8534cbd128db78cce8"
+    },
+    {
+      "path": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed203/selected_policy.pt",
+      "size_bytes": 6446028,
+      "mtime_utc": "2026-12-28T08:07:12.995152+00:00",
+      "sha256": "13ac19ea12002150fdca33f90a2e6187219aba004637bc48a1434b6ead2e591a"
+    },
+    {
+      "path": "results/daytrade_sp500_60m_2y/rl_hourly_noidentity_ablation/seed204/selected_policy.pt",
+      "size_bytes": 6446028,
+      "mtime_utc": "2026-12-28T08:06:25.815154+00:00",
+      "sha256": "e579e7988b6d70d254b4ae724296774d451c88deb774c1593d30e1be2abb7042"
+    },
+    {
+      "path": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed205/selected_policy.pt",
+      "size_bytes": 6446028,
+      "mtime_utc": "2026-12-28T08:30:26.167075+00:00",
+      "sha256": "610ba9a2aab4da8cccc415fd7abb4463165a013b548fb53e26e20a20079b3bed"
+    },
+    {
+      "path": "results/daytrade_sp500_60m_2y/rl_hourly_persistence005/seed206/selected_policy.pt",
+      "size_bytes": 6446028,
+      "mtime_utc": "2026-12-28T08:30:18.599076+00:00",
+      "sha256": "416b53a45132464108611c6e8b76d69bc9cb697e1410521847fc736dbb81f784"
+    },
+    {
+      "path": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed201/selected_policy.pt",
+      "size_bytes": 6438033,
+      "mtime_utc": "2026-12-28T07:29:08.471277+00:00",
+      "sha256": "26c58a8a12da7810c31d2d6557f3f52264ccd1064023903bff777c3868d8f9a4"
+    },
+    {
+      "path": "results/daytrade_sp500_60m_2y/rl_hourly_validation/seed202/selected_policy.pt",
+      "size_bytes": 6446028,
+      "mtime_utc": "2026-12-28T07:28:24.055279+00:00",
+      "sha256": "40c8ec4f6b1f984219d0a8fa1441ba82e7fa548fb7499e2fdaa7809dbadb5827"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior025_stop10_downside10_20261228/seed217/selected_policy.pt",
+      "size_bytes": 11442636,
+      "mtime_utc": "2026-12-28T11:20:54.722514+00:00",
+      "sha256": "ab4d31aa5df9fde9b65445f60182acef35bb61a7aa11669940a6bdc824640103"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior025_stop10_downside10_20261228/seed218/selected_policy.pt",
+      "size_bytes": 11442345,
+      "mtime_utc": "2026-12-28T11:16:43.666528+00:00",
+      "sha256": "43b43e9b97008f72fd65be19dc76e5bd418265d9875c6b333f3fd396d153b68d"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/base/seed211/policy.pt",
+      "size_bytes": 11434641,
+      "mtime_utc": "2026-12-28T10:38:28.438654+00:00",
+      "sha256": "91e11f7a8a68f67cd5874b370168adfb3b1e387f0e454d1e271569c704838975"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/base/seed212/policy.pt",
+      "size_bytes": 11442345,
+      "mtime_utc": "2026-12-28T10:32:16.198674+00:00",
+      "sha256": "0327c4215bb8de691c3616c52e4c6f8a1a7e5448d654b20b4913783a5e442a2a"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed211/policy.pt",
+      "size_bytes": 11442636,
+      "mtime_utc": "2026-12-28T10:58:34.222588+00:00",
+      "sha256": "c00d3a485932f836c0f5fd273358d683f5084e0de033d8c7bbed2bdcd951aafc"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/stopaware_train/seed212/policy.pt",
+      "size_bytes": 11442345,
+      "mtime_utc": "2026-12-28T10:53:32.222604+00:00",
+      "sha256": "eff9bd61662ad10e6cfcfc0f19f5fe47415cab3a0e923f3961aa0201bb41e71a"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed104/policy.pt",
+      "size_bytes": 11434641,
+      "mtime_utc": "2026-12-28T04:39:04.579836+00:00",
+      "sha256": "7b6b5a04946fb3b8eca0409593222b3116db13b28dbb54772713fec4e58cd2d9"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/rl_rangeprior_price5_adv25_20261228/strict_downside10_lag1_stop10/seed105/policy.pt",
+      "size_bytes": 11442636,
+      "mtime_utc": "2026-12-28T04:37:25.975842+00:00",
+      "sha256": "5ceed996bcebe54e2cefb96ffc4da2fe2f1a212be794dcba5a5796d2f318d42b"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/rl_recent60_range025_stop10_downside10_20261228/seed219/selected_policy.pt",
+      "size_bytes": 11442636,
+      "mtime_utc": "2026-12-28T12:00:29.754384+00:00",
+      "sha256": "5e5619300719e2e2ffd7a4aed57e2d9017af5ca60780369099d023634613580d"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/rl_recent60_range025_stop10_downside10_20261228/seed220/selected_policy.pt",
+      "size_bytes": 11442345,
+      "mtime_utc": "2026-12-28T11:57:28.378394+00:00",
+      "sha256": "a9515175918aa6fe46401767a67c0f330d5678f42a137c4d48c0c7e5674e2ac7"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/rl_recent60_range025_stop10_downside10_20261228/seed221/selected_policy.pt",
+      "size_bytes": 11442345,
+      "mtime_utc": "2026-12-28T11:57:48.894393+00:00",
+      "sha256": "548c7332f12cf8b1036970dc46c73e8aba494f2f649771631dde3887fb1477cc"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/rl_recent60_range025_stop10_downside10_20261228/seed222/selected_policy.pt",
+      "size_bytes": 11442345,
+      "mtime_utc": "2026-12-28T11:55:48.502399+00:00",
+      "sha256": "c877b60a6e7b77ec99c84f4aac541b628b40684eab978fa9b5a765dc171802ea"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/rl_split_aware_price20_adv100_seed106/selected_policy.pt",
+      "size_bytes": 11434641,
+      "mtime_utc": "2026-12-28T05:04:29.059752+00:00",
+      "sha256": "7663faf77410b8f7335ec27236b916748f5c1fa77e27a00c9ca14055034d0487"
+    },
+    {
+      "path": "results/daytrade_sp500_nasdaq_listed_5y/rl_split_aware_price20_adv100_seed107/selected_policy.pt",
+      "size_bytes": 11442345,
+      "mtime_utc": "2026-12-28T04:58:42.543772+00:00",
+      "sha256": "74c909f506a7b315c87c4f082197cd0607c3c43e362ac55886d9d9e014ca1bf6"
+    }
+  ]
+}
