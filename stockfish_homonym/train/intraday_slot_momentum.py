@@ -25,6 +25,11 @@ ENTRY_DELAYS_MINUTES = (0, 15)
 VALIDATION_STRESS_COSTS_BPS = (0.0, 1.0, 5.0, 10.0, 25.0)
 
 
+def _should_open_test(*, gate_failures: list[str], validation_only: bool) -> bool:
+    """Keep the frozen test closed after a failed gate or an exploratory run."""
+    return not gate_failures and not validation_only
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with Path(path).open("rb") as handle:
@@ -408,7 +413,8 @@ def run(args: argparse.Namespace) -> dict:
             "test_start": str(sessions[test_start]),
             "test_end": str(sessions[-1]),
             "test_sessions": int(n_sessions - test_start),
-            "test_opened_only_after_validation_gate": True,
+            "validation_only_mode": bool(args.validation_only),
+            "test_block_opened": False,
         },
         "risk": {
             "starting_capital_usd": float(args.capital),
@@ -435,7 +441,9 @@ def run(args: argparse.Namespace) -> dict:
     }
 
     test_rows = []
-    if not gate_failures:
+    if _should_open_test(
+        gate_failures=gate_failures, validation_only=args.validation_only,
+    ):
         slot = int(best["slot_offset_minutes"])
         slot_panel = panels["slot_panels"][slot]
         lookback = int(best["lookback_sessions"])
@@ -472,6 +480,7 @@ def run(args: argparse.Namespace) -> dict:
         test_path = output_path.with_name(output_path.stem + "_test_daily.csv")
         pd.concat(test_rows, ignore_index=True).to_csv(test_path, index=False)
         result["test_daily_file"] = str(test_path)
+        result["split"]["test_block_opened"] = True
     else:
         result["test_daily_file"] = None
 
@@ -538,6 +547,10 @@ def main() -> None:
     parser.add_argument("--min-validation-sharpe", type=float, default=1.5)
     parser.add_argument("--min-validation-bootstrap-lower", type=float, default=0.0)
     parser.add_argument("--max-validation-adjusted-p", type=float, default=0.05)
+    parser.add_argument(
+        "--validation-only", action="store_true",
+        help="stop after validation diagnostics even if the evidence gate passes",
+    )
     parser.add_argument("--validation-bootstrap-replicates", type=int, default=2000)
     parser.add_argument("--bootstrap-replicates", type=int, default=5000)
     parser.add_argument("--bootstrap-seed", type=int, default=20261231)

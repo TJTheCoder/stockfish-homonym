@@ -921,6 +921,15 @@ not replayed. Under fixed-rule validation stress, even 0 bp costs scored only
 0.92 Sharpe; 1 bp reduced it to 0.37, and a 15-minute delay at zero fees
 reduced it to 0.14. See the [pilot report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/intraday_slot_momentum_sip_pilot_report.md).
 
+Re-selecting that same 208-rule grid at 1 bp per side found a 15:30 ET
+20-session reversal, top eight names, and a 15-minute entry delay. Its
+validation Sharpe was 1.17 and its five-session bootstrap interval was
+[-0.82, 3.31]; the selection-adjusted p-value was 0.997. At zero fees the
+same rule scored 2.44, but at 5 bp it fell to -3.90 Sharpe. The validation-only
+run kept the later block closed and failed the evidence gate. This is a
+diagnostic re-selection on the 14-name pilot, not a broad-universe result; see
+the [1 bp report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/intraday_slot_momentum_1bp_validation_only_report.md).
+
 The [2026-12-30 Alpaca paper routing smoke check](results/daytrade_sp500_nasdaq_listed_5y/alpaca_paper_execution_smoke_20261230.md)
 filled one AAPL share in and out, realized -$0.02, and left no position or
 open order. This validates paper order plumbing only; no strategy orders were

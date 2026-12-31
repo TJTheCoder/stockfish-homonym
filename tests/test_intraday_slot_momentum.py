@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from stockfish_homonym.train.intraday_slot_momentum import (
+    _should_open_test,
     build_slot_panels,
     replay_candidate,
 )
@@ -86,3 +87,17 @@ def test_replay_rejects_exposure_above_one_x():
             starting_capital=1_000.0, daily_entry_cap=1_000.0,
             exposure=1.01, fee_bps_per_side=5.0,
         )
+
+
+def test_failed_validation_gate_never_opens_test_block():
+    assert not _should_open_test(
+        gate_failures=["Sharpe below minimum"], validation_only=False,
+    )
+
+
+def test_validation_only_mode_keeps_test_closed_even_when_gate_passes():
+    assert not _should_open_test(gate_failures=[], validation_only=True)
+
+
+def test_passing_gate_opens_test_only_in_non_exploratory_mode():
+    assert _should_open_test(gate_failures=[], validation_only=False)
