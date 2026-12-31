@@ -1,0 +1,138 @@
+{
+  "protocol": "validation-only chronological 60/20 split, 15-minute bars, completed-bar 78-bar cross-sectional momentum, top 4 equal weight, 0.75 gross exposure, 10 bp each side, no extra stale-signal step; next-bar execution in the intraday simulator",
+  "selected_validation_metrics": {
+    "total_return_pct": -68.83593420980627,
+    "cagr_pct": -68.83593420980627,
+    "annual_volatility_pct": 19.922603044118354,
+    "sharpe": -5.7398035493913735,
+    "max_drawdown_pct": -68.83593420980627,
+    "annual_turnover": 1089.4991580970986,
+    "observations": 252.0,
+    "ruined": false,
+    "ruin_observation": null
+  },
+  "statistical_evidence": {
+    "observations": 252,
+    "target_annualized_sharpe": 1.5,
+    "annualized_sharpe": -5.7398035493913735,
+    "hac_lag20_annualized_sharpe": -8.447403078782205,
+    "iid_psr_probability_sharpe_above_zero": 2.067232814156883e-05,
+    "iid_psr_probability_sharpe_at_least_target": 1.1626295137734388e-07,
+    "terminal_return_pct": -68.83593420980627,
+    "max_drawdown_pct": -68.83593420980627,
+    "annualized_volatility_pct": 19.922603044118354,
+    "sortino_ratio": -6.495839519745516,
+    "profit_factor": 0.33236110180210265,
+    "positive_day_fraction": 0.30158730158730157,
+    "worst_day_return_pct": -5.772389864698768,
+    "best_day_return_pct": 9.219156731647304,
+    "skewness": 1.1297864204574894,
+    "pearson_kurtosis": 17.636512591830616,
+    "ruined": false,
+    "block_bootstrap": {
+      "1": {
+        "replicates": 5000,
+        "block_days": 1,
+        "sharpe_ci95": [
+          -8.57238486703356,
+          -3.228970923583409
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "terminal_return_ci95_pct": [
+          -79.12829419551632,
+          -53.30663717429266
+        ]
+      },
+      "5": {
+        "replicates": 5000,
+        "block_days": 5,
+        "sharpe_ci95": [
+          -8.482930876704756,
+          -3.6519329968831564
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "terminal_return_ci95_pct": [
+          -76.54856622823701,
+          -57.85517975065788
+        ]
+      },
+      "20": {
+        "replicates": 5000,
+        "block_days": 20,
+        "sharpe_ci95": [
+          -8.639622037883687,
+          -3.3941519508500053
+        ],
+        "bootstrap_probability_sharpe_at_least_threshold": 0.0,
+        "bootstrap_probability_positive_terminal_return": 0.0,
+        "terminal_return_ci95_pct": [
+          -74.78052507675326,
+          -57.34781114963854
+        ]
+      }
+    },
+    "method_notes": {
+      "block_bootstrap": "Moving-block intervals are conditional on this one saved history and do not correct selection or regime change.",
+      "psr": "IID-moment PSR; it does not correct dependence or strategy selection.",
+      "hac": "Newey-West/Bartlett long-run variance through 20 daily lags."
+    }
+  },
+  "source": {
+    "bars": "data/alpaca_sip_15m_pilot_2021-12-27_2026-12-30.csv.gz",
+    "bars_sha256": "ec1ad110b8f032f8c6ad19f062d3eb5179705ea729c4b5aabaf37246ad9970a1",
+    "roster": "results/daytrade_sp500_nasdaq_listed_5y/alpaca_minute_pilot_symbols_20261231.txt",
+    "symbols": [
+      "AAPL",
+      "AMD",
+      "AMZN",
+      "AVGO",
+      "GOOGL",
+      "INTC",
+      "JPM",
+      "META",
+      "MSFT",
+      "NFLX",
+      "NVDA",
+      "QCOM",
+      "TSLA",
+      "XOM"
+    ],
+    "validation_start": "2024-12-26 00:00:00",
+    "validation_end": "2025-12-29 00:00:00",
+    "session_count": 252,
+    "bar_manifest": {
+      "provider": "Alpaca historical SIP 1-minute bars resampled locally to 15-minute OHLCV",
+      "feed": "sip",
+      "interval": "15m",
+      "source_interval": "1m",
+      "start": "2021-12-27 09:30:00",
+      "end": "2026-12-30 15:45:00",
+      "source_rows_total": 7354558,
+      "source_rows_regular_sessions": 7320759,
+      "source_rows_removed_outside_calendar_session": 33799,
+      "rows": 488640,
+      "symbols": 15,
+      "sessions": 1258,
+      "source_sha256": "adbdee4a047b851ff58b6c685cb0b0f6c12a0a48b83515d229343743fb6c7a85",
+      "calendar_sha256": "6cbea4cfa7ae76a90aebd9a0c7ca9445b27a27178705c02dda91373827c62278",
+      "early_close_dates": [
+        "2022-11-25",
+        "2023-07-03",
+        "2023-11-24",
+        "2024-07-03",
+        "2024-11-29",
+        "2024-12-24",
+        "2025-07-03",
+        "2025-11-28",
+        "2025-12-24",
+        "2026-11-27",
+        "2026-12-24"
+      ],
+      "close_boundary_handling": "keep only 09:30 <= bar timestamp < Alpaca calendar close; final 15-minute bar begins 15 minutes before the official close",
+      "fill_model": "signal at completed 15-minute bar close, next-bar open fill; 10 bp per-side turnover cost in backtest",
+      "limitations": "OHLCV does not provide quote-level NBBO or exact fills; the 14-stock pilot is not a broad-universe performance claim"
+    }
+  }
+}

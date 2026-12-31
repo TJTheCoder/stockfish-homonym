@@ -849,6 +849,14 @@ sent. The next small-universe experiment disables learned ticker identity;
 broader current-universe bars are being fetched for a separate validation
 screen.
 
+The 78-bar cross-sectional momentum baseline on that 15-symbol pilot also
+failed validation: -68.84% return, -5.74 Sharpe, -68.84% maximum drawdown, and
+1,089.5 annualized turnover. Its five-session block-bootstrap 95% Sharpe
+interval was [-8.48, -3.65]; see the saved
+[baseline report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/momentum_top4_fee10_validation_20261231/REPORT.md).
+It used the same 0.75 exposure and 10 bp per-side cost, but no extra stale
+signal bar; the test block remained untouched.
+
 The [2026-12-30 Alpaca paper routing smoke check](results/daytrade_sp500_nasdaq_listed_5y/alpaca_paper_execution_smoke_20261230.md)
 filled one AAPL share in and out, realized -$0.02, and left no position or
 open order. This validates paper order plumbing only; no strategy orders were
