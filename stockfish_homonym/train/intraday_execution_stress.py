@@ -528,7 +528,7 @@ def run(args: argparse.Namespace) -> dict:
             "end": str(timestamps[-1]),
             "sha256": manifest.get("sha256"),
             "limitations": [
-                "Yahoo hourly OHLCV bars are not consolidated quote or tick data.",
+            "OHLCV bars are not consolidated quote or tick data and do not establish executable fills.",
                 "Current index constituents are applied historically; survivorship and delisting bias remain.",
                 "Cost values are all-in per-side stress assumptions, not measured historical bid/ask spreads or market impact.",
             ],
