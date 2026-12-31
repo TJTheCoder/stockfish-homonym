@@ -908,6 +908,8 @@ is a 14-name pilot rejection, not a broad-universe result. A joint block
 bootstrap across the 240 validation candidates gave an adjusted p-value of
 0.962 (95th-percentile null maximum Sharpe 2.69), so the candidate failed the
 new validation gate and the later test block was closed in the gated run. The
+position audit also shows a pre-cost test return of -8.69% and Sharpe -0.26;
+fees worsened rather than created the loss. The
 [report and reproduction commands](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/daily_factor_sip_pilot_5bp_longonly_frozen_report.md)
 record both the earlier exploratory test and the gated validation screen.
 

@@ -40,6 +40,11 @@ The combined bootstrap interval includes zero and is far below the 1.5 Sharpe
 target. This 14-name pilot result rejects the selected rule. It does not
 establish performance for the broad NASDAQ/S&P 500 universe.
 
+The position audit decomposes the combined result: before transaction costs,
+compounded return was -8.69% with Sharpe -0.26. The un-compounded sum of the
+entry and exit fee contributions was 28.95 percentage points of starting
+capital. Turnover therefore made the already weak signal materially worse.
+
 ## Reproduction
 
 Aggregate the pilot bars to official-session bars:
