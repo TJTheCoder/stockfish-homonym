@@ -1,7 +1,7 @@
-"""Fail-closed, long-only Alpaca paper order entry with a hard 1x cap.
+"""Fail-closed, long-only Alpaca paper entry and close orders with a hard 1x cap.
 
-This module is deliberately pinned to Alpaca's paper endpoint. It accepts only
-whole-share limit buys so the maximum notional is known before submission.
+This module is deliberately pinned to Alpaca's paper endpoint. It accepts
+whole-share limit buys and sells limited to currently held long shares.
 """
 from __future__ import annotations
 
@@ -198,6 +198,122 @@ def validate_paper_snapshot(*, account: dict[str, Any],
     }
 
 
+def validate_paper_close_snapshot(*, account: dict[str, Any],
+                                  positions: list[dict[str, Any]],
+                                  open_orders: list[dict[str, Any]],
+                                  proposed_orders: list[dict[str, Any]]) -> dict[str, Any]:
+    """Permit only bounded sales against currently available long shares.
+
+    Exit plans do not consume the daily entry budget. They are allowed to
+    reduce exposure even when existing positions are already above the entry
+    ceiling, but cannot create a short or overlap another order in the same
+    symbol.
+    """
+    if account.get("trading_blocked") is not False or account.get("account_blocked") is True:
+        raise ValueError("Alpaca reports this paper account as blocked")
+    equity = _finite_number(account.get("equity"), "account equity")
+    if equity <= 0.0:
+        raise ValueError("account equity must be positive")
+    if str(account.get("status", "")).strip().upper() != "ACTIVE":
+        raise ValueError("Alpaca paper account is not active")
+
+    available_by_symbol: dict[str, float] = {}
+    qty_by_symbol: dict[str, float] = {}
+    position_gross = 0.0
+    for position in positions:
+        asset_class = position.get("asset_class")
+        if asset_class is not None and str(asset_class).lower() != "us_equity":
+            raise ValueError("non-equity positions block paper close orders")
+        side = str(position.get("side", "")).strip().lower()
+        if side == "short":
+            raise ValueError("existing short positions block paper close orders")
+        if side != "long":
+            raise ValueError("unknown position side blocks paper close orders")
+        symbol = str(position.get("symbol", "")).strip().upper()
+        if not _SYMBOL_RE.fullmatch(symbol) or symbol in available_by_symbol:
+            raise ValueError("paper positions contain an invalid or duplicate symbol")
+        qty = _finite_number(position.get("qty"), "position quantity")
+        qty_available = _finite_number(
+            position.get("qty_available", position.get("qty")),
+            "available position quantity",
+        )
+        market_value = _finite_number(position.get("market_value"), "position market value")
+        if (qty <= 0.0 or qty_available < 0.0 or qty_available > qty
+                or market_value < 0.0):
+            raise ValueError("paper position has invalid quantity or market value")
+        available_by_symbol[symbol] = qty_available
+        qty_by_symbol[symbol] = qty
+        position_gross += market_value
+
+    proposed_symbols: set[str] = set()
+    for order in proposed_orders:
+        if set(order) != {"symbol", "qty", "limit_price"}:
+            raise ValueError("close orders must contain only symbol, qty, and limit_price")
+        symbol = str(order["symbol"]).strip().upper()
+        if not _SYMBOL_RE.fullmatch(symbol):
+            raise ValueError("close plan contains an invalid stock symbol")
+        if symbol in proposed_symbols:
+            raise ValueError("close plan may contain each symbol only once")
+        proposed_symbols.add(symbol)
+        qty = _finite_number(order["qty"], "close order quantity")
+        price = _finite_number(order["limit_price"], "close limit price")
+        decimals = 2 if price >= 1.0 else 4
+        if (qty <= 0.0 or not qty.is_integer() or price <= 0.0
+                or not math.isclose(price, round(price, decimals), rel_tol=0.0, abs_tol=1e-9)):
+            raise ValueError("close orders require whole shares and a valid limit price")
+        if symbol not in available_by_symbol:
+            raise ValueError(f"cannot close {symbol}: no long position is held")
+        if qty > available_by_symbol[symbol]:
+            raise ValueError(f"cannot close {symbol}: quantity exceeds available long shares")
+
+    open_sell_remaining: dict[str, float] = {}
+    for order in open_orders:
+        asset_class = order.get("asset_class")
+        if asset_class is not None and str(asset_class).lower() != "us_equity":
+            raise ValueError("non-equity open orders block paper close orders")
+        side = str(order.get("side", "")).strip().lower()
+        if side == "sell_short":
+            raise ValueError("open short-sale orders block paper close orders")
+        if side not in {"buy", "sell"}:
+            raise ValueError("unknown open-order side blocks paper close orders")
+        symbol = str(order.get("symbol", "")).strip().upper()
+        if symbol in proposed_symbols:
+            raise ValueError("an existing order in the close symbol blocks this close plan")
+        if side == "sell":
+            if symbol not in qty_by_symbol:
+                raise ValueError("open sell without a long position could create a short")
+            qty = _finite_number(order.get("qty"), "open sell quantity")
+            filled = _finite_number(order.get("filled_qty", 0), "open sell filled quantity")
+            if qty <= 0.0 or filled < 0.0 or filled > qty:
+                raise ValueError("open sell order has invalid quantity")
+            remaining = max(0.0, qty - filled)
+            open_sell_remaining[symbol] = open_sell_remaining.get(symbol, 0.0) + remaining
+
+    for symbol, remaining in open_sell_remaining.items():
+        reserved = qty_by_symbol[symbol] - available_by_symbol[symbol]
+        if remaining > reserved + 1e-9:
+            raise ValueError("open sell orders exceed the long shares reserved for sale")
+
+    proposed_exit_gross = math.fsum(
+        _finite_number(order["qty"], "close order quantity")
+        * _finite_number(order["limit_price"], "close limit price")
+        for order in proposed_orders
+    )
+    return {
+        "equity_usd": equity,
+        "existing_position_gross_usd": float(position_gross),
+        "maximum_gross_leverage": 1.0,
+        "proposed_exit_gross_usd": proposed_exit_gross,
+        "proposed_exit_count": len(proposed_orders),
+        "available_long_shares": {
+            symbol: float(available_by_symbol[symbol]) for symbol in sorted(proposed_symbols)
+        },
+        "short_selling_enabled": False,
+        "reduces_exposure_only": True,
+        "paper_endpoint": PAPER_TRADING_URL,
+    }
+
+
 class AlpacaPaperClient:
     """Minimal Alpaca paper REST client; the live endpoint cannot be selected."""
 
@@ -239,12 +355,19 @@ class AlpacaPaperClient:
         except ValueError as exc:
             raise PaperAPIError("Alpaca paper API returned invalid JSON") from exc
 
-    def snapshot(self) -> tuple[
+    def snapshot(self, *, include_fills_today: bool = True) -> tuple[
         dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]],
     ]:
         orders = self._request("GET", "/v2/orders?status=open&limit=500&direction=asc")
         account = self._request("GET", "/v2/account")
         positions = self._request("GET", "/v2/positions")
+        if (not isinstance(account, dict) or not isinstance(positions, list)
+                or not isinstance(orders, list)):
+            raise PaperAPIError("Alpaca paper snapshot has an unexpected shape")
+        if len(orders) >= 500:
+            raise PaperAPIError("order snapshot reached its page limit; entry is blocked")
+        if not include_fills_today:
+            return account, positions, orders, []
         eastern = ZoneInfo("America/New_York")
         midnight = datetime.combine(datetime.now(eastern).date(), day_start(), tzinfo=eastern)
         after_utc = midnight.astimezone(ZoneInfo("UTC")).isoformat().replace("+00:00", "Z")
@@ -271,11 +394,6 @@ class AlpacaPaperClient:
             seen_page_tokens.add(page_token)
         else:
             raise PaperAPIError("daily fill history exceeds the safe pagination limit")
-        if (not isinstance(account, dict) or not isinstance(positions, list)
-                or not isinstance(orders, list)):
-            raise PaperAPIError("Alpaca paper snapshot has an unexpected shape")
-        if len(orders) >= 500:
-            raise PaperAPIError("order snapshot reached its page limit; entry is blocked")
         order_ids = {str(fill.get("order_id", "")).strip() for fill in today_fills}
         if "" in order_ids:
             raise PaperAPIError("Alpaca fill activity omitted an order ID; entry is blocked")
@@ -344,6 +462,43 @@ class AlpacaPaperClient:
             "status": result.get("status", "unknown"),
         }
 
+    def submit_limit_sell(self, order: dict[str, Any]) -> dict[str, Any]:
+        """Submit a whole-share limit sell after the caller checked holdings."""
+        order_day = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+        fingerprint = json.dumps(
+            ["sell", order_day, order["symbol"], order["qty"], order["limit_price"]],
+            separators=(",", ":"),
+        ).encode()
+        client_order_id = "sfh-s-" + hashlib.sha256(fingerprint).hexdigest()[:32]
+        payload = {
+            "symbol": order["symbol"],
+            "qty": str(order["qty"]),
+            "side": "sell",
+            "type": "limit",
+            "time_in_force": "day",
+            "limit_price": f"{order['limit_price']:.2f}" if order["limit_price"] >= 1.0
+            else f"{order['limit_price']:.4f}",
+            "client_order_id": client_order_id,
+        }
+        try:
+            result = self._request(
+                "POST", "/v2/orders", payload=payload, ambiguous_submit=True,
+            )
+        except AmbiguousPaperSubmit as exc:
+            raise AmbiguousPaperSubmit(
+                f"{exc}; client_order_id={client_order_id}"
+            ) from exc
+        if not isinstance(result, dict):
+            raise PaperAPIError("Alpaca accepted a close request but returned an unexpected order shape")
+        return {
+            "id": result.get("id"),
+            "client_order_id": result.get("client_order_id", client_order_id),
+            "symbol": result.get("symbol", order["symbol"]),
+            "qty": result.get("qty", str(order["qty"])),
+            "limit_price": result.get("limit_price", payload["limit_price"]),
+            "status": result.get("status", "unknown"),
+        }
+
 
 def execute_order_plan(*, client: AlpacaPaperClient,
                        orders: list[dict[str, Any]], submit: bool = False) -> dict[str, Any]:
@@ -364,6 +519,30 @@ def execute_order_plan(*, client: AlpacaPaperClient,
     return result
 
 
+def execute_close_plan(*, client: AlpacaPaperClient,
+                       orders: list[dict[str, Any]], submit: bool = False) -> dict[str, Any]:
+    """Preflight long-position exits; optionally submit one paper limit sell."""
+    if submit and len(orders) != 1:
+        raise ValueError("paper close submission accepts exactly one order per snapshot")
+    client.validate_stock_symbols(orders)
+    account, positions, open_orders, _fills_today = client.snapshot(
+        include_fills_today=False,
+    )
+    risk = validate_paper_close_snapshot(
+        account=account, positions=positions, open_orders=open_orders,
+        proposed_orders=orders,
+    )
+    result: dict[str, Any] = {
+        "mode": "paper_close_submit" if submit else "paper_close_dry_run",
+        "risk": risk,
+    }
+    if submit:
+        result["submitted_order"] = client.submit_limit_sell(orders[0])
+    else:
+        result["orders"] = orders
+    return result
+
+
 def preflight_paper_account(*, client: AlpacaPaperClient) -> dict[str, Any]:
     """Read and validate account risk without constructing or sending orders."""
     account, positions, open_orders, fills_today = client.snapshot()
@@ -379,10 +558,12 @@ def main() -> None:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--plan", type=Path,
                       help="JSON object with an orders list of symbol/qty/limit_price")
+    mode.add_argument("--close-plan", type=Path,
+                      help="paper-only sell-to-close plan, limited to held long shares")
     mode.add_argument("--account-check", action="store_true",
                       help="read the paper account and risk budget without planning or submitting orders")
     parser.add_argument("--submit", action="store_true",
-                        help="submit exactly one checked limit buy to Alpaca paper trading")
+                        help="submit exactly one checked limit buy or close sell to Alpaca paper trading")
     args = parser.parse_args()
     try:
         client = AlpacaPaperClient()
@@ -390,6 +571,9 @@ def main() -> None:
             if args.submit:
                 parser.error("--account-check cannot be combined with --submit")
             result = preflight_paper_account(client=client)
+        elif args.close_plan:
+            orders = load_order_plan(args.close_plan)
+            result = execute_close_plan(client=client, orders=orders, submit=args.submit)
         else:
             orders = load_order_plan(args.plan)
             result = execute_order_plan(client=client, orders=orders, submit=args.submit)

@@ -1014,12 +1014,19 @@ account and risk-budget check. A JSON plan has the form
 `{"orders":[{"symbol":"AAPL","qty":1,"limit_price":100.00}]}`. Running
 without `--submit` performs a checked dry run; `--submit` submits exactly one
 limit buy per fresh account snapshot and never retries an ambiguous request.
-This order path does not generate RL decisions or approve a strategy; the
-existing candidate gates still fail, so it has not been used to send strategy
-orders. Alpaca documents the distinct paper host and credentials in its
+For exits, `--close-plan close.json` uses the same order shape and can submit
+one limit sell only when the account holds enough available long shares; it
+rejects an overlapping order for that symbol and cannot open a short. Close
+orders reduce exposure and do not consume the entry budget. A limit sell may
+remain unfilled, so the close path does not claim an exit until Alpaca reports
+a fill. Neither order path generates RL decisions or approves a strategy; the
+current candidate gates still fail, so no strategy orders have been sent.
+Alpaca documents the distinct paper host and credentials in its
 [authentication guide](https://docs.alpaca.markets/us/v1.1/reference/authentication-2),
 and its [order guide](https://docs.alpaca.markets/us/docs/orders-at-alpaca)
 specifies limit-price decimal precision and order behavior; its
+[positions API](https://docs.alpaca.markets/us/reference/getallopenpositions)
+supplies total and available share quantities used to cap close orders, and its
 [account-activity API](https://docs.alpaca.markets/us/docs/account-activities)
 provides the fill records used for the cumulative daily budget, and the
 [asset API](https://docs.alpaca.markets/us/reference/get-v2-assets-symbol_or_asset_id)
