@@ -43,19 +43,32 @@ from all attempts are preserved, and incomplete replay buffers were removed.
 The shorter sequence lowers activation memory without restricting the input
 universe.
 
+The first 64-step five-seed retry also failed before producing validation
+metrics: its 1,000-trajectory replay FIFO wrote 5.6 GiB across seeds 7 and 19
+until the shared filesystem was full. Seed 19's checkpoint save failed, and
+seeds 7, 31, 43, and 59 exited during checkpoint writes after the filesystem
+filled. No seed completed validation. The failed run's replay buffers and
+partial checkpoints were deleted; its small error logs remain under
+`logs_batch1_seq64_mem40/`. The retry in `jobs_replay8.json` limits each replay
+FIFO to eight trajectories, reducing disk growth while keeping the 64-step
+sequence, 40% GPU allocation, and 8 GiB VRAM floor unchanged. Confirm at least
+3 GiB free disk before starting and stop the queue if free space drops below
+that level.
+
 ## Reproduction
 
 ```bash
 stockfish-gpu-queue \
-  results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/jobs.json \
-  --log-dir results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/logs_batch1_seq64_mem40 \
+  results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/jobs_replay8.json \
+  --log-dir results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/logs_batch1_seq64_replay8_mem40 \
   --poll-seconds 1 --memory-fraction 0.40 \
   --max-gpu-utilization-pct 80 --resume-gpu-utilization-pct 50 \
   --utilization-stop-grace-seconds 2 --max-managed-jobs 2
 ```
 
-Per-seed output directories, scheduler logs, run manifests, and validation
-metrics are generated locally. The earlier OOM logs remain in `logs/`,
+The five-seed retry uses `--replay-max-trajectories 8` per worker. Per-seed
+output directories, scheduler logs, run manifests, and validation metrics are
+generated locally. The earlier OOM logs remain in `logs/`,
 `logs_batch1/`, `logs_batch1_mem30/`, `logs_batch1_mem40/`, and
 `logs_batch1_mem45/`. The large
 source CSV remains ignored under
