@@ -111,6 +111,118 @@
     "p_value": 1.0,
     "null_max_sharpe_95": 3.61894829645219
   },
+  "validation_fixed_rule_cost_delay_stress": [
+    {
+      "entry_delay_minutes": 0,
+      "fee_bps_per_side": 0.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 367.3045883490092,
+      "maximum_gross_leverage_at_entry": 0.7485004665813252,
+      "annualized_sharpe": 0.9175452212425361,
+      "terminal_return_pct": 6.0729488999998305,
+      "max_drawdown_pct": -3.0143945712698295
+    },
+    {
+      "entry_delay_minutes": 0,
+      "fee_bps_per_side": 1.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 372.6723239099833,
+      "maximum_gross_leverage_at_entry": 0.7488793233194482,
+      "annualized_sharpe": 0.3668514232945289,
+      "terminal_return_pct": 2.282103426439841,
+      "max_drawdown_pct": -3.498416108916469
+    },
+    {
+      "entry_delay_minutes": 0,
+      "fee_bps_per_side": 5.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 375.9024607562745,
+      "maximum_gross_leverage_at_entry": 0.7489998930741668,
+      "annualized_sharpe": -1.8390883383590952,
+      "terminal_return_pct": -12.065420678000072,
+      "max_drawdown_pct": -12.458749815372084
+    },
+    {
+      "entry_delay_minutes": 0,
+      "fee_bps_per_side": 10.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 375.7083795428335,
+      "maximum_gross_leverage_at_entry": 0.7494897673274012,
+      "annualized_sharpe": -4.573258576458837,
+      "terminal_return_pct": -27.101212428800014,
+      "max_drawdown_pct": -27.169228517414613
+    },
+    {
+      "entry_delay_minutes": 0,
+      "fee_bps_per_side": 25.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 374.82670201935656,
+      "maximum_gross_leverage_at_entry": 0.7492838845840076,
+      "annualized_sharpe": -12.77564980200103,
+      "terminal_return_pct": -58.38288249224996,
+      "max_drawdown_pct": -58.38288249224996
+    },
+    {
+      "entry_delay_minutes": 15,
+      "fee_bps_per_side": 0.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 373.8216697721473,
+      "maximum_gross_leverage_at_entry": 0.7486351342084104,
+      "annualized_sharpe": 0.14407316350748722,
+      "terminal_return_pct": 0.47605110000017437,
+      "max_drawdown_pct": -2.460863256682422
+    },
+    {
+      "entry_delay_minutes": 15,
+      "fee_bps_per_side": 1.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 375.93478779496786,
+      "maximum_gross_leverage_at_entry": 0.7494922808343687,
+      "annualized_sharpe": -0.8463676672926589,
+      "terminal_return_pct": -3.255037130729943,
+      "max_drawdown_pct": -4.0757964194891745
+    },
+    {
+      "entry_delay_minutes": 15,
+      "fee_bps_per_side": 5.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 375.7890048382719,
+      "maximum_gross_leverage_at_entry": 0.7493924140078847,
+      "annualized_sharpe": -4.766662177992238,
+      "terminal_return_pct": -16.709640052400044,
+      "max_drawdown_pct": -16.91106691015003
+    },
+    {
+      "entry_delay_minutes": 15,
+      "fee_bps_per_side": 10.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 375.47250781244617,
+      "maximum_gross_leverage_at_entry": 0.7493060643835943,
+      "annualized_sharpe": -9.66973386834462,
+      "terminal_return_pct": -30.914509289,
+      "max_drawdown_pct": -30.979928269000013
+    },
+    {
+      "entry_delay_minutes": 15,
+      "fee_bps_per_side": 25.0,
+      "sessions": 251,
+      "active_session_fraction": 1.0,
+      "annual_turnover": 374.5358936385193,
+      "maximum_gross_leverage_at_entry": 0.749172251095183,
+      "annualized_sharpe": -24.40425320739253,
+      "terminal_return_pct": -60.537688274999944,
+      "max_drawdown_pct": -60.537688274999944
+    }
+  ],
   "validation_gate": {
     "minimum_sharpe": 1.5,
     "minimum_five_session_bootstrap_lower": 0.0,

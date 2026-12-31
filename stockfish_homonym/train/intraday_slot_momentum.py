@@ -22,6 +22,7 @@ SLOT_MINUTES = 30
 LOOKBACK_SESSIONS = (20, 40)
 TOP_K_VALUES = (4, 8)
 ENTRY_DELAYS_MINUTES = (0, 15)
+VALIDATION_STRESS_COSTS_BPS = (0.0, 1.0, 5.0, 10.0, 25.0)
 
 
 def _sha256(path: Path) -> str:
@@ -335,6 +336,33 @@ def run(args: argparse.Namespace) -> dict:
     if float(adjusted["p_value"]) > args.max_validation_adjusted_p:
         gate_failures.append("selection-adjusted validation p-value is above the configured maximum")
 
+    selected_slot = int(best["slot_offset_minutes"])
+    selected_panel = panels["slot_panels"][selected_slot]
+    selected_lookback = int(best["lookback_sessions"])
+    selected_sign = 1.0 if best["direction"] == "momentum" else -1.0
+    selected_scores = (
+        selected_panel["signals"][selected_lookback].to_numpy(dtype=np.float64)
+        * selected_sign
+    )
+    validation_stress = []
+    for delay in ENTRY_DELAYS_MINUTES:
+        for cost in VALIDATION_STRESS_COSTS_BPS:
+            daily = replay_candidate(
+                sessions=sessions, scores=selected_scores,
+                entry_prices=selected_panel["entry_prices"][delay].to_numpy(dtype=np.float64),
+                exit_prices=selected_panel["exit_prices"].to_numpy(dtype=np.float64),
+                eligible=selected_panel["eligible"].to_numpy(dtype=bool),
+                start=validation_start, stop=test_start,
+                top_k=int(best["top_k"]), starting_capital=args.capital,
+                daily_entry_cap=args.daily_entry_cap, exposure=args.exposure,
+                fee_bps_per_side=cost,
+            )
+            validation_stress.append({
+                "entry_delay_minutes": int(delay),
+                "fee_bps_per_side": float(cost),
+                **_summary(daily),
+            })
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
     grid_path = output_path.with_name(output_path.stem + "_validation_grid.csv")
     grid.sort_values("validation_annualized_sharpe", ascending=False).to_csv(
@@ -394,6 +422,7 @@ def run(args: argparse.Namespace) -> dict:
         "selected_validation_rule": best,
         "validation_evidence": validation_evidence,
         "selection_adjusted_bootstrap": adjusted,
+        "validation_fixed_rule_cost_delay_stress": validation_stress,
         "validation_gate": {
             "minimum_sharpe": float(args.min_validation_sharpe),
             "minimum_five_session_bootstrap_lower": float(args.min_validation_bootstrap_lower),
@@ -452,6 +481,7 @@ def run(args: argparse.Namespace) -> dict:
         "validation_gate": result["validation_gate"],
         "selected_validation_rule": best,
         "selection_adjusted_bootstrap": adjusted,
+        "validation_fixed_rule_cost_delay_stress": validation_stress,
         "test_scenarios": [
             {
                 "entry_delay_minutes": row["entry_delay_minutes"],

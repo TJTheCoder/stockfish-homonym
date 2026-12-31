@@ -917,7 +917,9 @@ A separate [same-time-of-day momentum hypothesis](https://doi.org/10.1111/j.1540
 also failed the pilot validation gate. The best of 208 rules scored -1.84
 Sharpe, -12.07% return, and a five-session bootstrap interval of [-3.53,
 -0.25]; the search-adjusted p-value was 1.00. Its 2025–2026 test block was
-not replayed. See the [pilot report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/intraday_slot_momentum_sip_pilot_report.md).
+not replayed. Under fixed-rule validation stress, even 0 bp costs scored only
+0.92 Sharpe; 1 bp reduced it to 0.37, and a 15-minute delay at zero fees
+reduced it to 0.14. See the [pilot report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/intraday_slot_momentum_sip_pilot_report.md).
 
 The [2026-12-30 Alpaca paper routing smoke check](results/daytrade_sp500_nasdaq_listed_5y/alpaca_paper_execution_smoke_20261230.md)
 filled one AAPL share in and out, realized -$0.02, and left no position or

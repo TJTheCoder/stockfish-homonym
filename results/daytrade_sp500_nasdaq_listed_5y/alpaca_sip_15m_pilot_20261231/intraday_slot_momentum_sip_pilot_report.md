@@ -39,6 +39,26 @@ The rule failed the required validation Sharpe of 1.5, nonnegative bootstrap
 lower bound, and adjusted p-value of at most 0.05. The final test window was
 not replayed. No paper orders were sent.
 
+With that validation-selected rule held fixed, cost and latency stresses on
+the same validation dates were:
+
+| Entry delay | Cost per side | Sharpe | Return | Maximum drawdown |
+|---:|---:|---:|---:|---:|
+| 0 min | 0 bp | 0.92 | +6.07% | -3.01% |
+| 0 min | 1 bp | 0.37 | +2.28% | -3.50% |
+| 0 min | 5 bp | -1.84 | -12.07% | -12.46% |
+| 0 min | 10 bp | -4.57 | -27.10% | -27.17% |
+| 0 min | 25 bp | -12.78 | -58.38% | -58.38% |
+| 15 min | 0 bp | 0.14 | +0.48% | -2.46% |
+| 15 min | 1 bp | -0.85 | -3.26% | -4.08% |
+| 15 min | 5 bp | -4.77 | -16.71% | -16.91% |
+| 15 min | 10 bp | -9.67 | -30.91% | -30.98% |
+| 15 min | 25 bp | -24.40 | -60.54% | -60.54% |
+
+Even the zero-fee, zero-delay validation score stayed below 1.5. At 1 bp per
+side, the score fell to 0.37; a 15-minute delay without fees reduced it to
+0.14. The fixed-rule stress rows are saved in the validation JSON.
+
 ## Reproduction
 
 ```bash
