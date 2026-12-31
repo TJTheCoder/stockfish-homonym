@@ -74,3 +74,20 @@ generated locally. The earlier OOM logs remain in `logs/`,
 source CSV remains ignored under
 `data/`; its SHA-256 is
 `b3318b23b5c950f3d059224d699969ff7677cc850e100a2efae35121f4531fcf`.
+
+## Completed five-seed result
+
+All five seeds completed the frozen validation-only screen. None passed the
+predeclared gate. Selected-checkpoint Sharpes ranged from -0.97 to -1.96,
+returns ranged from -16.4% to -28.4%, and maximum drawdowns ranged from
+-18.3% to -32.3%. The full per-seed estimates, HAC Sharpe, PSR, and
+block-bootstrap evidence are in `screen_results_20261231.md` and the local
+`seed*/validation_only_metrics.json` files. No test interval was evaluated and
+no strategy order was sent to paper trading.
+
+The replay FIFO was removed after each seed's validation metrics were written;
+the compact validation outputs and scheduler logs were retained. After the
+failed screen, the five ignored policy/checkpoint directories were removed;
+they occupied 933 MB and had no viable deployment use. This run rejects the
+current long-only RL configuration under its own advancement rule; it is not
+evidence for a profitable alternative.

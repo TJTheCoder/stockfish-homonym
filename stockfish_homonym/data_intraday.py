@@ -299,6 +299,226 @@ def download_yfinance_intraday(symbols: list[str], *, interval: str = "60m",
     )
 
 
+def download_alpaca_sip_intraday(
+    symbols: list[str], *, interval: str = "1m", period: str = "5y",
+    start: str | None = None, end: str | None = None,
+    timezone_name: str = "America/New_York", api_key: str | None = None,
+    secret_key: str | None = None, symbols_per_request: int = 50,
+    timeout_seconds: float = 30.0, max_retries: int = 4,
+    request_interval_seconds: float = 0.32,
+    now_utc: pd.Timestamp | None = None,
+) -> pd.DataFrame:
+    """Fetch split-adjusted historical SIP minute bars from Alpaca.
+
+    The free Basic feed permits historical SIP requests only when the requested
+    end is at least 15 minutes old. This returns bars, not quotes or executable
+    fills. Use a deliberately small symbol roster for multi-year minute data.
+    """
+    import requests
+
+    token = api_key or os.environ.get("APCA_API_KEY_ID")
+    secret = secret_key or os.environ.get("APCA_API_SECRET_KEY")
+    if not token or not secret:
+        raise RuntimeError(
+            "Alpaca SIP bars require APCA_API_KEY_ID and APCA_API_SECRET_KEY; "
+            "the free Basic plan provides historical SIP data with a 15-minute delay"
+        )
+    if bool(start) != bool(end):
+        raise ValueError("Alpaca start and end must be supplied together")
+    if not 1 <= symbols_per_request <= 200:
+        raise ValueError("symbols per request must be between 1 and 200")
+    if (not np.isfinite(timeout_seconds) or timeout_seconds <= 0
+            or not np.isfinite(request_interval_seconds) or request_interval_seconds < 0
+            or max_retries < 0):
+        raise ValueError(
+            "timeout must be finite and positive, request interval finite and nonnegative, "
+            "and retry count nonnegative"
+        )
+
+    interval_text = str(interval).strip().lower()
+    match = re.fullmatch(r"([1-9][0-9]*)(m|min|h|hour)s?", interval_text)
+    if not match:
+        raise ValueError("Alpaca interval must be a positive minute or hour interval")
+    multiplier = int(match.group(1))
+    unit = match.group(2)
+    if unit in {"m", "min"}:
+        timeframe = f"{multiplier}Min"
+    else:
+        timeframe = f"{multiplier}Hour"
+
+    unique_symbols = list(dict.fromkeys(
+        str(symbol).strip().upper().replace(".", "-")
+        for symbol in symbols if str(symbol).strip()
+    ))
+    if not unique_symbols:
+        raise ValueError("Alpaca SIP download needs at least one symbol")
+    if start is None:
+        period_match = re.fullmatch(r"([1-9][0-9]*)(y|mo|d)", str(period).lower())
+        if not period_match:
+            raise ValueError("Alpaca period must be an explicit count of years, months, or days")
+        amount, period_unit = int(period_match.group(1)), period_match.group(2)
+        end_ts = pd.Timestamp.now(tz=timezone_name).normalize()
+        if period_unit == "y":
+            start_ts = end_ts - pd.DateOffset(years=amount)
+        elif period_unit == "mo":
+            start_ts = end_ts - pd.DateOffset(months=amount)
+        else:
+            start_ts = end_ts - pd.Timedelta(days=amount)
+    else:
+        start_ts, end_ts = pd.Timestamp(start), pd.Timestamp(end)
+        if start_ts.tzinfo is None:
+            start_ts = start_ts.tz_localize(timezone_name)
+        else:
+            start_ts = start_ts.tz_convert(timezone_name)
+        if end_ts.tzinfo is None:
+            end_ts = end_ts.tz_localize(timezone_name)
+        else:
+            end_ts = end_ts.tz_convert(timezone_name)
+    if pd.isna(start_ts) or pd.isna(end_ts) or start_ts >= end_ts:
+        raise ValueError("Alpaca start and end must be valid and in ascending order")
+    now = now_utc if now_utc is not None else pd.Timestamp.now(tz="UTC")
+    if pd.isna(now) or now.tzinfo is None:
+        raise ValueError("now_utc must be a valid timezone-aware timestamp")
+    if end_ts.tz_convert("UTC") > now.tz_convert("UTC") - pd.Timedelta(minutes=15):
+        raise ValueError("free Alpaca SIP history requires the requested end to be at least 15 minutes old")
+
+    base_url = "https://data.alpaca.markets/v2/stocks/bars"
+    headers = {
+        "APCA-API-KEY-ID": token,
+        "APCA-API-SECRET-KEY": secret,
+    }
+    records: list[dict] = []
+    symbols_without_bars: list[str] = []
+    next_request_at = 0.0
+    request_count = 0
+    for first in range(0, len(unique_symbols), symbols_per_request):
+        local_batch = unique_symbols[first:first + symbols_per_request]
+        api_batch = [symbol.replace("-", ".") for symbol in local_batch]
+        params: dict[str, object] = {
+            "symbols": ",".join(api_batch),
+            "timeframe": timeframe,
+            "start": start_ts.tz_convert("UTC").isoformat().replace("+00:00", "Z"),
+            "end": end_ts.tz_convert("UTC").isoformat().replace("+00:00", "Z"),
+            "feed": "sip",
+            "adjustment": "split",
+            "sort": "asc",
+            "limit": 10_000,
+            "asof": end_ts.date().isoformat(),
+        }
+        page_token: str | None = None
+        seen_tokens: set[str] = set()
+        per_symbol_counts = {symbol: 0 for symbol in local_batch}
+        while True:
+            request_params = dict(params)
+            if page_token:
+                request_params["page_token"] = page_token
+            for attempt in range(max_retries + 1):
+                current = time.monotonic()
+                if current < next_request_at:
+                    time.sleep(next_request_at - current)
+                next_request_at = time.monotonic() + request_interval_seconds
+                try:
+                    response = requests.get(
+                        base_url, params=request_params, headers=headers,
+                        timeout=timeout_seconds,
+                    )
+                except requests.RequestException:
+                    if attempt >= max_retries:
+                        raise RuntimeError("Alpaca SIP bars request failed after retries") from None
+                    time.sleep(min(30.0, 2.0 ** attempt))
+                    continue
+                request_count += 1
+                if response.status_code == 429 or response.status_code >= 500:
+                    if attempt >= max_retries:
+                        raise RuntimeError(
+                            f"Alpaca SIP bars request failed with HTTP {response.status_code}"
+                        )
+                    retry_after = response.headers.get("Retry-After")
+                    try:
+                        delay = min(60.0, max(0.0, float(retry_after))) if retry_after else (
+                            60.0 if response.status_code == 429 else min(30.0, 2.0 ** attempt)
+                        )
+                    except (TypeError, ValueError):
+                        delay = 60.0 if response.status_code == 429 else min(30.0, 2.0 ** attempt)
+                    time.sleep(delay)
+                    continue
+                if response.status_code != 200:
+                    raise RuntimeError(
+                        f"Alpaca SIP bars request rejected with HTTP {response.status_code}"
+                    )
+                try:
+                    payload = response.json()
+                except ValueError as exc:
+                    raise RuntimeError("Alpaca returned invalid SIP bars JSON") from exc
+                break
+            else:
+                raise RuntimeError("Alpaca SIP bars request did not complete")
+            if not isinstance(payload, dict) or not isinstance(payload.get("bars"), dict):
+                raise RuntimeError("Alpaca returned an invalid multi-symbol bars response")
+            for response_symbol, bars in payload["bars"].items():
+                symbol = str(response_symbol).strip().upper().replace(".", "-")
+                if symbol not in per_symbol_counts or not isinstance(bars, list):
+                    raise RuntimeError("Alpaca returned an unexpected symbol or bars list")
+                for bar in bars:
+                    try:
+                        timestamp = pd.Timestamp(bar["t"])
+                        if timestamp.tzinfo is None:
+                            raise ValueError
+                        timestamp = timestamp.tz_convert(timezone_name)
+                        values = {
+                            "open": float(bar["o"]), "high": float(bar["h"]),
+                            "low": float(bar["l"]), "close": float(bar["c"]),
+                            "volume": float(bar["v"]),
+                        }
+                    except (KeyError, TypeError, ValueError) as exc:
+                        raise RuntimeError("Alpaca returned a malformed SIP bar") from exc
+                    if timestamp < start_ts or timestamp > end_ts:
+                        raise RuntimeError("Alpaca returned a bar outside the requested time range")
+                    # Alpaca's historical bars end bound can be inclusive. The
+                    # local interval is [start, end), so discard that boundary
+                    # row instead of leaking a bar beyond the requested slice.
+                    if timestamp == end_ts:
+                        continue
+                    if not np.isfinite(list(values.values())).all():
+                        raise RuntimeError("Alpaca returned nonfinite SIP bar values")
+                    records.append({"timestamp": timestamp, "symbol": symbol, **values})
+                    per_symbol_counts[symbol] += 1
+            page_token = payload.get("next_page_token")
+            if page_token is None:
+                break
+            if not isinstance(page_token, str) or not page_token or page_token in seen_tokens:
+                raise RuntimeError("Alpaca returned an invalid or repeating bars pagination token")
+            seen_tokens.add(page_token)
+        symbols_without_bars.extend(
+            symbol for symbol, count in per_symbol_counts.items() if count == 0
+        )
+    if not records:
+        raise RuntimeError("Alpaca returned no SIP bars for the requested symbols and dates")
+    normalized = _normalize_intraday_frame(
+        pd.DataFrame.from_records(records), timezone_name=timezone_name,
+        regular_hours_only=True,
+    )
+    normalized.attrs["provider_manifest"] = {
+        "provider": "Alpaca historical SIP bars (Basic plan, 15-minute delayed)",
+        "feed": "sip",
+        "interval": interval_text,
+        "timeframe": timeframe,
+        "start_requested": start_ts.isoformat(),
+        "end_requested": end_ts.isoformat(),
+        "symbols_requested": len(unique_symbols),
+        "symbols_returned": int(normalized.symbol.nunique()),
+        "symbols_without_bars": symbols_without_bars,
+        "rows": int(len(normalized)),
+        "requests": request_count,
+        "price_adjustment": "split-adjusted OHLCV; dividends are not applied",
+        "limitations": (
+            "SIP OHLCV bars are not quote-level NBBO or executable fills; "
+            "the current roster and historical symbol mapping can introduce survivorship and identity bias"
+        ),
+    }
+    return normalized
+
+
 def download_massive_intraday(
     symbols: list[str], *, interval: str = "60m", period: str = "5y",
     timezone_name: str = "America/New_York", api_key: str | None = None,

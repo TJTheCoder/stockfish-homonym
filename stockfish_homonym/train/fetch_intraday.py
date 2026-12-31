@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from stockfish_homonym.data_intraday import (
+    download_alpaca_sip_intraday,
     download_massive_intraday,
     download_yfinance_intraday,
 )
@@ -20,8 +21,10 @@ from stockfish_homonym.data_large_universe import (
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="data/intraday_recent.csv")
-    parser.add_argument("--provider", choices=("yfinance", "massive"), default="yfinance",
-                        help="Yahoo convenience history or Massive historical aggregate bars")
+    parser.add_argument(
+        "--provider", choices=("yfinance", "massive", "alpaca_sip"), default="yfinance",
+        help="Yahoo convenience history, Massive aggregates, or delayed Alpaca SIP bars",
+    )
     parser.add_argument("--symbols-file", help="Optional newline-delimited ticker list")
     parser.add_argument(
         "--universe", choices=("sp500", "sp500_nasdaq100", "nasdaq_listed", "nasdaq_stocks"),
@@ -66,6 +69,12 @@ def main():
         if args.start is not None:
             parser.error("--start and --end are currently supported only by Yahoo")
         bars = download_massive_intraday(symbols, interval=args.interval, period=args.period)
+        provider_manifest = dict(bars.attrs.get("provider_manifest", {}))
+    elif args.provider == "alpaca_sip":
+        bars = download_alpaca_sip_intraday(
+            symbols, interval=args.interval, period=args.period,
+            start=args.start, end=args.end,
+        )
         provider_manifest = dict(bars.attrs.get("provider_manifest", {}))
     else:
         bars = download_yfinance_intraday(

@@ -774,6 +774,35 @@ candidate does not pass the quote and size diagnostics at a $100,000 daily cap.
 The [machine-readable aggregate](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_quote_execution_audit_20261230.json)
 contains status counts and input hashes; raw quotes stay in ignored local data.
 
+Alpaca's historical bars API also exposes consolidated SIP bars after the
+15-minute delay on the free Basic plan. The new `alpaca_sip` provider in
+`stockfish-intraday-fetch` accepts minute or hourly bars, split-adjusts OHLCV,
+handles pagination and rate limits, and writes the same long-form format as
+the existing Yahoo and Massive providers. Pass a bounded symbol file for a
+multi-year minute download; the full 3,757-name roster would produce a very
+large dataset. For example, a 5-year, 1-minute fetch is:
+
+```bash
+. ~/.config/stockfish-homonym/alpaca.env
+stockfish-intraday-fetch \
+  --provider alpaca_sip \
+  --symbols-file results/daytrade_sp500_nasdaq_listed_5y/alpaca_minute_pilot_symbols_20261231.txt \
+  --interval 1m --start 2021-12-27 --end 2026-12-31 \
+  --output data/alpaca_sip_1m_2021-12-27_2026-12-30.csv.gz
+```
+
+The endpoint is authenticated with the same `APCA_API_KEY_ID` and
+`APCA_API_SECRET_KEY` variables used by the quote collector. It enforces the
+15-minute historical end-time delay and stays below the Basic plan's 200
+requests-per-minute limit. SIP bars provide consolidated trade aggregates,
+not historical NBBO or confirmed fills, so an OHLCV backtest still needs
+separate quote and order-size evidence. See Alpaca's [historical data plan
+limits](https://docs.alpaca.markets/us/docs/about-market-data-api) and
+[historical stock data reference](https://docs.alpaca.markets/us/docs/historical-stock-data-1).
+The checked-in 14-stock pilot roster is a small data and strategy-development
+slice; it does not establish coverage or performance for every NASDAQ or S&P
+500 name.
+
 The [2026-12-30 Alpaca paper routing smoke check](results/daytrade_sp500_nasdaq_listed_5y/alpaca_paper_execution_smoke_20261230.md)
 filled one AAPL share in and out, realized -$0.02, and left no position or
 open order. This validates paper order plumbing only; no strategy orders were
@@ -786,6 +815,17 @@ lower of current equity or the $100,000 daily cap. The quote and whole-share
 replay paths enforce the same 1x equity ceiling; algorithm orders remain
 gated until a prospective slate clears current-data and short-availability
 checks.
+
+The updated validation-only RL retry completed all five predeclared seeds
+with Sharpe ratios from -0.97 to -1.96 and returns from -16% to -28%; the
+frozen screen failed and its checkpoint trees were removed after retaining
+metrics. The [screen report](results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/screen_results_20261231.md)
+and [reproduction protocol](results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/protocol.md)
+record the results. A separate long-only factor run with 10 bp per-side costs
+and one-session signal delay returned -34.4% with -0.35 Sharpe across its two
+test folds; see the saved
+[`factor_longonly_fee10_lag1.json`](results/daytrade_sp500_nasdaq_listed_5y/rl_longonly_fee10_validation_20261230/factor_longonly_fee10_lag1.json).
+Neither candidate is approved for strategy paper orders.
 
 The [2026-12-31 prospective signal audit](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_prospective_signal_audit_20261231.md)
 found that JEM's 1-for-20 reverse split effective 2026-12-29 was missing from
