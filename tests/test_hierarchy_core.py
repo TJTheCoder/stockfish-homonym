@@ -111,6 +111,75 @@ def test_manager_cycle_scales_exposure_when_policy_abstains():
     env.close()
 
 
+def test_manager_cycle_caps_dollar_notional_after_equity_grows_above_daily_limit():
+    prices, members = market_panel()
+    market = DynamicSP100Env(
+        prices, members, train_end=200, capacity=16, start_index=125,
+        stop_index=260, episode_steps=30, fee_bps=0,
+        security_token_ids={f"SEC{i:03d}": i + 2 for i in range(12)},
+    )
+    env = ManagerCycleEnv(
+        market, cycle_days=1, exposure=0.75, target_selection_count=4,
+        daily_entry_cap_usd=100_000.0, starting_capital_usd=100_000.0,
+    )
+    env.reset(seed=4, options={"start_index": 130})
+    market._cash = market._equity = market._peak = 2.0
+    action = np.zeros(16, dtype=np.int8)
+    action[:4] = 1
+
+    _, _, _, _, info = env.step(action)
+
+    daily = info["daily_infos"][0]
+    assert daily["target_exposure"] == pytest.approx(0.5)
+    assert daily["gross_leverage_at_entry"] == pytest.approx(0.5)
+    assert daily["daily_entry_notional_usd"] == pytest.approx(100_000.0)
+    assert daily["daily_entry_notional_usd"] <= daily["daily_entry_cap_usd"]
+    env.close()
+
+
+def test_manager_cycle_scales_allocator_weights_to_the_dollar_cap():
+    prices, members = market_panel()
+    market = DynamicSP100Env(
+        prices, members, train_end=200, capacity=16, start_index=125,
+        stop_index=260, episode_steps=30, fee_bps=0,
+        security_token_ids={f"SEC{i:03d}": i + 2 for i in range(12)},
+    )
+    env = ManagerCycleEnv(
+        market, cycle_days=1, exposure=1.0, target_selection_count=4,
+        allocator=lambda _: np.ones(17, dtype=np.float32),
+        daily_entry_cap_usd=20_000.0, starting_capital_usd=100_000.0,
+    )
+    env.reset(seed=4, options={"start_index": 130})
+    action = np.zeros(16, dtype=np.int8)
+    action[:4] = 1
+
+    _, _, _, _, info = env.step(action)
+
+    daily = info["daily_infos"][0]
+    assert daily["target_exposure"] == pytest.approx(0.2)
+    assert daily["daily_entry_notional_usd"] == pytest.approx(20_000.0)
+    weights = __import__("json").loads(daily["target_weights_json"])
+    assert len(weights) == 4
+    assert list(weights.values()) == pytest.approx([0.05] * 4)
+    env.close()
+
+
+@pytest.mark.parametrize("cap,capital", [(0.0, 100_000.0), (100_000.0, 0.0),
+                                          (float("inf"), 100_000.0)])
+def test_manager_cycle_rejects_invalid_dollar_risk_limits(cap, capital):
+    prices, members = market_panel()
+    market = DynamicSP100Env(
+        prices, members, train_end=200, capacity=16, start_index=125,
+        stop_index=260, episode_steps=30,
+        security_token_ids={f"SEC{i:03d}": i + 2 for i in range(12)},
+    )
+    with pytest.raises(ValueError, match="daily entry cap and starting capital"):
+        ManagerCycleEnv(
+            market, daily_entry_cap_usd=cap, starting_capital_usd=capital,
+        )
+    market.close()
+
+
 def test_masked_allocator_enforces_manager_approval_and_cycle_frequency():
     prices, members = market_panel()
     env = DynamicMaskedAllocatorEnv(

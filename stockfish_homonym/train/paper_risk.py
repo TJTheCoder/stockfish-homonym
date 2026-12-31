@@ -7,9 +7,10 @@ from __future__ import annotations
 
 import math
 
-
-DEFAULT_DAILY_GROSS_ENTRY_CAP_USD = 100_000.0
-MAX_GROSS_LEVERAGE = 1.0
+from stockfish_homonym.risk_limits import (
+    DEFAULT_DAILY_GROSS_ENTRY_CAP_USD,
+    MAX_GROSS_LEVERAGE,
+)
 
 
 def one_x_gross_limit(*, equity_usd: float,

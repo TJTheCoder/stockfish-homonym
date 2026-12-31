@@ -15,6 +15,12 @@ from gymnasium import spaces
 from stockfish_homonym.rl.envs.exploration import ExplorationWrapper, register_exploration
 
 from stockfish_homonym.env.dynamic_sp100_env import DynamicSP100Env
+from stockfish_homonym.env.entity_encoder import hierarchical_cash_equity_weights
+from stockfish_homonym.risk_limits import (
+    DEFAULT_DAILY_GROSS_ENTRY_CAP_USD,
+    DEFAULT_STARTING_CAPITAL_USD,
+    MAX_GROSS_LEVERAGE,
+)
 
 
 def selected_ids_from_mask(mask, slot_ids, eligible) -> frozenset[str]:
@@ -62,6 +68,37 @@ def mask_allocator_action(action, selected_mask, capacity: int = 128) -> np.ndar
     return result
 
 
+def _cap_action_exposure(action, slot_ids, eligible_mask, max_exposure: float,
+                         capacity: int) -> np.ndarray:
+    """Scale a masked allocator action while preserving relative stock weights."""
+    result = mask_allocator_action(action, eligible_mask, capacity)
+    _, weights = hierarchical_cash_equity_weights(
+        result, slot_ids, eligible_mask, capacity=capacity,
+    )
+    current_exposure = float(sum(weights.values()))
+    maximum = float(np.clip(max_exposure, 0.0, MAX_GROSS_LEVERAGE))
+    if current_exposure <= maximum + 1e-9:
+        return result
+    capped = np.zeros(capacity + 1, dtype=np.float32)
+    if maximum <= 0.0 or current_exposure <= 0.0:
+        return capped
+
+    eligible_count = int(np.asarray(eligible_mask, dtype=bool).sum())
+    if eligible_count == 0:
+        return capped
+    scores = np.zeros(capacity, dtype=np.float64)
+    slot_by_id = {sid: index for index, sid in enumerate(slot_ids) if sid}
+    for sid, weight in weights.items():
+        if sid in slot_by_id:
+            scores[slot_by_id[sid]] = float(weight) / current_exposure
+    mean_score = float(scores.sum()) / eligible_count
+    cash_score = mean_score * (1.0 - maximum) / maximum
+    scale = max(1.0, float(scores.max(initial=0.0)), cash_score)
+    capped[0] = cash_score / scale
+    capped[1:] = (scores / scale).astype(np.float32)
+    return capped
+
+
 def _manager_observation(env: DynamicSP100Env, selection: frozenset[str], days_left: int, cycle: int):
     obs = env._obs()
     slots = env._ordered_slots(env._index)
@@ -92,6 +129,8 @@ class ManagerCycleEnv(gym.Env):
         daily_gamma: float = 0.99,
         target_selection_count: int | None = None,
         allocator: Callable | None = None,
+        daily_entry_cap_usd: float = DEFAULT_DAILY_GROSS_ENTRY_CAP_USD,
+        starting_capital_usd: float = DEFAULT_STARTING_CAPITAL_USD,
     ):
         super().__init__()
         if cycle_days < 1:
@@ -100,6 +139,11 @@ class ManagerCycleEnv(gym.Env):
         self.cycle_days = int(cycle_days)
         self.exposure = float(np.clip(exposure, 0, 1))
         self.daily_gamma = float(daily_gamma)
+        if (not np.isfinite(daily_entry_cap_usd) or daily_entry_cap_usd <= 0.0
+                or not np.isfinite(starting_capital_usd) or starting_capital_usd <= 0.0):
+            raise ValueError("daily entry cap and starting capital must be finite and positive")
+        self.daily_entry_cap_usd = float(daily_entry_cap_usd)
+        self.starting_capital_usd = float(starting_capital_usd)
         if target_selection_count is not None and int(target_selection_count) < 1:
             raise ValueError("target_selection_count must be positive when supplied")
         self.target_selection_count = (
@@ -152,17 +196,36 @@ class ManagerCycleEnv(gym.Env):
             slots = self.market._ordered_slots(self.market._index)
             eligible = self.market._obs()["trade_eligible_mask"].astype(bool)
             approved = np.asarray([sid in self.selection if sid else False for sid in slots]) & eligible
+            equity_before = max(float(self.market._equity), 1e-12)
+            equity_usd = self.starting_capital_usd * equity_before
+            cap_exposure = min(
+                MAX_GROSS_LEVERAGE,
+                self.daily_entry_cap_usd / equity_usd,
+            )
+            daily_exposure = min(cycle_exposure, cap_exposure)
             daily_obs = _manager_observation(self.market, self.selection, self.days_left, self.cycle_days)
             if self.allocator is None:
-                daily_action = equal_weight_action(approved, cycle_exposure, self.market.capacity)
+                daily_action = equal_weight_action(approved, daily_exposure, self.market.capacity)
             else:
                 daily_action = self.allocator(daily_obs)
                 daily_action = mask_allocator_action(daily_action, approved, self.market.capacity)
+                daily_action = _cap_action_exposure(
+                    daily_action, slots, approved, daily_exposure, self.market.capacity,
+                )
             self.market._effective_eligibility_override = approved
             try:
                 _, r, terminated, truncated, info = self.market.step(daily_action)
             finally:
                 self.market._effective_eligibility_override = None
+            actual_entry_exposure = float(info.get("target_exposure", daily_exposure))
+            entry_notional_usd = max(0.0, actual_entry_exposure) * equity_usd
+            if entry_notional_usd > self.daily_entry_cap_usd + 0.01:
+                raise RuntimeError("manager cycle exceeded the hard daily entry notional cap")
+            if actual_entry_exposure > MAX_GROSS_LEVERAGE + 1e-6:
+                raise RuntimeError("manager cycle exceeded the 1x gross leverage cap")
+            info["daily_entry_cap_usd"] = self.daily_entry_cap_usd
+            info["daily_entry_notional_usd"] = entry_notional_usd
+            info["gross_leverage_at_entry"] = actual_entry_exposure
             reward += (self.daily_gamma ** j) * float(r)
             daily_infos.append(info)
             self.days_left = max(0, self.cycle_days - j - 1)

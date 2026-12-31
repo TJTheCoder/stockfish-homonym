@@ -36,6 +36,11 @@ from stockfish_homonym.env.day_trade_env import DayTradePortfolioEnv
 from stockfish_homonym.env.manager_agent import EntityManagerAgent
 from stockfish_homonym.env.manager_model import EntitySelectionCritic, EquivariantManagerActor
 from stockfish_homonym.env.entity_encoder import SecuritySetTstepEncoder
+from stockfish_homonym.risk_limits import (
+    DEFAULT_DAILY_GROSS_ENTRY_CAP_USD,
+    DEFAULT_STARTING_CAPITAL_USD,
+    MAX_GROSS_LEVERAGE,
+)
 from stockfish_homonym.train.day_trade_factor_execution_stress import (
     _future_split_factors,
     _split_aware_eligibility_inputs,
@@ -179,11 +184,20 @@ def _daily_metrics(frame: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
         turnover=("turnover", "sum"),
         transaction_cost=("transaction_cost", "sum"),
         borrow_cost=("borrow_cost", "sum"),
+        maximum_daily_entry_notional_usd=("daily_entry_notional_usd", "max"),
+        maximum_gross_leverage_at_entry=("gross_leverage_at_entry", "max"),
     )
     daily["cost"] = daily.transaction_cost + daily.borrow_cost
     daily["equity"] = (1.0 + daily.daily_return).cumprod()
     daily["drawdown"] = daily.equity / daily.equity.cummax().clip(lower=1.0) - 1.0
-    return performance_metrics(daily), daily
+    metrics = performance_metrics(daily)
+    metrics["maximum_daily_entry_notional_usd"] = float(
+        daily.maximum_daily_entry_notional_usd.max()
+    )
+    metrics["maximum_gross_leverage_at_entry"] = float(
+        daily.maximum_gross_leverage_at_entry.max()
+    )
+    return metrics, daily
 
 
 def _evaluate_policy(model, device, prices, bars, membership, token_ids, *, start, stop,
@@ -819,6 +833,11 @@ def train(args):
             "trade_gate_initial_logit": args.trade_gate_initial_logit,
             "use_identity_embeddings": use_identity,
             "all_in_turnover_cost_bps": args.fee_bps,
+            "risk_limits": {
+                "starting_capital_usd": DEFAULT_STARTING_CAPITAL_USD,
+                "daily_gross_entry_cap_usd": DEFAULT_DAILY_GROSS_ENTRY_CAP_USD,
+                "maximum_gross_leverage": MAX_GROSS_LEVERAGE,
+            },
             "side": args.side,
             "borrow_apr": args.borrow_apr,
             "downside_risk_aversion": downside_risk_aversion,
