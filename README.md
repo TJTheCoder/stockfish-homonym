@@ -853,8 +853,12 @@ exposure, and did not evaluate the later test block. No strategy orders were
 sent. The follow-up no-identity five-seed screen also failed: mean Sharpe
 -15.22, mean return -96.16%, and mean annualized turnover 3,318.5×; no seed
 selected cash. See the [screen report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/rl_longonly_fee10_lag1_noid/screen_results_20261231.md).
-A lower-initial-gate follow-up is running, while broad current-universe bars
-are being fetched for a separate validation screen.
+Its lower-initial-gate five-seed follow-up also failed, with mean Sharpe
+-14.97, mean return -88.09%, mean annualized turnover 2,210×, and zero
+no-trade decisions. All five five-session block-bootstrap Sharpe intervals
+were below zero. See the [lower-gate report](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/rl_longonly_fee10_lag1_noid_gate0/report.md).
+The selection-persistence follow-up is staged with the corrected forced-flat
+mask, while broad current-universe bars are still being fetched.
 
 The 78-bar cross-sectional momentum baseline on that 15-symbol pilot also
 failed validation: -68.84% return, -5.74 Sharpe, -68.84% maximum drawdown, and
