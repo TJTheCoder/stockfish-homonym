@@ -1014,6 +1014,12 @@ account and risk-budget check. A JSON plan has the form
 `{"orders":[{"symbol":"AAPL","qty":1,"limit_price":100.00}]}`. Running
 without `--submit` performs a checked dry run; `--submit` submits exactly one
 limit buy per fresh account snapshot and never retries an ambiguous request.
+Entry and close checks share an advisory lock at
+`$XDG_CONFIG_HOME/stockfish-homonym/paper-executor.lock` (or the equivalent
+under `~/.config`), so concurrent invocations on this host re-read the account
+after the prior invocation finishes. Orders submitted outside this executor can
+still race its snapshot; keep this executor as the only order path on the paper
+account when relying on its 1x limit.
 For exits, `--close-plan close.json` uses the same order shape and can submit
 one limit sell only when the account holds enough available long shares; it
 rejects an overlapping order for that symbol and cannot open a short. Close

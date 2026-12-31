@@ -6,7 +6,9 @@ whole-share limit buys and sells limited to currently held long shares.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 from datetime import datetime, time as day_start
+import fcntl
 import hashlib
 import json
 import math
@@ -33,6 +35,22 @@ class PaperAPIError(RuntimeError):
 
 class AmbiguousPaperSubmit(PaperAPIError):
     """A submit timed out and may have reached Alpaca; it was not retried."""
+
+
+@contextmanager
+def _paper_execution_lock():
+    """Serialize this machine's paper order checks and submissions."""
+    configured_root = os.environ.get("XDG_CONFIG_HOME")
+    config_root = Path(configured_root) if configured_root else Path.home() / ".config"
+    lock_path = config_root / "stockfish-homonym" / "paper-executor.lock"
+    lock_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+    with os.fdopen(descriptor, "r+") as handle:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
 def _finite_number(value: Any, name: str) -> float:
@@ -505,18 +523,21 @@ def execute_order_plan(*, client: AlpacaPaperClient,
     """Preflight a plan; optional submission is restricted to exactly one order."""
     if submit and len(orders) != 1:
         raise ValueError("paper submission accepts exactly one order per snapshot")
-    client.validate_stock_symbols(orders)
-    account, positions, open_orders, fills_today = client.snapshot()
-    risk = validate_paper_snapshot(
-        account=account, positions=positions, open_orders=open_orders,
-        fills_today=fills_today, proposed_orders=orders,
-    )
-    result: dict[str, Any] = {"mode": "paper_submit" if submit else "paper_dry_run", "risk": risk}
-    if submit:
-        result["submitted_order"] = client.submit_limit_buy(orders[0])
-    else:
-        result["orders"] = orders
-    return result
+    with _paper_execution_lock():
+        client.validate_stock_symbols(orders)
+        account, positions, open_orders, fills_today = client.snapshot()
+        risk = validate_paper_snapshot(
+            account=account, positions=positions, open_orders=open_orders,
+            fills_today=fills_today, proposed_orders=orders,
+        )
+        result: dict[str, Any] = {
+            "mode": "paper_submit" if submit else "paper_dry_run", "risk": risk,
+        }
+        if submit:
+            result["submitted_order"] = client.submit_limit_buy(orders[0])
+        else:
+            result["orders"] = orders
+        return result
 
 
 def execute_close_plan(*, client: AlpacaPaperClient,
@@ -524,23 +545,24 @@ def execute_close_plan(*, client: AlpacaPaperClient,
     """Preflight long-position exits; optionally submit one paper limit sell."""
     if submit and len(orders) != 1:
         raise ValueError("paper close submission accepts exactly one order per snapshot")
-    client.validate_stock_symbols(orders)
-    account, positions, open_orders, _fills_today = client.snapshot(
-        include_fills_today=False,
-    )
-    risk = validate_paper_close_snapshot(
-        account=account, positions=positions, open_orders=open_orders,
-        proposed_orders=orders,
-    )
-    result: dict[str, Any] = {
-        "mode": "paper_close_submit" if submit else "paper_close_dry_run",
-        "risk": risk,
-    }
-    if submit:
-        result["submitted_order"] = client.submit_limit_sell(orders[0])
-    else:
-        result["orders"] = orders
-    return result
+    with _paper_execution_lock():
+        client.validate_stock_symbols(orders)
+        account, positions, open_orders, _fills_today = client.snapshot(
+            include_fills_today=False,
+        )
+        risk = validate_paper_close_snapshot(
+            account=account, positions=positions, open_orders=open_orders,
+            proposed_orders=orders,
+        )
+        result: dict[str, Any] = {
+            "mode": "paper_close_submit" if submit else "paper_close_dry_run",
+            "risk": risk,
+        }
+        if submit:
+            result["submitted_order"] = client.submit_limit_sell(orders[0])
+        else:
+            result["orders"] = orders
+        return result
 
 
 def preflight_paper_account(*, client: AlpacaPaperClient) -> dict[str, Any]:

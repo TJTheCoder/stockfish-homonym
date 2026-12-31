@@ -1,5 +1,7 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+import threading
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -471,3 +473,44 @@ def test_paper_snapshot_pages_daily_fill_activity(monkeypatch):
     assert all(fill["asset_class"] == "us_equity" for fill in fills)
     assert len(session.fill_urls) == 2
     assert "page_token=fill-99" in session.fill_urls[1]
+
+
+def test_concurrent_paper_entries_serialize_snapshot_and_submit(monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    state = {"open_orders": [], "submitted": 0}
+    ready = threading.Barrier(2)
+
+    class Client:
+        def validate_stock_symbols(self, orders):
+            assert orders
+
+        def snapshot(self):
+            return (
+                {"status": "ACTIVE", "trading_blocked": False, "equity": "1000"},
+                [], list(state["open_orders"]), [],
+            )
+
+        def submit_limit_buy(self, order):
+            state["submitted"] += 1
+            state["open_orders"].append({
+                "side": "buy", "type": "limit", "qty": str(order["qty"]),
+                "filled_qty": "0", "limit_price": str(order["limit_price"]),
+            })
+            return {"symbol": order["symbol"], "status": "new"}
+
+    def attempt():
+        ready.wait()
+        try:
+            execute_order_plan(
+                client=Client(), orders=_orders(qty=7, price=100.0), submit=True,
+            )
+        except ValueError as exc:
+            return str(exc)
+        return "submitted"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = list(pool.map(lambda _index: attempt(), range(2)))
+
+    assert outcomes.count("submitted") == 1
+    assert state["submitted"] == 1
+    assert any("1x gross exposure cap" in outcome for outcome in outcomes)
