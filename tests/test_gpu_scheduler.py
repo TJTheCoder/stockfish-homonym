@@ -4,7 +4,8 @@ from types import SimpleNamespace
 
 from stockfish_homonym.train import gpu_scheduler
 from stockfish_homonym.train.gpu_scheduler import (
-    RunningJob, _load_jobs, _utilization_over_limit_long_enough, build_parser,
+    GPU, RunningJob, _acquire_gpu_reservation, _load_jobs,
+    _release_gpu_reservation, _start_job, _utilization_over_limit_long_enough, build_parser,
     configure_torch_gpu_budget,
 )
 
@@ -27,6 +28,33 @@ def test_jobs_inherit_eighty_percent_cap_unless_overridden(tmp_path):
     ]))
     jobs = _load_jobs(path)
     assert [job["max_gpu_utilization_pct"] for job in jobs] == [80, 65]
+
+
+def test_gpu_reservation_is_shared_across_queues_and_held_by_worker(tmp_path):
+    lock_dir = tmp_path / "gpu-locks"
+    first_lock = _acquire_gpu_reservation("0", lock_dir)
+    assert first_lock is not None
+    assert _acquire_gpu_reservation("0", lock_dir) is None
+
+    job = {
+        "id": "reservation-test",
+        "command": [sys.executable, "-c", "import time; time.sleep(0.2)"],
+        "max_gpu_utilization_pct": 80,
+        "min_free_memory_gib": 0,
+    }
+    gpu = GPU("0", "test-uuid", 24_000, 0, 0)
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    entry = _start_job(job, gpu, log_dir, 0.4, gpu_lock_handle=first_lock)
+    first_lock.close()
+    assert _acquire_gpu_reservation("0", lock_dir) is None
+
+    assert entry.process.wait(timeout=5) == 0
+    entry.log_handle.close()
+    _release_gpu_reservation(entry)
+    replacement_lock = _acquire_gpu_reservation("0", lock_dir)
+    assert replacement_lock is not None
+    replacement_lock.close()
 
 
 def test_missing_telemetry_pauses_then_interrupts_job_to_release_vram(monkeypatch, tmp_path):

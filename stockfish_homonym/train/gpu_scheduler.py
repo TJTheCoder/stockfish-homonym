@@ -9,12 +9,14 @@ It is stopped cleanly if another workload leaves too little free VRAM.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import os
 import shlex
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -48,6 +50,7 @@ class RunningJob:
     stop_requested: bool = False
     telemetry_failure_deadline: float | None = None
     high_utilization_since: float | None = None
+    gpu_lock_handle: Any = None
 
 
 def query_gpus() -> list[GPU]:
@@ -107,7 +110,28 @@ def _load_jobs(path: Path) -> list[dict[str, Any]]:
     return clean
 
 
-def _start_job(job: dict[str, Any], gpu: GPU, log_dir: Path, memory_fraction: float) -> RunningJob:
+def _acquire_gpu_reservation(gpu_index: str, lock_dir: Path | None = None):
+    """Reserve one physical GPU across queue processes owned by this user.
+
+    The child inherits the lock descriptor, so a scheduler crash cannot make
+    the GPU appear free while its managed training process is still running.
+    """
+    if lock_dir is None:
+        user_id = os.getuid() if hasattr(os, "getuid") else os.environ.get("USERNAME", "unknown")
+        lock_dir = Path(tempfile.gettempdir()) / f"stockfish-gpu-queue-{user_id}"
+    lock_dir = Path(lock_dir)
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    handle = (lock_dir / f"gpu-{gpu_index}.lock").open("a+")
+    try:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        handle.close()
+        return None
+    return handle
+
+
+def _start_job(job: dict[str, Any], gpu: GPU, log_dir: Path, memory_fraction: float,
+               gpu_lock_handle: Any = None) -> RunningJob:
     job_id = job["id"]
     log_path = log_dir / f"{job_id}.log"
     log_handle = log_path.open("ab", buffering=0)
@@ -118,15 +142,27 @@ def _start_job(job: dict[str, Any], gpu: GPU, log_dir: Path, memory_fraction: fl
     env["STOCKFISH_SCHEDULER_JOB_ID"] = job_id
     cwd = Path(job.get("cwd", ".")).expanduser().resolve()
     command = job["command"]
-    process = subprocess.Popen(
-        command, cwd=cwd, env=env, stdout=log_handle, stderr=subprocess.STDOUT,
-        start_new_session=True,
-    )
+    try:
+        process = subprocess.Popen(
+            command, cwd=cwd, env=env, stdout=log_handle, stderr=subprocess.STDOUT,
+            start_new_session=True,
+            pass_fds=(() if gpu_lock_handle is None else (gpu_lock_handle.fileno(),)),
+        )
+    except BaseException:
+        log_handle.close()
+        raise
     print(f"START {job_id} gpu={gpu.index} pid={process.pid} log={log_path}", flush=True)
     return RunningJob(
         job_id, process, gpu.index, log_path, log_handle,
         int(job["max_gpu_utilization_pct"]), int(job["min_free_memory_gib"] * 1024),
+        gpu_lock_handle=gpu_lock_handle,
     )
+
+
+def _release_gpu_reservation(entry: RunningJob) -> None:
+    if entry.gpu_lock_handle is not None:
+        entry.gpu_lock_handle.close()
+        entry.gpu_lock_handle = None
 
 
 def _stop_managed(running: dict[str, RunningJob], grace_seconds: float = 30.0) -> None:
@@ -149,6 +185,7 @@ def _stop_managed(running: dict[str, RunningJob], grace_seconds: float = 30.0) -
                 pass
     for entry in running.values():
         entry.log_handle.close()
+        _release_gpu_reservation(entry)
 
 
 def _handle_missing_telemetry(
@@ -228,6 +265,7 @@ def run_queue(args: argparse.Namespace) -> int:
                 code = entry.process.poll()
                 if code is not None:
                     entry.log_handle.close()
+                    _release_gpu_reservation(entry)
                     del running[job_id]
                     print(f"DONE {job_id} exit={code}", flush=True)
                     failures += int(code != 0)
@@ -326,11 +364,25 @@ def run_queue(args: argparse.Namespace) -> int:
                     ]
                     if not candidates:
                         continue
-                    gpu = max(candidates, key=lambda item: item.memory_free_mib)
-                    entry = _start_job(job, gpu, log_dir, args.memory_fraction)
-                    running[job["id"]] = entry
-                    occupied_by_scheduler.add(gpu.index)
-                    queued.remove(job)
+                    candidates.sort(key=lambda item: item.memory_free_mib, reverse=True)
+                    for gpu in candidates:
+                        lock_handle = _acquire_gpu_reservation(
+                            gpu.index, getattr(args, "gpu_lock_dir", None),
+                        )
+                        if lock_handle is None:
+                            continue
+                        try:
+                            entry = _start_job(
+                                job, gpu, log_dir, args.memory_fraction,
+                                gpu_lock_handle=lock_handle,
+                            )
+                        except Exception:
+                            lock_handle.close()
+                            raise
+                        running[job["id"]] = entry
+                        occupied_by_scheduler.add(gpu.index)
+                        queued.remove(job)
+                        break
 
             if queued or running:
                 time.sleep(args.poll_seconds)
@@ -366,6 +418,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Require utilization to stay above the cap this long before pausing a running job")
     parser.add_argument("--max-managed-jobs", type=int, default=2,
                         help="Maximum number of this queue's jobs to run at once")
+    parser.add_argument("--gpu-lock-dir", type=Path, default=None,
+                        help="Shared filesystem directory for same-user reservations across queue invocations")
     parser.add_argument("--memory-fraction", type=float, default=0.25,
                         help="PyTorch per-process VRAM fraction passed to managed jobs")
     parser.add_argument("--memory-stop-grace-seconds", type=float, default=10.0,
