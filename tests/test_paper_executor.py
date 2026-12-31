@@ -1,4 +1,6 @@
 import json
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import pytest
 import requests
@@ -23,7 +25,8 @@ def test_paper_snapshot_caps_gross_at_equity_and_ignores_buying_power():
         positions=[{"side": "long", "market_value": "400"}],
         open_orders=[{
             "side": "buy", "type": "limit", "qty": "2",
-            "filled_qty": "1", "limit_price": "100",
+            "filled_qty": "1", "limit_price": "100", "time_in_force": "day",
+            "created_at": datetime.now(ZoneInfo("America/New_York")).isoformat(),
         }],
         orders_today=[],
         proposed_orders=_orders(qty=3, price=100),
@@ -77,6 +80,36 @@ def test_paper_snapshot_enforces_cumulative_daily_buy_budget():
                 "limit_price": "100",
             }],
             proposed_orders=_orders(qty=101, price=100),
+        )
+
+
+def test_paper_snapshot_daily_buy_budget_is_also_capped_at_account_equity():
+    with pytest.raises(ValueError, match=r"daily gross buy cap of \$10,000"):
+        validate_paper_snapshot(
+            account={"status": "ACTIVE", "trading_blocked": False,
+                     "equity": "10000"},
+            positions=[], open_orders=[],
+            orders_today=[{
+                "asset_class": "us_equity", "side": "buy", "type": "limit",
+                "qty": "90", "filled_qty": "90", "filled_avg_price": "100",
+                "limit_price": "100",
+            }],
+            proposed_orders=_orders(qty=11, price=100),
+        )
+
+
+def test_paper_snapshot_blocks_prior_day_open_orders():
+    with pytest.raises(ValueError, match="prior-day open orders"):
+        validate_paper_snapshot(
+            account={"status": "ACTIVE", "trading_blocked": False,
+                     "equity": "1000"},
+            positions=[],
+            open_orders=[{
+                "side": "buy", "type": "limit", "qty": "1", "filled_qty": "0",
+                "limit_price": "10", "time_in_force": "day",
+                "created_at": "2020-01-01T12:00:00-05:00",
+            }],
+            orders_today=[], proposed_orders=_orders(qty=1, price=10),
         )
 
 

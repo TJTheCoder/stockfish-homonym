@@ -109,6 +109,7 @@ def validate_paper_snapshot(*, account: dict[str, Any],
         position_gross += abs(value)
 
     open_buy_gross = 0.0
+    market_date = datetime.now(ZoneInfo("America/New_York")).date()
     for order in open_orders:
         asset_class = order.get("asset_class")
         if asset_class is not None and str(asset_class).lower() != "us_equity":
@@ -118,6 +119,15 @@ def validate_paper_snapshot(*, account: dict[str, Any],
             raise ValueError("open sell orders block paper entry; shorts are disabled")
         if str(order.get("type", "")).strip().lower() != "limit":
             raise ValueError("open market or unbounded buy orders block paper entry")
+        if str(order.get("time_in_force", "")).strip().lower() != "day":
+            raise ValueError("non-day open orders block paper entry")
+        created_at = order.get("created_at")
+        try:
+            created = datetime.fromisoformat(str(created_at).replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("open order has no valid creation timestamp") from exc
+        if created.tzinfo is None or created.astimezone(ZoneInfo("America/New_York")).date() != market_date:
+            raise ValueError("prior-day open orders block paper entry")
         qty = _finite_number(order.get("qty"), "open order quantity")
         filled = _finite_number(order.get("filled_qty", 0), "filled order quantity")
         limit_price = _finite_number(order.get("limit_price"), "open order limit price")
@@ -177,9 +187,10 @@ def validate_paper_snapshot(*, account: dict[str, Any],
     daily_gross_after_proposed = math.fsum((
         filled_buy_gross_today, open_buy_gross, proposed_gross,
     ))
-    if daily_gross_after_proposed > daily_cap_usd:
+    daily_entry_limit = float(check["gross_limit_usd"])
+    if daily_gross_after_proposed > daily_entry_limit:
         raise ValueError(
-            f"proposed orders exceed the daily gross buy cap of ${daily_cap_usd:,.0f}"
+            f"proposed orders exceed the daily gross buy cap of ${daily_entry_limit:,.0f}"
         )
     return {
         **check,
@@ -187,9 +198,10 @@ def validate_paper_snapshot(*, account: dict[str, Any],
         "existing_position_count": len(positions),
         "open_buy_order_count": len(open_orders),
         "filled_buy_gross_today_usd": filled_buy_gross_today,
+        "daily_gross_buy_limit_usd": daily_entry_limit,
         "daily_gross_after_proposed_usd": daily_gross_after_proposed,
         "daily_entry_budget_remaining_usd": max(
-            0.0, float(daily_cap_usd) - daily_gross_after_proposed,
+            0.0, daily_entry_limit - daily_gross_after_proposed,
         ),
         "proposed_order_count": len(proposed_orders),
         "buying_power_used_for_limit": False,

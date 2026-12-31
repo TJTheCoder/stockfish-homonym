@@ -984,8 +984,10 @@ reads account equity, every current position, and open orders from Alpaca's
 fixed paper endpoint; it ignores reported buying power, rejects shorts and
 unbounded market orders, and checks whole-share limit-buy notional against the
 same 1x/$100,000 ceiling. It also counts today's filled buys and all remaining
-open buys against a cumulative $100,000 daily entry budget, including buys
-whose positions have since been closed. A JSON plan has the form
+open buys against a cumulative daily entry budget capped at the lower of
+current equity or $100,000, including buys whose positions have since been
+closed. Prior-day working orders block entry because their fills cannot be
+attributed safely to today's cumulative total. A JSON plan has the form
 `{"orders":[{"symbol":"AAPL","qty":1,"limit_price":100.00}]}`. Running
 without `--submit` performs a checked dry run; `--submit` submits exactly one
 limit buy per fresh account snapshot and never retries an ambiguous request.
