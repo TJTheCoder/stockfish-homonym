@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import re
+from typing import Callable
 import time
 from urllib.parse import quote, urlsplit
 
@@ -401,6 +402,7 @@ def download_alpaca_sip_intraday(
     secret_key: str | None = None, symbols_per_request: int = 50,
     timeout_seconds: float = 30.0, max_retries: int = 4,
     request_interval_seconds: float = 0.32,
+    request_gate: Callable[[], None] | None = None,
     now_utc: pd.Timestamp | None = None,
 ) -> pd.DataFrame:
     """Fetch split-adjusted historical SIP minute bars from Alpaca.
@@ -512,10 +514,13 @@ def download_alpaca_sip_intraday(
             if page_token:
                 request_params["page_token"] = page_token
             for attempt in range(max_retries + 1):
-                current = time.monotonic()
-                if current < next_request_at:
-                    time.sleep(next_request_at - current)
-                next_request_at = time.monotonic() + request_interval_seconds
+                if request_gate is not None:
+                    request_gate()
+                else:
+                    current = time.monotonic()
+                    if current < next_request_at:
+                        time.sleep(next_request_at - current)
+                    next_request_at = time.monotonic() + request_interval_seconds
                 try:
                     response = request_session.get(
                         base_url, params=request_params, headers=headers,

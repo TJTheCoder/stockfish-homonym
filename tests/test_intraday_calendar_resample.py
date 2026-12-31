@@ -147,7 +147,7 @@ def test_universe_fetch_streams_gzip_members_and_filters_calendar(tmp_path, monk
     )
 
     result = pd.read_csv(output_path, compression="gzip")
-    assert calls == [("AAA", "BBB"), ("CCC",)]
+    assert set(calls) == {("AAA", "BBB"), ("CCC",)}
     assert len(result) == 3
     assert set(result.timestamp) == {"2025-12-24 09:30:00"}
     assert manifest["symbols_returned"] == 3
@@ -163,7 +163,7 @@ def test_universe_fetch_resume_starts_after_last_complete_chunk(tmp_path, monkey
 
     def fail_second_chunk(symbols, **kwargs):
         calls.append(tuple(symbols))
-        if len(calls) == 2:
+        if tuple(symbols) == ("CCC",):
             raise RuntimeError("synthetic interrupted request")
         return _fake_chunk(symbols, **kwargs)
 

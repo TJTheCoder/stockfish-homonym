@@ -840,6 +840,15 @@ records both input and calendar hashes in the output manifest. This leaves
 the last full 15-minute bar ending at the session close, including on early
 closes.
 
+The [calendar-corrected five-seed RL screen](results/daytrade_sp500_nasdaq_listed_5y/alpaca_sip_15m_pilot_20261231/rl_longonly_fee10_lag1_mem40/screen_results_20261231.md)
+failed validation: 0/5 seeds were profitable, mean Sharpe was -4.615, and
+the five-day block-bootstrap Sharpe intervals were below zero. The protocol
+used a 15-minute extra signal delay, 10 bp per-side costs, long-only 0.75x
+exposure, and did not evaluate the later test block. No strategy orders were
+sent. The next small-universe experiment disables learned ticker identity;
+broader current-universe bars are being fetched for a separate validation
+screen.
+
 The [2026-12-30 Alpaca paper routing smoke check](results/daytrade_sp500_nasdaq_listed_5y/alpaca_paper_execution_smoke_20261230.md)
 filled one AAPL share in and out, realized -$0.02, and left no position or
 open order. This validates paper order plumbing only; no strategy orders were
