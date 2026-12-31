@@ -587,7 +587,20 @@ for those seeds and checkpoints only; it does not correct for prior feature,
 hyperparameter, universe, or strategy-family searches. Fix those choices
 before treating the seed/checkpoint correction as a prospective gate. The tool
 requires identical saved run configurations apart from the random seed and
-output directory, and all runs must cover the same validation dates.
+output directory, and all runs must cover the same validation dates. The
+current RL and same-slot screens are then compared with
+`stockfish-strategy-family-validation`, which applies Bonferroni across those
+two families. This still does not correct the many earlier project searches.
+
+```bash
+stockfish-strategy-family-validation \
+  --slot-report results/alpaca_sip_full_universe_slot_validation.json \
+  --rl-report results/rl_batch_evidence/rl_batch_validation.json \
+  --output results/strategy_family_validation.json
+```
+
+It requires the two reports to use the same validation dates and both to keep
+their test blocks closed.
 Daily simulations stop at the equity floor and mark an account as ruined so a
 Sharpe ratio cannot continue accumulating hypothetical returns after a total
 loss.
